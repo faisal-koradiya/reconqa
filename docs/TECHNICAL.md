@@ -418,6 +418,15 @@ each completed, approved write to `.reconqa/pending/used.jsonl`. Only that hook 
 - `command -v node || exit 0` at the front means a machine without Node runs Claude Code normally,
   with the gate inactive. The README states this.
 
+### What it does not cover
+
+The gate recognises shell commands by pattern. A program the model writes to disk and then runs
+(`python3 send.py`, `node post.mjs`) gets no decision from the gate, so it could reach the network
+or write to `.reconqa/pending/` unseen. Claude Code's own permission prompts are the backstop: keep
+them on for shell commands and don't allow-list `Bash` broadly in a ReconQA project. A test in
+`tests/gate.test.mjs` pins this limit so it stays visible. Denying script writes outside `qa/` was
+considered and rejected: it blocks normal work and is still bypassable (`node -e`, heredocs).
+
 ### What the spikes proved
 
 From the hook spike, run headless against a fake MCP server: plugin hooks fire on MCP

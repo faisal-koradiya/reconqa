@@ -174,6 +174,7 @@ More: [cases written before the screen](evals/reconcile/README.md).
 | 🧪 **Test servers only** | It refuses any server you marked as live (production). |
 | ✋ **Asks first** | Before sending a bug, changing team answers, deleting a test record or any risky step. Questions start with "ReconQA:". Saying no is always safe. |
 | 🔑 **Never sees your password** | You log in yourself; for an API, the test login goes to ReconQA's API helper only, never into the chat. |
+| 🚧 **Not a sandbox** | The safety check catches mistakes, not someone trying to get around it on purpose. Keep Claude Code's own "allow this command?" questions on. [Details](SECURITY.md) |
 | 📱 **One app, one device** | On Android it taps only inside your app, on the device you named. A personal phone plugged in next to it is left alone. |
 
 <details>
@@ -276,7 +277,7 @@ flowchart TB
     G -->|"allowed"| D2["📱 Android driver (adb)<br/>one device, one app"]
     G -->|"allowed"| D3["🔌 API driver<br/>one server, own records only"]
     G -->|"asks you first"| T["🐞 Bug tracker"]
-    G -->|"blocked"| X["⛔ shell routes around it,<br/>unlisted tools, live servers"]
+    G -->|"blocked"| X["⛔ known shell routes,<br/>unlisted tools, live servers"]
     S --> C["🧮 Node checks, no AI needed<br/>grounding · case rules · config"]
     S --> F["📒 Files in your project<br/>app notes · cases · runs · knowledge base"]
 ```
@@ -284,7 +285,7 @@ flowchart TB
 | Hard problem | How it is solved |
 |---|---|
 | AI test cases invent screen text that sounds right | Every quoted UI string must exist in the app notes written from the live app; a script checks it in CI |
-| An AI agent with trackers, phones and APIs can do damage | The hook denies unknown tools by default, asks with the exact payload before writes, and blocks shell routes around it; the model cannot approve itself |
+| An AI agent with trackers, phones and APIs can do damage | The hook denies unknown tools by default, asks with the exact payload before writes, blocks the known shell routes (`curl`, `gh`, `adb shell`) and keeps file tools away from its approval state. It stops mistakes, not a determined attacker: a script written to disk and then run is not inspected ([limits](SECURITY.md)) |
 | Android and APIs need their own drivers | Two small MCP servers in plain Node, no dependencies; credentials never reach the model |
 | "It works on my demo" | Evals with hidden mistakes and hand-made answer keys, scored for what it found and what it wrongly claimed |
 

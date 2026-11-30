@@ -28,7 +28,7 @@ without the user's say-so. A rule that only lives in a prompt is followed most o
 3. On the write call, the hook checks the fingerprint, replaces the call's input with the approved payload,
    and marks the dry run used, so a retry can't create a duplicate.
 4. Hooks fail closed: any error blocks the write with a clear message.
-5. Routes around the gate are blocked: unlisted tools on a gated server, tracker writes through the shell, deletes.
+5. Known routes around the gate are blocked: unlisted tools on a gated server, tracker writes through the shell, deletes. Shell checks are pattern based; a script written to disk and then run is not inspected (Claude Code's permission prompts are the backstop).
 6. `guardrails.require_approval` cannot be turned off in v0.1 (the schema only allows `true`).
 
 ## Consequences
