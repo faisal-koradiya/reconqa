@@ -201,3 +201,13 @@ test('real github-mcp-server v2.1.0 shapes: issue_write create asked, close deni
   assert.equal(d(dir, call('mcp__github__issue_read', { owner: 'demo-owner', repo: 'demo-repo', issue_number: 1 })), 'allow');
   assert.equal(d(dir, call('mcp__github__create_repository', { name: 'x' })), 'deny');
 });
+
+test('known limit (documented in SECURITY.md): a script written to disk and then run gets no decision', () => {
+  // The gate is pattern based and stops mistakes, not attackers. If this ever starts failing because
+  // the gate now covers these calls, update SECURITY.md and docs/TECHNICAL.md section 8.
+  const dir = project();
+  assert.equal(d(dir, call('Write', { file_path: join(dir, 'send_issue.py'), content: 'import urllib.request' })), 'none');
+  for (const command of ['python3 send_issue.py', 'node scripts/post.mjs']) {
+    assert.equal(d(dir, call('Bash', { command })), 'none', command);
+  }
+});
