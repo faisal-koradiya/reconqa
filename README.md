@@ -20,6 +20,11 @@ tests with CI on Windows, macOS and Linux, and evals with answer keys written be
 
 </div>
 
+> **A real example.** A ticket said "password needs at least 8 characters". A chatbot that reads only
+> the ticket writes a test case expecting that. ReconQA opened the app first and found it really
+> accepts 5 to 40 characters, with the hint «Password must be 5-40 characters long.» It wrote the
+> case to match the app and asked the team which one is right.
+
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
 <p align="center"><em>Every message, number and finding in this animation comes from real runs on public practice apps in this project; the approval question is an example of its wording.</em></p>
 
