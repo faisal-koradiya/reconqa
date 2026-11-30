@@ -18,5 +18,5 @@ node_modules/
 tests/spikes/*/results/
 **/qa/bugs/shots/
 
-# Planning, review notes and spike notes: kept on this computer only
+# Local notes (not part of the project)
 local/
