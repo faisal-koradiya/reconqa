@@ -153,7 +153,10 @@ found almost all of them, without inventing problems that weren't there. The num
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
-Check its work as you would a new colleague's. More: [cases written before the screen](evals/reconcile/README.md).
+**How big are these tests?** Small: one practice app per test, one to three runs each, and answer
+keys I wrote before any run. No real team has used ReconQA yet. Read the numbers as evidence the
+approach works, not as benchmark scores, and check its work as you would a new colleague's.
+More: [cases written before the screen](evals/reconcile/README.md).
 
 ## 🛡️ Is it safe?
 
