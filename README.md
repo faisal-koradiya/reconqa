@@ -14,6 +14,10 @@ An AI helper for testers. No coding needed. Made for people new to QA or new to 
 &nbsp;·&nbsp;
 **🧑‍💼 Reviewing this project?** [Jump to how it was built](#for-reviewers)
 
+<sub>A Claude Code plugin: skills, a safety hook, two MCP servers written from scratch, 209 automated
+tests with CI on Windows, macOS and Linux, and evals with answer keys written before any run.
+[The full story](docs/BUILT-WITH-CLAUDE-CODE.md).</sub>
+
 </div>
 
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
