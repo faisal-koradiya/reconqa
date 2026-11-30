@@ -203,8 +203,7 @@ lead), and a website, Android app or API you're allowed to test. Setup is three 
 It starts from zero, shows every step for Mac and Windows, and has a message you can send IT for a
 work laptop. Your first try uses the practice example, so you don't need your own app yet.
 
-<details>
-<summary>Already use Claude Code? Quick start</summary>
+### ⚡ Already use Claude Code? Quick start
 
 ```
 git clone https://github.com/faisal-koradiya/reconqa.git
@@ -214,9 +213,13 @@ claude --plugin-dir ../../plugins/reconqa
 
 Then type `/reconqa:write-cases tickets/new-customer-registration.md`. Say yes when it asks to run
 `node` commands: those are ReconQA's own safety checks. You can continue without the `playwright`
-browser helper for this first try. To install for good: `/plugin marketplace add ./reconqa`, then
-`/plugin install reconqa@reconqa`.
-</details>
+browser helper for this first try.
+
+**What you should see:** in a few minutes it writes the test cases to
+`qa/cases/new-customer-registration.md`, ending with a "Mismatches / questions" list of where the
+ticket and the app disagree, including the password example above. The practice
+example already contains earlier copies, so you can compare. To install for good:
+`/plugin marketplace add ./reconqa`, then `/plugin install reconqa@reconqa`.
 
 <details>
 <summary><b>All commands</b></summary>
