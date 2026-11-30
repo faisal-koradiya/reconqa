@@ -61,7 +61,7 @@ the commands in the guide can't harm your computer) and get normal documents bac
 | test websites, Android apps or APIs | devices (MQTT, serial) |
 | have old test cases or a manual you don't fully trust | |
 | have used ChatGPT a little, or not at all | |
-| file bugs in **Jira** or GitHub Issues, keep cases in **TestRail** (each upload shown to you first; Jira and TestRail not yet tested on a real account) | |
+| file bugs in **GitHub Issues** (each upload shown to you first) | Jira and TestRail: built, not yet tested on a real account |
 
 ## 🚀 How you use it
 
@@ -79,8 +79,8 @@ the commands in the guide can't harm your computer) and get normal documents bac
 |---|---|---|
 | ✍️ Write | `/reconqa:write-cases tickets/sign-up.md` | Test cases in your team's format, plus every place the ticket and the app disagree |
 | ▶️ Run | `/reconqa:run-cases qa/cases/sign-up.md` | Pass or fail for each step, with a screenshot of each failure |
-| 🐞 Report | `/reconqa:draft-bug TC-004 step 2` | A full bug report, sent to Jira or GitHub only if you say yes |
-| 📤 Share | `/reconqa:upload qa/cases/sign-up.md` | Cases (or run results) added to TestRail after you see a preview |
+| 🐞 Report | `/reconqa:draft-bug TC-004 step 2` | A full bug report, sent to GitHub Issues only if you say yes (Jira: not yet live-tested) |
+| 📤 Share | `/reconqa:upload qa/cases/sign-up.md` | Cases (or run results) added to TestRail after you see a preview (not yet live-tested) |
 | 💥 Break it | `/reconqa:break sign-up form` | **Extreme mode**: odd inputs, double clicks, a random "monkey" on Android; every crash with steps to repeat it |
 
 <details>
