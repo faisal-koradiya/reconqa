@@ -313,7 +313,12 @@ Skip this if your team has none. Otherwise this is usually the most useful first
    Claude (Anthropic's AI) reads them, like anything you paste into a Claude chat. Never import
    files with customer data in them.
 2. **Get the files.** Test cases: export them as CSV from your spreadsheet or test tool (Excel,
-   TestRail, Xray, Zephyr and similar all can). Manual: save it as Markdown (`.md`) or text
+   TestRail, Xray, Zephyr and similar all can). ReconQA recognises the usual column names: an ID
+   (`ID`, `Case ID` or `Key`), a title (`Title` or `Summary`), `Steps` and `Expected Result`;
+   `Section`, `Priority` and `Preconditions` help but aren't required. A row without an ID is read
+   as more steps of the case above it. Not sure your export fits? Compare it with the sample
+   [`examples/juice-shop/samples/old-cases.csv`](../examples/juice-shop/samples/old-cases.csv), and
+   rename columns if needed. Manual: save it as Markdown (`.md`) or text
    (`.txt`); for a Word file or PDF, use "Save as" or copy the text into a `.txt` file. ReconQA
    stops if it finds a password, a token or a real person's email address in a file. It can't spot
    customer names or phone numbers, so look for those yourself.
@@ -331,6 +336,9 @@ Skip this if your team has none. Otherwise this is usually the most useful first
 5. **Read the result.** Open the report and read the **Conflicts** table first: one row per
    difference. "Not checked" means ReconQA hasn't looked at that screen yet (explore it, then import
    again). The `[src: …]` tags say where each text came from, so anyone can check it.
+   **This is the human check:** ReconQA changes nothing in your old cases. You (or your lead) go
+   through the rows, decide which side is right for each one, and record the answer (6.6). Treat
+   each row as a question, not a verdict.
 6. It then offers to add the old cases to the knowledge base (so it knows what is already covered)
    and the parts of the manual that are still right. It shows the change first; say yes or no.
 

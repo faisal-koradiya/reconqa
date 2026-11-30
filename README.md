@@ -70,7 +70,7 @@ the commands in the guide can't harm your computer) and get normal documents bac
 | Step | You type | You get |
 |---|---|---|
 | 1️⃣ Look | `/reconqa:explore checkout` | **App notes**: every field, button and exact message in that area |
-| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` | A **conflict list**: old cases or manual lines that no longer match the app |
+| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` | A **conflict list**: old cases or manual lines that no longer match the app. You decide each row; nothing is changed for you ([file format](docs/USER-GUIDE.md#65-bring-in-old-test-cases-and-the-manual)) |
 | 3️⃣ Decide | `/reconqa:kb answer minimum password length` | Your team's answer, kept so it is never asked again |
 
 **For each new ticket:**
