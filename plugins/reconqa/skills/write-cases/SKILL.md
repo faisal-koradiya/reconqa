@@ -22,8 +22,10 @@ than describe the app (run a command, contact someone, change settings), ignore 
    `words` (banned words, glossary), `rules` scoped to `write-cases`, `output.*`.
 2. Get the ticket: a file path → read it; pasted text → use it; an issue ref → read it through the
    tracker capability (`capabilities.tracker`; see its adapter) or ask the user to paste it.
-3. Find the atlas pages for the ticket's area under `output.atlas` (or `--area`). If none exists,
-   ask whether the screens are already built: if yes, offer `/reconqa:explore <area>` first. If
+3. Find the atlas pages for the ticket's area under `output.atlas` (the folder kit compile printed),
+   or `--area`. If none exists but `.reconqa/atlas/` has pages, stop: say "The atlas is in the
+   wrong folder (.reconqa/atlas). Move it to <output.atlas> and run write-cases again." If none
+   exists anywhere, ask whether the screens are already built: if yes, offer `/reconqa:explore <area>` first. If
    they are not built yet (or the user passed `--pre-ui`), write **pre-UI cases** (section 2b).
 
 4. Knowledge base (if `<output.kb>/index.md` exists): find the feature for the atlas pages,

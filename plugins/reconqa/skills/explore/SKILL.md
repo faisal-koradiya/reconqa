@@ -14,7 +14,9 @@ not guesses. The atlas is only useful if every string in it is real.
 Run each script command exactly as written: one `node` command per Bash call, no pipes, `&&`, `;`
 or redirects (those need extra permission and get denied in locked-down modes).
 1. Validate config: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .`
-   If it fails, show the errors and stop.
+   If it fails, show the errors and stop. It prints `output.atlas: <folder>`: that folder is the
+   `<atlas dir>` below, and every atlas page and screenshot is written there. Never write pages
+   under `.reconqa/` (it holds only config; the gate refuses it).
 2. Pre-flight: `node "${CLAUDE_PLUGIN_ROOT}/scripts/preflight.mjs" --project .` (add `--env <name>` only if the user gave one)
    If it exits non-zero, show its message and stop. Do not open the browser.
    Its JSON gives `url` (or, on Android, `device` and `package`), `kind`, `allow_create`, `prefix`,

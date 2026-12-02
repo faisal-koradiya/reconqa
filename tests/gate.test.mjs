@@ -211,3 +211,20 @@ test('known limit (documented in SECURITY.md): a script written to disk and then
     assert.equal(d(dir, call('Bash', { command })), 'none', command);
   }
 });
+
+test('pages never go in .reconqa/: atlas, cases and reports there are denied; config and the real atlas folder pass', () => {
+  const dir = project();
+  for (const p of ['.reconqa/atlas/login.md', '.reconqa/cases.md', '.reconqa\\atlas\\Login.MD']) {
+    const r = decide(call('Write', { file_path: join(dir, p) }), { projectDir: dir });
+    assert.equal(r.decision, 'deny', p);
+    assert.match(r.reason, /output\.atlas/);
+  }
+  assert.equal(d(dir, call('Edit', { file_path: join(dir, '.reconqa/kit.yml') })), 'ask');
+  assert.equal(d(dir, call('Write', { file_path: join(dir, 'qa/atlas/login.md') })), 'none');
+  assert.equal(d(dir, call('Write', { file_path: join(dir, 'notes.reconqa/x.md') })), 'none');
+  // kit compile prints the atlas folder, and the skills use it.
+  const out = spawnSync(process.execPath, [join(ROOT, 'plugins/reconqa/scripts/kit.mjs'), 'compile', '--project', dir], { encoding: 'utf8' });
+  assert.match(out.stdout, /^output\.atlas: .*qa[\\/]atlas$/m);
+  assert.match(readFileSync(join(ROOT, 'plugins/reconqa/skills/explore/SKILL.md'), 'utf8'), /prints `output\.atlas: <folder>`/);
+  assert.match(readFileSync(join(ROOT, 'plugins/reconqa/skills/write-cases/SKILL.md'), 'utf8'), /atlas is in the\s+wrong folder \(\.reconqa\/atlas\)/i);
+});

@@ -18,6 +18,8 @@ export const USED_FILE = join('.reconqa', 'pending', 'used.jsonl');
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const PENDING = /\.reconqa[\\/]+pending\b/;
 const KIT_FILE = /\.reconqa[\\/]+kit(\.local)?\.ya?ml\b/;
+// Pages (atlas, cases, reports) never belong in .reconqa/, which holds only config and hook state.
+const PAGE_IN_CONFIG = /(^|[\\/])\.reconqa[\\/](.*[\\/])?[^\\/]*\.md$/i;
 const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\btruncate\b|Set-Content|Out-File|Add-Content|\b(node|nodejs|python3?|perl|ruby|deno|bun|php)\b[^|;&]*\s(-e|-c|-p|-r|--eval|--print)\b)/i;
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
@@ -181,6 +183,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   if (FILE_TOOLS.has(tool)) {
     const target = String(args.file_path ?? args.notebook_path ?? '');
     if (PENDING.test(target)) return deny('only the approval hooks write to .reconqa/pending/.');
+    if (PAGE_IN_CONFIG.test(target)) return deny('.reconqa/ holds only config. Write atlas pages to the folder in output.atlas (kit compile prints it, by default qa/atlas), and cases, bugs and reports to their output.* folders.');
     if (KIT_FILE.test(target)) return { decision: 'ask', reason: 'ReconQA: this changes the ReconQA config (tracker, filing and safety settings live here). Check the change before approving.' };
     if (kbPattern(project).test(target)) return { decision: 'ask', reason: KB_ASK };
     if (addsUiMarksToPreUi(tool, args, target, project)) return { decision: 'ask', reason: PRE_UI_ASK };
