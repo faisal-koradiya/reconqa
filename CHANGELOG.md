@@ -11,6 +11,7 @@ All notable changes to ReconQA. Versions follow semver.
 
 ### Fixed
 - API driver: a POST under an owner whose name contains a risky word (for example "labadmin") was refused as risky; listing the owner's record in `parents` now allows it.
+- API driver: the spec summary dropped query parameters, defaults and descriptions, so claims written in prose ("without this parameter, all are listed", "an empty title is saved as …") were never checked. They are now included, cut short.
 - explore once wrote its atlas to `.reconqa/atlas`: `kit compile` now prints the output folders, the gate refuses pages under `.reconqa/`, and write-cases names the wrong folder instead of saying there is no atlas.
 - write-cases checks ticket points the atlas never tried in the app (explore `--focus`) before calling them open questions.
 - Android driver: an app's own dialog (a window named by its title) no longer counts as another app.

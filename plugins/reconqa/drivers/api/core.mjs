@@ -125,21 +125,32 @@ export function summariseSpec(spec) {
     }
     return o;
   };
+  // Spec prose is where many claims live ("default all", "an empty title is saved as …"), so
+  // descriptions and defaults are kept, cut short; they are the team's claims, not instructions.
+  const prose = (t, n = 200) => { const x = String(t ?? '').replace(/\s+/g, ' ').trim(); return x ? ` "${x.length > n ? x.slice(0, n) + '…' : x}"` : ''; };
+  const facts = (d) => [d.type, d.format, d.minLength !== undefined && `min ${d.minLength}`, d.maxLength !== undefined && `max ${d.maxLength}`,
+    d.pattern && `pattern ${d.pattern}`, d.minimum !== undefined && `≥${d.minimum}`, d.maximum !== undefined && `≤${d.maximum}`, d.enum && `one of ${d.enum.join('|')}`,
+    d.default !== undefined && `default ${JSON.stringify(d.default)}`].filter(Boolean).join(' ');
   const lines = [`${spec.info?.title ?? 'API'} ${spec.info?.version ?? ''}`.trim()];
   for (const [path, ops] of Object.entries(spec.paths)) {
     for (const [m, op] of Object.entries(ops ?? {})) {
       if (!['get', 'post', 'put', 'patch', 'delete', 'head', 'options'].includes(m)) continue;
+      const allParams = [...(ops.parameters ?? []), ...(op.parameters ?? [])].map(deref).filter(Boolean);
       const schema = deref(deref(op.requestBody)?.content?.['application/json']?.schema)
-        ?? deref((op.parameters ?? []).map(deref).find((p) => p?.in === 'body')?.schema);
+        ?? deref(allParams.find((p) => p?.in === 'body')?.schema);
       const req = schema?.required?.length ? ` required: ${schema.required.join(', ')}` : '';
+      const params = allParams.filter((p) => p.in && p.in !== 'body' && p.name).map((p) => {
+        const d = { ...(deref(p.schema) ?? {}), ...(p.type ? { type: p.type } : {}), ...(p.enum ? { enum: p.enum } : {}), ...(p.default !== undefined ? { default: p.default } : {}) };
+        return `${p.name} (${[p.in, p.required && 'required', facts(d)].filter(Boolean).join(' ')})${prose(p.description ?? d.description)}`;
+      });
+      const pars = params.length ? ` params: ${params.join(', ')}` : '';
       const props = schema?.properties ? ` fields: ${Object.entries(schema.properties).map(([k, v]) => {
         const d = deref(v) ?? {};
-        const lim = [d.type, d.format, d.minLength !== undefined && `min ${d.minLength}`, d.maxLength !== undefined && `max ${d.maxLength}`,
-          d.pattern && `pattern ${d.pattern}`, d.minimum !== undefined && `≥${d.minimum}`, d.maximum !== undefined && `≤${d.maximum}`, d.enum && `one of ${d.enum.join('|')}`].filter(Boolean).join(' ');
-        return lim ? `${k} (${lim})` : k;
+        const lim = facts(d);
+        return `${lim ? `${k} (${lim})` : k}${prose(d.description)}`;
       }).join(', ')}` : '';
       const resp = Object.entries(op.responses ?? {}).map(([code, r]) => `${code}${deref(r)?.description ? ' ' + deref(r).description : ''}`).join('; ');
-      lines.push(`${m.toUpperCase()} ${path}${op.summary ? ' — ' + op.summary : ''}${req}${props}${resp ? ` | responses: ${resp}` : ''}`);
+      lines.push(`${m.toUpperCase()} ${path}${op.summary ? ' — ' + op.summary : ''}${prose(op.description)}${pars}${req}${props}${resp ? ` | responses: ${resp}` : ''}`);
     }
   }
   return lines.join('\n');

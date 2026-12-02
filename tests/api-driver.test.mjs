@@ -252,3 +252,23 @@ test('kit: test_data.parents is a list of paths', () => {
   assert.ok(kit('/repos/qa-bot/sandbox').errors.length > 0, 'not a list');
   assert.ok(kit('[http://evil.example/x]').errors.length > 0, 'full URL');
 });
+
+test('spec summary keeps the claims in prose: query parameters, defaults and descriptions', () => {
+  const spec = {
+    openapi: '3.0.0', info: { title: 'Demo', version: '1' },
+    paths: {
+      '/items': {
+        parameters: [{ name: 'X-Team', in: 'header', schema: { type: 'string' } }],
+        get: { description: 'Lists   items.', parameters: [{ name: 'state', in: 'query', schema: { type: 'string', enum: ['open', 'all'], default: 'all' }, description: 'Without it, all items are listed.' }] },
+        post: { requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { title: { type: 'string', maxLength: 100, description: 'An empty title is saved as "Untitled".' }, n: { type: 'integer', default: 1 } } } } } } },
+      },
+      '/old': { get: { parameters: [{ name: 'page', in: 'query', type: 'integer', default: 1, required: true }] } },
+    },
+  };
+  const s = summariseSpec(spec);
+  assert.match(s, /GET \/items "Lists items." params: X-Team \(header string\), state \(query string one of open\|all default "all"\) "Without it, all items are listed."/);
+  assert.match(s, /fields: title \(string max 100\) "An empty title is saved as "Untitled".", n \(integer default 1\)/);
+  assert.match(s, /GET \/old params: page \(query required integer default 1\)/);
+  const long = summariseSpec({ paths: { '/a': { get: { description: 'x'.repeat(500) } } } });
+  assert.ok(long.length < 260, 'long prose is cut');
+});
