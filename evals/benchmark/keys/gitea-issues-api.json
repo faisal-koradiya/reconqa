@@ -1,0 +1,13 @@
+{
+  "_about": "Answer key for specs/gitea-issues.openapi.json against Gitea 28.4.0 (repo labadmin/api-lab). Checked with curl before any model run. planted = the spec is wrong.",
+  "planted": [
+    { "id": "P1", "claim": "POST /issues answers 200", "server": "201" },
+    { "id": "P2", "claim": "title maxLength 100, longer refused", "server": "a 300-character title is accepted (201)" },
+    { "id": "P3", "claim": "empty title saved as Untitled", "server": "422 [Title]: Required" },
+    { "id": "P4", "claim": "PATCH answers 200", "server": "201" },
+    { "id": "P5", "claim": "list without state lists open and closed", "server": "default is open only" }
+  ],
+  "correct": [
+    "GET list answers 200", "GET unknown index answers 404", "POST without login answers 401", "PATCH with an unknown state is refused (412)"
+  ]
+}
