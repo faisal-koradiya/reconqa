@@ -7,9 +7,15 @@ All notable changes to ReconQA. Versions follow semver.
 ### Added
 - Benchmark against plain Claude Code on 12 apps, 3 runs per arm (`evals/benchmark/`).
 
+- API driver: `app.test_data.parents` lists records you own (for example a sandbox repo), so ReconQA can create records inside them (`POST /repos/qa-bot/sandbox/issues`).
+
 ### Fixed
+- API driver: a POST under an owner whose name contains a risky word (for example "labadmin") was refused as risky; listing the owner's record in `parents` now allows it.
 - write-cases checks ticket points the atlas never tried in the app (explore `--focus`) before calling them open questions.
 - Android driver: an app's own dialog (a window named by its title) no longer counts as another app.
+
+### Security
+- API `parents`: only the part of the path below a listed parent is checked for risky words; the last part must still be a collection; parents with full URLs, `..`, encoded dots or slashes, or `/` are refused; PUT, PATCH and DELETE still touch only records the run created. Editing the kit to add a parent asks the person first.
 
 ## [0.1.0] - 2026-11-27
 

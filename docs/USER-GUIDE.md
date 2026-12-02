@@ -456,6 +456,11 @@ helper only. Claude never sees them. Full details:
 On an API, ReconQA reads freely, creates test records only if you allowed it in setup, and only
 changes or deletes records it created itself in the same run.
 
+If new records must go inside an existing one (for example issues inside a repository), make a
+test repository or project just for ReconQA and add it to `parents` under `test_data` in
+`.reconqa/kit.yml`, for example `parents: [/repos/qa-bot/sandbox]`. ReconQA then creates records
+only inside it. Without this, it refuses to create anything inside a record it did not make.
+
 ## 7. Reading what it gives you
 
 **The atlas** has a section per screen, a table of fields with their rules, numbered rules (R1,

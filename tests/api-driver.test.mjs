@@ -204,3 +204,51 @@ test('a nested id next to other keys never becomes an own record; a single wrapp
   const wrapped = driver(cfg(), fakeFetch(() => ({ status: 200, body: { account: { id: 'Ab12cd', name: 'reconqa' } } })));
   assert.match(await wrapped.api_send({ method: 'POST', path: '/bankAccounts', body: { name: 'reconqa' } }), /Created \/bankAccounts\/Ab12cd/);
 });
+
+test('test_data.parents: nested creates under a listed parent only; ids, risky words and bad parents still refused', async () => {
+  const f = fakeFetch(() => ({ status: 201, body: { id: 77 } }));
+  const withParents = (parents, base = 'http://localhost:3101') => cfg({ base_url: base }, { test_data: { allow_create: true, prefix: 'reconqa', parents } });
+  const t = driver(withParents(['/repos/labadmin/sandbox1', '/projects/12/']), f);
+  // An owner name with a risky word ("labadmin") and a numeric parent id are fine when the parent is listed.
+  assert.match(await t.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues', body: { title: 'reconqa' } }), /Created \/repos\/labadmin\/sandbox1\/issues\/77/);
+  assert.match(await t.api_send({ method: 'POST', path: '/projects/12/tasks', body: { title: 'reconqa' } }), /Created/);
+  // Records inside the sandbox may be named on the way, as long as the last segment is a collection.
+  assert.match(await t.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues/5/comments', body: { b: 'reconqa' } }), /Created/);
+  // Unlisted parents: refused as before (a risky word, or a path that names a record).
+  await assert.rejects(t.api_send({ method: 'POST', path: '/repos/labadmin/other/issues', body: {} }), /does not send POST.*app\.test_data\.parents/s);
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/13/tasks', body: {} }), /existing record.*app\.test_data\.parents/s);
+  // A parent is not a prefix match on names: /projects/123 is not under /projects/12.
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/123/tasks', body: {} }), /existing record/);
+  // POST to the parent itself, or a last segment that is an id, names a record.
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/12', body: {} }), /existing record/);
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/12/tasks/9', body: {} }), /names one existing record, not a collection/);
+  // Risky words below the parent are still refused.
+  for (const p of ['/projects/12/members/grant', '/projects/12/delete', '/repos/labadmin/sandbox1/transfer']) {
+    await assert.rejects(t.api_send({ method: 'POST', path: p, body: {} }), /does not send POST/, p);
+  }
+  // PUT, PATCH and DELETE on records in the sandbox that this run did not create: still refused.
+  await assert.rejects(t.api_send({ method: 'PATCH', path: '/projects/12/tasks/9', body: {} }), /records this run created/);
+  await assert.rejects(t.api_delete({ path: '/projects/12' }), /records this run created/);
+  // A parent with "..", a full URL, "//host", "/" or not in a list is refused when settings load.
+  for (const bad of [['/repos/../admin'], ['http://evil.example/x'], ['//evil.example/x'], ['/'], [''], ['/a/%2e%2e/b'], '/repos/x']) {
+    assert.throws(() => settings(withParents(bad)), /app\.test_data\.parents/, JSON.stringify(bad));
+  }
+  // With a base path, parents are relative to it.
+  const b = driver(withParents(['/repos/labadmin/sandbox1'], 'http://localhost:3101/api/v1'), f);
+  assert.match(await b.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues', body: { title: 'reconqa' } }), /Created \/api\/v1\/repos\/labadmin\/sandbox1\/issues\/77/);
+  assert.equal(f.calls.at(-1).url.pathname, '/api/v1/repos/labadmin/sandbox1/issues');
+});
+
+test('kit: test_data.parents is a list of paths', () => {
+  const kit = (parents) => {
+    const dir = mkdtempSync(join(tmpdir(), 'reconqa-api-'));
+    mkdirSync(join(dir, '.reconqa'));
+    writeFileSync(join(dir, '.reconqa', 'kit.yml'), `version: 1\napp:\n  target: api\n  api:\n    base_url: http://localhost:3101\n  test_data:\n    allow_create: true\n    parents: ${parents}\ncapabilities:\n  app_driver:\n    tool: http-api\n`);
+    return load(dir);
+  };
+  const ok = kit('[/repos/qa-bot/sandbox]');
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(ok.config.app.test_data.parents, ['/repos/qa-bot/sandbox']);
+  assert.ok(kit('/repos/qa-bot/sandbox').errors.length > 0, 'not a list');
+  assert.ok(kit('[http://evil.example/x]').errors.length > 0, 'full URL');
+});

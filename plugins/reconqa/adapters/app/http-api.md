@@ -39,6 +39,7 @@ to **one API server**, named in `.reconqa/kit.yml`:
           body_env: { username: QA_API_USER, password: QA_API_PASSWORD }
       test_data:
         allow_create: true                     # lets ReconQA create and change test records (test servers only)
+        parents: [/repos/qa-bot/sandbox]       # optional: records you own; ReconQA may create inside them
     capabilities:
       app_driver:
         tool: http-api
@@ -109,6 +110,11 @@ are no screenshots. The API version comes from a version endpoint or header if t
 - POST only creates new records in a collection (`POST /items`). POSTs that name an existing record
   (`POST /users/42/…`) or look like they change settings, passwords, roles or money, and GraphQL,
   are refused: note them as manual checks.
+- To create records inside one you own (an issue in a sandbox repo, a task in a test project), list
+  that record in `test_data.parents`, for example `/repos/qa-bot/sandbox`. POSTs below it are allowed
+  when the last part of the path is a collection (`POST /repos/qa-bot/sandbox/issues`), and only the
+  part below it is checked for risky words. POST to the parent itself, and PUT, PATCH or DELETE on
+  records ReconQA did not create, are still refused. List only records that exist for testing.
 - PUT, PATCH and DELETE only touch records this run created (taken from the POST response).
 - Credentials come from environment variables. The driver never returns them, and the session
   cookie or token is hidden in every response. The write gate blocks shell commands that print

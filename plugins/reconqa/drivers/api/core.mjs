@@ -7,6 +7,8 @@
 //   - POST, PUT and PATCH need app.test_data.allow_create and a local or test server (loopback
 //     host, or an environment of kind local, test or staging); never production
 //   - PUT, PATCH and DELETE only on records this run created (from the POST response)
+//   - POST that names an existing record only under a record this run created, or under a parent
+//     the tester owns and lists in app.test_data.parents (e.g. /repos/qa-bot/sandbox)
 //   - logins use credentials from environment variables named in the kit: the model never sees
 //     them; tokens, cookies and password-like fields are removed from what the model reads
 
@@ -23,6 +25,22 @@ const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
 const isLoopback = (h) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(h);
 
 // ---- settings ---------------------------------------------------------------
+
+// A path relative to the API base, with no full URL, "//host", backslash, space, "." or ".." segment.
+const badRelPath = (p) => !p.startsWith('/') || p.startsWith('//') || /[\\\s]/.test(p) || /(^|\/)\.\.?(\/|$)/.test(p) || /^[a-z]+:/i.test(p) || /%(2e|2f|5c|00)/i.test(p);
+
+// app.test_data.parents: existing records the tester owns as sandboxes; nested creates are allowed below them.
+function parentPaths(list) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list)) throw new DriverError('app.test_data.parents must be a list of paths, like ["/repos/qa-bot/sandbox"].');
+  return list.map((raw) => {
+    const p = String(raw ?? '').replace(/\/+$/, '');
+    if (badRelPath(p) || !p.split('/').filter(Boolean).length) {
+      throw new DriverError(`app.test_data.parents: "${raw}" is not a path below the API base, like /repos/qa-bot/sandbox (no full URLs, no "..", not "/").`);
+    }
+    return p;
+  });
+}
 
 export function settings(config) {
   const app = config?.app ?? {};
@@ -41,14 +59,14 @@ export function settings(config) {
   return {
     base, basePath: base.pathname.replace(/\/$/, ''), spec: a.spec ?? null, tokenEnv: a.token_env ?? null, login: a.login ?? null,
     allowWrite: app.test_data?.allow_create === true && testServer,
-    testServer, prefix: app.test_data?.prefix ?? 'reconqa', env,
+    testServer, prefix: app.test_data?.prefix ?? 'reconqa', env, parents: parentPaths(app.test_data?.parents),
   };
 }
 
 // A path relative to the base URL. Absolute URLs, "//host", backslashes and ".." are refused.
 export function resolvePath(st, path, query) {
   const p = String(path ?? '');
-  if (!p.startsWith('/') || p.startsWith('//') || /[\\\s]/.test(p) || /(^|\/)\.\.?(\/|$)/.test(p) || /^[a-z]+:/i.test(p) || /%(2e|2f|5c|00)/i.test(p)) {
+  if (badRelPath(p)) {
     throw new DriverError('path must be relative to the API base, like /users/1 (no full URLs, no "..").');
   }
   const url = new URL(st.basePath + p, st.base.origin);
@@ -208,8 +226,13 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       }
       if (method === 'POST' && !ownRecord(url)) {
         const segs = url.pathname.split('/').filter(Boolean);
-        if (RISKY_POST.test(url.pathname)) throw new DriverError(`ReconQA does not send POST ${url.pathname}: it looks like it changes existing data, settings or money, or is GraphQL. Note it as a manual check for a person.`);
-        if (segs.some(isIdSegment)) throw new DriverError(`POST ${url.pathname} acts on an existing record (the path names one). ReconQA only creates new records in collections, or works under records this run created.`);
+        // Strictly below a listed parent (the tester's own sandbox): records in it may be named, and
+        // only the part below it is checked for risky words (an owner such as "labadmin" is not a risk).
+        const parent = st.parents.map((x) => st.basePath + x).find((x) => url.pathname.startsWith(x + '/') && url.pathname.length > x.length + 1);
+        const below = parent ? url.pathname.slice(parent.length) : url.pathname;
+        if (RISKY_POST.test(below)) throw new DriverError(`ReconQA does not send POST ${url.pathname}: it looks like it changes existing data, settings or money, or is GraphQL. Note it as a manual check for a person. If the risky-looking word is in a record you own (for example a sandbox repo), list that record in app.test_data.parents.`);
+        if (isIdSegment(segs.at(-1) ?? '')) throw new DriverError(`POST ${url.pathname} names one existing record, not a collection. ReconQA only creates new records in collections.`);
+        if (!parent && segs.some(isIdSegment)) throw new DriverError(`POST ${url.pathname} acts on an existing record (the path names one). ReconQA only creates new records in collections, under records this run created, or under a record you own listed in app.test_data.parents.`);
       }
       const r = await readResponse(await send(st, method, url, args.body), undefined, secrets());
       let note = '';

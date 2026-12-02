@@ -131,6 +131,14 @@
               "type": "string",
               "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",
               "description": "Domain for made-up email addresses. Default example.test (reserved, never delivers mail)."
+            },
+            "parents": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^/[^/\\s]"
+              },
+              "description": "API only: existing records you own as a sandbox (paths below app.api.base_url, e.g. /repos/qa-bot/sandbox). With allow_create, ReconQA may create records below them (POST /repos/qa-bot/sandbox/issues). Default none."
             }
           }
         },

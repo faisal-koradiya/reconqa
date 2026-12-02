@@ -491,7 +491,9 @@ adb or fetch) and a `server.mjs`; both re-read the compiled kit on every call.
   pid, emails and tokens hidden; `pm clear` only with `allow_reset` and asked. No raw shell.
 - `drivers/api` (`http-api` map, `app.api`): relative paths on `base_url` only (no `..`, no encoded
   slashes or dots); GET/HEAD/OPTIONS free; POST/PUT/PATCH only with `allow_create` on loopback or a
-  local/test/staging environment; POST only to collections, never risky-looking paths or GraphQL;
+  local/test/staging environment; POST only to collections, never risky-looking paths or GraphQL
+  (below a record listed in `app.test_data.parents`, records may be named and only the part below
+  the parent is checked for risky words);
   PUT/PATCH/DELETE only on records created in the run (top-level id, a single wrapper's id, or a
   Location below the collection); login values from environment variables named in the kit; secret
   keys, JWTs, the login values and Location query strings hidden. DELETE is asked by the gate.

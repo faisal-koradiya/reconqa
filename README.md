@@ -14,7 +14,7 @@ An AI helper for testers. No coding needed. Made for people new to QA or new to 
 &nbsp;·&nbsp;
 **🧑‍💼 Reviewing this project?** [Jump to how it was built](#for-reviewers)
 
-<sub>A Claude Code plugin: skills, a safety hook, two MCP servers written from scratch, 210 automated
+<sub>A Claude Code plugin: skills, a safety hook, two MCP servers written from scratch, 212 automated
 tests with CI on Windows, macOS and Linux, and evals with answer keys written before any run.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md).</sub>
 
@@ -289,7 +289,7 @@ flowchart TB
 | Android and APIs need their own drivers | Two small MCP servers in plain Node, no dependencies; credentials never reach the model |
 | "It works on my demo" | Evals with hidden mistakes and hand-made answer keys, scored for what it found and what it wrongly claimed |
 
-**210 automated tests**, CI on Windows, macOS and Linux; all live eval runs together cost about $17.
+**212 automated tests**, CI on Windows, macOS and Linux; all live eval runs together cost about $17.
 📖 **[The full story, including what went wrong](docs/BUILT-WITH-CLAUDE-CODE.md)** ·
 [technical guide](docs/TECHNICAL.md) · [design decisions](docs/adr/) · [changelog](CHANGELOG.md)
 
