@@ -53,14 +53,23 @@ export function parseDevices(out) {
 }
 
 // Foreground app from "dumpsys window". mCurrentFocus is the window that gets taps. An app's own
-// popup (PopupWindow:...) has no package name, so the focused app is used; any other window
-// without a package (notification shade, system dialog) is reported by its name and so refused.
+// popup (PopupWindow:...) has no package name, so the focused app is used; a dialog counts as the
+// app's only when the window list names the app as its owner; any other window without a package
+// (notification shade, system dialog) is reported by its name and so refused.
 export function parseFocus(out) {
   const txt = String(out);
-  const cur = txt.match(/mCurrentFocus=Window\{\S+ \S+ ([^}\s]+)\}/)?.[1];
+  const cur = txt.match(/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/)?.[1]?.trim();
   const app = txt.match(/mFocusedApp=\S*\{\S+ \S+ ([A-Za-z0-9_.]+)\/([A-Za-z0-9_.$]+)/);
   if (cur && cur.includes('/')) { const [pkg, activity] = cur.split('/'); return { pkg, activity }; }
   if (cur && /^PopupWindow:/.test(cur) && app) return { pkg: app[1], activity: app[2], popup: true };
+  // A dialog window is named by its title ("Add a new note"); the window list says which package
+  // owns it. Only a window owned by the focused app counts as that app's dialog.
+  const tok = txt.match(/mCurrentFocus=Window\{(\S+) /)?.[1];
+  if (cur && tok && app) {
+    const block = txt.split(/\n\s*Window #\d+ /).find((b) => b.startsWith(`Window{${tok} `));
+    const owner = block?.match(/\bpackage=([A-Za-z0-9_.]+)/)?.[1];
+    if (owner && owner === app[1]) return { pkg: owner, activity: app[2], dialog: true };
+  }
   if (cur) return { pkg: cur, activity: null };
   return { pkg: null, activity: null }; // nothing has focus: refuse rather than guess
 }

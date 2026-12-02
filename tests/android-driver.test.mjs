@@ -65,6 +65,9 @@ test('parsers: devices, focus (popup uses the app, system windows are named), ve
   assert.deepEqual(parseFocus(FOCUS_APP), { pkg: 'org.example.habits', activity: 'org.example.habits.EditActivity' });
   assert.equal(parseFocus('mCurrentFocus=Window{a u0 PopupWindow:4a5b}\n mFocusedApp=ActivityRecord{d u0 org.example.habits/.Main t1}').pkg, 'org.example.habits');
   assert.equal(parseFocus('mCurrentFocus=Window{a u0 NotificationShade}\n mFocusedApp=ActivityRecord{d u0 org.example.habits/.Main t1}').pkg, 'NotificationShade');
+  const dlg = (owner) => `mCurrentFocus=Window{7f1 u0 Add a habit}\n mFocusedApp=ActivityRecord{d u0 org.example.habits/.Main t1}\n  Window #3 Window{9a2 u0 NotificationShade}:\n    mOwnerUid=1 package=com.android.systemui\n  Window #8 Window{7f1 u0 Add a habit}:\n    mOwnerUid=10210 showForAllUsers=false package=${owner} appop=NONE`;
+  assert.deepEqual(parseFocus(dlg('org.example.habits')), { pkg: 'org.example.habits', activity: '.Main', dialog: true }, 'app dialog named by its title');
+  assert.equal(parseFocus(dlg('com.android.systemui')).pkg, 'Add a habit', 'a dialog owned by another package is refused');
   assert.deepEqual(parseVersion('versionCode=20302 minSdk=23\n versionName=2.3.2'), { name: '2.3.2', code: '20302' });
   const log = '11-27 10:49:01.000  1234  1240 E Habits: boom\n11-27 10:49:01.000  1234  1240 I Habits: fine\n11-27 10:49:01.000  999  999 E Other: not ours';
   assert.deepEqual(filterLogcat(log, '1234'), ['11-27 10:49:01.000  1234  1240 E Habits: boom']);

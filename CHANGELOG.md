@@ -2,6 +2,15 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
+## [Unreleased]
+
+### Added
+- Benchmark against plain Claude Code on 12 apps, 3 runs per arm (`evals/benchmark/`).
+
+### Fixed
+- write-cases checks ticket points the atlas never tried in the app (explore `--focus`) before calling them open questions.
+- Android driver: an app's own dialog (a window named by its title) no longer counts as another app.
+
 ## [0.1.0] - 2026-11-27
 
 First public release.

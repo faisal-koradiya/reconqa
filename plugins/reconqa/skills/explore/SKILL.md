@@ -1,7 +1,7 @@
 ---
 name: explore
 description: Explore one area of the app under test (web app in the browser, or Android app on an emulator or test phone) and write an atlas page of facts (screens, fields, buttons, exact messages, rules) that later test cases are grounded in. Use when the user runs /reconqa:explore <area> or asks to map, explore or learn a part of their app before writing test cases.
-argument-hint: <area, e.g. "login and registration"> [--env <name>]
+argument-hint: <area, e.g. "login and registration"> [--env <name>] [--focus "<points to check>"]
 allowed-tools: Bash(node:*), Read, Write, Edit, Glob
 ---
 
@@ -48,6 +48,13 @@ and suggest `/reconqa:login`.
   it into the atlas.
 
 ## 2. Explore
+**Focus mode** (`--focus "<points>"`, used by write-cases for points the atlas can't settle): check
+only those points, each with the smallest action that settles it (open the control, try the input,
+submit once). All safety rules above still apply. Add what you see to the existing page (fields,
+messages, rules marked observed), move each settled point out of "Open questions", and skip the
+rest of this section. If a point needs a forbidden action (delete, a real account), leave it open
+and say why.
+
 1. Open the URL. Close welcome/cookie banners and note their text. Note the app version if the app
    shows it anywhere.
 2. Reach each screen in the area by **clicking** through the UI (use direct URLs only to recover).
