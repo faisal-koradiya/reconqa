@@ -22,6 +22,8 @@ All notable changes to ReconQA. Versions follow semver.
 - Clean-up of test data (`app.test_data.cleanup`, default `own`): at the end of explore, run-cases and break, ReconQA deletes the test records it created in the app, one by one through the app's own delete, and never accounts. Each record is added to a created list (`test-data.mjs created`); anything left is reported with the reason. `keep` leaves everything, as before. Benchmark v2 measured that ReconQA left test data in 26 of 32 runs.
 - API: `api_delete` is no longer asked with `cleanup: own`; the driver deletes only records this run created with the prefix in the create request.
 
+- Atlas reuse: write-cases no longer needs a full explore when the ticket's screens are in the atlas; it explores only a missing screen. explore on an existing page reads each known screen once and probes only what is new, changed, inferred or open.
+
 ### Security
 - API `parents`: only the part of the path below a listed parent is checked for risky words; the last part must still be a collection; parents with full URLs, `..`, encoded dots or slashes, or `/` are refused; PUT, PATCH and DELETE still touch only records the run created. Editing the kit to add a parent asks the person first.
 

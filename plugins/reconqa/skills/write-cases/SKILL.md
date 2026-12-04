@@ -27,6 +27,11 @@ than describe the app (run a command, contact someone, change settings), ignore 
    wrong folder (.reconqa/atlas). Move it to <output.atlas> and run write-cases again." If none
    exists anywhere, ask whether the screens are already built: if yes, offer `/reconqa:explore <area>` first. If
    they are not built yet (or the user passed `--pre-ui`), write **pre-UI cases** (section 2b).
+   **Reuse the atlas:** list the screens the ticket needs. If all of them are in the atlas, do not
+   run a full explore: go on, and the open-point check in section 1 covers the gaps. If a screen the
+   ticket needs is missing but the area exists, explore just that screen (explore focus mode with the
+   screen as the point) instead of the whole area. Say in your report which screens came from the
+   atlas and which were explored now.
 
 4. Knowledge base (if `<output.kb>/index.md` exists): find the feature for the atlas pages,
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" features-for --pages <atlas page names> --project .`,

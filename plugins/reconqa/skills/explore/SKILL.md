@@ -26,7 +26,12 @@ or redirects (those need extra permission and get denied in locked-down modes).
    On Android or an API (`app.target: android` or `api`), also follow that guide's "How exploring and running cases
    differ from the web" section: read *app* for URL, *screen* for page or route, *driver* for browser.
 4. If `<atlas dir>/<area-slug>.md` exists, read it: update it rather than start over, and keep
-   anything a person added under "Notes".
+   anything a person added under "Notes". **Update mode:** for each screen already on the page,
+   read the live screen once (one snapshot) and compare it with the page. Probe only what is
+   missing, marked inferred, listed under "Open questions", or different from the page (a changed
+   label, a new field or button). Don't repeat probes whose result is recorded as observed and still
+   matches. Write "Re-checked: <date>" under the screen and note what changed. Screens not on the
+   page yet are explored in full.
 
 If the app-driver tools are missing, stop and tell the user to run `/reconqa:doctor`, which prints
 the exact setup command. If the area needs a login and the browser lands on a login page, stop

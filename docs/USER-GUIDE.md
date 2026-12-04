@@ -590,7 +590,11 @@ numbers for your own runs, a developer can run `node scripts/token-usage.mjs` on
 session files (`~/.claude/projects/<your project>/`).
 
 You explore an area once and reuse its atlas for every ticket in that area, so the expensive step
-doesn't repeat. Explore again after the app changes. Reconciling a cases file with the real screen
+doesn't repeat. For a later ticket on screens already in the atlas, run `/reconqa:write-cases`
+straight away, without explore first: it checks only the points the atlas doesn't settle, and
+explores just a screen that's missing. Running a full explore before every ticket costs about as much
+as the first ticket (our benchmark measured this). Explore again after the app changes: it then
+re-checks only what changed. Reconciling a cases file with the real screen
 cost about $0.22 (12 requests); writing cases with the knowledge base costs about the same as
 without it, because only the feature's decisions and known issues are read (capped by
 `kb.token_cap`).
