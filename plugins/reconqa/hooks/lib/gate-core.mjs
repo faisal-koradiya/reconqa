@@ -167,6 +167,8 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
     const list = (s.titles ?? s.results ?? []).join('; ');
     return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${(s.titles ?? s.results ?? []).length >= 12 ? ' …' : ''}` };
   }
+  // Clean-up of the run's own test data: the driver itself limits these to records the run created.
+  if (map.allow_own_cleanup?.includes(op) && cfg.app?.test_data?.cleanup !== 'keep') return none();
   if (map.deny.includes(op)) return deny(`${op} is blocked for the ${name} driver: ${map.deny_reasons?.[op] ?? 'it is on the deny list'}.`);
   if (map.ask.includes(op)) return { decision: 'ask', reason: `ReconQA: ${op} ${map.ask_reasons?.[op] ?? "changes the browser's stored state (cookies, storage or login)"}. Check it before approving.${details}` };
   if (map.allow.includes(op)) return none();

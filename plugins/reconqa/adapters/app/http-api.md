@@ -17,7 +17,8 @@
    For each `[FAIL]` line it says what to do.
 
 Claude Code asks you before each request at first ("Allow …?"). Saying yes each time is fine.
-Before deleting anything, the question starts with "ReconQA:"; say no if you're unsure.
+ReconQA deletes only records it created in this run with the `reconqa` prefix (clean-up at the
+end). With `app.test_data.cleanup: keep` it asks first, with a question that starts with "ReconQA:".
 
 The rest of this page is the detail, for when you need it.
 
@@ -62,7 +63,7 @@ never a real one.
    and your user settings file: one more reason to use a test account only.
 
    Optional, later: to stop the "Allow …?" question on every request, add the allow rule that the
-   doctor shows to `.claude/settings.local.json`. Deletes are still asked, every time.
+   doctor shows to `.claude/settings.local.json`. Deletes stay limited to the run's own prefixed records.
 2. Run `/reconqa:doctor`. It checks that the API answers.
 
 ## Tools
@@ -73,7 +74,7 @@ never a real one.
 | Log in with the test account | `api_login` |
 | Read: GET, HEAD, OPTIONS | `api_get` (`path` like `/users/1`, optional `query`) |
 | Create or change: POST, PUT, PATCH | `api_send` (`method`, `path`, JSON `body`) |
-| Delete a record this run created (asked) | `api_delete` |
+| Delete a record this run created with the prefix (asked when `cleanup: keep`) | `api_delete` |
 | What this run created | `api_created` |
 
 ## How exploring and running cases differ from the web

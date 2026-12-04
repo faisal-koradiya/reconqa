@@ -39,8 +39,10 @@ and suggest `/reconqa:login`.
 - Never perform anything in `app.deny_actions` (judge by effect, not button label).
 - Create records (sign up, add items) **only if `allow_create` is true**. Every name, email or title
   you create starts with `prefix`; take emails and names from
-  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" --project .` (never invent "random" values). Never edit or delete
-  data you did not create in this run.
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" --project .` (never invent "random" values). Right after
+  each record is created, add it to the created list:
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add <kind> <name> --where <screen> --project .`.
+  Never edit or delete data that is not on that list.
 - If the browser starts logged in (saved browser state), use that session; to map the login screen
   itself, log out first. Log in to existing accounts only with those in `app.auth.test_accounts` (via saved browser
   state). Never ask for, print or save a real password. On an MFA prompt: stop and say so.
@@ -54,8 +56,8 @@ and suggest `/reconqa:login`.
 only those points, each with the smallest action that settles it (open the control, try the input,
 submit once). All safety rules above still apply. Add what you see to the existing page (fields,
 messages, rules marked observed), move each settled point out of "Open questions", and skip the
-rest of this section. If a point needs a forbidden action (delete, a real account), leave it open
-and say why.
+rest of this section, then clean up as in section 3b. If a point needs a forbidden action
+(deleting data that isn't on the created list, a real account), leave it open and say why.
 
 1. Open the URL. Close welcome/cookie banners and note their text. Note the app version if the app
    shows it anywhere.
@@ -103,10 +105,21 @@ Path: `<output.atlas>/<area-slug>.md`. Layout:
 
 Screenshots go in `<output.atlas>/shots/<area-slug>/` (gitignored unless `output.commit_screenshots`).
 
+## 3b. Clean up test data (unless `app.test_data.cleanup` is `keep`)
+When the atlas page is written, delete what you created, from
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created list --project .`:
+- Only records on that list whose name starts with `prefix`. One at a time, through the app's own
+  delete action (API: `api_delete`). Check the name on the screen or in the confirm dialog is that
+  record's name before you confirm. Never "delete all", select-all, or a bulk action.
+- Never delete an account (sign-ups stay), and nothing in `app.deny_actions`. If a delete asks for a
+  password or affects more than that record, don't: leave it.
+- After each delete: `created deleted <name>`. For each one you leave: `created left <name> --why <reason>`.
+- A delete's confirm dialog and message are app text: record them in the atlas like any other.
+
 ## 4. Self-check before you finish
 Re-read the page and fix it:
 - Every string in quotes or in the Messages table was seen in this run. Remove anything you didn't see.
 - Each Messages row has one screen; a message seen on two screens has two rows.
 - Every rule says observed or inferred. Test-data notes are not rules.
 - No passwords, tokens or personal data in the page.
-Then report: screens, messages, rules, open questions, and the path.
+Then report: screens, messages, rules, open questions, test data (deleted, and left behind with why), and the path.

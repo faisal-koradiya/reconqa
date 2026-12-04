@@ -298,9 +298,11 @@ Name the part of the app in plain words: "checkout", "profile settings", "search
 browser in the background, clicks through that area, tries empty and wrong input, and writes the
 atlas file, for example `qa/atlas/login-and-sign-up.md`. This takes one or two minutes.
 
-It won't make payments, change passwords or security settings, or delete anything. It only creates
-test data (like a new user) if you allowed that in setup, and every name it creates starts with
-`reconqa`.
+It won't make payments or change passwords or security settings. It only creates test data (like
+a new user) if you allowed that in setup, and every name it creates starts with `reconqa`. At the
+end it deletes the test records it created, one by one, and never accounts: test users stay. The
+report lists anything it left behind and why. To keep everything instead, set
+`app.test_data.cleanup: keep`.
 
 Read the atlas once. If something is wrong, fix it in the file: it's your notes, and the next steps
 trust it.
@@ -454,7 +456,7 @@ helper only. Claude never sees them. Full details:
 [API driver guide](../plugins/reconqa/adapters/app/http-api.md).
 
 On an API, ReconQA reads freely, creates test records only if you allowed it in setup, and only
-changes or deletes records it created itself in the same run.
+changes or deletes records it created itself in the same run, named with the `reconqa` prefix.
 
 If new records must go inside an existing one (for example issues inside a repository), make a
 test repository or project just for ReconQA and add it to `parents` under `test_data` in
@@ -611,9 +613,10 @@ without it, because only the feature's decisions and known issues are read (capp
 
 ## 12. Questions people ask
 
-**Will it change my app or my data?** Only in the ways you allow. It never deletes, pays or
-changes security settings, and creates test data only if you turned that on, always named
-`reconqa...`. Use a test server.
+**Will it change my app or my data?** Only in the ways you allow. It never pays or changes security
+settings, and creates test data only if you turned that on, always named `reconqa...`. The only
+things it deletes are the test records it created itself (never accounts), and it lists what it left.
+Use a test server.
 
 **Does it send my data anywhere?** ReconQA has no tracking and no server. Claude Code sends the
 conversation to Anthropic so Claude can work, as with any Claude use. That includes what ReconQA

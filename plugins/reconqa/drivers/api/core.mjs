@@ -60,6 +60,7 @@ export function settings(config) {
     base, basePath: base.pathname.replace(/\/$/, ''), spec: a.spec ?? null, tokenEnv: a.token_env ?? null, login: a.login ?? null,
     allowWrite: app.test_data?.allow_create === true && testServer,
     testServer, prefix: app.test_data?.prefix ?? 'reconqa', env, parents: parentPaths(app.test_data?.parents),
+    cleanup: app.test_data?.cleanup === 'keep' ? 'keep' : 'own',
   };
 }
 
@@ -161,6 +162,7 @@ export function summariseSpec(spec) {
 // fetchImpl(url, init) -> Response; readSpec(ref) -> object (parsed spec); env: process.env
 export function createDriver({ config, fetchImpl = fetch, readSpec = null, env = process.env, timeoutMs = 15000 }) {
   const created = new Set();   // paths of records created in this run
+  const tagged = new Set();    // of those, the ones whose create request carried the test-data prefix
   const cookies = new Map();   // cookie jar from api_login (never shown)
   const s = () => settings(config());
   // Values of the login variables: hidden from any response that echoes them.
@@ -250,7 +252,8 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       if (method === 'POST') {
         const p = remember(st, url, r);
         if (p) note = `\n\n(Created ${p}; it may be changed or deleted in this run.)`;
-        if (p && !JSON.stringify(args.body ?? '').includes(st.prefix)) note += `\nWarning: the request had no "${st.prefix}" value, so this record is hard to spot as test data.`;
+        if (p && JSON.stringify(args.body ?? '').includes(st.prefix)) tagged.add(p);
+        else if (p) note += `\nWarning: the request had no "${st.prefix}" value, so this record is hard to spot as test data${st.cleanup === 'own' ? ', and ReconQA will not delete it on its own' : ''}.`;
       }
       return render(method, url, r, st) + note;
     },
@@ -259,8 +262,12 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       if (!st.allowWrite) throw new DriverError('Deleting is off: it needs app.test_data.allow_create on a local or test server.');
       const url = resolvePath(st, args.path);
       if (!ownRecord(url)) throw new DriverError(`DELETE is only allowed on records this run created (${created.size ? [...created].join(', ') : 'none yet'}).`);
+      // cleanup: own deletes without asking a person, so it also needs the prefix in the create request:
+      // a server that answers a create with the id of an existing record can't turn that into a delete.
+      const isTagged = [...tagged].some((c) => url.pathname === c || url.pathname.startsWith(c + '/'));
+      if (st.cleanup === 'own' && !isTagged) throw new DriverError(`${url.pathname} was created without the "${st.prefix}" value, so ReconQA does not delete it on its own. List it as left behind, or set app.test_data.cleanup: keep to have each delete asked.`);
       const r = await readResponse(await send(st, 'DELETE', url), undefined, secrets());
-      if (r.status >= 200 && r.status < 300) created.delete(url.pathname);
+      if (r.status >= 200 && r.status < 300) { created.delete(url.pathname); tagged.delete(url.pathname); }
       return render('DELETE', url, r, st);
     },
     async api_login() {
@@ -281,7 +288,7 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
         : `Login failed (${status}). Check the test account in the environment variables.`;
     },
     async api_created() {
-      return created.size ? `Records created in this run:\n${[...created].join('\n')}` : 'No records created in this run.';
+      return created.size ? `Records created in this run (left behind until deleted):\n${[...created].map((c) => c + (tagged.has(c) ? '' : ` (no "${s().prefix}" value: not deleted on its own)`)).join('\n')}` : 'No records created in this run, or all of them were deleted.';
     },
   };
 }

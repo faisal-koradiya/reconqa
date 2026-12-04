@@ -1,7 +1,7 @@
 // Built-in API driver (plugins/reconqa/drivers/api): paths, write rules, secrets, login, spec, gate, preflight.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { settings, resolvePath, redact, summariseSpec, createDriver, TOOL_LIST, DriverError } from '../plugins/reconqa/drivers/api/core.mjs';
@@ -122,8 +122,27 @@ test('tool map lists every API tool; the gate asks before deletes and denies unk
   compile(dir);
   const d = (tool) => decide({ tool_name: `mcp__reconqa-api__${tool}`, tool_input: {} }, { projectDir: dir });
   assert.equal(d('api_get').decision, 'none');
-  assert.equal(d('api_delete').decision, 'ask');
+  // cleanup: own (default): the driver limits deletes to its own prefixed records, so the gate lets them through
+  assert.equal(d('api_delete').decision, 'none');
   assert.equal(d('api_raw').decision, 'deny');
+  writeFileSync(join(dir, '.reconqa', 'kit.yml'), readFileSync(join(dir, '.reconqa', 'kit.yml'), 'utf8').replace('  api:\n', '  test_data:\n    cleanup: keep\n  api:\n'));
+  assert.deepEqual(load(dir).errors, []);
+  compile(dir);
+  assert.equal(d('api_delete').decision, 'ask');
+});
+
+test('cleanup own: deletes only records created with the prefix; keep allows the rest (asked by the gate)', async () => {
+  const f = () => fakeFetch((u, init) => (init.method === 'POST' ? { status: 201, body: { id: u.pathname.includes('tagged') ? 't1' : 'u1' } } : { status: 200, body: {} }));
+  const own = driver(cfg(), f());
+  await own.api_send({ method: 'POST', path: '/tagged', body: { name: 'reconqa-a' } });
+  assert.match(await own.api_send({ method: 'POST', path: '/plain', body: { name: 'x' } }), /will not delete it on its own/);
+  assert.match(await own.api_created(), /\/plain\/u1 \(no "reconqa" value/);
+  assert.match(await own.api_delete({ path: '/tagged/t1' }), /DELETE \/tagged\/t1 → 200/);
+  await assert.rejects(own.api_delete({ path: '/plain/u1' }), /without the "reconqa" value/);
+  await assert.rejects(own.api_delete({ path: '/tagged/t1' }), /records this run created/); // deleted already
+  const keep = driver(cfg({}, { test_data: { allow_create: true, prefix: 'reconqa', cleanup: 'keep' } }), f());
+  await keep.api_send({ method: 'POST', path: '/plain', body: { name: 'x' } });
+  assert.match(await keep.api_delete({ path: '/plain/u1' }), /DELETE \/plain\/u1 → 200/);
 });
 
 test('kit: login values must be environment variable names, not passwords', () => {

@@ -173,7 +173,7 @@ More: [cases written before the screen](evals/reconcile/README.md).
 | | |
 |---|---|
 | 🧪 **Test servers only** | It refuses any server you marked as live (production). |
-| ✋ **Asks first** | Before sending a bug, changing team answers, deleting a test record or any risky step. Questions start with "ReconQA:". Saying no is always safe. |
+| ✋ **Asks first** | Before sending a bug, changing team answers or any risky step. Questions start with "ReconQA:". Saying no is always safe. |
 | 🔑 **Never sees your password** | You log in yourself; for an API, the test login goes to ReconQA's API helper only, never into the chat. |
 | 🚧 **Not a sandbox** | The safety check catches mistakes, not someone trying to get around it on purpose. Keep Claude Code's own "allow this command?" questions on. [Details](SECURITY.md) |
 | 📱 **One app, one device** | On Android it taps only inside your app, on the device you named. A personal phone plugged in next to it is left alone. |
@@ -182,7 +182,8 @@ More: [cases written before the screen](evals/reconcile/README.md).
 <summary><b>More safety details</b></summary>
 
 - **No risky actions.** It never pays, changes passwords or security settings, or deletes anything
-  it didn't create. Test users and records are named `reconqa-...` so they're easy to find. Not sure
+  it didn't create. Test users and records are named `reconqa-...` so they're easy to find. At the
+  end it deletes the test records it made (never accounts) and lists what it left. Not sure
   which server you have? Ask your lead: "Is this a test server I'm allowed to click around on?"
 - **What leaves your computer.** ReconQA sends nothing to us. Claude sees what ReconQA reads from
   your test app and the files you import, like anything you paste into a Claude chat. Old test

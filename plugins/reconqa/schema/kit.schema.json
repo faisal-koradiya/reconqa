@@ -127,6 +127,10 @@
               "pattern": "^[a-z0-9][a-z0-9-]{1,19}$",
               "description": "Prefix on every name, email or title the agent creates, so test data is easy to find and clean up."
             },
+            "cleanup": {
+              "enum": ["own", "keep"],
+              "description": "At the end of a run, delete the test records this run created (own, the default), one by one through the app's own delete, never accounts. keep: leave them and list them; API deletes are then asked."
+            },
             "email_domain": {
               "type": "string",
               "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$",

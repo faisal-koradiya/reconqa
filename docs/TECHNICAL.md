@@ -496,7 +496,15 @@ adb or fetch) and a `server.mjs`; both re-read the compiled kit on every call.
   the parent is checked for risky words);
   PUT/PATCH/DELETE only on records created in the run (top-level id, a single wrapper's id, or a
   Location below the collection); login values from environment variables named in the kit; secret
-  keys, JWTs, the login values and Location query strings hidden. DELETE is asked by the gate.
+  keys, JWTs, the login values and Location query strings hidden. DELETE: with
+  `app.test_data.cleanup: own` (default) the gate lets it through (map `allow_own_cleanup`) and the
+  driver also requires the record's create request to have carried the prefix, so a create answer
+  that names an existing record can't lead to its deletion; with `keep` it is asked.
+- Clean-up in the UI (explore 3b, run-cases, break): only records on `.reconqa/created.json`
+  (`test-data.mjs created`, which refuses names without the prefix), one at a time through the app's
+  own delete, name checked in the confirm dialog, never accounts or bulk actions; what stays is
+  marked `left` with a reason and reported. Browser deletes are not gated (as before); the rules are
+  in the skills.
 - The gate also blocks shell commands that print environment variables or name the login
   variables, and adb commands other than `devices`, `get-state` and `version`.
 - `preflight.mjs` checks the device and package (Android) or that the API answers (API), and prints
