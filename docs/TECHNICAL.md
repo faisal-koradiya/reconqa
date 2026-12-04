@@ -498,11 +498,15 @@ adb or fetch) and a `server.mjs`; both re-read the compiled kit on every call.
   Location below the collection); login values from environment variables named in the kit; secret
   keys, JWTs, the login values and Location query strings hidden. DELETE: with
   `app.test_data.cleanup: own` (default) the gate lets it through (map `allow_own_cleanup`) and the
-  driver also requires the record's create request to have carried the prefix, so a create answer
-  that names an existing record can't lead to its deletion; with `keep` it is asked.
+  driver deletes unasked only records tagged at create time: 201 or a Location, the prefix in both
+  request and answer, and an id the request didn't supply (so a find-or-create or upsert that
+  answers with an existing record can't lead to its deletion); POST to the bare base path is
+  refused. The gate checks the deny list first and skips the question only for the exact value
+  `own`; with `keep` it is asked.
 - Clean-up in the UI (explore 3b, run-cases, break): only records on `.reconqa/created.json`
-  (`test-data.mjs created`, which refuses names without the prefix), one at a time through the app's
-  own delete, name checked in the confirm dialog, never accounts or bulk actions; what stays is
+  (written only by `test-data.mjs created`, which accepts only its own `<prefix>-<8 hex>` names; the
+  gate denies file and shell writes to it), one at a time from the record's own page, name checked
+  in the confirm dialog, then a check that nothing else changed; never accounts or bulk actions; what stays is
   marked `left` with a reason and reported. Browser deletes are not gated (as before); the rules are
   in the skills.
 - The gate also blocks shell commands that print environment variables or name the login

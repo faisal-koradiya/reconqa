@@ -26,6 +26,7 @@ All notable changes to ReconQA. Versions follow semver.
 - Atlas reuse: write-cases no longer needs a full explore when the ticket's screens are in the atlas; it explores only a missing screen. explore on an existing page reads each known screen once and probes only what is new, changed, inferred or open.
 
 ### Security
+- Clean-up deletes without asking only what is clearly the run's own new test data: on an API, a record answered with 201 or a Location, carrying the prefix in request and answer, whose id the request didn't supply; in the UI, names made by `test-data.mjs` (`<prefix>-<8 hex>`) on `.reconqa/created.json`, which the gate lets only that script write. Found by a security review of the clean-up change.
 - API `parents`: only the part of the path below a listed parent is checked for risky words; the last part must still be a collection; parents with full URLs, `..`, encoded dots or slashes, or `/` are refused; PUT, PATCH and DELETE still touch only records the run created. Editing the kit to add a parent asks the person first.
 
 ## [0.1.0] - 2026-11-27

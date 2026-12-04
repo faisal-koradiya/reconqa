@@ -25,7 +25,10 @@ export function freshData(prefix = 'reconqa', domain = 'example.test', count = 5
 // Pure helpers for the created list (state = { records: [...] }).
 export function addCreated(state, { kind, name, where }, prefix, now = new Date().toISOString()) {
   if (!kind || !name) throw new Error('usage: created add <kind> <name> [--where <screen or url>]');
-  if (!String(name).toLowerCase().startsWith(String(prefix).toLowerCase())) throw new Error(`"${name}" does not start with the test-data prefix "${prefix}". Only test data with the prefix is recorded (and so cleaned up).`);
+  // Only names made by freshData (<prefix>-<8 hex>), so a real record that merely starts with the
+  // prefix ("ReconQA demo") or a name a page suggested can't get on the list.
+  const esc = String(prefix).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!new RegExp(`^${esc}-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
   if (state.records.some((r) => r.name === name && r.status === 'open')) return state;
   state.records.push({ kind, name, where: where ?? null, at: now, status: 'open' });
   return state;

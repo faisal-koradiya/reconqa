@@ -234,6 +234,7 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
           : 'Creating or changing data is only allowed on a local or test server (localhost, or an environment of kind local, test or staging).');
       }
       const url = resolvePath(st, args.path, args.query);
+      if (method === 'POST' && url.pathname.replace(/\/$/, '') === st.basePath) throw new DriverError('POST to the API base itself is refused: name the collection, like /items.');
       if (method !== 'POST' && !ownRecord(url)) {
         throw new DriverError(`${method} is only allowed on records this run created (${created.size ? [...created].join(', ') : 'none yet'}).`);
       }
@@ -252,8 +253,15 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       if (method === 'POST') {
         const p = remember(st, url, r);
         if (p) note = `\n\n(Created ${p}; it may be changed or deleted in this run.)`;
-        if (p && JSON.stringify(args.body ?? '').includes(st.prefix)) tagged.add(p);
+        // Tagged (deleted later without asking) only when the server clearly made a NEW record that is test data:
+        // 201 or a Location, the prefix in the server's answer, and an id the request didn't supply
+        // (a find-or-create or upsert answers with an existing record's id).
+        const sent = JSON.stringify(args.body ?? '');
+        const madeNew = r.status === 201 || r.headers.some(([h]) => h === 'location');
+        const id = p ? p.split('/').at(-1) : '';
+        if (p && madeNew && sent.includes(st.prefix) && JSON.stringify(r.json ?? r.body ?? '').includes(st.prefix) && !sent.includes(id)) tagged.add(p);
         else if (p) note += `\nWarning: the request had no "${st.prefix}" value, so this record is hard to spot as test data${st.cleanup === 'own' ? ', and ReconQA will not delete it on its own' : ''}.`;
+        if (p && !tagged.has(p) && sent.includes(st.prefix) && st.cleanup === 'own') note += `\nThe server's answer doesn't show a new record carrying "${st.prefix}" (no 201 or Location, the prefix isn't in the answer, or the id came from the request), so ReconQA will not delete it on its own.`;
       }
       return render(method, url, r, st) + note;
     },
@@ -262,10 +270,9 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       if (!st.allowWrite) throw new DriverError('Deleting is off: it needs app.test_data.allow_create on a local or test server.');
       const url = resolvePath(st, args.path);
       if (!ownRecord(url)) throw new DriverError(`DELETE is only allowed on records this run created (${created.size ? [...created].join(', ') : 'none yet'}).`);
-      // cleanup: own deletes without asking a person, so it also needs the prefix in the create request:
-      // a server that answers a create with the id of an existing record can't turn that into a delete.
+      // cleanup: own deletes without asking a person, so only records tagged at create time (see api_send).
       const isTagged = [...tagged].some((c) => url.pathname === c || url.pathname.startsWith(c + '/'));
-      if (st.cleanup === 'own' && !isTagged) throw new DriverError(`${url.pathname} was created without the "${st.prefix}" value, so ReconQA does not delete it on its own. List it as left behind, or set app.test_data.cleanup: keep to have each delete asked.`);
+      if (st.cleanup === 'own' && !isTagged) throw new DriverError(`${url.pathname} is not clearly a new "${st.prefix}" test record (see the note on its create), so ReconQA does not delete it on its own. List it as left behind, or set app.test_data.cleanup: keep to have each delete asked.`);
       const r = await readResponse(await send(st, 'DELETE', url), undefined, secrets());
       if (r.status >= 200 && r.status < 300) { created.delete(url.pathname); tagged.delete(url.pathname); }
       return render('DELETE', url, r, st);

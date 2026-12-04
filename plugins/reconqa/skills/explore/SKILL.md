@@ -122,9 +122,14 @@ Screenshots go in `<output.atlas>/shots/<area-slug>/` (gitignored unless `output
 ## 3b. Clean up test data (unless `app.test_data.cleanup` is `keep`)
 When the atlas page is written, delete what you created, from
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created list --project .`:
-- Only records on that list whose name starts with `prefix`. One at a time, through the app's own
-  delete action (API: `api_delete`). Check the name on the screen or in the confirm dialog is that
-  record's name before you confirm. Never "delete all", select-all, or a bulk action.
+- Only records on that list, and only where the name shown is exactly the list entry. One at a time,
+  through the app's own delete action, from the record's own page or dialog where its name is shown
+  (API: `api_delete`), never by swiping or tapping a row in a list, which can hit the next row.
+  Check the name in the confirm dialog before you confirm. Never "delete all", select-all, or a bulk action.
+- Afterwards, check that exactly that record is gone and nothing else changed. If anything else
+  changed, stop clean-up and report it.
+- With claude-in-chrome, a delete behind the browser's own confirm dialog is left alone (the dialog
+  freezes the extension): mark it left.
 - Never delete an account (sign-ups stay), and nothing in `app.deny_actions`. If a delete asks for a
   password or affects more than that record, don't: leave it.
 - After each delete: `created deleted <name>`. For each one you leave: `created left <name> --why <reason>`.

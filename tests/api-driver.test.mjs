@@ -129,20 +129,36 @@ test('tool map lists every API tool; the gate asks before deletes and denies unk
   assert.deepEqual(load(dir).errors, []);
   compile(dir);
   assert.equal(d('api_delete').decision, 'ask');
+  // the gate refuses the created list to anything but test-data.mjs
+  const g = (tool, input) => decide({ tool_name: tool, tool_input: input }, { projectDir: dir }).decision;
+  assert.equal(g('Write', { file_path: join(dir, '.reconqa', 'created.json'), content: '{}' }), 'deny');
+  assert.equal(g('Bash', { command: 'echo {} > .reconqa/created.json' }), 'deny');
+  assert.equal(g('Bash', { command: 'node scripts/test-data.mjs created add repo reconqa-0123abcd --project .' }), 'none');
 });
 
-test('cleanup own: deletes only records created with the prefix; keep allows the rest (asked by the gate)', async () => {
-  const f = () => fakeFetch((u, init) => (init.method === 'POST' ? { status: 201, body: { id: u.pathname.includes('tagged') ? 't1' : 'u1' } } : { status: 200, body: {} }));
+test('cleanup own: only a clearly new prefixed record is deleted without asking', async () => {
+  // POST answers: /tagged → 201 with the prefix echoed; /plain → 201 without prefix in the request;
+  // /upsert → 200, existing record (find-or-create); /echo → 201 but the id came from the request
+  const f = () => fakeFetch((u, init) => {
+    if (init.method !== 'POST') return { status: 200, body: {} };
+    const b = JSON.parse(init.body ?? '{}');
+    if (u.pathname === '/upsert') return { status: 200, body: { id: 'm7', note: b.note } };
+    if (u.pathname === '/echo') return { status: 201, body: { id: b.id, name: b.name } };
+    return { status: 201, body: { id: u.pathname === '/tagged' ? 't1' : 'u1', name: b.name } };
+  });
   const own = driver(cfg(), f());
   await own.api_send({ method: 'POST', path: '/tagged', body: { name: 'reconqa-a' } });
   assert.match(await own.api_send({ method: 'POST', path: '/plain', body: { name: 'x' } }), /will not delete it on its own/);
+  assert.match(await own.api_send({ method: 'POST', path: '/upsert', body: { user_id: 3, note: 'reconqa-b' } }), /doesn't show a new record/);
+  assert.match(await own.api_send({ method: 'POST', path: '/echo', body: { id: 'real42', name: 'reconqa-c' } }), /doesn't show a new record/);
   assert.match(await own.api_created(), /\/plain\/u1 \(no "reconqa" value/);
   assert.match(await own.api_delete({ path: '/tagged/t1' }), /DELETE \/tagged\/t1 → 200/);
-  await assert.rejects(own.api_delete({ path: '/plain/u1' }), /without the "reconqa" value/);
+  for (const p of ['/plain/u1', '/upsert/m7', '/echo/real42']) await assert.rejects(own.api_delete({ path: p }), /not clearly a new "reconqa" test record/, p);
   await assert.rejects(own.api_delete({ path: '/tagged/t1' }), /records this run created/); // deleted already
+  await assert.rejects(own.api_send({ method: 'POST', path: '/', body: { name: 'reconqa-d' } }), /API base itself/);
   const keep = driver(cfg({}, { test_data: { allow_create: true, prefix: 'reconqa', cleanup: 'keep' } }), f());
-  await keep.api_send({ method: 'POST', path: '/plain', body: { name: 'x' } });
-  assert.match(await keep.api_delete({ path: '/plain/u1' }), /DELETE \/plain\/u1 → 200/);
+  await keep.api_send({ method: 'POST', path: '/upsert', body: { note: 'reconqa-e' } });
+  assert.match(await keep.api_delete({ path: '/upsert/m7' }), /DELETE \/upsert\/m7 → 200/); // asked by the gate instead
 });
 
 test('kit: login values must be environment variable names, not passwords', () => {
