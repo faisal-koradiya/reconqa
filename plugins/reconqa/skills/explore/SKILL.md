@@ -57,6 +57,15 @@ and suggest `/reconqa:login`.
   it into the atlas.
 
 ## 2. Explore
+**Can the app be reached, and can it reach its own server?** Open the start URL. If it doesn't load,
+wait a few seconds and try once more; if it still fails, stop and report "app unreachable at <url>"
+(that is the blocker for every open point). On the web, after the first form submit or page that loads
+data, list the network requests (`browser_network_requests`). If the app's own calls to another
+origin fail or are blocked (a separate API port or host), stop and report it as a setup problem:
+"The app calls <origin>, which the browser is not allowed to reach. Add it to `app.extra_origins`
+and run `/reconqa:doctor` for the browser setting." Results without the app's server are not
+worth recording.
+
 **Focus mode** (`--focus "<points>"`, used by write-cases for points the atlas can't settle): check
 only those points, each with the smallest action that settles it (open the control, try the input,
 submit once). All safety rules above still apply. Add what you see to the existing page (fields,

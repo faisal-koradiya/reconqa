@@ -19,6 +19,7 @@ All notable changes to ReconQA. Versions follow semver.
 - Android driver: an app's own dialog (a window named by its title) no longer counts as another app.
 
 ### Changed
+- explore retries an unreachable start URL once, then reports "app unreachable"; when the app's own calls to another origin are blocked (an API on its own port), it stops and names the origin to add to `app.extra_origins`, instead of exploring a half-working app.
 - Clean-up of test data (`app.test_data.cleanup`, default `own`): at the end of explore, run-cases and break, ReconQA deletes the test records it created in the app, one by one through the app's own delete, and never accounts. Each record is added to a created list (`test-data.mjs created`); anything left is reported with the reason. `keep` leaves everything, as before. Benchmark v2 measured that ReconQA left test data in 26 of 32 runs.
 - API: `api_delete` is no longer asked with `cleanup: own`; the driver deletes only records this run created with the prefix in the create request.
 
