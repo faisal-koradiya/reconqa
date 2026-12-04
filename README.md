@@ -157,13 +157,14 @@ found almost all of them, without inventing problems that weren't there. The num
 | 📱 | [Android app on an emulator](evals/android/README.md) (Loop Habit Tracker) | **21 / 25** facts found, 0 false; **3 / 3** ticket mistakes found |
 | 🔌 | [REST API with a team spec](evals/api/README.md) (bank accounts) | **4 / 5** spec mistakes found, 0 false; the 5th needed a delete, which waits for a person's OK |
 | 🧠 | [Team answers remembered](evals/kb/README.md), 5 new tickets | asked again **2 / 33** times; without it, 10 / 11 |
+| ⚖️ | [ReconQA vs plain Claude Code on 12 apps](evals/benchmark/README.md), 3 runs each | Plain Claude found more (**94%** vs 89%) for less; ReconQA raised far fewer false alarms (**6** vs 22). No overall winner |
 | 🪞 | [Messages borrowed from a similar screen](evals/similar/README.md), before the screen existed | **3 / 4** exactly right; the 4th flagged as a question |
 | 💥 | [Extreme mode on three apps](evals/break/README.md) | **15** real problems found, e.g. a server error page showing its stack trace |
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
 **How big are these tests?** Small: one practice app per test, one to three runs each, and answer
-keys I wrote before any run. No real team has used ReconQA yet. Read the numbers as evidence the
+keys I wrote before any run. The one larger test, the benchmark, shows where plain Claude does better. No real team has used ReconQA yet. Read the numbers as evidence the
 approach works, not as benchmark scores, and check its work as you would a new colleague's.
 More: [cases written before the screen](evals/reconcile/README.md).
 

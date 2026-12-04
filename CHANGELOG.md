@@ -5,7 +5,7 @@ All notable changes to ReconQA. Versions follow semver.
 ## [Unreleased]
 
 ### Added
-- Benchmark against plain Claude Code on 12 apps, 3 runs per arm (`evals/benchmark/`).
+- Benchmark against plain Claude Code on 12 apps, 3 runs per arm (`evals/benchmark/`). Version 2 adds a careful plain prompt, tickets with nothing wrong, later tickets on a mapped app, and test data measured in the app's database. Plain Claude finds more for less; ReconQA raises fewer false alarms. Claims that did not hold are marked.
 
 - API driver: `app.test_data.parents` lists records you own (for example a sandbox repo), so ReconQA can create records inside them (`POST /repos/qa-bot/sandbox/issues`).
 
