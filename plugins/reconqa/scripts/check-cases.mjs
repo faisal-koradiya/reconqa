@@ -3,7 +3,8 @@
 //   node check-cases.mjs --project <dir> <cases.md>
 // Checks: id pattern, required fields, priority scale, max_steps (rows per case),
 // max_expected (sentences per Expected cell), step numbers in expected, banned words,
-// and every `rules` entry with a `check` scoped to write-cases.
+// every `rules` entry with a `check` scoped to write-cases, and open points: a ticket item left open
+// only because it was never tried in the app (see checkOpenPoints).
 // Only the cases are checked: everything after a "## Mismatches" heading is ignored.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync } from 'node:fs';
@@ -81,6 +82,36 @@ export function checkCases(text, config) {
   return { cases: cases.length, problems };
 }
 
+// Open points: a ticket item may stay an open question only after it was checked in the app, or for a
+// stated reason that a run can't get past. "Not tried" alone is not a reason: write-cases must check it
+// first (explore focus mode). Looks at every line outside the cases themselves; skipped for pre-UI cases.
+const UNTRIED = /\b(?:not|never)\s+(?:yet\s+)?(?:tried|probed|tested|checked|run|re-?explored|observed|seen|captured|reached)\b/i;
+const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI|checked in the app|focus mode/i;
+export function checkOpenPoints(text) {
+  const lines = text.split('\n');
+  if (/pre-?UI/i.test(lines.slice(0, 6).join('\n'))) return [];
+  const checked = new Set(); // AC numbers listed under a "Checked in the app" heading or line
+  let inChecked = false;
+  for (const l of lines) {
+    if (/^#{1,6}\s/.test(l)) inChecked = /checked in the app/i.test(l);
+    if (inChecked || /^\W*checked in the app\b/i.test(l)) for (const m of l.matchAll(/\bAC\s?(\d+)/gi)) checked.add(m[1]);
+  }
+  const problems = [];
+  let inCase = false;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^###\s/.test(l)) inCase = true; else if (/^#{1,2}\s/.test(l)) inCase = false;
+    if (inCase || !/open (?:question|point)/i.test(l) || !UNTRIED.test(l) || BLOCKER.test(l)) continue;
+    if (/:\s*$/.test(l)) continue; // a list heading, not an item
+    // a row already judged (mismatch, missing, likely defect, match) is settled; a side note in it may stay open
+    if (l.startsWith('|') && l.split('|').some((c) => /^(?:mismatch|missing in (?:app|ticket)|likely defect|match)\b/i.test(c.trim()))) continue;
+    const acs = [...l.matchAll(/\bAC\s?(\d+)/gi)].map((m) => m[1]);
+    if (acs.length && acs.every((n) => checked.has(n))) continue;
+    problems.push({ line: i + 1, rule: 'open-points', msg: `left open without trying it in the app${acs.length ? ` (AC${acs.join(', AC')})` : ''}: check it with explore focus mode and update the row, or name what blocks it (a forbidden action, a person needed, the app unreachable)` });
+  }
+  return problems;
+}
+
 if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
@@ -97,6 +128,7 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   // Pre-UI expectations: each cites a ticket, manual or imported source that contains the text.
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
+  r.problems.push(...checkOpenPoints(text));
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasRef = (text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^\s·(]+\.md)/) ?? [])[1];
   if (atlasRef) {

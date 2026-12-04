@@ -10,6 +10,8 @@ All notable changes to ReconQA. Versions follow semver.
 - API driver: `app.test_data.parents` lists records you own (for example a sandbox repo), so ReconQA can create records inside them (`POST /repos/qa-bot/sandbox/issues`).
 
 ### Fixed
+- write-cases left ticket items as open questions without trying them in the app, which caused every recall miss in benchmark v2. The case checker now refuses an item left open only because it was never tried: write-cases must check it in the app (explore focus mode) and list it under "Checked in the app", or name what blocks it (a forbidden action, a person needed, the app unreachable).
+- explore reads each field's limits from the page (`maxlength`, `min`, `max`, `pattern`…) before typing, and still types just below, at and above them.
 - API driver: a POST under an owner whose name contains a risky word (for example "labadmin") was refused as risky; listing the owner's record in `parents` now allows it.
 - API driver: the spec summary dropped query parameters, defaults and descriptions, so claims written in prose ("without this parameter, all are listed", "an empty title is saved as …") were never checked. They are now included, cut short.
 - explore once wrote its atlas to `.reconqa/atlas`: `kit compile` now prints the output folders, the gate refuses pages under `.reconqa/`, and write-cases names the wrong folder instead of saying there is no atlas.

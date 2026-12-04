@@ -43,13 +43,15 @@ Go through the ticket line by line (each acceptance criterion, each stated rule 
 - **likely defect**: an atlas finding that looks wrong whatever the ticket says.
 Only use what the atlas says; if the atlas doesn't cover it, or only infers it, it's an open
 question, not a mismatch.
-**Check open points before giving up on them.** If some ticket items are open only because the
-atlas never tried them (a message, a limit, a default, a link), and you are not writing pre-UI cases
-and the app is reachable, check just those items in the app before you write cases: follow
-`${CLAUDE_PLUGIN_ROOT}/skills/explore/SKILL.md` in focus mode (its pre-flight and safety rules
-apply) with the list of items, which updates the atlas page. Then finish the comparison from the
-updated page. Items that still can't be settled stay open questions. Say in your report which
-items you checked this way.
+**Check open points before giving up on them (required).** If some ticket items are open only
+because the atlas never tried them (a message, a limit, a default, a link), and you are not writing
+pre-UI cases and the app is reachable, check just those items in the app before you write cases:
+follow `${CLAUDE_PLUGIN_ROOT}/skills/explore/SKILL.md` in focus mode (its pre-flight and safety
+rules apply) with the list of items, which updates the atlas page. Then finish the comparison from
+the updated page. List each item you checked this way under a `## Checked in the app` heading
+(`- AC<n>: what you did and saw`). An item that still can't be settled stays an open question, and
+its row says what blocks it: a forbidden action, a person needed (approval, a password), or the app
+unreachable. "Not tried" alone is not a reason: the case checker (step 3) refuses it.
 **Answered already?** Before adding a mismatch row, check the feature's decisions: if an active
 decision answers the same question, do not ask it again. List it under "Answered by the knowledge
 base" instead (one line: the ticket item, `decision <folder>/D<n>`, and what it means for the cases),

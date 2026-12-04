@@ -65,8 +65,11 @@ and say why.
 4. For every screen record: route, every field (label exactly as shown, type, required, hint and
    placeholder text, counters, limits), every button and link (exact text, enabled/disabled rule,
    where it goes).
-5. Probe rules with inputs, for **every** field including dropdowns, toggles and the last fields on
-   the form: each required field empty (open and close a dropdown without choosing); invalid formats; just below, at and above
+5. Read each field's limits from the page first: `maxlength`, `minlength`, `min`, `max`, `step`,
+   `pattern` and `required` in the snapshot or DOM (cheap, no typing). Record them as observed, with
+   where you read them. Then probe rules with inputs, for **every** field including dropdowns, toggles
+   and the last fields on the form, and type just below, at and above a limit even when the page
+   states one (a server limit can differ): each required field empty (open and close a dropdown without choosing); invalid formats; just below, at and above
    length limits; mismatched confirm fields; a duplicate where uniqueness matters; a wrong login.
 6. Switch on every toggle, expander and "show more" control in the area and record what appears
    (help cards, advice lists, extra fields).
