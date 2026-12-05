@@ -3,6 +3,9 @@
 **Question.** A tester has a ticket (or an API spec) and a running app. Does the work come out
 better if they use ReconQA, or if they just ask Claude Code? And where is ReconQA worse?
 
+> **Update, v3 (5 Dec 2026):** a pre-registered rerun on 16 new tickets is in [`v3/RESULTS.md`](v3/RESULTS.md).
+> Fewer false alarms and cheaper follow-up tickets held up; recall close to plain did not.
+
 **Short answer.**
 - **Plain Claude Code finds more and costs less.** With a careful prompt it found 94% of the planted
   problems, against 89% for ReconQA, at about 70% of the cost.
