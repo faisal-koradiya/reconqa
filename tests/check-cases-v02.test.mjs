@@ -75,7 +75,7 @@ test('write-cases is one ticket-first session that checks the app itself', () =>
   assert.match(w, /second choice in a confirm/);
   assert.match(w, /Checked live: <date>/);
   assert.match(w, /search them for the\s+screen's route or title first/);
-  assert.match(w, /`open` \(forbidden action\) in this plan, before any app call/);
+  assert.match(w, /`open`\s+\(forbidden action\) in this plan, before any app call/);
   assert.match(w, /re-read the cases file and atlas pages for passwords, tokens and\s+personal data/);
 });
 

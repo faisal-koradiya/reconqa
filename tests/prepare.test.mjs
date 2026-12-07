@@ -25,7 +25,7 @@ test('prepare: settings, app, test data, atlas best match first, no kb', async (
   const out = r.lines.join('\n');
   assert.equal(r.code, 0);
   assert.match(out, /cases: format steps-table · id /);
-  assert.match(out, /- r1: Expected results never/); assert.doesNotMatch(out, /r2/);
+  assert.match(out, /- r1: Expected results never/); assert.match(out, /== forbidden/); assert.doesNotMatch(out, /r2/);
   assert.match(out, /"allow_create":true/); assert.match(out, /"driver_guide":/);
   assert.match(out, /reconqa-[0-9a-f]{8}/);
   assert.ok(out.indexOf('labels.md') < out.indexOf('login.md'), 'best match first');
@@ -101,4 +101,10 @@ test('write-cases: one start command, parallel reads, CSV by script, Also seen, 
   assert.match(w, /skills\/write-cases\/pre-ui\.md/);
   const p = skill('write-cases/pre-ui.md');
   assert.match(p, /‹expected: <text> \[src: <ref>\]›/); assert.match(p, /kb\.mjs" similar --ticket/); assert.match(p, /\/reconqa:reconcile/);
+});
+test('safety text: CAPTCHA includes a simple sum and is never typed into; clean-up tries each delete itself', () => {
+  const r = skill('explore/app-rules.md');
+  assert.match(r, /including a simple sum/); assert.match(r, /not even a wrong answer on purpose/);
+  assert.match(r, /Try each delete yourself, even if the atlas or an earlier run notes that one failed/);
+  assert.match(skill('write-cases/SKILL.md'), /a CAPTCHA,\s+even a simple sum, counts/);
 });

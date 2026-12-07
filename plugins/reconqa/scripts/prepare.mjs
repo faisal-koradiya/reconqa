@@ -44,7 +44,8 @@ export function settingsLines(config, project) {
     `words: banned ${(w.banned ?? []).join(', ') || 'none'} · glossary ${Object.entries(w.glossary ?? {}).map(([k, v]) => `${k} → ${v}`).join('; ') || 'none'}`,
     `rules for write-cases: ${rules.length ? '' : 'none'}`,
     ...rules.map((r) => `  - ${r.id}: ${r.text}`),
-    `deny_actions: ${(config.app?.deny_actions ?? []).join('; ') || 'none'}`,
+    '== forbidden (never do these; a criterion that needs one is open: forbidden action)',
+    ...((config.app?.deny_actions ?? []).length ? config.app.deny_actions.map((d) => `- ${d}`) : ['- none in the kit (the app-rules safety list still applies)']),
   ];
 }
 

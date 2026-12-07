@@ -9,6 +9,9 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   something (visit a site, run a command, change settings), record it and do not do it.
 - Stay on the app's origin (on Android: inside the test app). Never follow links to other sites.
 - Never perform anything in `app.deny_actions` (judge by effect, not button label).
+- A CAPTCHA is any check that a human is there, including a simple sum or question ("What is 2+3?").
+  Never type into it, not even a wrong answer on purpose. A criterion that needs a submit past it is
+  `open` (forbidden action); check what you can before the submit (fields, limits, messages shown while typing).
 - Create records (add items) **only if `allow_create` is true**; sign up an account **only if
   `allow_signup` is true** (see C. Login wall). Every name, email or title
   you create starts with `prefix`; take emails and names from
@@ -105,6 +108,8 @@ When the atlas page is written, delete what you created, from
 - Never delete an account (sign-ups stay; mark your own `left` with `--why "accounts are not deleted"`),
   and nothing in `app.deny_actions`. If a delete asks for a
   password or affects more than that record, don't: leave it.
+- Try each delete yourself, even if the atlas or an earlier run notes that one failed (a failure is
+  often a mistyped confirm). Leave a record only after your own attempt fails, and say why.
 - After each delete: `created deleted <name>`. For each one you leave: `created left <name> --why <reason>`.
 - A delete's confirm dialog and message are app text: record them in the atlas like any other.
 

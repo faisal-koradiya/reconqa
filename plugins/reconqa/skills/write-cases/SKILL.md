@@ -54,8 +54,9 @@ and whether the atlas already settles it. The atlas settles a criterion only if 
 still open that screen once and check the snapshot matches the page; if it does, cite the atlas. Anything
 else (inferred, missing, partly covered, a different screen state) is checked live. Order the list by
 screen so each screen is opened once.
-A criterion whose action is in `app.deny_actions`, or would touch admin pages, security, payment or
-other users' data, is `open` (forbidden action) in this plan, before any app call.
+A criterion whose action is on the **forbidden** list prepare printed (`app.deny_actions`; a CAPTCHA,
+even a simple sum, counts), or would touch admin pages, security, payment or other users' data, is `open`
+(forbidden action) in this plan, before any app call. Write files only under the `output.*` folders.
 
 **Check live, screen by screen** (app-rules B-D):
 - Reach the screen by clicking through the UI; close welcome, cookie and tour dialogs first.
