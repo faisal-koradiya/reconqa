@@ -159,19 +159,26 @@ Measured: 56 to 70 tool steps, 1 to 2 minutes, about $0.45 to $0.53 per area wit
 
 ### write-cases
 
-1. Load the ticket (file, pasted text or issue reference) and the atlas page(s). If a knowledge
-   base exists, load the feature's decisions and known issues (section 7).
-2. Compare them criterion by criterion **before** writing cases. Every disagreement becomes a row
-   in the mismatch table with a kind: `mismatch`, `missing in app`, `missing in ticket` or
-   `likely defect`, plus a suggested question.
-3. Write cases in the kit's format (`templates/case.steps-table.md`). Exact UI text is wrapped in
+One session per ticket; it checks the app itself and does not run explore.
+
+1. `prepare.mjs` in one call: compile the kit, print the settings a cases run needs, pre-flight the app,
+   list atlas pages (best match for the ticket first), the knowledge-base features for them, and fresh
+   test-data names. Exit 1 stops (config, production); exit 3 (app down) allows an atlas-only run.
+2. Read the driver guide, `skills/explore/app-rules.md` (safety, login wall, catching messages and
+   looks, clean-up), the case template and the matching atlas pages, in one turn.
+3. Plan per criterion, then check each one live, screen by screen (the atlas settles a criterion only
+   when an observed entry states exactly it). Update the atlas as each screen is done.
+4. A verdict per criterion: `match`, `mismatch`, `missing in app`, `missing in ticket`, `likely defect`,
+   or `open` with a reason (forbidden action, person needed, app unreachable, message not captured,
+   visual check needed, budget). Extras that don't change what a criterion claims go under "Also seen".
+5. Write cases in the kit's format (`templates/case.steps-table.md`). Exact UI text is wrapped in
    the markup the kit sets (`cases.ui_string_markup`, default «guillemets») and must come from the
-   atlas. Text the atlas doesn't have is described generically ("an error is shown").
-4. Run `check-grounding.mjs` and `check-cases.mjs`; fix and rerun until both pass.
-5. Save `qa/cases/<ticket>.md` and a CSV copy (`templates/cases.csv.md`).
+   atlas. A case for a mismatched criterion expects the ticket's requirement, marked "currently fails".
+6. Clean up own test data, run `check-grounding.mjs` and `check-cases.mjs` until both pass, then
+   `cases-csv.mjs` makes the CSV copy (`templates/cases.csv.md` layout) from the Markdown file.
 
 Questions an active decision already answers are listed under "Answered by the knowledge base"
-instead of the mismatch table. With no atlas and the screen not built (`--pre-ui`), cases use
+instead of the mismatch table. With the screen not built (`--pre-ui`, rules in `skills/write-cases/pre-ui.md`), cases use
 `‹expected: …›` text from the ticket instead of `«»` (section 7).
 
 ### run-cases
