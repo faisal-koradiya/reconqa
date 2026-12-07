@@ -126,7 +126,7 @@ export function checkBudgetReason(text) {
 // Ticket-first files (header "Checked live:") list every open criterion with its reason.
 export function checkNotCheckedSection(text) {
   const head = text.split('\n').slice(0, 6).join('\n');
-  if (!/Checked live:/i.test(head) || /^#{1,6}\s*Not checked/im.test(text)) return [];
+  if (!/Checked live:|Atlas only \(app unreachable\)/i.test(head) || /^#{1,6}\s*Not checked/im.test(text)) return [];
   return [{ line: 1, rule: 'not-checked', msg: 'add a "## Not checked, and why" section (each open criterion and its reason, or "None.")' }];
 }
 export function checkTriedNothing(text) {

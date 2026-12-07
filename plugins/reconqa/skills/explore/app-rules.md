@@ -25,9 +25,18 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   in to that account. Never write it into the atlas, the created list or the report.
 - Records the app names itself (it won't take your prefix: a default label set, a starter workspace) may be
   created only when pre-flight says `allow_signup: true`, by **one** action that the criterion itself is about,
-  never by seed, import, sample-data or bulk actions. Record each one right away:
-  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created app-named <kind> <name> --why "<criterion>" --project .`
-  (if it refuses, don't do the action: leave the criterion open with that reason). They are left behind.
+  never by seed, import, sample-data or bulk actions, and at most 3 such actions per day. **Before** the action, ask:
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created app-named --check --project .`; if it refuses,
+  don't do the action (leave the criterion open with that reason). Right after it, record the action once (one entry even if it made several
+  records, e.g. kind `label set`, name `Default, 7 labels`):
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created app-named <kind> <name> --why "<criterion>" --project .`.
+  They are left behind.
+- What may go into a file (atlas, cases, report): screen text, fields, rules and messages. From network and
+  console, only the method, the path **without** its query string, the status code and a visible message.
+  Never copy headers, cookies, request or response bodies, query strings, tokens, console objects, other
+  users' data or personal data. Before saving any page, re-read it for passwords, tokens and personal data.
+- Screenshots go only in `<output.atlas>/shots/<area-slug>/`, of the element you need, never of a screen
+  showing someone else's data. Traces, videos and recordings are not used.
 - Blocked tools: `browser_evaluate` and running page code are refused by the gate; don't try them. Read files
   with Read and Glob (not `ls`/`cat`), and check the app with the driver, not `curl`.
 
@@ -75,8 +84,8 @@ in" message):
     the verdict is `mismatch: message not shown`, with what was seen instead (e.g. "no message; the Save icon
     shows a check mark").
   - Not seen and the effect is unclear, or you couldn't re-try: `open`, reason `message not captured`.
-- **Looks** (an icon, a colour, greyed, faded, a position): take a screenshot of that element (by its ref) to a
-  file and Read the file. Say what you saw. If the picture can't settle it: `open`, reason `visual check needed`.
+- **Looks** (an icon, a colour, greyed, faded, a position): take a screenshot of that element (by its ref) into
+  `<output.atlas>/shots/<area-slug>/` and Read the file. Say what you saw. If the picture can't settle it: `open`, reason `visual check needed`.
 - **Budget:** the ticket's criteria come first, extras after. If `explore.max_steps` runs low, stop extras; any
   criterion still untried is `open`, reason `budget (<used> of <max> steps)`.
 

@@ -55,6 +55,8 @@ and whether the atlas already settles it. The atlas settles a criterion only if 
 still open that screen once and check the snapshot matches the page; if it does, cite the atlas. Anything
 else (inferred, missing, partly covered, a different screen state) is checked live. Order the list by
 screen so each screen is opened once.
+A criterion whose action is in `app.deny_actions`, or would touch admin pages, security, payment or
+other users' data, is `open` (forbidden action) in this plan, before any app call.
 
 **Check live, screen by screen** (app-rules B-D):
 - Reach the screen by clicking through the UI; close welcome, cookie and tour dialogs first.
@@ -150,7 +152,9 @@ Same rules as section 2, with these changes:
 ## 3. Clean up, check, save, report
 1. Clean up your own test data (app-rules E).
 2. Save to `<output.cases>/<ticket-slug>.md` (and `.csv` if `capabilities.test_management.tool` is csv).
-   Header: `Ticket: <path> · Atlas: <page.md>[, <page2.md>] · Checked live: <date>`. Sections, in order:
+   Header: `Ticket: <path> · Atlas: <page.md>[, <page2.md>] · Checked live: <date>` (or `· Atlas only (app
+   unreachable): <date>`). Before saving, re-read the cases file and atlas pages for passwords, tokens and
+   personal data (app-rules A). Sections, in order:
    `## Checked in the app` (`- AC<n>: what you did → what you saw`, every criterion checked live),
    the cases, `## Mismatches / questions` (one row per mismatch, missing, likely defect or open item:
    `| # | Ticket says | App shows | Kind | Question |`, citing `AC<n>`), `## Not checked, and why`

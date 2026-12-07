@@ -86,6 +86,8 @@ test('created add refuses a create the environment does not allow (the gate cann
     assert.equal((await run(labelled, 'account', 'reconqa-5e6f7a8b@example.test')).code, 0);
     assert.ok(existsSync(join(labelled, '.reconqa', 'created.json')));
     assert.equal(await appNamed(labelled), 0, 'labelled local environment: logged');
+    const check = (dir) => new Promise((res) => execFile('node', [cli, 'created', 'app-named', '--check', '--project', dir], (e) => res(e ? e.code : 0)));
+    assert.equal(await check(labelled), 0); assert.equal(await check(bare), 1);
     // --env picks the environment the run used: an unlabelled one refuses even if app.url's env is local.
     const two = proj(`  environments:\n    - name: local\n      url: ${url}\n      kind: local\n    - name: other\n      url: ${url}/x\n`);
     const envRun = await new Promise((res) => execFile('node', [cli, 'created', 'add', 'account', 'reconqa-9a8b7c6d@example.test', '--project', two, '--env', 'other'], (e) => res(e ? e.code : 0)));
@@ -104,4 +106,9 @@ test('app-named records are logged as left right away, with the criterion', asyn
   assert.throws(() => addAppNamed(s, { kind: 'label', name: 'x' }), /usage/);
   assert.throws(() => addAppNamed(s, { kind: 'label', name: 'a\nb', why: 'w' }), /one line/);
   assert.throws(() => markCreated(s, 'Kind/Bug', 'deleted'), /not an open record/, 'never on the delete path');
+  assert.throws(() => addAppNamed(s, { kind: 'label', name: 'x', why: 'w'.repeat(201) }, 't'), /200 characters/);
+  const d = { records: [] };
+  for (const n of ['a', 'b', 'c']) addAppNamed(d, { kind: 'label set', name: n, why: 'AC3' }, '2026-12-08T10:00:00Z');
+  assert.throws(() => addAppNamed(d, { kind: 'label set', name: 'd', why: 'AC3' }, '2026-12-08T11:00:00Z'), /already 3/);
+  addAppNamed(d, { kind: 'label set', name: 'e', why: 'AC3' }, '2026-12-09T09:00:00Z'); // a new day
 });

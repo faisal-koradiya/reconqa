@@ -43,8 +43,12 @@ const ACCOUNT_KINDS = new Set(['account', 'user', 'member', 'profile', 'customer
 export const isAccount = (r) => ACCOUNT_KINDS.has(String(r.kind).toLowerCase()) || String(r.name).includes('@');
 // Records the app names itself (a default label set, a starter workspace): not prefixed, so never cleaned up.
 // Logged as left behind the moment they are made, so a person can see and remove them.
+export const APP_NAMED_CAP = 3;
+export const appNamedToday = (state, now = new Date().toISOString()) => state.records.filter((r) => String(r.why ?? '').startsWith('app-named:') && String(r.at).slice(0, 10) === String(now).slice(0, 10)).length;
 export function addAppNamed(state, { kind, name, why }, now = new Date().toISOString()) {
   if (!kind || !name || !why) throw new Error('usage: created app-named <kind> <name> --why "<criterion>"');
+  if (String(why).length > 200 || /[\r\n]/.test(why)) throw new Error('--why: one line, at most 200 characters');
+  if (appNamedToday(state, now) >= APP_NAMED_CAP) throw new Error(`already ${APP_NAMED_CAP} app-named records today: don't create more; leave the criterion open`);
   if (String(name).length > 80 || /[\r\n]/.test(name)) throw new Error('name: one line, at most 80 characters');
   state.records.push({ kind, name, where: null, at: now, status: 'left', why: `app-named: ${why}` });
   return state;
@@ -70,6 +74,11 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
   if (cmd === 'app-named') {
     const pre = await preflight(project, arg('--env'));
     if (!pre.ok || !pre.allow_signup) { console.error('Records the app names itself are allowed only on an environment labelled local, test or staging with creating allowed. Do not do the action; leave the criterion open with this reason.'); process.exit(1); }
+    if (process.argv.includes('--check')) {
+      const used = appNamedToday(state);
+      if (used >= APP_NAMED_CAP) { console.error(`Already ${used} app-named records today (limit ${APP_NAMED_CAP}). Do not do the action; leave the criterion open with this reason.`); process.exit(1); }
+      console.log(`ok: allowed (${used} of ${APP_NAMED_CAP} used today)`); process.exit(0);
+    }
   }
   if (cmd === 'add') {
     // The gate can't see a browser form submit, so check here that this create was allowed at all.

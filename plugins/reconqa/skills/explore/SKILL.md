@@ -44,7 +44,7 @@ reaching the app (B), the login wall (C), catching messages and looks (D), clean
 ## 2. Explore
 Reach the app as in app-rules B.
 
-**Focus mode** (`--focus "<points>"`, used by write-cases for points the atlas can't settle): check
+**Focus mode** (`--focus "<points>"`, for a short list of points on an existing page): check
 only those points, each with the smallest action that settles it (open the control, try the input,
 submit once). All app rules still apply. Add what you see to the existing page (fields,
 messages, rules marked observed), move each settled point out of "Open questions", and skip the

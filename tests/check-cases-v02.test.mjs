@@ -72,6 +72,8 @@ test('write-cases is one ticket-first session that checks the app itself', () =>
   assert.match(w, /## Not checked, and why/);
   assert.match(w, /Checked live: <date>/);
   assert.match(w, /search them for the\s+screen's route or title first/);
+  assert.match(w, /`open` \(forbidden action\) in this plan, before any app call/);
+  assert.match(w, /re-read the cases file and atlas pages for passwords, tokens and\s+personal data/);
 });
 
 test('app rules: message catching, looks, app-named records, blocked tools', () => {
@@ -82,6 +84,9 @@ test('app rules: message catching, looks, app-named records, blocked tools', () 
   assert.match(r, /Read the file/);
   assert.match(r, /created app-named <kind> <name>/);
   assert.match(r, /never by seed, import, sample-data or bulk actions/);
+  assert.match(r, /created app-named --check/);
+  assert.match(r, /path \*\*without\*\* its query string/);
+  assert.match(r, /<output\.atlas>\/shots\/<area-slug>\//);
   assert.match(r, /`browser_evaluate` and running page code are refused/);
   assert.match(skill('explore/SKILL.md'), /skills\/explore\/app-rules\.md/);
 });
@@ -97,6 +102,7 @@ test('ticket-first files need a "Not checked, and why" section (warning)', () =>
   assert.equal(checkNotCheckedSection(h + '\n### TC-1 x').length, 1);
   assert.equal(checkNotCheckedSection(h + '\n## Not checked, and why\nNone.').length, 0);
   assert.equal(checkNotCheckedSection('# Test cases: x\nTicket: t.md · Atlas: a.md\n').length, 0, 'older files');
+  assert.equal(checkNotCheckedSection('# Test cases: x\nTicket: t.md · Atlas: a.md · Atlas only (app unreachable): 2026-12-08\n').length, 1);
 });
 
 test('"mismatch: message not shown" is a verdict, not an open point', () => {
