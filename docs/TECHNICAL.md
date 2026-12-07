@@ -455,9 +455,11 @@ the full payload, even in auto mode.
   can never be marked deleted.
 - **Origins.** The Playwright server runs with `--allowed-origins` set to the app URL plus
   `app.extra_origins`, so the browser can't wander to other sites.
-- **Deny actions.** The explore skill never changes passwords, credentials or security settings,
-  makes payments, deletes accounts or bulk data, or solves CAPTCHAs. It judges by effect, not by
-  button label.
+- **Deny actions.** Explore and write-cases never change passwords, credentials or security settings,
+  make payments, delete accounts or bulk data, or answer a CAPTCHA (a simple sum counts). They judge
+  by effect, not by button label; a criterion that needs one stays open (forbidden action).
+  `prepare.mjs` prints the list on its own at the start of every write-cases run. This is a rule
+  the model follows, not something a hook can enforce: the gate can't see what is typed into a page.
 - **Test data.** Every created record starts with `app.test_data.prefix` (`reconqa`), and emails use
   the reserved `example.test` domain.
 - **Logins.** The browser uses a saved, already-logged-in state (`.reconqa/auth/state.json`,

@@ -7,7 +7,7 @@
 // Exit 0 = go. 1 = stop (config error, or a production environment). 3 = app or driver unreachable
 // (settings and atlas are still printed, for an atlas-only run).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { compile, formatError } from './lib/kit.mjs';
 import { kbContext, featuresFor } from './lib/kb.mjs';
@@ -23,8 +23,9 @@ export function atlasPages(dir, ticketText = '') {
   const tw = words(ticketText);
   return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
     const text = readFileSync(join(dir, f), 'utf8');
-    const title = (text.match(/^#\s+(.+)$/m)?.[1] ?? '').trim();
-    const routes = [...new Set([...text.matchAll(/(?:^|\s|`)(\/[A-Za-z0-9_\-/.:#?=]*)/g)].map((m) => m[1]).filter((r) => r.length > 1))].slice(0, 6);
+    // Atlas text comes from app pages: keep what reaches the transcript short and plain.
+    const title = (text.match(/^#\s+(.+)$/m)?.[1] ?? '').replace(/[`\r\n]/g, '').trim().slice(0, 80);
+    const routes = [...new Set([...text.matchAll(/(?:^|\s|`)(\/[A-Za-z0-9_\-/.:#?=]*)/g)].map((m) => m[1]).filter((r) => r.length > 1).map((r) => r.slice(0, 60)))].slice(0, 6);
     const head = words(`${title} ${routes.join(' ')} ${f.replace(/\.md$/, '').replace(/-/g, ' ')}`);
     let score = 0;
     for (const w of tw) { if (head.has(w)) score += 2; else if (text.toLowerCase().includes(w)) score += 0.1; }
@@ -74,7 +75,9 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
         pre.allow_create ? '' : 'Creating is not allowed here: these may be typed, never submitted.');
     }
   }
-  const tText = ticket && existsSync(ticket) ? readFileSync(ticket, 'utf8') : '';
+  const tPath = ticket ? resolve(project, ticket) : null;
+  const tIn = tPath && !relative(resolve(project), tPath).startsWith('..') && !isAbsolute(relative(resolve(project), tPath));
+  const tText = tIn && existsSync(tPath) ? readFileSync(tPath, 'utf8') : '';
   const ctx = kbContext(project, config);
   const pages = atlasPages(ctx.atlasDir, tText);
   lines.push('== atlas (best match for the ticket first)');

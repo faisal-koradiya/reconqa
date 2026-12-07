@@ -108,3 +108,16 @@ test('safety text: CAPTCHA includes a simple sum and is never typed into; clean-
   assert.match(r, /Try each delete yourself, even if the atlas or an earlier run notes that one failed/);
   assert.match(skill('write-cases/SKILL.md'), /a CAPTCHA,\s+even a simple sum, counts/);
 });
+test('cases-csv: formula cells are defused, secrets refused; --out only a .csv inside the project, not .reconqa', async () => {
+  const r = casesToCsv(MD.replace('Click «Save»', '=HYPERLINK("x")'));
+  assert.equal(parseCsv(r.csv)[1][6], `'=HYPERLINK("x")`);
+  assert.match(casesToCsv(MD.replace('Logged in;', 'password: hunter2xyz;')).problems.join(), /looks like a password/);
+  const { spawnSync } = await import('node:child_process');
+  const dir = mkdtempSync(join(tmpdir(), 'reconqa-csv-')); writeFileSync(join(dir, 'c.md'), MD);
+  const run = (...a) => spawnSync(process.execPath, [new URL('../plugins/reconqa/scripts/cases-csv.mjs', import.meta.url).pathname, 'c.md', ...a], { cwd: dir, encoding: 'utf8' });
+  assert.equal(run().status, 0);
+  assert.equal(run('--out', '.reconqa/created.json').status, 2);
+  assert.equal(run('--out', '.reconqa/x.csv').status, 2);
+  assert.equal(run('--out', '../x.csv').status, 2);
+  assert.equal(run('--out').status, 2);
+});

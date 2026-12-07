@@ -9,7 +9,7 @@
 // unobserved mismatches, cases that contradict their mismatch rows and unmarked ticket text are checked too.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { resolve, join, relative, isAbsolute } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
@@ -238,12 +238,15 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const atlasTexts = [];
   for (const ref of atlasList) {
     // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.
-    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].find((f) => existsSync(f)) ?? resolve(project, ref);
+    const inside = (f) => { const r = relative(resolve(project), f); return !r.startsWith('..') && !isAbsolute(r); };
+    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].filter(inside).find((f) => existsSync(f)) ?? resolve(project, ref);
+    if (!inside(af)) { r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) is outside the project` }); continue; }
     if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) was not found` });
     else atlasTexts.push(readFileSync(af, 'utf8'));
   }
   r.problems.push(...checkCasesAgreeWithMismatches(text, atlasTexts));
-  if (atlasTexts.length && ticketRef && existsSync(resolve(project, ticketRef)))
+  const tf = ticketRef ? resolve(project, ticketRef) : null;
+  if (atlasTexts.length && tf && !relative(resolve(project), tf).startsWith('..') && existsSync(tf))
     r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), atlasTexts));
   if (atlasTexts.length) {
     const markup = config.cases?.ui_string_markup ?? 'guillemets';
