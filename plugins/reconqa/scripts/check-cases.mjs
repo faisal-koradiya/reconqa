@@ -9,7 +9,7 @@
 // unobserved mismatches, cases that contradict their mismatch rows and unmarked ticket text are checked too.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
@@ -237,7 +237,8 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
   const atlasTexts = [];
   for (const ref of atlasList) {
-    const af = resolve(project, ref);
+    // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.
+    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].find((f) => existsSync(f)) ?? resolve(project, ref);
     if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) was not found` });
     else atlasTexts.push(readFileSync(af, 'utf8'));
   }

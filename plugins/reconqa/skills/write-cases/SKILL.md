@@ -67,12 +67,13 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
 - Data the criterion needs (an item to edit or delete): create it as test data (app-rules A).
 - On each screen the ticket touches, also try once each other button in the dialogs it uses (Cancel, the
   second choice in a confirm) and the ends of a control the ticket mentions (lowest and highest value,
-  what happens on reopen). What they show gets a case; it is a mismatch row only under the rule for
+  what happens on reopen): at most 3 such extra actions per screen; list the rest under "Not checked". What they show gets a case; it is a mismatch row only under the rule for
   `missing in ticket` below. Stop at the budget.
 - Answered already? If an active decision in the knowledge base answers the criterion's question, follow
   it and list it under "Answered by the knowledge base" (one line: the item, `decision <folder>/D<n>`,
   what it means). A decision settles intent only: exact UI text still comes from the app.
-- After each screen, update the atlas with Edit (layout as in explore section 3): the screen's route,
+- Keep short notes as you go; when the checks are done, update the atlas once per page (one Write for a
+  new page, one Edit per changed screen section; layout as in explore section 3): the screen's route,
   how to reach it, fields, buttons and links, and every message seen, marked observed. Add
   `Mapped for: <ticket file>` under a screen you added. Keep what is already there and anything under
   "Notes".
