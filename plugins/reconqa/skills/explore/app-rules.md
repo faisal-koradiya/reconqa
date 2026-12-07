@@ -17,6 +17,8 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add <kind> <name> --where <screen> --project .`
   (add `--env <name>` to `test-data.mjs` calls when the user gave one).
   Never edit or delete data that is not on that list.
+  When a ticket gives an example value ("create QA-notes.txt"), use a `test-data.mjs` name instead (keep the
+  extension) and say so; never build a prefixed name yourself: only `test-data.mjs` names can go on the list.
 - If the browser starts logged in (saved browser state), use that session; to map the login screen
   itself, log out first. Log in to existing accounts only with those in `app.auth.test_accounts` (via saved browser
   state). Never ask for, print or save a real password. On an MFA prompt: stop and say so.

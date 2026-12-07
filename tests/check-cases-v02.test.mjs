@@ -85,6 +85,7 @@ test('app rules: message catching, looks, app-named records, blocked tools', () 
   assert.match(r, /created app-named <kind> <name>/);
   assert.match(r, /never by seed, import, sample-data or bulk actions/);
   assert.match(r, /created app-named --check/);
+  assert.match(r, /never build a prefixed name yourself/);
   assert.match(r, /path \*\*without\*\* its query string/);
   assert.match(r, /<output\.atlas>\/shots\/<area-slug>\//);
   assert.match(r, /`browser_evaluate` and running page code are refused/);

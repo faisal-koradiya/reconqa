@@ -151,7 +151,8 @@ Same rules as section 2, with these changes:
 
 ## 3. Clean up, check, save, report
 1. Clean up your own test data (app-rules E).
-2. Save to `<output.cases>/<ticket-slug>.md` (and `.csv` if `capabilities.test_management.tool` is csv).
+2. Save to `<output.cases>/<ticket-slug>.md` (and `.csv` if `capabilities.test_management.tool` is csv;
+   write the CSV yourself with Write from `templates/cases.csv.md`, no scripts).
    Header: `Ticket: <path> · Atlas: <page.md>[, <page2.md>] · Checked live: <date>` (or `· Atlas only (app
    unreachable): <date>`). Before saving, re-read the cases file and atlas pages for passwords, tokens and
    personal data (app-rules A). Sections, in order:
