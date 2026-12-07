@@ -13,6 +13,7 @@ not guesses. The atlas is only useful if every string in it is real.
 ## 0. Before spending tokens
 Run each script command exactly as written: one `node` command per Bash call, no pipes, `&&`, `;`
 or redirects (those need extra permission and get denied in locked-down modes).
+Read and list files with Read and Glob, not `ls`/`cat`; check the app with the browser, not `curl`.
 1. Validate config: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .`
    If it fails, show the errors and stop. It prints `output.atlas: <folder>`: that folder is the
    `<atlas dir>` below, and every atlas page and screenshot is written there. Never write pages
@@ -104,7 +105,8 @@ rest of this section, then clean up as in section 3b. If a point needs a forbidd
    placeholder text, counters, limits), every button and link (exact text, enabled/disabled rule,
    where it goes).
 5. Read each field's limits from the page first: `maxlength`, `minlength`, `min`, `max`, `step`,
-   `pattern` and `required` in the snapshot or DOM (cheap, no typing). Record them as observed, with
+   `pattern` and `required` in the snapshot (cheap, no typing; `browser_evaluate` and running page code are
+   blocked by the gate, so don't try them: type over a limit instead). Record them as observed, with
    where you read them. Then probe rules with inputs, for **every** field including dropdowns, toggles
    and the last fields on the form, and type just below, at and above a limit even when the page
    states one (a server limit can differ): each required field empty (open and close a dropdown without choosing); invalid formats; just below, at and above

@@ -5,7 +5,8 @@
 // max_expected (sentences per Expected cell), step numbers in expected, banned words,
 // every `rules` entry with a `check` scoped to write-cases, and open points: a ticket item left open
 // only because it was never tried in the app (see checkOpenPoints).
-// Only the cases are checked: everything after a "## Mismatches" heading is ignored.
+// Case rules apply to the cases above a "## Mismatches" heading; open points, tried-but-nothing-seen,
+// unobserved mismatches, cases that contradict their mismatch rows and unmarked ticket text are checked too.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -86,7 +87,7 @@ export function checkCases(text, config) {
 // stated reason that a run can't get past. "Not tried" alone is not a reason: write-cases must check it
 // first (explore focus mode). Looks at every line outside the cases themselves; skipped for pre-UI cases.
 const UNTRIED = /\b(?:not|never)\s+(?:yet\s+)?(?:tried|probed|tested|checked|run|re-?explored|observed|seen|captured|reached)\b/i;
-const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI|checked in the app|focus mode/i;
+const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI/i;
 export function checkOpenPoints(text) {
   const lines = text.split('\n');
   if (/pre-?UI/i.test(lines.slice(0, 6).join('\n'))) return [];
@@ -112,6 +113,96 @@ export function checkOpenPoints(text) {
   return problems;
 }
 
+
+// Tried and saw nothing is a result, not an open point (v3: "waited 3 s, no message captured. Stays open").
+// Re-try once with the message-catching steps, then give a verdict: mismatch (what was seen instead),
+// "mismatch, message not seen" (the effect was confirmed, no text), or name a real blocker.
+const TRIED_NOTHING = /\bwaited\b|no (?:\w+ )?(?:message|toast|text|error) (?:was )?(?:appeared|appears|found|seen|shown|captured)|nothing (?:appeared|was shown)|too (?:brief|short-lived|quick)|(?:may|might) have been missed|(?:was|were) (?:not|never) captured|\bnot captured\b|did(?: not|n'?t) re-?try|not re-?tried|lost (?:on|in|during) the first/i;
+const OPEN_WORD = /(?<!\b(?:stays|stayed|stay|remains|remained|kept|keeps|is|was|still) )\bopen\b(?! (?:the|a|an|it|its)\b)|unsettled|unconfirmed|not confirmed|not proven/i;
+export function checkTriedNothing(text) {
+  const lines = text.split('\n'); const problems = [];
+  let inCase = false;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^###\s/.test(l)) inCase = true; else if (/^#{1,2}\s/.test(l)) inCase = false;
+    if (inCase || !OPEN_WORD.test(l) || !TRIED_NOTHING.test(l) || BLOCKER.test(l)) continue;
+    if (/message not seen/i.test(l)) continue; // already the lower-severity verdict
+    if (l.startsWith('|') && l.split('|').some((c) => /^(?:mismatch|missing in (?:app|ticket)|likely defect|match)\b/i.test(c.trim()))) continue; // a judged row
+    const acs = [...l.matchAll(/\bAC\s?(\d+)/gi)].map((m) => m[1]);
+    problems.push({ line: i + 1, rule: 'tried-nothing', msg: `tried but left open${acs.length ? ` (AC${acs.join(', AC')})` : ''}: seeing nothing is a result. Re-try once (wait for the text, then read network status and console), then write a verdict: mismatch with what you saw instead, "mismatch, message not seen" if the effect happened but no text showed, or name what blocks it` });
+  }
+  return problems;
+}
+
+// Rows of the "Mismatches" table: [{ line, cells, label, ticket, app }]. Columns found from the header
+// ("Ticket" and "App"), else the usual order: #, ticket says, app shows, kind.
+export function mismatchRows(text) {
+  const lines = text.split('\n'); const rows = [];
+  let inM = false, ti = 1, ai = 2, ki = 3;
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (/^#{1,6}\s/.test(l)) { inM = /mismatch|ticket versus app|ticket vs\.? app/i.test(l); continue; }
+    if (!inM || !l.startsWith('|')) continue;
+    const cells = l.split('|').slice(1, -1).map((c) => c.trim());
+    if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
+    const t = cells.findIndex((c) => /^ticket/i.test(c)), a = cells.findIndex((c) => /^app\b/i.test(c)), k = cells.findIndex((c) => /^(kind|label|verdict|result|status)\b/i.test(c));
+    if (t >= 0 && a >= 0) { ti = t; ai = a; if (k >= 0) ki = k; continue; }
+    const label = (cells[ki] ?? '').toLowerCase();
+    rows.push({ line: i + 1, cells, label, ticket: cells[ti] ?? '', app: cells[ai] ?? '' });
+  }
+  return rows;
+}
+
+const isMismatch = (label) => /^mismatch\b/.test(label) && !/message not seen/.test(label);
+// A mismatch is something seen. "Not seen / not captured" in its observation means it is open, or the
+// lower-severity "mismatch, message not seen" when the effect was confirmed.
+export function checkMismatchObserved(text) {
+  return mismatchRows(text).filter((r) => isMismatch(r.label) && (!r.app || /^[-—–]$/.test(r.app) || /^(?:not (?:seen|captured|observed|checked|tried)|per ticket|unknown)\b/i.test(r.app)))
+    .map((r) => ({ line: r.line, rule: 'mismatch-observed', msg: 'a mismatch must say what the app showed instead; if nothing was seen it is open (with a reason), or "mismatch, message not seen" if the effect happened but no text showed' }));
+}
+
+// Distinctive bits of a text: quoted strings and numbers with a unit (16px, 10 characters, 30 days).
+const bits = (s) => new Set([...s.matchAll(/«([^»]{2,})»|"([^"]{2,})"|“([^”]{2,})”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim().toLowerCase())
+  .concat([...s.matchAll(/\b(\d+(?:\.\d+)?)\s?(px|%|kb|mb|b|characters?|chars|digits|days?|hours?|minutes?|seconds?|items?|labels?)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`)));
+// Only message-like bits (4+ words or a sentence) and numbers with units: button names repeat across rows.
+const MESSAGE_LIKE = (b) => /^\d/.test(b) || b.split(/\s+/).length >= 4 || /[.!?]$/.test(b);
+// A step that says the ticket's text is NOT what to expect is fine.
+const NEGATED = /\bno (?:text|message|error|toast|banner)\b|\bno ["“«]|should not (?:be )?(?:expected|shown|appear)|must not (?:be )?(?:expected|shown|appear)|is not shown|not the ticket'?s|instead of|rather than/i;
+// A case may not expect, as observed, what its own mismatch row says the app does not do.
+// Allowed when the step says so: "per ticket" / "currently fails" / "known mismatch".
+export function checkCasesAgreeWithMismatches(text, atlasTexts = []) {
+  const atlas = atlasTexts.join('\n').toLowerCase();
+  const wrong = new Map(); // ticket-only bit -> mismatch row line
+  for (const r of mismatchRows(text)) {
+    if (!isMismatch(r.label)) continue;
+    const appBits = bits(r.app);
+    for (const b of bits(r.ticket)) if (MESSAGE_LIKE(b) && !atlas.includes(b) && !appBits.has(b) && ![...appBits].some((x) => x.includes(b))) wrong.set(b, r.line);
+  }
+  if (!wrong.size) return [];
+  const problems = [];
+  for (const k of parseCases(text)) for (const row of k.rows) {
+    if (/per ticket|currently fails|known mismatch|expected to fail/i.test(row.expected) || NEGATED.test(row.expected)) continue;
+    const eb = bits(row.expected);
+    for (const [b, ml] of wrong) if (eb.has(b)) problems.push({ line: row.line, rule: 'cases-agree', msg: `${k.id} step ${row.n} expects "${b}", but mismatch row (line ${ml}) says the app doesn't do that. Expect what the app does, or write "Expected (per ticket, currently fails): …"` });
+  }
+  return problems;
+}
+
+// Text quoted from the ticket in an Expected cell that the atlas never saw must be marked as the ticket's.
+export function checkTicketTextMarked(text, ticketText, atlasTexts) {
+  const atlas = atlasTexts.join('\n').toLowerCase(); const ticket = ticketText.toLowerCase();
+  const problems = [];
+  for (const k of parseCases(text)) for (const row of k.rows) {
+    if (/per ticket|not seen in (?:the )?app|currently fails/i.test(row.expected) || NEGATED.test(row.expected)) continue;
+    for (const m of row.expected.matchAll(/"([^"]{8,})"|“([^”]{8,})”/g)) {
+      const q = (m[1] ?? m[2]).trim().toLowerCase();
+      if (q.split(/\s+/).length < 2 || !ticket.includes(q) || atlas.includes(q)) continue;
+      problems.push({ line: row.line, rule: 'ticket-text', msg: `${k.id} step ${row.n}: "${m[1] ?? m[2]}" comes from the ticket and was not seen in the app; check it in the app, or mark it "(per ticket, not seen in app)"` });
+    }
+  }
+  return problems;
+}
+
 if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
@@ -129,8 +220,14 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text));
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasRef = (text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^\s·(]+\.md)/) ?? [])[1];
+  const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
+  const atlasTexts = atlasRef && existsSync(resolve(project, atlasRef)) ? [readFileSync(resolve(project, atlasRef), 'utf8')] : [];
+  r.problems.push(...checkCasesAgreeWithMismatches(text, atlasTexts));
+  if (atlasRef && ticketRef && existsSync(resolve(project, atlasRef)) && existsSync(resolve(project, ticketRef)))
+    r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), [readFileSync(resolve(project, atlasRef), 'utf8')]));
   if (atlasRef) {
     const af = resolve(project, atlasRef);
     if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${atlasRef}) was not found` });
