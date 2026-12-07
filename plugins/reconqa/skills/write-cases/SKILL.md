@@ -65,6 +65,9 @@ other users' data, is `open` (forbidden action) in this plan, before any app cal
 - Messages and looks exactly as app-rules D says (wait, network and console on the web, one re-try;
   element screenshot read from its file for looks).
 - Data the criterion needs (an item to edit or delete): create it as test data (app-rules A).
+- On each screen the ticket touches, also try once each other button in the dialogs it uses (Cancel, the
+  second choice in a confirm) and the ends of a control the ticket mentions (lowest and highest value,
+  what happens on reopen). They become `missing in ticket` rows and cases. Stop at the budget.
 - Answered already? If an active decision in the knowledge base answers the criterion's question, follow
   it and list it under "Answered by the knowledge base" (one line: the item, `decision <folder>/D<n>`,
   what it means). A decision settles intent only: exact UI text still comes from the app.
@@ -90,10 +93,18 @@ not reported again: cite it in the case that reproduces it.
 Template: `${CLAUDE_PLUGIN_ROOT}/templates/case.<cases.format>.md` (CSV layout: `templates/cases.csv.md`).
 - Cover each acceptance criterion: happy path, each validation rule, boundaries (just below, at,
   just above limits), error messages, and what happens after success.
-- Test the **app's** behaviour where the ticket and app disagree, and point to the mismatch row.
-  Never write a case that silently assumes the ticket's version.
-- Expected results are what the **app** does. Where the ticket differs, either expect the app's
-  behaviour and point to the mismatch row, or write `Expected (per ticket, currently fails): …`.
+- Where the ticket and app disagree, the case states both (see the pass rule below) and points to
+  the mismatch row. Never write a case that silently assumes either version.
+- A case passes when the requirement holds. For a criterion with a mismatch, Expected is the
+  ticket's requirement, written `… (per ticket, currently fails: the app shows <what it showed>,
+  mismatch row <n>)`, so a tester never confirms a defect as correct. Everything else (matches,
+  `missing in ticket` behaviour) expects what the app does.
+- Expected results are checked in the UI a tester sees: what shows on screen, the URL, a list entry.
+  Network status codes and console lines are evidence for your verdict, never a case's Expected.
+- Steps say how: "click the file name in the list", not "open the file". Data a step assumes
+  (an empty folder, an existing item) is a precondition the case creates.
+- If buttons or titles display differently from their text (e.g. all capitals by CSS), say so once
+  in the cases file's header notes, and quote the text as written.
   Text from the ticket that the app never showed is marked `(per ticket, not seen in app)`.
 - A value that depends on what was typed (a file size, a count, a generated name) is derived from the
   input in the step ("the size equals the number of characters typed"), not copied from one run.
@@ -159,7 +170,8 @@ Same rules as section 2, with these changes:
    `## Checked in the app` (`- AC<n>: what you did → what you saw`, every criterion checked live),
    the cases, `## Mismatches / questions` (one row per mismatch, missing, likely defect or open item:
    `| # | Ticket says | App shows | Kind | Question |`, citing `AC<n>`), `## Not checked, and why`
-   (each open criterion with its reason, or "None."), `## Test data` (created, deleted, left with why).
+   (each open criterion with its reason, and every control or path on the
+   ticket's screens you did not try; "None." only if there is truly nothing), `## Test data` (created, deleted, left with why).
 3. Grounding: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-grounding.mjs" --markup <cases.ui_string_markup> <cases file> <atlas file(s)>`.
    Fix every listed string (copy the real text from the atlas or unquote it) and run it again until it passes.
    (Pre-UI cases have no atlas: skip this step; the next one checks every ‹expected› against its source.)

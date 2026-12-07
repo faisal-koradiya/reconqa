@@ -70,6 +70,9 @@ test('write-cases is one ticket-first session that checks the app itself', () =>
     assert.match(w, new RegExp(`\\*\\*${v}\\*\\*`), v);
   for (const r of ['message not captured', 'visual check needed', 'budget \\(<used> of <max> steps\\)']) assert.match(w, new RegExp(r), r);
   assert.match(w, /## Not checked, and why/);
+  assert.match(w, /per ticket, currently fails: the app shows <what it showed>/);
+  assert.match(w, /never a case's Expected/);
+  assert.match(w, /second choice in a confirm/);
   assert.match(w, /Checked live: <date>/);
   assert.match(w, /search them for the\s+screen's route or title first/);
   assert.match(w, /`open` \(forbidden action\) in this plan, before any app call/);
