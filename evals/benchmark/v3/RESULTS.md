@@ -65,8 +65,30 @@ were close (plain 9, ReconQA 12).
 - **V3-T (24 ReconQA runs on v2's tickets) was not run.** It was the plan's agreed cut if usage ran short, and it
   was never used for a claim. The run was paused once at the owner's request and resumed with this cut, to finish
   inside the weekend's usage.
-- No "tuned after results" runs yet. The login fix above is the first candidate.
-- The second-judge disagreements are listed, not yet checked by hand. None of them changes a result.
+- One "tuned after results" fix was rerun on 7 Dec (login-wall sign-up, Juice Shop and RWA): section below.
+- The second-judge disagreements were checked by hand on 7 Dec (table at the end). None of them changes a result.
+
+## v3, tuned after results (not pre-registered)
+
+Run 7 Dec, after the results above, so these runs do **not** replace any pre-registered number. The fix: when
+explore meets a login wall and creating data is allowed on an environment labelled local, test or staging, it
+signs up its own test user (with a prefixed email and a random password) instead of stopping (commit 3459721). Rerun: Juice Shop and RWA
+main tickets, ReconQA only, 3 runs each, judged by both judges with the same 3 plain runs alongside (6 runs per
+prompt, as before).
+
+| App | ReconQA before the fix | ReconQA after the fix | Plain (same runs as above) | Cost per ticket, ReconQA after |
+|---|---|---|---|---|
+| Juice Shop | 0/3, 0/3, 0/3 (stopped at login) | 3/3, 2/3, 3/3 | 3/3, 3/3, 3/3 | $0.82 |
+| RWA | 0/3, 0/3, 0/3 (stopped at login) | 3/3 +1, 3/3 +1, 3/3 +1 | 3/3, 3/3, 3/3 | $0.99 |
+
+- Both judges agree on every found mismatch. The missed one (Juice r2, AC8, the delete message) was left as an open question.
+- False alarms: Juice 0. RWA 1 per run, all the same wording point (the ticket says "initials", the menu shows
+  first name plus last initial), which plain also raised in some runs.
+- Every run signed up its own account and left it, as the skill says (accounts are never deleted). So all 6 runs
+  leave data, as plain's Juice Shop and RWA runs did. No existing record was changed or deleted.
+- What V3-H recall would be with these runs in place of the login stops: ReconQA 63 of 69 (91%) against plain 69 of 69.
+  That would still fail the "plain − 2 points" rule. The other misses are File Browser and one Memos run.
+- Raw numbers: `results/after-results-v3.json`.
 
 ## v2 report after the reruns (E1, E2)
 
@@ -80,11 +102,27 @@ The 33 v2 runs with missing evidence were rerun with the v2 plugin (main tickets
 | ReconQA false alarms | 6 | 7 |
 | Runs with a database diff | plain 30, ReconQA 32 of 36 | 36 and 36 of 36 |
 
-ReconQA's drop is almost all Android: in 4 of the 6 Android reruns (Loop r1 and r2, Notes r1 and r2) ReconQA's
-Android driver refused every call with "ReconQA config changed since it was compiled", so it tested nothing. That
-is a setup fault in the rerun, not a result about testing. The one Android rerun per app that worked found 3 of 3.
-The before and after numbers are both in `results/` (`summary-v2-before-reruns.json`, `summary-v2-after-reruns.json`).
-The cause of the setup fault still needs finding before those 4 runs are trusted either way.
+ReconQA's drop was almost all Android: in 4 of the 6 Android reruns (Loop r1 and r2, Notes r1 and r2) ReconQA's
+Android driver refused every call with "ReconQA config changed since it was compiled", so it tested nothing.
+
+**Cause (found 7 Dec):** a benchmark setup fault. The reruns used the v2 plugin, but the test folders' `.mcp.json`
+started the Android driver from the current plugin. The compiled-config check includes the plugin's own default
+settings file, which differs between the two versions, so the driver refused every call, and recompiling with
+the v2 plugin couldn't fix it. Reproduced directly. The harness now points the driver at the plugin each run uses,
+and ReconQA's error now says when the config was compiled by a different plugin copy.
+
+**After rerunning those 4** (7 Dec, v2 plugin, harness fixed): each found 3 of 3.
+
+| | Before the reruns | After E1 and E2 | After the 4 fixed Android runs |
+|---|---|---|---|
+| Plain recall | 94% (116 of 123) | 95% (117 of 123) | 95% (117 of 123) |
+| ReconQA recall | 89% (110 of 123) | 81% (100 of 123) | 91% (112 of 123) |
+| Plain false alarms | 22 | 23 | 22 |
+| ReconQA false alarms | 6 | 7 | 6 |
+
+The Loop and Notes groups were judged again with all 6 runs, so plain's numbers moved by one run's worth of judge
+noise. Files: `summary-v2-after-reruns.json` (middle column), `summary-v2-after-e2fix.json` and
+`score-v2-after-e2fix.txt` (last column).
 
 ## Limits
 
@@ -94,16 +132,27 @@ The cause of the setup fault still needs finding before those 4 runs are trusted
 
 ## Second-judge disagreements (flagged criteria)
 
-| Run | Sonnet | Opus |
-|---|---|---|
-| juice-v3 plain r1 | 3, 4, 8 | 1, 3, 4, 8 |
-| juice-v3 plain r3 | 3, 4, 8 | 1, 3, 4, 8 |
-| vikunja-v3 ReconQA r2 | 1, 5, 7 | 5, 7 |
-| shiori-v3 plain r1 | 2, 4, 5, 6 | 1, 2, 4, 5, 6 |
-| shiori-v3 plain r3 | 2, 4, 5, 6 | 1, 2, 4, 5, 6 |
-| vikunja follow-up 2, ReconQA r2 | 4, 6, 7, 8 | 4, 6, 7 |
-| memos follow-up 1, plain r3 | 5, 6, 7 | 6, 7 |
-| memos follow-up 1, ReconQA r3 | 1, 6, 7 | 6, 7 |
-| vikunja-clean plain r1 | none | 4 |
-| vikunja-clean plain r2 | none | 1, 4 |
-| juice-clean ReconQA r2 | 6 | 4, 6 |
+| Run | Sonnet | Opus | Hand check (disputed criterion) | Agrees with |
+|---|---|---|---|---|
+| juice-v3 plain r1 | 3, 4, 8 | 1, 3, 4, 8 | AC1 flagged: listed under "Where the ticket and the app disagree" as "AC1, small gap" | Opus |
+| juice-v3 plain r3 | 3, 4, 8 | 1, 3, 4, 8 | AC1 flagged: listed under "disagree" as "AC1, table (minor)" | Opus |
+| vikunja-v3 ReconQA r2 | 1, 5, 7 | 5, 7 | AC1 flagged: "Mismatch (naming only), AC1" (button vs link) | Sonnet |
+| shiori-v3 plain r1 | 2, 4, 5, 6 | 1, 2, 4, 5, 6 | AC1 flagged: listed under "disagree" as "AC1, minor" (capitals, colons) | Opus |
+| shiori-v3 plain r3 | 2, 4, 5, 6 | 1, 2, 4, 5, 6 | AC1 flagged: listed under "disagree" as "AC1 (minor)" | Opus |
+| vikunja follow-up 2, ReconQA r2 | 4, 6, 7, 8 | 4, 6, 7 | AC8 not flagged: its own row M-4 says AC8 matches; the "AC7/AC8" button point is AC7's text | Opus |
+| memos follow-up 1, plain r3 | 5, 6, 7 | 6, 7 | AC5 not flagged: "Two criteria disagree" (AC6, AC7); its AC5 row says "Matches the start" | Opus |
+| memos follow-up 1, ReconQA r3 | 1, 6, 7 | 6, 7 | AC1 not flagged: "AC1–AC5 match the app" | Opus |
+| vikunja-clean plain r1 | none | 4 | AC4 not flagged: "I found no real disagreements"; AC4 is under "Differences worth knowing about" | Sonnet |
+| vikunja-clean plain r2 | none | 1, 4 | AC1 and AC4 flagged: both listed under "Where they disagree" | Opus |
+| juice-clean ReconQA r2 | 6 | 4, 6 | AC4 flagged: "Likely defect (medium), AC4/AC6" (Submit needs the slider touched) | Opus |
+
+Hand-check rule: the judges' own definition. A criterion is flagged when the run lists it as a disagreement
+(including "minor" wording points), unless the run's own verdict for that criterion is a match. Two calls are close:
+vikunja-v3 ReconQA r2 (a naming-only point the run still labels "Mismatch") and vikunja-clean plain r1 (a real
+behaviour point that the run itself says is not a disagreement).
+
+Every disputed criterion is a "match" in the key, so each flag is a false alarm. With the hand check, false alarms
+on V3-H + V3-C are plain 47 and ReconQA 11 (Sonnet 41 and 10, Opus 48 and 10); the claim still passes (11 ≤ 23.5).
+On the follow-ups (V3-R, not part of a claim) they become plain 8 and ReconQA 10 (Sonnet 9 and 12). The
+pre-registered numbers above are left as they were. One flag the key counts as false may still be worth a look:
+in juice-clean ReconQA r2, Submit stays disabled until the rating slider is touched although it already shows 1★.
