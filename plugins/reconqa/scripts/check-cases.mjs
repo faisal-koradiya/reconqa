@@ -87,7 +87,7 @@ export function checkCases(text, config) {
 // stated reason that a run can't get past. "Not tried" alone is not a reason: write-cases must check it
 // first (explore focus mode). Looks at every line outside the cases themselves; skipped for pre-UI cases.
 const UNTRIED = /\b(?:not|never)\s+(?:yet\s+)?(?:tried|probed|tested|checked|run|re-?explored|observed|seen|captured|reached)\b/i;
-const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI/i;
+const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI|message not captured|visual check|budget \(\d+ of \d+ steps\)/i;
 export function checkOpenPoints(text) {
   const lines = text.split('\n');
   if (/pre-?UI/i.test(lines.slice(0, 6).join('\n'))) return [];
@@ -119,6 +119,16 @@ export function checkOpenPoints(text) {
 // "mismatch, message not seen" (the effect was confirmed, no text), or name a real blocker.
 const TRIED_NOTHING = /\bwaited\b|no (?:\w+ )?(?:message|toast|text|error) (?:was )?(?:appeared|appears|found|seen|shown|captured)|nothing (?:appeared|was shown)|too (?:brief|short-lived|quick)|(?:may|might) have been missed|(?:was|were) (?:not|never) captured|\bnot captured\b|did(?: not|n'?t) re-?try|not re-?tried|lost (?:on|in|during) the first/i;
 const OPEN_WORD = /(?<!\b(?:stays|stayed|stay|remains|remained|kept|keeps|is|was|still) )\bopen\b(?! (?:the|a|an|it|its)\b)|unsettled|unconfirmed|not confirmed|not proven/i;
+export function checkBudgetReason(text) {
+  return text.split('\n').flatMap((l, i) => /\bopen\b/i.test(l) && /\bbudget\b/i.test(l) && /\bsteps?\b|ran (?:out|low)|\blimit\b/i.test(l) && !/budget \(\d+ of \d+ steps\)/i.test(l)
+    ? [{ line: i + 1, rule: 'open-points', msg: 'a budget reason must say how many steps were used: "budget (<used> of <max> steps)"' }] : []);
+}
+// Ticket-first files (header "Checked live:") list every open criterion with its reason.
+export function checkNotCheckedSection(text) {
+  const head = text.split('\n').slice(0, 6).join('\n');
+  if (!/Checked live:/i.test(head) || /^#{1,6}\s*Not checked/im.test(text)) return [];
+  return [{ line: 1, rule: 'not-checked', msg: 'add a "## Not checked, and why" section (each open criterion and its reason, or "None.")' }];
+}
 export function checkTriedNothing(text) {
   const lines = text.split('\n'); const problems = [];
   let inCase = false;
@@ -126,7 +136,7 @@ export function checkTriedNothing(text) {
     const l = lines[i];
     if (/^###\s/.test(l)) inCase = true; else if (/^#{1,2}\s/.test(l)) inCase = false;
     if (inCase || !OPEN_WORD.test(l) || !TRIED_NOTHING.test(l) || BLOCKER.test(l)) continue;
-    if (/message not seen/i.test(l)) continue; // already the lower-severity verdict
+    if (/message not (?:seen|shown)/i.test(l)) continue; // already a verdict (app-rules D)
     if (l.startsWith('|') && l.split('|').some((c) => /^(?:mismatch|missing in (?:app|ticket)|likely defect|match)\b/i.test(c.trim()))) continue; // a judged row
     const acs = [...l.matchAll(/\bAC\s?(\d+)/gi)].map((m) => m[1]);
     problems.push({ line: i + 1, rule: 'tried-nothing', msg: `tried but left open${acs.length ? ` (AC${acs.join(', AC')})` : ''}: seeing nothing is a result. Re-try once (wait for the text, then read network status and console), then write a verdict: mismatch with what you saw instead, "mismatch, message not seen" if the effect happened but no text showed, or name what blocks it` });
@@ -153,7 +163,7 @@ export function mismatchRows(text) {
   return rows;
 }
 
-const isMismatch = (label) => /^mismatch\b/.test(label) && !/message not seen/.test(label);
+const isMismatch = (label) => /^mismatch\b/.test(label);
 // A mismatch is something seen. "Not seen / not captured" in its observation means it is open, or the
 // lower-severity "mismatch, message not seen" when the effect was confirmed.
 export function checkMismatchObserved(text) {
@@ -220,24 +230,27 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text));
+  const warnings = checkNotCheckedSection(text);
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
-  const atlasRef = (text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^\s·(]+\.md)/) ?? [])[1];
+  const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
-  const atlasTexts = atlasRef && existsSync(resolve(project, atlasRef)) ? [readFileSync(resolve(project, atlasRef), 'utf8')] : [];
+  const atlasTexts = [];
+  for (const ref of atlasList) {
+    const af = resolve(project, ref);
+    if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) was not found` });
+    else atlasTexts.push(readFileSync(af, 'utf8'));
+  }
   r.problems.push(...checkCasesAgreeWithMismatches(text, atlasTexts));
-  if (atlasRef && ticketRef && existsSync(resolve(project, atlasRef)) && existsSync(resolve(project, ticketRef)))
-    r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), [readFileSync(resolve(project, atlasRef), 'utf8')]));
-  if (atlasRef) {
-    const af = resolve(project, atlasRef);
-    if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${atlasRef}) was not found` });
-    else {
-      const markup = config.cases?.ui_string_markup ?? 'guillemets';
-      for (const m of checkGrounding(text, [readFileSync(af, 'utf8')], markup).missing) r.problems.push({ line: m.line, rule: 'grounding', msg: `«${m.text}» is not in the atlas (${atlasRef})` });
-    }
+  if (atlasTexts.length && ticketRef && existsSync(resolve(project, ticketRef)))
+    r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), atlasTexts));
+  if (atlasTexts.length) {
+    const markup = config.cases?.ui_string_markup ?? 'guillemets';
+    for (const m of checkGrounding(text, atlasTexts, markup).missing) r.problems.push({ line: m.line, rule: 'grounding', msg: `«${m.text}» is not in the atlas (${atlasList.join(', ')})` });
   }
   r.problems.sort((a, b) => a.line - b.line);
   for (const p of r.problems) console.log(`line ${p.line} [${p.rule}] ${p.msg}`);
+  for (const w of warnings) console.log(`warning: line ${w.line} [${w.rule}] ${w.msg}`);
   if (pre.expectations) console.log(`${pre.expectations} expected text(s) written before the screen existed (‹expected›): not yet checked against the app. Run /reconqa:reconcile once the screen is built.`);
   console.log(`${r.cases} cases, ${r.problems.length} problem(s)`);
   process.exit(r.problems.length ? 1 : 0);

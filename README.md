@@ -77,7 +77,7 @@ the commands in the guide can't harm your computer) and get normal documents bac
 
 | Step | You type | You get |
 |---|---|---|
-| ✍️ Write | `/reconqa:write-cases tickets/sign-up.md` | Test cases in your team's format, plus every place the ticket and the app disagree |
+| ✍️ Write | `/reconqa:write-cases tickets/sign-up.md` | It checks each acceptance criterion in your app, then writes test cases in your team's format, plus every place the ticket and the app disagree. The app notes grow as it goes |
 | ▶️ Run | `/reconqa:run-cases qa/cases/sign-up.md` | Pass or fail for each step, with a screenshot of each failure |
 | 🐞 Report | `/reconqa:draft-bug TC-004 step 2` | A full bug report, sent to GitHub Issues only if you say yes (Jira: not yet live-tested) |
 | 📤 Share | `/reconqa:upload qa/cases/sign-up.md` | Cases (or run results) added to TestRail after you see a preview (not yet live-tested) |

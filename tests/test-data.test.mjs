@@ -41,8 +41,8 @@ test('created list: an account is never recorded as deleted', () => {
 
 test('explore signs up its own test user only when allowed, and otherwise stops at login', async () => {
   const { readFileSync } = await import('node:fs');
-  const md = readFileSync(new URL('../plugins/reconqa/skills/explore/SKILL.md', import.meta.url), 'utf8');
-  const wall = md.slice(md.indexOf('**Login wall.**'), md.indexOf('## 1. Safety rules'));
+  const md = readFileSync(new URL('../plugins/reconqa/skills/explore/app-rules.md', import.meta.url), 'utf8');
+  const wall = md.slice(md.indexOf('**Login wall.**'), md.indexOf('## D.'));
   assert.match(wall, /`allow_signup: true`/);
   assert.match(wall, /any other origin, `app\.extra_origins` included, means stop/);
   assert.match(wall, /never make up a password/);
@@ -80,9 +80,12 @@ test('created add refuses a create the environment does not allow (the gate cann
     assert.equal((await run(bare, 'label', 'reconqa-1a2b3c4d')).code, 0);
     const r = await run(bare, 'account', 'reconqa-5e6f7a8b@example.test');
     assert.equal(r.code, 1); assert.match(r.err, /Signing up an account is not allowed here/);
+    const appNamed = (dir) => new Promise((res) => execFile('node', [cli, 'created', 'app-named', 'label', 'Kind/Bug', '--why', 'AC3', '--project', dir], (e) => res(e ? e.code : 0)));
+    assert.equal(await appNamed(bare), 1, 'unlabelled environment: refused');
     const labelled = proj(`  environments:\n    - name: local\n      url: ${url}\n      kind: local\n`);
     assert.equal((await run(labelled, 'account', 'reconqa-5e6f7a8b@example.test')).code, 0);
     assert.ok(existsSync(join(labelled, '.reconqa', 'created.json')));
+    assert.equal(await appNamed(labelled), 0, 'labelled local environment: logged');
     // --env picks the environment the run used: an unlabelled one refuses even if app.url's env is local.
     const two = proj(`  environments:\n    - name: local\n      url: ${url}\n      kind: local\n    - name: other\n      url: ${url}/x\n`);
     const envRun = await new Promise((res) => execFile('node', [cli, 'created', 'add', 'account', 'reconqa-9a8b7c6d@example.test', '--project', two, '--env', 'other'], (e) => res(e ? e.code : 0)));
@@ -91,4 +94,14 @@ test('created add refuses a create the environment does not allow (the gate cann
     const fresh = (dir) => new Promise((res) => execFile('node', [cli, '--project', dir], (e, out) => res(JSON.parse(out))));
     assert.ok('password' in await fresh(labelled)); assert.ok(!('password' in await fresh(bare)));
   } finally { srv.close(); }
+});
+
+test('app-named records are logged as left right away, with the criterion', async () => {
+  const { addAppNamed } = await import('../plugins/reconqa/scripts/test-data.mjs');
+  const s = { records: [] };
+  addAppNamed(s, { kind: 'label', name: 'Kind/Bug', why: 'AC3 label set' }, 't');
+  assert.deepEqual(s.records[0], { kind: 'label', name: 'Kind/Bug', where: null, at: 't', status: 'left', why: 'app-named: AC3 label set' });
+  assert.throws(() => addAppNamed(s, { kind: 'label', name: 'x' }), /usage/);
+  assert.throws(() => addAppNamed(s, { kind: 'label', name: 'a\nb', why: 'w' }), /one line/);
+  assert.throws(() => markCreated(s, 'Kind/Bug', 'deleted'), /not an open record/, 'never on the delete path');
 });

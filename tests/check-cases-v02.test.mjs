@@ -55,3 +55,52 @@ test('ticket text in Expected that the app never showed must be marked', () => {
   assert.equal(checkTicketTextMarked(doc('', kase('"Clear filters" is offered.')), ticket, ['Button «Clear filters»']).length, 0, 'seen');
   assert.equal(checkTicketTextMarked(doc('', kase('Only «Public» is offered; no "Clear filters" button.')), ticket, ['']).length, 0, 'negated');
 });
+
+import { readFileSync } from 'node:fs';
+import { checkBudgetReason, checkNotCheckedSection } from '../plugins/reconqa/scripts/check-cases.mjs';
+const skill = (p) => readFileSync(new URL(`../plugins/reconqa/skills/${p}`, import.meta.url), 'utf8');
+
+test('write-cases is one ticket-first session that checks the app itself', () => {
+  const w = skill('write-cases/SKILL.md');
+  assert.match(w, /does not run `\/reconqa:explore`/);
+  assert.doesNotMatch(w, /focus mode/i);
+  assert.match(w, /skills\/explore\/app-rules\.md/);
+  assert.match(w, /Never\s+switch to pre-UI on your own/);
+  for (const v of ['match', 'mismatch', 'missing in app', 'missing in ticket', 'likely defect', 'open'])
+    assert.match(w, new RegExp(`\\*\\*${v}\\*\\*`), v);
+  for (const r of ['message not captured', 'visual check needed', 'budget \\(<used> of <max> steps\\)']) assert.match(w, new RegExp(r), r);
+  assert.match(w, /## Not checked, and why/);
+  assert.match(w, /Checked live: <date>/);
+  assert.match(w, /search them for the\s+screen's route or title first/);
+});
+
+test('app rules: message catching, looks, app-named records, blocked tools', () => {
+  const r = skill('explore/app-rules.md');
+  assert.match(r, /browser_network_clear/);
+  assert.match(r, /`mismatch: message not shown`/);
+  assert.match(r, /effect is confirmed/);
+  assert.match(r, /Read the file/);
+  assert.match(r, /created app-named <kind> <name>/);
+  assert.match(r, /never by seed, import, sample-data or bulk actions/);
+  assert.match(r, /`browser_evaluate` and running page code are refused/);
+  assert.match(skill('explore/SKILL.md'), /skills\/explore\/app-rules\.md/);
+});
+
+test('budget as a reason needs the step count; budget the app word is fine', () => {
+  assert.equal(checkBudgetReason('- AC4: open, ran out of steps (budget).').length, 1);
+  assert.equal(checkBudgetReason('- AC4: open, budget (58 of 60 steps).').length, 0);
+  assert.equal(checkBudgetReason('Preconditions: the demo budget is open in the browser.').length, 0);
+});
+
+test('ticket-first files need a "Not checked, and why" section (warning)', () => {
+  const h = '# Test cases: x\nTicket: t.md · Atlas: a.md · Checked live: 2026-12-08\n';
+  assert.equal(checkNotCheckedSection(h + '\n### TC-1 x').length, 1);
+  assert.equal(checkNotCheckedSection(h + '\n## Not checked, and why\nNone.').length, 0);
+  assert.equal(checkNotCheckedSection('# Test cases: x\nTicket: t.md · Atlas: a.md\n').length, 0, 'older files');
+});
+
+test('"mismatch: message not shown" is a verdict, not an open point', () => {
+  const d = '## Mismatches\n| # | Ticket says | App shows | Kind | Q |\n|---|---|---|---|---|\n| 1 | AC6: «Saved» | no message; the icon shows a check mark (waited, re-tried) | mismatch: message not shown | ? |\n';
+  assert.equal(checkTriedNothing(d).length, 0);
+  assert.equal(checkMismatchObserved(d).length, 0);
+});

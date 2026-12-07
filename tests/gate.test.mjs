@@ -226,5 +226,5 @@ test('pages never go in .reconqa/: atlas, cases and reports there are denied; co
   const out = spawnSync(process.execPath, [join(ROOT, 'plugins/reconqa/scripts/kit.mjs'), 'compile', '--project', dir], { encoding: 'utf8' });
   assert.match(out.stdout, /^output\.atlas: .*qa[\\/]atlas$/m);
   assert.match(readFileSync(join(ROOT, 'plugins/reconqa/skills/explore/SKILL.md'), 'utf8'), /prints `output\.atlas: <folder>`/);
-  assert.match(readFileSync(join(ROOT, 'plugins/reconqa/skills/write-cases/SKILL.md'), 'utf8'), /atlas is in the\s+wrong folder \(\.reconqa\/atlas\)/i);
+  assert.match(readFileSync(join(ROOT, 'plugins/reconqa/skills/write-cases/SKILL.md'), 'utf8'), /atlas is in the\s+wrong\s+folder\s+\(\.reconqa\/atlas\)/i);
 });

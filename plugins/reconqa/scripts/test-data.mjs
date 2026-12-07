@@ -8,6 +8,7 @@
 // The created list (.reconqa/created.json): every record ReconQA creates in the app, so clean-up
 // deletes only those, and what stays is listed.
 //   node test-data.mjs created add <kind> <name> [--where <screen or url>] [--env <name>]   (name must start with the prefix)
+//   node test-data.mjs created app-named <kind> <name> --why <criterion>   (app-named record, logged as left)
 //   node test-data.mjs created list                                         (records not yet deleted)
 //   node test-data.mjs created deleted <name>
 //   node test-data.mjs created left <name> --why <reason>
@@ -40,6 +41,14 @@ export function addCreated(state, { kind, name, where }, prefix, now = new Date(
 // Sign-ups stay: deleting an account can take other data with it and often needs its password.
 const ACCOUNT_KINDS = new Set(['account', 'user', 'member', 'profile', 'customer', 'login']);
 export const isAccount = (r) => ACCOUNT_KINDS.has(String(r.kind).toLowerCase()) || String(r.name).includes('@');
+// Records the app names itself (a default label set, a starter workspace): not prefixed, so never cleaned up.
+// Logged as left behind the moment they are made, so a person can see and remove them.
+export function addAppNamed(state, { kind, name, why }, now = new Date().toISOString()) {
+  if (!kind || !name || !why) throw new Error('usage: created app-named <kind> <name> --why "<criterion>"');
+  if (String(name).length > 80 || /[\r\n]/.test(name)) throw new Error('name: one line, at most 80 characters');
+  state.records.push({ kind, name, where: null, at: now, status: 'left', why: `app-named: ${why}` });
+  return state;
+}
 export function markCreated(state, name, status, why = null) {
   const r = state.records.find((x) => x.name === name && x.status === 'open');
   if (!r) throw new Error(`"${name}" is not an open record on the created list. Only recorded test data is cleaned up.`);
@@ -58,6 +67,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
   const file = join(project, '.reconqa', 'created.json');
   const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { records: [] };
   const [, , , cmd, a, b] = process.argv;
+  if (cmd === 'app-named') {
+    const pre = await preflight(project, arg('--env'));
+    if (!pre.ok || !pre.allow_signup) { console.error('Records the app names itself are allowed only on an environment labelled local, test or staging with creating allowed. Do not do the action; leave the criterion open with this reason.'); process.exit(1); }
+  }
   if (cmd === 'add') {
     // The gate can't see a browser form submit, so check here that this create was allowed at all.
     const pre = await preflight(project, arg('--env'));
@@ -71,9 +84,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
   }
   try {
     if (cmd === 'add') addCreated(state, { kind: a, name: b, where: arg('--where') }, prefix);
+    else if (cmd === 'app-named') addAppNamed(state, { kind: a, name: b, why: arg('--why') });
     else if (cmd === 'deleted') markCreated(state, a, 'deleted');
     else if (cmd === 'left') markCreated(state, a, 'left', arg('--why'));
-    else if (cmd !== 'list') throw new Error('usage: created add|list|deleted|left …');
+    else if (cmd !== 'list') throw new Error('usage: created add|app-named|list|deleted|left …');
   } catch (e) { console.error(e.message); process.exit(1); }
   if (cmd !== 'list') { mkdirSync(join(project, '.reconqa'), { recursive: true }); writeFileSync(file, JSON.stringify(state, null, 1) + '\n'); }
   const open = state.records.filter((r) => r.status === 'open');

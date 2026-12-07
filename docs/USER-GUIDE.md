@@ -377,7 +377,11 @@ confirm it). To look something up: `/reconqa:kb search duplicate email`.
 /reconqa:write-cases tickets/my-story.md
 ```
 
-You can give a file, or paste the ticket text right after the command. The result goes to
+You can give a file, or paste the ticket text right after the command. ReconQA opens your app and
+checks every acceptance criterion itself, then writes cases for what the app really does. Screens it
+visits are added to the atlas, so the next ticket on the same screens is cheaper. (You don't need to run
+explore first; explore is for mapping a whole area, or before importing old cases.) If the app can't be
+reached, it works from the atlas alone and lists what it couldn't check. The result goes to
 `qa/cases/` as a readable file and a CSV you can import into a spreadsheet or test tool. If the
 knowledge base already answers one of the ticket's questions, it's listed under "Answered by the
 knowledge base" instead of being asked again.
@@ -594,9 +598,8 @@ numbers for your own runs, a developer can run `node scripts/token-usage.mjs` on
 session files (`~/.claude/projects/<your project>/`).
 
 You explore an area once and reuse its atlas for every ticket in that area, so the expensive step
-doesn't repeat. For a later ticket on screens already in the atlas, run `/reconqa:write-cases`
-straight away, without explore first: it checks only the points the atlas doesn't settle, and
-explores just a screen that's missing. Running a full explore before every ticket costs about as much
+doesn't repeat. Every ticket is one `/reconqa:write-cases` run: it checks the criteria in the app and
+reuses what the atlas already observed, so a later ticket on the same screens costs less. Running a full explore before every ticket costs about as much
 as the first ticket (our benchmark measured this). Explore again after the app changes: it then
 re-checks only what changed. Reconciling a cases file with the real screen
 cost about $0.22 (12 requests); writing cases with the knowledge base costs about the same as
