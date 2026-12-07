@@ -278,6 +278,10 @@ That file works like a key to the test account, so keep it private. ReconQA keep
 Sessions expire like any login; when exploring lands on a login page again, run `/reconqa:login`
 again.
 
+No test account yet? If creating test data is allowed (`allow_create: true`), the environment is
+labelled `local`, `test` or `staging` in `kit.yml`, and your app has its own sign-up page, explore signs up a test user itself (email starting with your prefix) and leaves
+that account in place afterwards.
+
 ### 6.3 Check everything with the doctor
 
 ```
@@ -609,7 +613,7 @@ without it, because only the feature's decisions and known issues are read (capp
 | "node: command not found" | Install Node.js (section 4.1) and open a new terminal. |
 | "App is not reachable" | Open the app address in your own browser. Start the app if it's down, or fix the address in `.reconqa/kit.yml`. |
 | "production environment" refusal | ReconQA only works on local, test or staging servers. Use a test server. |
-| Explore stops at a login page | Your saved login session has expired. Run `/reconqa:login` again. |
+| Explore stops at a login page | No saved login, or it expired. Run `/reconqa:login` again. (If `allow_create: true`, the environment is labelled `local`, `test` or `staging`, and the app has its own sign-up page, explore signs up its own test user instead of stopping.) |
 | Explore stops at a code from your phone (MFA) | That's on purpose. Use a test account without MFA, or save a session after logging in yourself. |
 | "not grounded" while writing cases | A case used app text that isn't in the atlas. ReconQA fixes this itself; if it keeps happening, explore the area again. |
 | A write was refused by "ReconQA:" | The gate blocked something unsafe. The message says why. |

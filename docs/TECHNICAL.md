@@ -261,7 +261,7 @@ All checks are scripts with exit codes, so the model can't talk its way past the
 
 | Script | Checks |
 |---|---|
-| `test-data.mjs` | Fresh prefixed emails and names from real randomness (models repeat "random" strings across runs, which collided with old data in testing) |
+| `test-data.mjs` | Fresh prefixed emails and names, plus one random password for an account explore signs up, from real randomness (models repeat "random" strings across runs, which collided with old data in testing) |
 | `doctor.mjs` | Whole-setup check with exact fixes (see the doctor skill above) |
 | `preflight.mjs` | App reachable; environment is not `production`; creating test data allowed only on local, test or staging (or loopback) |
 | `check-grounding.mjs` | Every marked UI string in a cases file exists in the atlas, case-sensitive. Atlas "Open questions" and "Notes" don't count as evidence. `--markup guillemets` or `double-quotes` |
@@ -439,6 +439,13 @@ the full payload, even in auto mode.
 
 - **Environments.** `preflight.mjs` refuses `production`. Test data creation needs
   `app.test_data.allow_create: true` and a local, test or staging environment.
+- **Own test user.** At a login wall, explore signs up its own account only when pre-flight says
+  `allow_signup` (creating allowed and the environment explicitly labelled local, test or staging;
+  an unlabelled localhost or emulator is not enough, since its backend may be production) and the
+  sign-up is on the app's own origin. The password comes from `test-data.mjs` (random, never
+  written to the atlas, created list or report). `created add` re-checks pre-flight and refuses an
+  account it doesn't allow; an account on the created list (kind account/user, or an email name)
+  can never be marked deleted.
 - **Origins.** The Playwright server runs with `--allowed-origins` set to the app URL plus
   `app.extra_origins`, so the browser can't wander to other sites.
 - **Deny actions.** The explore skill never changes passwords, credentials or security settings,

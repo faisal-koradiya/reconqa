@@ -42,3 +42,12 @@ test('allow_create is off on an unlabelled remote host, on for unlabelled localh
   const local = await preflight(project('version: 1\napp:\n  url: http://localhost:9\n  test_data:\n    allow_create: true\n'), undefined, { fetchImpl: ok });
   assert.equal(local.allow_create, true);
 });
+
+test('allow_signup needs a labelled local/test/staging environment, not just localhost', async () => {
+  const bare = await preflight(project('version: 1\napp:\n  url: http://localhost:9\n  test_data:\n    allow_create: true\n'), undefined, { fetchImpl: ok });
+  assert.equal(bare.allow_create, true); assert.equal(bare.allow_signup, false);
+  const labelled = await preflight(project('version: 1\napp:\n  url: http://localhost:9\n  environments:\n    - name: local\n      url: http://localhost:9\n      kind: local\n  test_data:\n    allow_create: true\n'), undefined, { fetchImpl: ok });
+  assert.equal(labelled.allow_signup, true);
+  const off = await preflight(project('version: 1\napp:\n  url: http://localhost:9\n  environments:\n    - name: local\n      url: http://localhost:9\n      kind: local\n'), undefined, { fetchImpl: ok });
+  assert.equal(off.allow_signup, false);
+});
