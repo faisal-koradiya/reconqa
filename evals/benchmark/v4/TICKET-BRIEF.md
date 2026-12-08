@@ -38,7 +38,7 @@ browser for every app except Actual. `curl` against these URLs is fine too.
 Name `<app>-<feature>.md`. 7 or 8 criteria; 2-4 deliberately differ from the app in a realistic way (a
 wrong message text, a wrong limit or default, a field or option the app doesn't have, a wrong label, a
 wrong "what happens next"). The rest must be true. Pick a feature NOT on this list (used before):
-- Juice Shop: registration, customer feedback, change password, saved addresses
+- Juice Shop: registration, login, customer feedback, change password, saved addresses
 - Actual Budget: schedules, adding an account, rules, tags
 - Gitea: new repository, milestones, new organization, issues through the API, repository labels
 - Vikunja: new project, labels, teams, API tokens, saved filters
