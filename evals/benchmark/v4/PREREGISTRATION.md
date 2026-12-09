@@ -10,6 +10,9 @@ v3 (`../v3/RESULTS.md`) showed ReconQA with far fewer false alarms than plain Cl
 catching short-lived messages, stricter case checker) were built on the v3 tickets. They are measured here on new
 tickets written before those changes existed.
 
+Frozen 9 Dec 2026: tickets `FROZEN-2026-12-09.sha256`; plugin `v0.2.0`; plain careful prompt sha256 unchanged
+(checked); Claude Code 2.1.340 at freeze (each run's version is recorded too).
+
 ## Tickets (held out)
 - Written in a separate Claude Code session in a lab folder that never saw ReconQA, its outputs or earlier tickets,
   after the v0.2 fixes are done (the writer never sees the plugin; v4 tickets are never used while tuning).
@@ -25,7 +28,7 @@ tickets written before those changes existed.
 |---|---|
 | Plain, careful | `prompts/strong-plain.md` as in v3 (sha256 64e35811ce872547cbb417821040ae0552836818274719732df04999b84bc994, unchanged) |
 | Plain, one line | "Check this ticket against the app at <url> and write test cases and any mismatches to cases.md." |
-| ReconQA | the plugin at the v0.2 release commit (added when frozen), exported once. Ticket 1 of each app: `/reconqa:write-cases <ticket>` only (ticket-first). Follow-ups: same, in the same folder (atlas kept). Set D: explore the area, `kb import` cases and manual, conflict list |
+| ReconQA | the plugin at the v0.2 release commit (`v0.2.0`, 22f6b4de3db01bc2a2ba67d5aa53b49089a615ac), exported once. Ticket 1 of each app: `/reconqa:write-cases <ticket>` only (ticket-first). Follow-ups: same, in the same folder (atlas kept). Set D: explore the area, `kb import` cases and manual, conflict list |
 
 Same model (`sonnet`), Claude Code version recorded at the run, $3 cap per call, 25-minute timeout, same browser tool and allowed
 origins, app reset to the same start data and fresh login before every run, arm order alternating per rep, ×3.
