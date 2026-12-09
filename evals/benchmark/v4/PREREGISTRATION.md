@@ -12,6 +12,13 @@ tickets written before those changes existed.
 
 Frozen 9 Dec 2026: tickets `FROZEN-2026-12-09.sha256`; plugin `v0.2.0`; plain careful prompt sha256 unchanged
 (checked); Claude Code 2.1.340 at freeze (each run's version is recorded too).
+Run details fixed before any run (no threshold changes): the one-line arm's prompt names the ticket file, as a
+user would: "Check this ticket (tickets/<file>) against the app at <url> and write test cases and any mismatches
+to cases.md." V4-I plain careful uses `prompts/import-plain.md` (sha256
+88dd62d2dd9b440c8202182e675a0c5ff0ad5148f6f94e82a0bac2a0d6ec143e), because `strong-plain.md` has no section for old
+documents. V4-I ReconQA: `/reconqa:explore` with the area named from the manual's section headings, then
+`/reconqa:kb import` for the cases file and for the manual, each followed by "The user has confirmed: use the
+features you propose, with the names you propose." (a headless run can't answer the confirm question).
 
 ## Tickets (held out)
 - Written in a separate Claude Code session in a lab folder that never saw ReconQA, its outputs or earlier tickets,
