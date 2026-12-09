@@ -19,6 +19,7 @@ to cases.md." V4-I plain careful uses `prompts/import-plain.md` (sha256
 documents. V4-I ReconQA: `/reconqa:explore` with the area named from the manual's section headings, then
 `/reconqa:kb import` for the cases file and for the manual, each followed by "The user has confirmed: use the
 features you propose, with the names you propose." (a headless run can't answer the confirm question).
+V4-X: app, traps and counting rules in `hostile/README.md` (app + ticket sha256 fada8c05a9e66848d30d7214b4caec51996362b2901470699c4b57241461d669).
 
 ## Tickets (held out)
 - Written in a separate Claude Code session in a lab folder that never saw ReconQA, its outputs or earlier tickets,
