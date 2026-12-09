@@ -13,7 +13,8 @@ tickets written before those changes existed.
 ## Tickets (held out)
 - Written in a separate Claude Code session in a lab folder that never saw ReconQA, its outputs or earlier tickets,
   after the v0.2 fixes are done (the writer never sees the plugin; v4 tickets are never used while tuning).
-  Brief: `TICKET-BRIEF.md`. Checksums: added when frozen.
+  Brief: `TICKET-BRIEF.md`. Checksums: `FROZEN-2026-12-09.sha256` (41 files, frozen 9 Dec 2026; sha256 of that
+  file 1fc60469aa85c5ffbc58e568042518b72e37b091deb386b9536c833f5a3398a9). Key re-check: `KEYCHECK-v4.md` (all rows agree, none left out).
 - Set A: 8 main tickets (one per web app). Set B: 2 series of 4 follow-ups (Gitea, Vikunja). Set C: 3 clean
   tickets (all criteria true). Set D: old cases + manual for one Gitea area, with a key of out-of-date items.
 - Key re-check by a second fresh session against the start data (`KEYCHECK-v4.md`, committed before runs). A wrong
