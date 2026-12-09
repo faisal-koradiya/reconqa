@@ -262,7 +262,7 @@ cases for a ticket). [Details](docs/USER-GUIDE.md#10-cost-and-usage).
 *Testers can skip this part: it's for engineers and hiring managers.*
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.1.0-blue)
+![version](https://img.shields.io/badge/version-0.2.0-blue)
 ![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757)
 ![platforms](https://img.shields.io/badge/Windows_%7C_macOS_%7C_Linux-tested-lightgrey)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-green)](LICENSE)

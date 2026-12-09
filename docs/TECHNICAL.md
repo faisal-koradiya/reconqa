@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.1.0 release candidate (with the existing-system path: knowledge base, import, pre-UI cases, reconcile).
+Version: 0.2.0 (ticket-first write-cases; existing-system path: knowledge base, import, pre-UI cases, reconcile).
 
 ## Contents
 

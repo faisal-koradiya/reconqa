@@ -4,12 +4,55 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+Measured on new held-out tickets in benchmark v4 (`evals/benchmark/v4/`); its pass/fail thresholds were
+committed before any of these changes.
+
+### Changed
+- `/reconqa:write-cases <ticket>` is now one ticket-first session: it checks every acceptance criterion in the
+  running app, gives each a verdict (match, mismatch, missing in app, missing in ticket, open with a reason),
+  and maps only the screens it touches into the atlas. It no longer runs a full explore first. Atlas entries
+  are cited only when the current screen still matches them.
+- One start command (`prepare.mjs`) does the setup that took about 20 turns before; the CSV copy of the cases
+  is made by a script from the Markdown file (`cases-csv.mjs`); each atlas page is written once per run and
+  each screen gets at most 3 extra probes.
+- Cases are written so a tester can run them: Expected is what the UI shows, steps say how, data a case needs
+  is created in its precondition, and a mismatch case states the ticket's requirement and what the app shows.
+- Extras the ticket doesn't mention go under "Also seen" instead of counting as ticket mismatches, unless a
+  tester following the ticket would hit them.
+- explore and write-cases share one set of app rules (`skills/explore/app-rules.md`): reaching the app, login
+  wall, catching short-lived messages (snapshot, wait, network status, one retry), screenshots, budget,
+  clean-up. "Mismatch, message not seen" is used only when the effect is confirmed.
+- When the app is down but an atlas exists, write-cases works from the atlas and leaves unsettled criteria open.
+
 ### Added
+- Case checker: refuses a criterion marked tried with nothing seen, a mismatch never observed, cases that
+  disagree with their own mismatch rows, and ticket text quoted as if seen in the app.
+- App-named records (`test-data.mjs created app-named`): only on a labelled local, test or staging app, checked
+  before the action, at most 3 a day, logged as left.
+
+### Fixed
+- A CAPTCHA, including a simple sum, is never typed into; the forbidden list is printed on its own line so it
+  isn't missed. Clean-up tries each delete itself instead of trusting an earlier failed attempt.
+- Test-data names made up from a ticket's example could not be cleaned up; ticket examples now get proper
+  test-data names.
+
+### Security
+- Network and console notes keep only method, path without query, status and the visible message; never
+  headers, cookies, bodies, tokens or personal data.
+- Screenshots go only under the atlas `shots/` folder; Playwright tracing, video and recording need a yes.
+- `cases-csv` writes only a `.csv` inside the project, defuses formula cells and refuses secrets; checker and
+  start-command paths stay inside the project.
+- The forbidden-actions list is a rule the model follows, not one a hook enforces (stated in TECHNICAL.md).
+
+
+### Added (earlier in 0.2.0, after the v0.1.0 benchmark)
 - Benchmark against plain Claude Code on 12 apps, 3 runs per arm (`evals/benchmark/`). Version 2 adds a careful plain prompt, tickets with nothing wrong, later tickets on a mapped app, and test data measured in the app's database. Plain Claude finds more for less; ReconQA raises fewer false alarms. Claims that did not hold are marked.
 
 - API driver: `app.test_data.parents` lists records you own (for example a sandbox repo), so ReconQA can create records inside them (`POST /repos/qa-bot/sandbox/issues`).
 
-### Fixed
+### Fixed (earlier in 0.2.0, after the v0.1.0 benchmark)
 - write-cases left ticket items as open questions without trying them in the app, which caused every recall miss in benchmark v2. The case checker now refuses an item left open only because it was never tried: write-cases must check it in the app (explore focus mode) and list it under "Checked in the app", or name what blocks it (a forbidden action, a person needed, the app unreachable).
 - explore reads each field's limits from the page (`maxlength`, `min`, `max`, `pattern`…) before typing, and still types just below, at and above them.
 - API driver: a POST under an owner whose name contains a risky word (for example "labadmin") was refused as risky; listing the owner's record in `parents` now allows it.
@@ -18,14 +61,14 @@ All notable changes to ReconQA. Versions follow semver.
 - write-cases checks ticket points the atlas never tried in the app (explore `--focus`) before calling them open questions.
 - Android driver: an app's own dialog (a window named by its title) no longer counts as another app.
 
-### Changed
+### Changed (earlier in 0.2.0, after the v0.1.0 benchmark)
 - explore retries an unreachable start URL once, then reports "app unreachable"; when the app's own calls to another origin are blocked (an API on its own port), it stops and names the origin to add to `app.extra_origins`, instead of exploring a half-working app.
 - Clean-up of test data (`app.test_data.cleanup`, default `own`): at the end of explore, run-cases and break, ReconQA deletes the test records it created in the app, one by one through the app's own delete, and never accounts. Each record is added to a created list (`test-data.mjs created`); anything left is reported with the reason. `keep` leaves everything, as before. Benchmark v2 measured that ReconQA left test data in 26 of 32 runs.
 - API: `api_delete` is no longer asked with `cleanup: own`; the driver deletes only records this run created with the prefix in the create request.
 
 - Atlas reuse: write-cases no longer needs a full explore when the ticket's screens are in the atlas; it explores only a missing screen. explore on an existing page reads each known screen once and probes only what is new, changed, inferred or open.
 
-### Security
+### Security (earlier in 0.2.0, after the v0.1.0 benchmark)
 - Clean-up deletes without asking only what is clearly the run's own new test data: on an API, a record answered with 201 or a Location, carrying the prefix in request and answer, whose id the request didn't supply; in the UI, names made by `test-data.mjs` (`<prefix>-<8 hex>`) on `.reconqa/created.json`, which the gate lets only that script write. Found by a security review of the clean-up change.
 - API `parents`: only the part of the path below a listed parent is checked for risky words; the last part must still be a collection; parents with full URLs, `..`, encoded dots or slashes, or `/` are refused; PUT, PATCH and DELETE still touch only records the run created. Editing the kit to add a parent asks the person first.
 
