@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+// One start command for write-cases: compile the kit, print the settings a cases run needs, pre-flight the app,
+// list the atlas pages (best match for the ticket first), the knowledge-base features for them, and fresh test data.
+// Replaces five or six separate calls (compile, reading the compiled file, pre-flight, listing the atlas,
+// test data), each of which costs a model turn.
+//   node prepare.mjs --project <dir> [--ticket <file>] [--env <name>] [--pre-ui]
+// Exit 0 = go. 1 = stop (config error, or a production environment). 3 = app or driver unreachable
+// (settings and atlas are still printed, for an atlas-only run).
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve, relative, isAbsolute } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { compile, formatError } from './lib/kit.mjs';
+import { kbContext, featuresFor } from './lib/kb.mjs';
+import { preflight, driverGuide } from './preflight.mjs';
+import { freshData } from './test-data.mjs';
+
+const STOP_WORDS = new Set('the a an and or of to in on for with is are be as at by it its this that from when then should can user users page screen button field shows show see app'.split(' '));
+const words = (s) => new Set(String(s).toLowerCase().match(/[a-z][a-z0-9-]{2,}/g)?.filter((w) => !STOP_WORDS.has(w)) ?? []);
+
+// Atlas pages with their title and routes, ranked by how many ticket words they share (title and routes count double).
+export function atlasPages(dir, ticketText = '') {
+  if (!existsSync(dir)) return [];
+  const tw = words(ticketText);
+  return readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => {
+    const text = readFileSync(join(dir, f), 'utf8');
+    // Atlas text comes from app pages: keep what reaches the transcript short and plain.
+    const title = (text.match(/^#\s+(.+)$/m)?.[1] ?? '').replace(/[`\r\n]/g, '').trim().slice(0, 80);
+    const routes = [...new Set([...text.matchAll(/(?:^|\s|`)(\/[A-Za-z0-9_\-/.:#?=]*)/g)].map((m) => m[1]).filter((r) => r.length > 1).map((r) => r.slice(0, 60)))].slice(0, 6);
+    const head = words(`${title} ${routes.join(' ')} ${f.replace(/\.md$/, '').replace(/-/g, ' ')}`);
+    let score = 0;
+    for (const w of tw) { if (head.has(w)) score += 2; else if (text.toLowerCase().includes(w)) score += 0.1; }
+    return { file: f, title, routes, score: Math.round(score * 10) / 10 };
+  }).sort((a, b) => b.score - a.score || a.file.localeCompare(b.file));
+}
+
+export function settingsLines(config, project) {
+  const c = config.cases ?? {}, out = config.output ?? {}, w = config.words ?? {};
+  const abs = (p) => (p ? resolve(project, p) : '(not set)');
+  const rules = (config.rules ?? []).filter((r) => !r.scope || r.scope.includes('write-cases'));
+  const csv = config.capabilities?.test_management?.tool === 'csv';
+  return [
+    `output.atlas: ${abs(out.atlas)}`, `output.cases: ${abs(out.cases)}`, `output.kb: ${abs(out.kb)}`,
+    `cases: format ${c.format} · id ${c.id_pattern} · priorities ${(c.priority_scale ?? []).join(' / ')} · required ${(c.required_fields ?? []).join(', ')} · max ${c.max_steps} steps, ${c.max_expected} expected lines · markup ${c.ui_string_markup}${c.step_numbers_in_expected === false ? ' · no step numbers in expected' : ''}`,
+    `csv: ${csv ? 'yes (make <slug>.csv with cases-csv.mjs after the checks pass)' : 'no'}`,
+    `words: banned ${(w.banned ?? []).join(', ') || 'none'} · glossary ${Object.entries(w.glossary ?? {}).map(([k, v]) => `${k} → ${v}`).join('; ') || 'none'}`,
+    `rules for write-cases: ${rules.length ? '' : 'none'}`,
+    ...rules.map((r) => `  - ${r.id}: ${r.text}`),
+    '== forbidden (never do these; a criterion that needs one is open: forbidden action)',
+    ...((config.app?.deny_actions ?? []).length ? config.app.deny_actions.map((d) => `- ${d}`) : ['- none in the kit (the app-rules safety list still applies)']),
+  ];
+}
+
+export async function prepare(project, { ticket, env, preUi = false } = {}, deps = {}) {
+  const lines = [];
+  const r = compile(project);
+  if (r.errors.length) return { code: 1, lines: [...r.errors.map((e) => formatError(e)), `${r.errors.length} config problem(s). Fix .reconqa/kit.yml and run again.`] };
+  const config = r.config;
+  lines.push('== settings', ...settingsLines(config, project));
+  let code = 0;
+  if (!preUi) {
+    const pre = await preflight(project, env, deps);
+    lines.push('== app');
+    if (pre.ok) {
+      pre.driver_guide = driverGuide(config); pre.max_steps = config.explore?.max_steps ?? 80;
+      lines.push(JSON.stringify(pre));
+    } else {
+      // The app or device is down → 3 (an atlas-only run is possible); anything else (production, config) → 1.
+      code = /not reachable|answered \d|not connected|not working|Device \S+ is "/.test(pre.reason) ? 3 : 1;
+      lines.push(`${code === 1 ? 'STOP' : 'UNREACHABLE'}: ${pre.reason}`);
+    }
+    if (pre.ok) {
+      const data = freshData(pre.prefix, pre.email_domain, 5);
+      if (!pre.allow_signup) delete data.password;
+      lines.push('== test data (use these names; never make up a prefixed name)', JSON.stringify(data),
+        pre.allow_create ? '' : 'Creating is not allowed here: these may be typed, never submitted.');
+    }
+  }
+  const tPath = ticket ? resolve(project, ticket) : null;
+  const tIn = tPath && !relative(resolve(project), tPath).startsWith('..') && !isAbsolute(relative(resolve(project), tPath));
+  const tText = tIn && existsSync(tPath) ? readFileSync(tPath, 'utf8') : '';
+  const ctx = kbContext(project, config);
+  const pages = atlasPages(ctx.atlasDir, tText);
+  lines.push('== atlas (best match for the ticket first)');
+  if (!pages.length) lines.push(existsSync(join(project, '.reconqa', 'atlas')) ? 'none in output.atlas, but pages exist under .reconqa/atlas (wrong folder)' : 'none yet');
+  for (const p of pages.slice(0, 12)) lines.push(`${p.file} — ${p.title || '(no title)'}${p.routes.length ? ` — ${p.routes.join(' ')}` : ''}${p.score ? ` (match ${p.score})` : ''}`);
+  if (pages.length > 12) lines.push(`… ${pages.length - 12} more`);
+  if (existsSync(join(ctx.root, 'index.md'))) {
+    const top = pages.filter((p) => p.score >= 2).slice(0, 3).map((p) => p.file);
+    const fs = featuresFor(ctx, { pages: top });
+    lines.push('== knowledge base', ...(fs.length ? fs.map((f) => `${f.folder} (${f.feature}; atlas: ${f.atlas.join(', ') || 'none'}) → node kb.mjs load ${f.folder}`) : ['no feature covers the matching atlas pages']));
+  } else lines.push('== knowledge base', 'none');
+  return { code, lines: lines.filter((l) => l !== '') };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
+  const project = arg('--project') ?? '.';
+  const out = await prepare(project, { ticket: arg('--ticket'), env: arg('--env'), preUi: process.argv.includes('--pre-ui') });
+  console.log(out.lines.join('\n'));
+  process.exit(out.code);
+}

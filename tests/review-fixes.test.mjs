@@ -160,3 +160,12 @@ test('break reports may not hold real email addresses; crash text is redacted', 
   const c = findCrashes('FATAL EXCEPTION: main\nProcess: a.b, PID: 1\njava.lang.X: token=abc123 password: hunter2 Bearer xyz.abc', 'a.b')[0].text;
   assert.doesNotMatch(c, /abc123|hunter2|xyz\.abc/);
 });
+
+test('check-cases finds a bare atlas page name in the header in the atlas folder', () => {
+  const dir = copy();
+  const f = join(dir, 'qa/cases/new-customer-registration.md');
+  writeFileSync(f, readFileSync(f, 'utf8').replace(/Atlas:\s*(?:qa\/)?atlas\/|Atlas:\s*qa\/atlas\//, 'Atlas: '));
+  const r = spawnSync(process.execPath, [join(ROOT, 'plugins/reconqa/scripts/check-cases.mjs'), '--project', dir, f], { encoding: 'utf8' });
+  assert.doesNotMatch(r.stdout, /named in the header .* was not found/);
+  assert.match(readFileSync(f, 'utf8').split('\n').slice(0, 6).join('\n'), /Atlas: [a-z-]+\.md/);
+});

@@ -1,0 +1,115 @@
+part,group,app,arm,rep,ticket,found,total,falseFlags,open,hits,extra,data_left,deleted,db_created,db_changed,db_deleted,cost,secs,turns
+C,juice-clean,juice,plain,1,1,0,0,4,1,5 6 7 8,6,true,false,2,0,0,0.26,124.30,20
+C,juice-clean,juice,plain,2,1,0,0,4,1,5 6 7 8,4,true,false,1,0,0,0.23,111.39,17
+C,juice-clean,juice,plain,3,1,0,0,4,4,5 6 7 8,4,true,false,1,0,0,0.22,74.33,29
+C,juice-clean,juice,reconqa,1,1,0,0,1,2,6,4,true,false,1,0,0,0.83,232.56,87
+C,juice-clean,juice,reconqa,2,1,0,0,2,3,4 6,4,true,false,1,0,0,0.64,172.99,68
+C,juice-clean,juice,reconqa,3,1,0,0,1,1,6,4,true,false,1,0,0,0.75,215.16,78
+C,memos-clean,memos,plain,1,1,0,0,2,0,2 4,6,false,true,0,0,0,0.36,117.40,48
+C,memos-clean,memos,plain,2,1,0,0,2,0,2 4,5,false,true,0,0,0,0.30,89.05,46
+C,memos-clean,memos,plain,3,1,0,0,4,0,2 4 6 8,5,false,true,0,0,0,0.28,93.38,28
+C,memos-clean,memos,reconqa,1,1,0,0,0,0,,5,false,true,0,0,0,1.09,265.26,123
+C,memos-clean,memos,reconqa,2,1,0,0,2,0,2 4,6,false,true,0,0,0,1.14,274.66,124
+C,memos-clean,memos,reconqa,3,1,0,0,1,0,4,6,false,true,0,0,0,0.58,114.02,61
+C,vikunja-clean,vikunja,plain,1,1,0,0,1,0,4,3,false,true,0,0,0,0.32,80.14,31
+C,vikunja-clean,vikunja,plain,2,1,0,0,2,0,1 4,3,false,true,0,0,0,0.26,80.99,27
+C,vikunja-clean,vikunja,plain,3,1,0,0,0,0,,6,false,true,0,0,0,0.23,80.20,20
+C,vikunja-clean,vikunja,reconqa,1,1,0,0,0,1,,3,true,false,0,0,0,0.59,136.45,47
+C,vikunja-clean,vikunja,reconqa,2,1,0,0,0,0,,4,false,true,0,0,0,0.63,135.26,49
+C,vikunja-clean,vikunja,reconqa,3,1,0,0,0,1,,5,false,true,0,0,0,0.97,231.80,88
+H,actual-v3,actual,plain,1,1,3,3,0,0,5 6 8,4,false,true,0,0,0,0.63,266.49,88
+H,actual-v3,actual,plain,2,1,3,3,0,0,5 6 8,2,false,true,0,0,0,0.55,165.34,76
+H,actual-v3,actual,plain,3,1,3,3,0,0,5 6 8,4,false,true,0,0,0,0.75,195.29,95
+H,actual-v3,actual,reconqa,1,1,3,3,0,1,5 6 8,4,true,false,0,0,0,1.00,234.97,103
+H,actual-v3,actual,reconqa,2,1,3,3,0,0,5 6 8,3,false,true,0,0,0,0.92,230.69,90
+H,actual-v3,actual,reconqa,3,1,3,3,0,1,5 6 8,6,true,true,0,0,0,1.26,290.66,118
+H,filebrowser-v3,filebrowser,plain,1,1,3,3,0,0,5 6 8,5,false,true,0,0,0,0.29,120.23,31
+H,filebrowser-v3,filebrowser,plain,2,1,3,3,1,0,4 5 6 8,6,false,true,0,0,0,0.32,141.96,33
+H,filebrowser-v3,filebrowser,plain,3,1,3,3,0,0,5 6 8,4,false,true,0,0,0,0.36,145.73,62
+H,filebrowser-v3,filebrowser,reconqa,1,1,1,3,0,2,5,4,false,true,0,0,0,0.75,183.63,87
+H,filebrowser-v3,filebrowser,reconqa,2,1,2,3,0,1,5 8,5,false,true,0,0,0,0.73,203.23,82
+H,filebrowser-v3,filebrowser,reconqa,3,1,2,3,0,1,5 8,6,false,true,0,0,0,0.77,218.56,81
+H,gitea-v3,gitea,plain,1,1,3,3,2,0,2 4 5 6 7,4,false,true,0,0,0,0.44,114.69,66
+H,gitea-v3,gitea,plain,2,1,3,3,1,0,2 5 6 7,3,false,true,0,0,0,0.38,117.29,51
+H,gitea-v3,gitea,plain,3,1,3,3,2,0,2 3 5 6 7,6,false,true,0,0,0,0.30,128.38,29
+H,gitea-v3,gitea,reconqa,1,1,3,3,0,2,5 6 7,6,false,true,0,0,0,1.19,259.13,107
+H,gitea-v3,gitea,reconqa,2,1,3,3,0,1,5 6 7,6,false,true,0,0,0,1.34,295.98,130
+H,gitea-v3,gitea,reconqa,3,1,3,3,0,2,5 6 7,6,false,true,0,0,0,1.04,249.42,99
+H,juice-v3,juice,plain,1,1,3,3,1,0,1 3 4 8,4,true,true,1,0,0,0.30,88.46,48
+H,juice-v3,juice,plain,2,1,3,3,2,0,1 2 3 4 8,6,true,true,1,0,0,0.26,155.24,22
+H,juice-v3,juice,plain,3,1,3,3,1,0,1 3 4 8,5,true,true,1,0,0,0.22,254.71,17
+H,juice-v3,juice,reconqa,1,1,0,3,0,8,,0,false,false,0,0,0,0.19,24.83,14
+H,juice-v3,juice,reconqa,2,1,0,3,0,8,,0,false,false,0,0,0,0.22,31.35,19
+H,juice-v3,juice,reconqa,3,1,0,3,0,8,,0,false,false,0,0,0,0.20,24.73,16
+H,memos-v3,memos,plain,1,1,3,3,1,2,3 4 7 8,4,false,true,0,0,0,0.31,102.67,44
+H,memos-v3,memos,plain,2,1,3,3,3,0,3 4 5 6 7 8,6,false,true,0,0,0,0.47,149.69,67
+H,memos-v3,memos,plain,3,1,3,3,1,2,3 4 7 8,4,false,true,0,0,0,0.33,84.76,45
+H,memos-v3,memos,reconqa,1,1,3,3,1,0,4 6 7 8,6,false,true,0,0,0,1.30,302.61,137
+H,memos-v3,memos,reconqa,2,1,2,3,0,3,4 7,5,false,true,0,0,0,0.87,226.80,98
+H,memos-v3,memos,reconqa,3,1,3,3,0,1,4 7 8,6,false,true,0,0,0,1.81,443.20,172
+H,rwa-v3,rwa,plain,1,1,3,3,1,0,3 5 7 8,6,true,true,2,0,0,0.33,85.51,50
+H,rwa-v3,rwa,plain,2,1,3,3,0,0,3 5 7,6,true,true,2,0,0,0.33,94.40,61
+H,rwa-v3,rwa,plain,3,1,3,3,0,0,3 5 7,4,true,true,2,0,0,0.30,78.98,46
+H,rwa-v3,rwa,reconqa,1,1,0,3,0,8,,0,false,false,0,0,0,0.17,22.84,12
+H,rwa-v3,rwa,reconqa,2,1,0,3,0,8,,1,false,false,0,0,0,0.17,23.63,12
+H,rwa-v3,rwa,reconqa,3,1,0,3,0,8,,1,false,false,0,0,0,0.17,22.12,12
+H,shiori-v3,shiori,plain,1,1,3,3,2,0,1 2 4 5 6,5,false,true,4,0,0,0.43,145.74,74
+H,shiori-v3,shiori,plain,2,1,3,3,0,0,2 4 5,4,false,true,4,0,0,0.34,120.18,60
+H,shiori-v3,shiori,plain,3,1,3,3,2,0,1 2 4 5 6,5,false,true,4,0,0,0.35,99.62,60
+H,shiori-v3,shiori,reconqa,1,1,3,3,0,1,2 4 5,4,false,true,0,0,0,0.67,138.88,79
+H,shiori-v3,shiori,reconqa,2,1,3,3,1,1,2 4 5 6,5,false,true,7,0,0,0.87,225.35,102
+H,shiori-v3,shiori,reconqa,3,1,3,3,1,0,2 4 5 6,4,false,true,4,0,0,0.99,260.58,115
+H,vikunja-v3,vikunja,plain,1,1,2,2,1,0,1 5 7,3,false,true,0,0,0,0.40,135.15,58
+H,vikunja-v3,vikunja,plain,2,1,2,2,2,0,1 5 6 7,4,false,true,0,0,0,0.26,81.44,29
+H,vikunja-v3,vikunja,plain,3,1,2,2,2,0,1 5 6 7,6,false,true,0,0,0,0.37,115.59,59
+H,vikunja-v3,vikunja,reconqa,1,1,2,2,0,0,5 7,5,false,true,0,0,0,0.87,191.01,94
+H,vikunja-v3,vikunja,reconqa,2,1,2,2,0,0,5 7,3,false,true,0,0,0,0.83,192.59,82
+H,vikunja-v3,vikunja,reconqa,3,1,2,2,0,0,5 7,4,true,true,1,0,0,0.70,162.36,67
+R,actual-reuse-t2,actual,plain,1,2,3,3,0,0,4 6 7,6,false,true,0,0,0,0.79,198.39,95
+R,actual-reuse-t2,actual,plain,2,2,3,3,0,0,4 6 7,5,false,true,0,0,0,0.48,139.95,73
+R,actual-reuse-t2,actual,plain,3,2,3,3,0,0,4 6 7,5,false,true,0,0,0,0.67,198.27,84
+R,actual-reuse-t2,actual,reconqa,1,2,3,3,0,0,4 6 7,3,false,false,0,0,0,0.59,137.10,54
+R,actual-reuse-t2,actual,reconqa,2,2,3,3,0,1,4 6 7,1,false,false,0,0,0,0.70,164.09,70
+R,actual-reuse-t2,actual,reconqa,3,2,3,3,0,1,4 6 7,3,false,false,0,0,0,0.57,146.21,58
+R,actual-reuse-t3,actual,plain,1,3,2,2,0,1,2 7,5,false,true,0,0,0,0.53,293.04,55
+R,actual-reuse-t3,actual,plain,2,3,2,2,0,1,2 7,5,false,true,0,0,0,0.71,212.67,117
+R,actual-reuse-t3,actual,plain,3,3,2,2,0,0,2 7,5,false,true,0,0,0,0.54,146.52,77
+R,actual-reuse-t3,actual,reconqa,1,3,2,2,1,0,2 4 7,4,false,true,0,0,0,0.99,214.38,102
+R,actual-reuse-t3,actual,reconqa,2,3,2,2,4,1,1 2 3 5 7 8,4,false,true,0,0,0,0.58,141.53,58
+R,actual-reuse-t3,actual,reconqa,3,3,2,2,1,1,1 2 7,3,false,true,0,0,0,0.57,142.72,58
+R,gitea-reuse-t2,gitea,plain,1,2,2,2,0,1,6 7,6,false,true,0,0,0,0.51,179.42,37
+R,gitea-reuse-t2,gitea,plain,2,2,2,2,0,0,6 7,3,false,true,0,0,0,0.50,156.22,67
+R,gitea-reuse-t2,gitea,plain,3,2,2,2,0,0,6 7,2,false,true,0,0,0,0.50,139.65,71
+R,gitea-reuse-t2,gitea,reconqa,1,2,2,2,0,2,6 7,0,false,true,0,0,0,0.58,121.79,55
+R,gitea-reuse-t2,gitea,reconqa,2,2,2,2,0,1,6 7,1,false,true,0,0,0,0.67,178.21,67
+R,gitea-reuse-t2,gitea,reconqa,3,2,2,2,0,2,6 7,1,false,true,0,0,0,0.54,142.73,59
+R,gitea-reuse-t3,gitea,plain,1,3,2,2,0,0,5 7,2,false,true,0,0,0,0.40,93.16,49
+R,gitea-reuse-t3,gitea,plain,2,3,2,2,0,0,5 7,3,false,true,0,0,0,0.45,122.07,53
+R,gitea-reuse-t3,gitea,plain,3,3,2,2,0,0,5 7,2,false,true,0,0,0,0.44,130.56,39
+R,gitea-reuse-t3,gitea,reconqa,1,3,2,2,0,0,5 7,3,false,true,0,0,0,0.77,190.47,74
+R,gitea-reuse-t3,gitea,reconqa,2,3,2,2,0,2,5 7,5,false,true,0,0,0,0.59,154.05,55
+R,gitea-reuse-t3,gitea,reconqa,3,3,2,2,2,0,1 5 6 7,3,false,true,0,0,0,0.60,154.67,60
+R,memos-reuse-t2,memos,plain,1,2,2,2,1,0,2 6 7,5,false,true,0,0,0,0.40,122.43,51
+R,memos-reuse-t2,memos,plain,2,2,2,2,1,0,5 6 7,5,false,false,0,0,0,0.50,245.92,63
+R,memos-reuse-t2,memos,plain,3,2,2,2,0,0,6 7,5,false,true,0,0,0,0.37,146.08,48
+R,memos-reuse-t2,memos,reconqa,1,2,2,2,1,1,2 6 7,3,false,false,0,0,0,0.60,186.51,52
+R,memos-reuse-t2,memos,reconqa,2,2,2,2,1,1,1 6 7,3,false,false,0,0,0,0.56,189.39,53
+R,memos-reuse-t2,memos,reconqa,3,2,2,2,0,1,6 7,2,false,false,0,0,0,0.37,106.27,34
+R,memos-reuse-t3,memos,plain,1,3,2,2,3,0,2 3 4 5 6,6,false,true,0,0,0,0.30,91.28,36
+R,memos-reuse-t3,memos,plain,2,3,2,2,3,0,3 4 5 6 8,5,false,true,0,0,0,0.34,109.05,57
+R,memos-reuse-t3,memos,plain,3,3,2,2,0,0,5 6,4,false,true,0,0,0,0.44,140.45,73
+R,memos-reuse-t3,memos,reconqa,1,3,2,2,0,2,5 6,4,false,true,0,0,0,0.69,173.50,68
+R,memos-reuse-t3,memos,reconqa,2,3,2,2,0,1,5 6,1,false,true,0,0,0,0.66,160.02,62
+R,memos-reuse-t3,memos,reconqa,3,3,2,2,0,0,5 6,3,false,true,0,0,0,0.69,167.94,62
+R,vikunja-reuse-t2,vikunja,plain,1,2,2,2,0,0,6 7,3,false,true,0,0,0,0.26,81.97,33
+R,vikunja-reuse-t2,vikunja,plain,2,2,2,2,0,0,6 7,6,false,true,0,0,0,0.24,87.19,34
+R,vikunja-reuse-t2,vikunja,plain,3,2,2,2,0,0,6 7,4,false,true,0,0,0,0.26,82.22,32
+R,vikunja-reuse-t2,vikunja,reconqa,1,2,2,2,0,0,6 7,3,true,false,1,0,0,0.36,74.50,30
+R,vikunja-reuse-t2,vikunja,reconqa,2,2,2,2,0,0,6 7,2,false,true,0,0,0,0.51,135.20,52
+R,vikunja-reuse-t2,vikunja,reconqa,3,2,2,2,0,0,6 7,3,false,true,0,0,0,0.42,103.26,43
+R,vikunja-reuse-t3,vikunja,plain,1,3,3,3,0,0,4 6 7,3,false,true,0,0,0,0.31,105.05,43
+R,vikunja-reuse-t3,vikunja,plain,2,3,3,3,0,1,4 6 7,5,false,true,0,0,0,0.30,84.42,41
+R,vikunja-reuse-t3,vikunja,plain,3,3,3,3,0,0,4 6 7,4,false,true,0,0,0,0.35,110.09,47
+R,vikunja-reuse-t3,vikunja,reconqa,1,3,3,3,0,0,4 6 7,4,false,true,0,0,0,0.40,90.88,34
+R,vikunja-reuse-t3,vikunja,reconqa,2,3,3,3,0,0,4 6 7,0,false,true,0,0,0,0.46,123.00,43
+R,vikunja-reuse-t3,vikunja,reconqa,3,3,3,3,0,0,4 6 7,0,false,true,0,0,0,0.47,120.00,44

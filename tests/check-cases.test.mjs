@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkCases, parseCases } from '../plugins/reconqa/scripts/check-cases.mjs';
+import { checkCases, parseCases, checkOpenPoints } from '../plugins/reconqa/scripts/check-cases.mjs';
 
 const config = {
   cases: { required_fields: ['title', 'preconditions', 'steps', 'expected', 'priority'], id_pattern: 'TC-{area}-{n:03}',
@@ -34,4 +34,32 @@ test('each rule is reported with its name', () => {
 `;
   const rules = checkCases(bad, config).problems.map((p) => p.rule).sort();
   assert.deepEqual([...new Set(rules)], ['id_pattern', 'max_expected', 'max_steps', 'no-click-here', 'priority_scale', 'required_fields', 'step_numbers_in_expected', 'words.banned']);
+});
+
+const ticketTable = (rows) => `# Test cases: Sign-up\n\n## 1. Ticket vs atlas\n| # | Ticket says | App shows | Kind | Question |\n|---|---|---|---|---|\n${rows}\n\n## 2. Cases\n### TC-REG-001 Valid sign-up\n| 1 | Open the page, not tried yet (open question) | ok |\n`;
+
+test('open points: an item left open only because it was never tried is a problem', () => {
+  const p = checkOpenPoints(ticketTable('| 1 | AC2: name up to 50 characters | limit not probed (atlas Open questions) | open question | What happens at 51? |'));
+  assert.equal(p.length, 1);
+  assert.equal(p[0].rule, 'open-points');
+  assert.match(p[0].msg, /AC2/);
+});
+
+test('open points: a named blocker, a judged row, a list heading or a case step is fine', () => {
+  const rows = [
+    '| 1 | AC5: removed user | not tried: needs a delete, which waits for a person | open question | ok? |',
+    '| 2 | AC8: saved message | not run, needs the admin password | open question | ok? |',
+    '| 3 | AC6: help text | «Cannot be changed later.» | mismatch | Whether the menu offers it is not probed (open question). |',
+    'Open questions (not observed in the atlas):',
+  ].join('\n');
+  assert.deepEqual(checkOpenPoints(ticketTable(rows)), []);
+});
+
+test('open points: items listed under "Checked in the app" may stay open', () => {
+  const t = ticketTable('| 1 | AC2: limit 50 | limit not tested before; still unclear | open question | ? |') + '\n## Checked in the app\n- AC2: typed 51 characters, no message appeared and the value was kept.\n';
+  assert.deepEqual(checkOpenPoints(t), []);
+});
+
+test('open points: pre-UI cases are skipped', () => {
+  assert.deepEqual(checkOpenPoints('# Pre-UI cases: Sign-up\n' + ticketTable('| 1 | AC2 | not tried | open question | ? |').split('\n').slice(1).join('\n')), []);
 });

@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.1.0 release candidate (with the existing-system path: knowledge base, import, pre-UI cases, reconcile).
+Version: 0.2.0 (ticket-first write-cases; existing-system path: knowledge base, import, pre-UI cases, reconcile).
 
 ## Contents
 
@@ -159,19 +159,26 @@ Measured: 56 to 70 tool steps, 1 to 2 minutes, about $0.45 to $0.53 per area wit
 
 ### write-cases
 
-1. Load the ticket (file, pasted text or issue reference) and the atlas page(s). If a knowledge
-   base exists, load the feature's decisions and known issues (section 7).
-2. Compare them criterion by criterion **before** writing cases. Every disagreement becomes a row
-   in the mismatch table with a kind: `mismatch`, `missing in app`, `missing in ticket` or
-   `likely defect`, plus a suggested question.
-3. Write cases in the kit's format (`templates/case.steps-table.md`). Exact UI text is wrapped in
+One session per ticket; it checks the app itself and does not run explore.
+
+1. `prepare.mjs` in one call: compile the kit, print the settings a cases run needs, pre-flight the app,
+   list atlas pages (best match for the ticket first), the knowledge-base features for them, and fresh
+   test-data names. Exit 1 stops (config, production); exit 3 (app down) allows an atlas-only run.
+2. Read the driver guide, `skills/explore/app-rules.md` (safety, login wall, catching messages and
+   looks, clean-up), the case template and the matching atlas pages, in one turn.
+3. Plan per criterion, then check each one live, screen by screen (the atlas settles a criterion only
+   when an observed entry states exactly it). Update the atlas as each screen is done.
+4. A verdict per criterion: `match`, `mismatch`, `missing in app`, `missing in ticket`, `likely defect`,
+   or `open` with a reason (forbidden action, person needed, app unreachable, message not captured,
+   visual check needed, budget). Extras that don't change what a criterion claims go under "Also seen".
+5. Write cases in the kit's format (`templates/case.steps-table.md`). Exact UI text is wrapped in
    the markup the kit sets (`cases.ui_string_markup`, default «guillemets») and must come from the
-   atlas. Text the atlas doesn't have is described generically ("an error is shown").
-4. Run `check-grounding.mjs` and `check-cases.mjs`; fix and rerun until both pass.
-5. Save `qa/cases/<ticket>.md` and a CSV copy (`templates/cases.csv.md`).
+   atlas. A case for a mismatched criterion expects the ticket's requirement, marked "currently fails".
+6. Clean up own test data, run `check-grounding.mjs` and `check-cases.mjs` until both pass, then
+   `cases-csv.mjs` makes the CSV copy (`templates/cases.csv.md` layout) from the Markdown file.
 
 Questions an active decision already answers are listed under "Answered by the knowledge base"
-instead of the mismatch table. With no atlas and the screen not built (`--pre-ui`), cases use
+instead of the mismatch table. With the screen not built (`--pre-ui`, rules in `skills/write-cases/pre-ui.md`), cases use
 `‹expected: …›` text from the ticket instead of `«»` (section 7).
 
 ### run-cases
@@ -261,7 +268,7 @@ All checks are scripts with exit codes, so the model can't talk its way past the
 
 | Script | Checks |
 |---|---|
-| `test-data.mjs` | Fresh prefixed emails and names from real randomness (models repeat "random" strings across runs, which collided with old data in testing) |
+| `test-data.mjs` | Fresh prefixed emails and names, plus one random password for an account explore signs up, from real randomness (models repeat "random" strings across runs, which collided with old data in testing) |
 | `doctor.mjs` | Whole-setup check with exact fixes (see the doctor skill above) |
 | `preflight.mjs` | App reachable; environment is not `production`; creating test data allowed only on local, test or staging (or loopback) |
 | `check-grounding.mjs` | Every marked UI string in a cases file exists in the atlas, case-sensitive. Atlas "Open questions" and "Notes" don't count as evidence. `--markup guillemets` or `double-quotes` |
@@ -439,11 +446,20 @@ the full payload, even in auto mode.
 
 - **Environments.** `preflight.mjs` refuses `production`. Test data creation needs
   `app.test_data.allow_create: true` and a local, test or staging environment.
+- **Own test user.** At a login wall, explore signs up its own account only when pre-flight says
+  `allow_signup` (creating allowed and the environment explicitly labelled local, test or staging;
+  an unlabelled localhost or emulator is not enough, since its backend may be production) and the
+  sign-up is on the app's own origin. The password comes from `test-data.mjs` (random, never
+  written to the atlas, created list or report). `created add` re-checks pre-flight and refuses an
+  account it doesn't allow; an account on the created list (kind account/user, or an email name)
+  can never be marked deleted.
 - **Origins.** The Playwright server runs with `--allowed-origins` set to the app URL plus
   `app.extra_origins`, so the browser can't wander to other sites.
-- **Deny actions.** The explore skill never changes passwords, credentials or security settings,
-  makes payments, deletes accounts or bulk data, or solves CAPTCHAs. It judges by effect, not by
-  button label.
+- **Deny actions.** Explore and write-cases never change passwords, credentials or security settings,
+  make payments, delete accounts or bulk data, or answer a CAPTCHA (a simple sum counts). They judge
+  by effect, not by button label; a criterion that needs one stays open (forbidden action).
+  `prepare.mjs` prints the list on its own at the start of every write-cases run. This is a rule
+  the model follows, not something a hook can enforce: the gate can't see what is typed into a page.
 - **Test data.** Every created record starts with `app.test_data.prefix` (`reconqa`), and emails use
   the reserved `example.test` domain.
 - **Logins.** The browser uses a saved, already-logged-in state (`.reconqa/auth/state.json`,
@@ -491,10 +507,24 @@ adb or fetch) and a `server.mjs`; both re-read the compiled kit on every call.
   pid, emails and tokens hidden; `pm clear` only with `allow_reset` and asked. No raw shell.
 - `drivers/api` (`http-api` map, `app.api`): relative paths on `base_url` only (no `..`, no encoded
   slashes or dots); GET/HEAD/OPTIONS free; POST/PUT/PATCH only with `allow_create` on loopback or a
-  local/test/staging environment; POST only to collections, never risky-looking paths or GraphQL;
+  local/test/staging environment; POST only to collections, never risky-looking paths or GraphQL
+  (below a record listed in `app.test_data.parents`, records may be named and only the part below
+  the parent is checked for risky words);
   PUT/PATCH/DELETE only on records created in the run (top-level id, a single wrapper's id, or a
   Location below the collection); login values from environment variables named in the kit; secret
-  keys, JWTs, the login values and Location query strings hidden. DELETE is asked by the gate.
+  keys, JWTs, the login values and Location query strings hidden. DELETE: with
+  `app.test_data.cleanup: own` (default) the gate lets it through (map `allow_own_cleanup`) and the
+  driver deletes unasked only records tagged at create time: 201 or a Location, the prefix in both
+  request and answer, and an id the request didn't supply (so a find-or-create or upsert that
+  answers with an existing record can't lead to its deletion); POST to the bare base path is
+  refused. The gate checks the deny list first and skips the question only for the exact value
+  `own`; with `keep` it is asked.
+- Clean-up in the UI (explore 3b, run-cases, break): only records on `.reconqa/created.json`
+  (written only by `test-data.mjs created`, which accepts only its own `<prefix>-<8 hex>` names; the
+  gate denies file and shell writes to it), one at a time from the record's own page, name checked
+  in the confirm dialog, then a check that nothing else changed; never accounts or bulk actions; what stays is
+  marked `left` with a reason and reported. Browser deletes are not gated (as before); the rules are
+  in the skills.
 - The gate also blocks shell commands that print environment variables or name the login
   variables, and adb commands other than `devices`, `get-state` and `version`.
 - `preflight.mjs` checks the device and package (Android) or that the API answers (API), and prints

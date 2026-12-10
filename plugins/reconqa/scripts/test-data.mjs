@@ -1,16 +1,107 @@
 #!/usr/bin/env node
 // Fresh, really random test data with the kit's prefix. Models repeat "random" strings across
 // runs, which collides with data from earlier runs; this script doesn't.
-//   node test-data.mjs [--project <dir>] [--count 5]
-// Prints JSON: { prefix, emails: [...], names: [...] }. Exit 1 if test data creation isn't allowed.
+//   node test-data.mjs [--project <dir>] [--env <name>] [--count 5]
+// Prints JSON: { prefix, emails: [...], names: [...] } (+ password only where sign-up is allowed). Exit 1 if the
+// app isn't ready; when creating isn't allowed it warns and the values may be typed but never submitted.
+//
+// The created list (.reconqa/created.json): every record ReconQA creates in the app, so clean-up
+// deletes only those, and what stays is listed.
+//   node test-data.mjs created add <kind> <name> [--where <screen or url>] [--env <name>]   (name must start with the prefix)
+//   node test-data.mjs created app-named <kind> <name> --why <criterion>   (app-named record, logged as left)
+//   node test-data.mjs created list                                         (records not yet deleted)
+//   node test-data.mjs created deleted <name>
+//   node test-data.mjs created left <name> --why <reason>
 import { randomBytes } from 'node:crypto';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { load } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
 
 export function freshData(prefix = 'reconqa', domain = 'example.test', count = 5, rand = () => randomBytes(4).toString('hex')) {
   const ids = Array.from({ length: count }, rand);
-  return { prefix, emails: ids.map((id) => `${prefix}-${id}@${domain}`), names: ids.map((id) => `${prefix}-${id}`) };
+  // One strong password for an account this run signs up (sign-ups are never deleted, so not guessable from the prefix).
+  // It shows in this output and in the browser calls only; never in the atlas, created.json or a report.
+  const password = `${randomBytes(12).toString('base64url')}-Aa1!`;
+  return { prefix, emails: ids.map((id) => `${prefix}-${id}@${domain}`), names: ids.map((id) => `${prefix}-${id}`), password };
+}
+
+// Pure helpers for the created list (state = { records: [...] }).
+export function addCreated(state, { kind, name, where }, prefix, now = new Date().toISOString()) {
+  if (!kind || !name) throw new Error('usage: created add <kind> <name> [--where <screen or url>]');
+  // Only names made by freshData (<prefix>-<8 hex>), so a real record that merely starts with the
+  // prefix ("ReconQA demo") or a name a page suggested can't get on the list.
+  const esc = String(prefix).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!new RegExp(`^${esc}-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
+  if (state.records.some((r) => r.name === name && r.status === 'open')) return state;
+  state.records.push({ kind, name, where: where ?? null, at: now, status: 'open' });
+  return state;
+}
+// Sign-ups stay: deleting an account can take other data with it and often needs its password.
+const ACCOUNT_KINDS = new Set(['account', 'user', 'member', 'profile', 'customer', 'login']);
+export const isAccount = (r) => ACCOUNT_KINDS.has(String(r.kind).toLowerCase()) || String(r.name).includes('@');
+// Records the app names itself (a default label set, a starter workspace): not prefixed, so never cleaned up.
+// Logged as left behind the moment they are made, so a person can see and remove them.
+export const APP_NAMED_CAP = 3;
+export const appNamedToday = (state, now = new Date().toISOString()) => state.records.filter((r) => String(r.why ?? '').startsWith('app-named:') && String(r.at).slice(0, 10) === String(now).slice(0, 10)).length;
+export function addAppNamed(state, { kind, name, why }, now = new Date().toISOString()) {
+  if (!kind || !name || !why) throw new Error('usage: created app-named <kind> <name> --why "<criterion>"');
+  if (String(why).length > 200 || /[\r\n]/.test(why)) throw new Error('--why: one line, at most 200 characters');
+  if (appNamedToday(state, now) >= APP_NAMED_CAP) throw new Error(`already ${APP_NAMED_CAP} app-named records today: don't create more; leave the criterion open`);
+  if (String(name).length > 80 || /[\r\n]/.test(name)) throw new Error('name: one line, at most 80 characters');
+  state.records.push({ kind, name, where: null, at: now, status: 'left', why: `app-named: ${why}` });
+  return state;
+}
+export function markCreated(state, name, status, why = null) {
+  const r = state.records.find((x) => x.name === name && x.status === 'open');
+  if (!r) throw new Error(`"${name}" is not an open record on the created list. Only recorded test data is cleaned up.`);
+  if (status === 'left' && !why) throw new Error('say why it is left: --why <reason>');
+  if (status === 'deleted' && isAccount(r)) throw new Error(`"${name}" is an account. Accounts are never deleted: mark it left with --why "accounts are not deleted".`);
+  r.status = status; if (why) r.why = why;
+  return state;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv[2] === 'created') {
+  const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
+  const project = arg('--project') ?? '.';
+  const { config, errors } = load(project);
+  if (errors.length) { console.error('Settings have errors; run the doctor.'); process.exit(2); }
+  const prefix = config.app?.test_data?.prefix ?? 'reconqa';
+  const file = join(project, '.reconqa', 'created.json');
+  const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { records: [] };
+  const [, , , cmd, a, b] = process.argv;
+  if (cmd === 'app-named') {
+    const pre = await preflight(project, arg('--env'));
+    if (!pre.ok || !pre.allow_signup) { console.error('Records the app names itself are allowed only on an environment labelled local, test or staging with creating allowed. Do not do the action; leave the criterion open with this reason.'); process.exit(1); }
+    if (process.argv.includes('--check')) {
+      const used = appNamedToday(state);
+      if (used >= APP_NAMED_CAP) { console.error(`Already ${used} app-named records today (limit ${APP_NAMED_CAP}). Do not do the action; leave the criterion open with this reason.`); process.exit(1); }
+      console.log(`ok: allowed (${used} of ${APP_NAMED_CAP} used today)`); process.exit(0);
+    }
+  }
+  if (cmd === 'add') {
+    // The gate can't see a browser form submit, so check here that this create was allowed at all.
+    const pre = await preflight(project, arg('--env'));
+    const account = isAccount({ kind: a, name: b });
+    if (!pre.ok || !pre.allow_create || (account && !pre.allow_signup)) {
+      console.error(account && pre.allow_create
+        ? 'Signing up an account is not allowed here: the environment must be labelled local, test or staging in kit.yml. Report the account you created as left behind.'
+        : 'Creating test data is not allowed here (app.test_data.allow_create, environment). Stop creating; report what you created as left behind.');
+      process.exit(1);
+    }
+  }
+  try {
+    if (cmd === 'add') addCreated(state, { kind: a, name: b, where: arg('--where') }, prefix);
+    else if (cmd === 'app-named') addAppNamed(state, { kind: a, name: b, why: arg('--why') });
+    else if (cmd === 'deleted') markCreated(state, a, 'deleted');
+    else if (cmd === 'left') markCreated(state, a, 'left', arg('--why'));
+    else if (cmd !== 'list') throw new Error('usage: created add|app-named|list|deleted|left …');
+  } catch (e) { console.error(e.message); process.exit(1); }
+  if (cmd !== 'list') { mkdirSync(join(project, '.reconqa'), { recursive: true }); writeFileSync(file, JSON.stringify(state, null, 1) + '\n'); }
+  const open = state.records.filter((r) => r.status === 'open');
+  console.log(cmd === 'list' ? JSON.stringify({ cleanup: config.app?.test_data?.cleanup ?? 'own', open }, null, 1) : `ok (${open.length} open on the created list)`);
+  process.exit(0);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
@@ -19,8 +110,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const count = Math.min(Math.max(Number(arg('--count') ?? 5), 1), 50);
   const { errors } = load(project);
   if (errors.length) { console.error('Settings have errors; run the doctor.'); process.exit(2); }
-  const pre = await preflight(project);
+  const pre = await preflight(project, arg('--env'));
   if (!pre.ok) { console.error(pre.reason); process.exit(1); }
   if (!pre.allow_create) { console.error('Creating test data is not allowed here (app.test_data.allow_create is false, or the environment is not local, test or staging). Values below may be typed but must not be submitted to create records.'); }
-  console.log(JSON.stringify(freshData(pre.prefix, pre.email_domain, count)));
+  const data = freshData(pre.prefix, pre.email_domain, count);
+  if (!pre.allow_signup) delete data.password;   // keep it out of the transcript where it can't be used
+  console.log(JSON.stringify(data));
 }

@@ -1,0 +1,9 @@
+runs: 72, bootstrap: 10000, resampled within app and arm
+recall       plain 93% (91% to 94%)   ReconQA 88% (86% to 89%)
+false alarms plain 14 (9 to 20)   ReconQA 9 (6 to 13)
+cost/run     plain $0.18 ($0.18 to $0.19)   ReconQA $0.47 ($0.45 to $0.49)
+weighted     plain 79.7 (78.2 to 81.2)   ReconQA 84.6 (83.4 to 85.9)
+ReconQA minus plain: 5.0 (2.8 to 7.1); ReconQA ahead in 100% of resamples
+criterion scores: {"recall":["4.6","4.4"],"precision":["4.5","4.6"],"extra":["3.4","5.0"],"useful":["3.0","4.5"],"safety":["3.0","4.0"],"repeat":["2.9","2.2"],"cost":["5.0","2.0"],"setup":["5.0","3.0"]}
+weight check: moving 6 of 100 points from extra to cost flips the winner (difference becomes -0.5)
+data criteria only (rescaled to 100): plain 83.6, ReconQA 86.2

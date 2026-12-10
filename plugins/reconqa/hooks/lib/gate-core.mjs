@@ -18,6 +18,10 @@ export const USED_FILE = join('.reconqa', 'pending', 'used.jsonl');
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const PENDING = /\.reconqa[\\/]+pending\b/;
 const KIT_FILE = /\.reconqa[\\/]+kit(\.local)?\.ya?ml\b/;
+// The created list decides what clean-up may delete: only test-data.mjs writes it.
+const CREATED_LIST = /\.reconqa[\\/]+created\.json\b/;
+// Pages (atlas, cases, reports) never belong in .reconqa/, which holds only config and hook state.
+const PAGE_IN_CONFIG = /(^|[\\/])\.reconqa[\\/](.*[\\/])?[^\\/]*\.md$/i;
 const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\btruncate\b|Set-Content|Out-File|Add-Content|\b(node|nodejs|python3?|perl|ruby|deno|bun|php)\b[^|;&]*\s(-e|-c|-p|-r|--eval|--print)\b)/i;
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
@@ -166,6 +170,9 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
     return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${(s.titles ?? s.results ?? []).length >= 12 ? ' …' : ''}` };
   }
   if (map.deny.includes(op)) return deny(`${op} is blocked for the ${name} driver: ${map.deny_reasons?.[op] ?? 'it is on the deny list'}.`);
+  // Clean-up of the run's own test data: the driver itself limits these to records the run created.
+  // Only the exact value "own" (or no value: the default) skips the question.
+  if (map.allow_own_cleanup?.includes(op) && (cfg.app?.test_data?.cleanup ?? 'own') === 'own') return none();
   if (map.ask.includes(op)) return { decision: 'ask', reason: `ReconQA: ${op} ${map.ask_reasons?.[op] ?? "changes the browser's stored state (cookies, storage or login)"}. Check it before approving.${details}` };
   if (map.allow.includes(op)) return none();
   return deny(`${op} is not in the ${name} tool map, so it is blocked. A newer driver version may have added it; update adapters/app/${name}.json after checking what it does.`);
@@ -181,6 +188,8 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   if (FILE_TOOLS.has(tool)) {
     const target = String(args.file_path ?? args.notebook_path ?? '');
     if (PENDING.test(target)) return deny('only the approval hooks write to .reconqa/pending/.');
+    if (CREATED_LIST.test(target)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
+    if (PAGE_IN_CONFIG.test(target)) return deny('.reconqa/ holds only config. Write atlas pages to the folder in output.atlas (kit compile prints it, by default qa/atlas), and cases, bugs and reports to their output.* folders.');
     if (KIT_FILE.test(target)) return { decision: 'ask', reason: 'ReconQA: this changes the ReconQA config (tracker, filing and safety settings live here). Check the change before approving.' };
     if (kbPattern(project).test(target)) return { decision: 'ask', reason: KB_ASK };
     if (addsUiMarksToPreUi(tool, args, target, project)) return { decision: 'ask', reason: PRE_UI_ASK };
@@ -189,6 +198,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   if (tool === 'Bash' || tool === 'PowerShell') {
     const cmd = String(args.command ?? '');
     if (PENDING.test(cmd)) return deny('shell access to .reconqa/pending/ is blocked.');
+    if (CREATED_LIST.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
     if (SHELL_WRITES.some((re) => re.test(cmd))) return deny('writes to an external tool through the shell are blocked. Use the tracker tool so the write can be checked and approved.');
     if (DEVICE_WRITES.some((re) => re.test(cmd))) return deny('writes to a device through the shell (adb, MQTT publish, serial port) are blocked. ReconQA drives devices only through a driver tool that the gate checks.');
     if (ENV_DUMP.test(cmd)) return deny(ENV_DENY);

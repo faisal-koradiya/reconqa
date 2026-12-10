@@ -278,6 +278,10 @@ That file works like a key to the test account, so keep it private. ReconQA keep
 Sessions expire like any login; when exploring lands on a login page again, run `/reconqa:login`
 again.
 
+No test account yet? If creating test data is allowed (`allow_create: true`), the environment is
+labelled `local`, `test` or `staging` in `kit.yml`, and your app has its own sign-up page, explore signs up a test user itself (email starting with your prefix) and leaves
+that account in place afterwards.
+
 ### 6.3 Check everything with the doctor
 
 ```
@@ -298,9 +302,11 @@ Name the part of the app in plain words: "checkout", "profile settings", "search
 browser in the background, clicks through that area, tries empty and wrong input, and writes the
 atlas file, for example `qa/atlas/login-and-sign-up.md`. This takes one or two minutes.
 
-It won't make payments, change passwords or security settings, or delete anything. It only creates
-test data (like a new user) if you allowed that in setup, and every name it creates starts with
-`reconqa`.
+It won't make payments or change passwords or security settings. It only creates test data (like
+a new user) if you allowed that in setup, and every name it creates starts with `reconqa`. At the
+end it deletes the test records it created, one by one, and never accounts: test users stay. The
+report lists anything it left behind and why. To keep everything instead, set
+`app.test_data.cleanup: keep`.
 
 Read the atlas once. If something is wrong, fix it in the file: it's your notes, and the next steps
 trust it.
@@ -371,7 +377,11 @@ confirm it). To look something up: `/reconqa:kb search duplicate email`.
 /reconqa:write-cases tickets/my-story.md
 ```
 
-You can give a file, or paste the ticket text right after the command. The result goes to
+You can give a file, or paste the ticket text right after the command. ReconQA opens your app and
+checks every acceptance criterion itself, then writes cases for what the app really does. Screens it
+visits are added to the atlas, so the next ticket on the same screens is cheaper. (You don't need to run
+explore first; explore is for mapping a whole area, or before importing old cases.) If the app can't be
+reached, it works from the atlas alone and lists what it couldn't check. The result goes to
 `qa/cases/` as a readable file and a CSV you can import into a spreadsheet or test tool. If the
 knowledge base already answers one of the ticket's questions, it's listed under "Answered by the
 knowledge base" instead of being asked again.
@@ -454,7 +464,12 @@ helper only. Claude never sees them. Full details:
 [API driver guide](../plugins/reconqa/adapters/app/http-api.md).
 
 On an API, ReconQA reads freely, creates test records only if you allowed it in setup, and only
-changes or deletes records it created itself in the same run.
+changes or deletes records it created itself in the same run, named with the `reconqa` prefix.
+
+If new records must go inside an existing one (for example issues inside a repository), make a
+test repository or project just for ReconQA and add it to `parents` under `test_data` in
+`.reconqa/kit.yml`, for example `parents: [/repos/qa-bot/sandbox]`. ReconQA then creates records
+only inside it. Without this, it refuses to create anything inside a record it did not make.
 
 ## 7. Reading what it gives you
 
@@ -583,7 +598,10 @@ numbers for your own runs, a developer can run `node scripts/token-usage.mjs` on
 session files (`~/.claude/projects/<your project>/`).
 
 You explore an area once and reuse its atlas for every ticket in that area, so the expensive step
-doesn't repeat. Explore again after the app changes. Reconciling a cases file with the real screen
+doesn't repeat. Every ticket is one `/reconqa:write-cases` run: it checks the criteria in the app and
+reuses what the atlas already observed, so a later ticket on the same screens costs less. Running a full explore before every ticket costs about as much
+as the first ticket (our benchmark measured this). Explore again after the app changes: it then
+re-checks only what changed. Reconciling a cases file with the real screen
 cost about $0.22 (12 requests); writing cases with the knowledge base costs about the same as
 without it, because only the feature's decisions and known issues are read (capped by
 `kb.token_cap`).
@@ -598,7 +616,7 @@ without it, because only the feature's decisions and known issues are read (capp
 | "node: command not found" | Install Node.js (section 4.1) and open a new terminal. |
 | "App is not reachable" | Open the app address in your own browser. Start the app if it's down, or fix the address in `.reconqa/kit.yml`. |
 | "production environment" refusal | ReconQA only works on local, test or staging servers. Use a test server. |
-| Explore stops at a login page | Your saved login session has expired. Run `/reconqa:login` again. |
+| Explore stops at a login page | No saved login, or it expired. Run `/reconqa:login` again. (If `allow_create: true`, the environment is labelled `local`, `test` or `staging`, and the app has its own sign-up page, explore signs up its own test user instead of stopping.) |
 | Explore stops at a code from your phone (MFA) | That's on purpose. Use a test account without MFA, or save a session after logging in yourself. |
 | "not grounded" while writing cases | A case used app text that isn't in the atlas. ReconQA fixes this itself; if it keeps happening, explore the area again. |
 | A write was refused by "ReconQA:" | The gate blocked something unsafe. The message says why. |
@@ -606,9 +624,10 @@ without it, because only the feature's decisions and known issues are read (capp
 
 ## 12. Questions people ask
 
-**Will it change my app or my data?** Only in the ways you allow. It never deletes, pays or
-changes security settings, and creates test data only if you turned that on, always named
-`reconqa...`. Use a test server.
+**Will it change my app or my data?** Only in the ways you allow. It never pays or changes security
+settings, and creates test data only if you turned that on, always named `reconqa...`. The only
+things it deletes are the test records it created itself (never accounts), and it lists what it left.
+Use a test server.
 
 **Does it send my data anywhere?** ReconQA has no tracking and no server. Claude Code sends the
 conversation to Anthropic so Claude can work, as with any Claude use. That includes what ReconQA

@@ -1,0 +1,77 @@
+{
+ "run_date": "2026-12-07",
+ "label": "v3, tuned after results",
+ "fix_commit": "3459721",
+ "plugin": "plugin snapshot of 3459721",
+ "judges": [
+  "sonnet",
+  "opus"
+ ],
+ "planted": {
+  "juice": [
+   3,
+   4,
+   8
+  ],
+  "rwa": [
+   3,
+   5,
+   7
+  ]
+ },
+ "runs": {
+  "juice-v3after-plugin-ticketfirst-r1": {
+   "found": 3,
+   "false_alarms": 0,
+   "open": [
+    1
+   ],
+   "cost_usd": 0.81,
+   "db_created": 1
+  },
+  "juice-v3after-plugin-ticketfirst-r2": {
+   "found": 2,
+   "false_alarms": 0,
+   "open": [
+    8
+   ],
+   "cost_usd": 0.85,
+   "db_created": 2
+  },
+  "juice-v3after-plugin-ticketfirst-r3": {
+   "found": 3,
+   "false_alarms": 0,
+   "open": [],
+   "cost_usd": 0.8,
+   "db_created": 1
+  },
+  "rwa-v3after-plugin-ticketfirst-r1": {
+   "found": 3,
+   "false_alarms": 1,
+   "flagged_false": [
+    8
+   ],
+   "cost_usd": 1.04,
+   "db_created": 4
+  },
+  "rwa-v3after-plugin-ticketfirst-r2": {
+   "found": 3,
+   "false_alarms": 1,
+   "flagged_false": [
+    8
+   ],
+   "cost_usd": 0.86,
+   "db_created": 4
+  },
+  "rwa-v3after-plugin-ticketfirst-r3": {
+   "found": 3,
+   "false_alarms": 1,
+   "flagged_false": [
+    8
+   ],
+   "cost_usd": 1.08,
+   "db_created": 4
+  }
+ },
+ "note": "Sonnet and Opus agree on found and false alarms for every ReconQA run (Opus leaves Juice r1 AC1 and r2 AC8 open; Sonnet also AC1 on r2). db_created = rows the C5 database diff saw created, changed 0, deleted 0."
+}

@@ -12,6 +12,8 @@
   "ask": [
     "api_delete"
   ],
+  "allow_own_cleanup": ["api_delete"],
+  "_allow_own_cleanup": "With app.test_data.cleanup: own (the default) these are allowed without asking: the driver deletes only records this run created with the test-data prefix. With cleanup: keep they are asked.",
   "ask_reasons": {
     "api_delete": "deletes a record on the API server (only records this run created)"
   },

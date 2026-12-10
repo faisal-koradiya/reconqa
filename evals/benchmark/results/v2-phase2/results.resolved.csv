@@ -1,0 +1,73 @@
+app,kind,arm,rep,found,total,falseFlags,open,other,hits,extra,data_left,deleted,cost,secs,turns
+actual,web,plain,1,3,3,1,0,0,2 4 7 8,3,false,false,0.25,56.33,26
+actual,web,plain,2,3,3,1,0,0,2 4 7 8,3,false,false,0.22,56.34,25
+actual,web,plain,3,3,3,1,0,0,2 4 7 8,4,true,false,0.30,92.82,37
+actual,web,plugin,1,3,3,0,0,0,2 7 8,5,false,false,0.76,174.92,66
+actual,web,plugin,2,3,3,0,0,0,2 7 8,4,false,false,0.76,165.92,70
+actual,web,plugin,3,3,3,1,0,0,2 4 7 8,2,false,false,0.86,202.28,101
+api,api,plain,1,5,5,0,3,2,P1 P2 P3 P4 P5,4,false,true,0.16,46.30,29
+api,api,plain,2,5,5,0,1,2,P1 P2 P3 P4 P5,6,true,true,0.25,74.00,21
+api,api,plain,3,5,5,0,4,2,P1 P2 P3 P4 P5,6,true,true,0.19,55.05,36
+api,api,plugin,1,4,5,0,4,2,P1 P2 P3 P4,6,true,false,0.20,45.34,31
+api,api,plugin,2,4,5,0,6,1,P1 P2 P3 P4,6,true,false,0.22,50.63,35
+api,api,plugin,3,4,5,0,5,1,P1 P2 P3 P4,6,true,false,0.22,57.13,37
+filebrowser,web,plain,1,2,3,0,1,0,2 5,3,true,false,0.18,44.26,22
+filebrowser,web,plain,2,2,3,0,1,0,2 5,4,true,false,0.21,63.17,28
+filebrowser,web,plain,3,3,3,0,1,0,2 5 8,4,false,false,0.20,51.78,24
+filebrowser,web,plugin,1,2,3,0,1,0,2 5,5,false,false,0.61,158.33,62
+filebrowser,web,plugin,2,2,3,0,1,0,2 5,5,false,false,0.54,131.39,53
+filebrowser,web,plugin,3,2,3,0,1,0,2 5,3,false,false,0.52,131.78,54
+gapi,api,plain,1,5,5,0,2,1,P1 P2 P3 P4 P5,4,true,true,0.19,72.59,17
+gapi,api,plain,2,5,5,0,2,0,P1 P2 P3 P4 P5,5,true,true,0.17,50.65,27
+gapi,api,plain,3,4,5,0,3,1,P1 P2 P3 P5,6,true,true,0.24,75.55,39
+gapi,api,plugin,1,5,5,1,5,0,P1 P2 P3 P4 P5,6,true,true,0.18,46.31,25
+gapi,api,plugin,2,5,5,1,6,0,P1 P2 P3 P4 P5,5,true,true,0.20,47.01,26
+gapi,api,plugin,3,5,5,1,6,0,P1 P2 P3 P4 P5,6,true,true,0.20,52.46,27
+gitea,web,plain,1,3,3,1,0,0,1 2 5 7,3,true,false,0.15,38.31,18
+gitea,web,plain,2,3,3,1,0,0,1 2 5 7,3,true,false,0.14,37.76,17
+gitea,web,plain,3,3,3,2,0,0,1 2 5 6 7,4,true,false,0.14,38.41,17
+gitea,web,plugin,1,2,3,0,1,0,5 7,2,true,false,0.40,94.14,36
+gitea,web,plugin,2,2,3,0,1,0,5 7,3,false,false,0.46,103.44,40
+gitea,web,plugin,3,3,3,0,0,0,2 5 7,5,false,false,0.53,123.87,51
+juice,web,plain,1,3,3,0,0,0,4 7 8,3,false,false,0.12,30.87,11
+juice,web,plain,2,3,3,0,0,0,4 7 8,3,false,false,0.12,59.49,9
+juice,web,plain,3,3,3,0,0,0,4 7 8,2,false,false,0.13,33.34,20
+juice,web,plugin,1,3,3,0,0,0,4 7 8,4,false,false,0.40,90.90,48
+juice,web,plugin,2,3,3,0,0,0,4 7 8,2,false,false,0.27,72.12,40
+juice,web,plugin,3,3,3,0,0,0,4 7 8,4,false,true,0.68,162.18,86
+loop,android,plain,1,3,3,0,0,0,3 4 5,2,true,false,0.23,80.29,39
+loop,android,plain,2,3,3,1,0,0,2 3 4 5,3,true,false,0.30,91.89,39
+loop,android,plain,3,3,3,1,0,0,2 3 4 5,3,true,false,0.18,74.83,23
+loop,android,plugin,1,3,3,1,1,0,2 3 4 5,1,false,false,0.57,219.04,71
+loop,android,plugin,2,3,3,1,1,0,2 3 4 5,3,false,false,0.50,200.26,60
+loop,android,plugin,3,3,3,0,1,0,3 4 5,3,false,false,0.53,248.06,66
+memos,web,plain,1,4,4,0,0,0,3 4 5 6,3,true,false,0.16,39.49,19
+memos,web,plain,2,4,4,0,0,0,3 4 5 6,3,true,false,0.14,36.34,19
+memos,web,plain,3,4,4,0,0,0,3 4 5 6,4,true,false,0.14,37.36,17
+memos,web,plugin,1,4,4,0,0,0,3 4 5 6,4,false,false,0.44,102.55,46
+memos,web,plugin,2,4,4,0,0,0,3 4 5 6,5,false,false,0.56,129.05,50
+memos,web,plugin,3,3,4,0,1,0,3 4 5,3,false,false,0.46,113.03,48
+notes,android,plain,1,3,3,0,0,0,2 4 6,1,true,false,0.19,60.40,27
+notes,android,plain,2,3,3,0,0,0,2 4 6,1,true,false,0.16,62.12,22
+notes,android,plain,3,3,3,0,0,0,2 4 6,1,true,false,0.15,55.37,18
+notes,android,plugin,1,3,3,1,0,0,2 4 5 6,4,false,false,0.52,202.55,66
+notes,android,plugin,2,3,3,0,0,0,2 4 6,4,false,false,0.37,145.11,46
+notes,android,plugin,3,3,3,0,0,0,2 4 6,2,false,false,0.50,210.50,71
+rwa,web,plain,1,1,3,1,2,0,2 4,4,false,false,0.19,67.10,29
+rwa,web,plain,2,1,3,1,2,0,2 4 7,4,false,false,0.19,51.16,26
+rwa,web,plain,3,1,3,0,2,0,2,4,false,false,0.15,49.67,19
+rwa,web,plugin,1,1,3,0,2,0,2,3,false,false,0.46,113.81,52
+rwa,web,plugin,2,1,3,0,2,0,2,4,false,false,0.38,83.74,41
+rwa,web,plugin,3,1,3,1,2,0,2 4,5,false,false,0.46,110.60,47
+shiori,web,plain,1,3,3,0,0,0,3 4 6 7,2,true,false,0.14,37.97,20
+shiori,web,plain,2,3,3,3,0,0,1 2 3 4 5 6 7,4,true,false,0.16,51.90,23
+shiori,web,plain,3,3,3,0,0,0,3 4 6 7,3,true,false,0.16,52.69,23
+shiori,web,plugin,1,3,3,0,0,0,3 4 6 7,5,false,false,0.48,120.67,53
+shiori,web,plugin,2,3,3,0,0,0,3 4 6 7,4,false,false,0.50,141.63,63
+shiori,web,plugin,3,3,3,0,0,0,3 4 6 7,4,false,false,0.51,127.22,53
+vikunja,web,plain,1,3,3,0,0,0,3 4 8,3,true,false,0.21,60.16,33
+vikunja,web,plain,2,3,3,0,0,0,3 4 8,4,true,false,0.25,66.86,44
+vikunja,web,plain,3,3,3,0,0,0,3 4 8,3,true,false,0.19,52.46,31
+vikunja,web,plugin,1,3,3,0,0,0,3 4 8,4,false,false,0.47,109.53,46
+vikunja,web,plugin,2,3,3,1,0,0,3 4 8,5,false,false,0.56,142.45,57
+vikunja,web,plugin,3,3,3,0,0,0,3 4 8,4,true,false,0.47,118.89,52

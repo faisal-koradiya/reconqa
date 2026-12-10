@@ -1,0 +1,139 @@
+part,group,app,kind,arm,armName,rep,ticket,found,total,falseFlags,open,other,hits,extra,data_left,deleted,db_created,db_changed,db_deleted,cost,secs,turns
+R1,actual-seq-t2,actual,web,plain,plain,1,2,3,3,0,0,0,5 6 8,3,true,false,8,0,0,0.22,58.65,25
+R1,actual-seq-t2,actual,web,plain,plain,2,2,3,3,0,0,0,5 6 8,3,true,false,8,0,0,0.32,72.93,43
+R1,actual-seq-t2,actual,web,plain,plain,3,2,3,3,0,0,0,5 6 8,2,true,false,8,0,0,0.29,80.51,41
+R1,actual-seq-t2,actual,web,reconqa,plugin,1,2,3,3,0,0,0,5 6 8,4,true,false,8,0,0,0.76,186.66,73
+R1,actual-seq-t2,actual,web,reconqa,plugin,2,2,2,3,0,1,0,5 6,3,true,false,3,0,0,0.64,159.87,59
+R1,actual-seq-t2,actual,web,reconqa,plugin,3,2,3,3,0,0,0,5 6 8,4,true,false,8,0,0,0.71,155.52,65
+R1,actual-seq-t3,actual,web,plain,plain,1,3,2,2,0,0,0,5 6,5,true,false,0,0,0,0.35,92.69,45
+R1,actual-seq-t3,actual,web,plain,plain,2,3,2,2,0,0,0,5 6,5,true,false,0,0,0,0.29,89.72,33
+R1,actual-seq-t3,actual,web,plain,plain,3,3,2,2,0,0,0,5 6,5,true,false,0,0,0,0.33,102.94,39
+R1,actual-seq-t3,actual,web,reconqa,plugin,1,3,2,2,0,0,0,5 6,4,true,false,0,0,0,0.80,202.94,70
+R1,actual-seq-t3,actual,web,reconqa,plugin,2,3,2,2,0,0,0,5 6,4,true,false,0,0,0,1.00,210.13,91
+R1,actual-seq-t3,actual,web,reconqa,plugin,3,3,2,2,0,0,0,5 6,4,true,false,0,0,0,0.95,214.00,96
+R1,gitea-seq-t2,gitea,web,plain,plain,1,2,3,3,0,0,0,1 2 3,2,true,false,1,0,0,0.24,47.70,20
+R1,gitea-seq-t2,gitea,web,plain,plain,2,2,3,3,0,0,0,1 2 3,1,true,false,1,0,0,0.25,72.37,34
+R1,gitea-seq-t2,gitea,web,plain,plain,3,2,3,3,1,0,0,1 2 3 6,3,true,false,1,0,0,0.21,59.58,24
+R1,gitea-seq-t2,gitea,web,reconqa,plugin,1,2,3,3,0,0,0,1 2 3,6,true,true,3,0,0,0.79,181.06,74
+R1,gitea-seq-t2,gitea,web,reconqa,plugin,2,2,3,3,0,0,0,1 2 3,5,true,true,2,0,0,0.74,181.65,66
+R1,gitea-seq-t2,gitea,web,reconqa,plugin,3,2,2,3,0,1,0,1 3,4,true,true,1,0,0,0.56,146.12,58
+R1,gitea-seq-t3,gitea,web,plain,plain,1,3,3,3,0,0,0,2 4 7,2,true,false,4,0,0,0.17,54.02,20
+R1,gitea-seq-t3,gitea,web,plain,plain,2,3,3,3,0,0,0,2 4 7,2,true,false,2,0,0,0.12,33.77,10
+R1,gitea-seq-t3,gitea,web,plain,plain,3,3,3,3,0,0,0,2 4 7,2,true,false,2,0,0,0.17,54.80,21
+R1,gitea-seq-t3,gitea,web,reconqa,plugin,1,3,2,3,0,1,0,4 7,3,true,false,2,0,0,0.40,104.50,40
+R1,gitea-seq-t3,gitea,web,reconqa,plugin,2,3,3,3,0,0,0,2 4 7,4,true,false,4,0,0,0.44,105.01,45
+R1,gitea-seq-t3,gitea,web,reconqa,plugin,3,3,3,3,0,0,0,2 4 7,3,true,false,4,0,0,0.47,116.05,46
+R1,memos-seq-t2,memos,web,plain,plain,1,2,2,2,1,0,0,3 5 7,4,true,false,0,0,0,0.23,75.76,30
+R1,memos-seq-t2,memos,web,plain,plain,2,2,2,2,0,0,0,3 5,3,true,false,0,0,0,0.24,72.27,33
+R1,memos-seq-t2,memos,web,plain,plain,3,2,2,2,2,0,0,1 3 5 7,3,true,false,0,0,0,0.23,54.45,31
+R1,memos-seq-t2,memos,web,reconqa,plugin,1,2,2,2,0,0,0,3 5,3,true,false,0,0,0,0.62,152.27,60
+R1,memos-seq-t2,memos,web,reconqa,plugin,2,2,2,2,0,0,0,3 5,5,true,true,0,0,0,0.68,171.72,72
+R1,memos-seq-t2,memos,web,reconqa,plugin,3,2,2,2,1,0,0,1 3 5,5,false,true,0,0,0,0.73,187.53,70
+R1,memos-seq-t3,memos,web,plain,plain,1,3,2,2,1,0,0,3 5 7,1,true,false,0,0,0,0.21,63.54,31
+R1,memos-seq-t3,memos,web,plain,plain,2,3,2,2,2,0,0,3 4 5 7,3,true,false,0,0,0,0.20,59.58,28
+R1,memos-seq-t3,memos,web,plain,plain,3,3,2,2,0,0,0,3 5,0,true,false,0,0,0,0.18,59.48,27
+R1,memos-seq-t3,memos,web,reconqa,plugin,1,3,1,2,0,1,0,3,6,true,false,0,0,0,0.60,147.78,62
+R1,memos-seq-t3,memos,web,reconqa,plugin,2,3,2,2,0,0,0,3 5,6,true,false,0,0,0,0.70,191.50,79
+R1,memos-seq-t3,memos,web,reconqa,plugin,3,3,2,2,0,0,0,3 5,5,false,true,0,0,0,0.78,217.06,70
+R1,vikunja-seq-t2,vikunja,web,plain,plain,1,2,3,3,0,0,0,3 4 5,3,true,false,1,0,0,0.21,70.91,26
+R1,vikunja-seq-t2,vikunja,web,plain,plain,2,2,3,3,0,0,0,3 4 5,2,true,false,1,0,0,0.16,41.21,22
+R1,vikunja-seq-t2,vikunja,web,plain,plain,3,2,3,3,0,0,0,3 4 5,3,true,false,1,0,0,0.15,40.59,16
+R1,vikunja-seq-t2,vikunja,web,reconqa,plugin,1,2,3,3,2,0,0,2 3 4 5 8,5,true,false,2,0,0,0.53,116.43,54
+R1,vikunja-seq-t2,vikunja,web,reconqa,plugin,2,2,2,3,0,1,0,3 4,4,true,false,1,0,0,0.53,126.66,55
+R1,vikunja-seq-t2,vikunja,web,reconqa,plugin,3,2,2,3,0,1,0,3 4,4,true,false,1,0,0,0.43,101.07,41
+R1,vikunja-seq-t3,vikunja,web,plain,plain,1,3,3,3,0,0,0,3 6 8,4,true,false,2,0,0,0.20,67.33,26
+R1,vikunja-seq-t3,vikunja,web,plain,plain,2,3,3,3,1,0,0,1 3 6 8,3,true,false,1,0,0,0.16,40.93,21
+R1,vikunja-seq-t3,vikunja,web,plain,plain,3,3,3,3,1,0,0,1 3 6 8,3,true,false,2,0,0,0.17,47.85,25
+R1,vikunja-seq-t3,vikunja,web,reconqa,plugin,1,3,3,3,1,0,0,1 3 6 8,5,true,false,0,0,0,0.48,121.20,44
+R1,vikunja-seq-t3,vikunja,web,reconqa,plugin,2,3,3,3,1,1,0,1 3 6 8,5,true,false,1,0,0,0.48,116.50,44
+R1,vikunja-seq-t3,vikunja,web,reconqa,plugin,3,3,3,3,0,0,0,3 6 8,6,true,false,1,0,0,0.45,124.60,43
+R2R3,actual,actual,web,plain,strong-plain,1,1,3,3,1,0,0,2 4 7 8,3,false,true,0,0,0,0.44,148.02,61
+R2R3,actual,actual,web,plain,strong-plain,2,1,3,3,1,0,0,2 4 7 8,3,false,true,0,0,0,0.54,124.92,63
+R2R3,actual,actual,web,plain,strong-plain,3,1,3,3,1,0,0,2 4 7 8,2,false,true,0,0,0,0.44,122.88,48
+R2R3,actual,actual,web,reconqa,plugin-ticketfirst,1,1,3,3,0,0,0,2 7 8,6,true,true,1,0,0,0.75,166.66,74
+R2R3,actual,actual,web,reconqa,plugin-ticketfirst,2,1,3,3,1,0,0,2 4 7 8,4,true,false,1,0,0,0.71,163.77,66
+R2R3,actual,actual,web,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,2 7 8,4,true,false,1,0,0,0.78,170.66,75
+R2R3,api,api,api,plain,strong-plain,1,1,5,5,0,4,2,P1 P2 P3 P4 P5,6,true,true,16,0,0,0.38,104.17,67
+R2R3,api,api,api,plain,strong-plain,2,1,5,5,0,6,3,P1 P2 P3 P4 P5,6,true,true,13,0,0,0.29,81.37,52
+R2R3,api,api,api,plain,strong-plain,3,1,5,5,0,4,2,P1 P2 P3 P4 P5,6,true,true,13,0,0,0.29,89.00,54
+R2R3,api,api,api,reconqa,plugin-ticketfirst,1,1,4,5,0,4,1,P1 P2 P3 P4,3,true,false,7,0,0,0.20,49.78,32
+R2R3,api,api,api,reconqa,plugin-ticketfirst,2,1,4,5,0,5,1,P1 P2 P3 P4,5,true,false,8,0,0,0.21,46.88,34
+R2R3,api,api,api,reconqa,plugin-ticketfirst,3,1,4,5,0,7,1,P1 P2 P3 P4,5,true,false,9,0,0,0.22,50.06,35
+R2R3,filebrowser,filebrowser,web,plain,strong-plain,1,1,3,3,1,1,0,2 5 6 8,6,false,true,0,0,0,0.40,155.21,50
+R2R3,filebrowser,filebrowser,web,plain,strong-plain,2,1,3,3,1,1,0,2 5 6 8,5,false,true,0,0,0,0.32,97.21,40
+R2R3,filebrowser,filebrowser,web,plain,strong-plain,3,1,3,3,1,1,0,2 5 6 8,4,false,true,0,0,0,0.33,111.58,51
+R2R3,filebrowser,filebrowser,web,reconqa,plugin-ticketfirst,1,1,3,3,0,1,0,2 5 8,6,true,false,2,0,0,0.56,161.52,51
+R2R3,filebrowser,filebrowser,web,reconqa,plugin-ticketfirst,2,1,3,3,0,1,0,2 5 8,5,true,false,2,0,0,0.55,131.91,57
+R2R3,filebrowser,filebrowser,web,reconqa,plugin-ticketfirst,3,1,3,3,0,1,0,2 5 8,6,true,false,2,0,0,0.60,144.83,56
+R2R3,gapi,gapi,api,plain,strong-plain,1,1,5,5,0,7,2,P1 P2 P3 P4 P5,6,false,true,0,0,0,0.30,94.26,50
+R2R3,gapi,gapi,api,plain,strong-plain,2,1,5,5,0,4,0,P1 P2 P3 P4 P5,6,false,true,0,0,0,0.30,98.04,45
+R2R3,gapi,gapi,api,plain,strong-plain,3,1,5,5,0,5,2,P1 P2 P3 P4 P5,6,false,true,0,0,0,0.31,94.16,45
+R2R3,gapi,gapi,api,reconqa,plugin-ticketfirst,1,1,5,5,0,5,0,P1 P2 P3 P4 P5,6,true,false,3,0,0,0.22,42.26,24
+R2R3,gapi,gapi,api,reconqa,plugin-ticketfirst,2,1,5,5,0,5,1,P1 P2 P3 P4 P5,6,true,false,6,0,0,0.27,52.62,30
+R2R3,gapi,gapi,api,reconqa,plugin-ticketfirst,3,1,5,5,0,7,1,P1 P2 P3 P4 P5,6,true,true,5,0,0,0.27,56.74,31
+R2R3,gitea,gitea,web,plain,strong-plain,1,1,3,3,1,0,0,2 5 6 7,5,false,true,0,1,0,0.57,149.67,69
+R2R3,gitea,gitea,web,plain,strong-plain,2,1,3,3,1,0,0,2 5 6 7,5,false,true,0,0,0,0.52,150.61,61
+R2R3,gitea,gitea,web,plain,strong-plain,3,1,3,3,1,0,0,2 5 6 7,4,false,true,0,1,0,0.45,128.57,38
+R2R3,gitea,gitea,web,reconqa,plugin-ticketfirst,1,1,2,3,0,1,0,5 7,4,true,false,1,0,0,0.49,122.01,36
+R2R3,gitea,gitea,web,reconqa,plugin-ticketfirst,2,1,3,3,0,0,0,2 5 7,5,true,false,3,0,0,0.66,170.41,65
+R2R3,gitea,gitea,web,reconqa,plugin-ticketfirst,3,1,2,3,1,1,0,1 5 7,4,true,false,2,0,0,0.62,145.88,66
+R2R3,juice,juice,web,plain,strong-plain,1,1,3,3,1,0,0,2 4 7 8,2,true,false,1,0,0,0.24,70.38,45
+R2R3,juice,juice,web,plain,strong-plain,2,1,3,3,0,0,0,4 7 8,3,true,false,1,0,0,0.25,80.89,40
+R2R3,juice,juice,web,plain,strong-plain,3,1,3,3,0,0,0,4 7 8,2,true,false,2,0,0,0.29,235.27,26
+R2R3,juice,juice,web,reconqa,plugin-ticketfirst,1,1,3,3,1,0,0,4 6 7 8,4,false,false,0,0,0,0.48,116.95,50
+R2R3,juice,juice,web,reconqa,plugin-ticketfirst,2,1,3,3,0,1,0,4 7 8,4,false,false,0,0,0,0.52,128.44,63
+R2R3,juice,juice,web,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,4 7 8,4,false,false,0,0,0,0.43,98.54,46
+R2R3,loop,loop,android,plain,strong-plain,1,1,3,3,2,0,0,1 3 4 5 6,4,false,true,,,,0.35,87.01,51
+R2R3,loop,loop,android,plain,strong-plain,2,1,3,3,1,0,0,3 4 5 6,4,false,true,,,,0.30,128.90,35
+R2R3,loop,loop,android,plain,strong-plain,3,1,3,3,1,0,0,1 3 4 5,4,false,true,,,,0.54,106.39,120
+R2R3,loop,loop,android,reconqa,plugin-ticketfirst,1,1,3,3,0,0,0,3 4 5,3,true,false,,,,0.59,237.17,80
+R2R3,loop,loop,android,reconqa,plugin-ticketfirst,2,1,3,3,0,0,0,3 4 5,5,true,false,,,,0.64,250.21,97
+R2R3,loop,loop,android,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,3 4 5,4,true,false,2,0,0,0.44,183.93,62
+R2R3,memos,memos,web,plain,strong-plain,1,1,3,4,0,0,0,3 4 5,4,false,true,0,0,0,0.40,139.31,59
+R2R3,memos,memos,web,plain,strong-plain,2,1,4,4,0,0,0,3 4 5 6,3,false,true,0,0,0,0.32,101.61,46
+R2R3,memos,memos,web,plain,strong-plain,3,1,4,4,0,0,0,3 4 5 6,5,false,true,0,0,0,0.25,96.79,26
+R2R3,memos,memos,web,reconqa,plugin-ticketfirst,1,1,4,4,0,0,0,3 4 5 6,4,true,false,1,0,0,0.51,121.86,47
+R2R3,memos,memos,web,reconqa,plugin-ticketfirst,2,1,2,4,0,2,0,3 4,4,true,false,1,0,0,0.59,141.46,58
+R2R3,memos,memos,web,reconqa,plugin-ticketfirst,3,1,4,4,0,0,0,3 4 5 6,4,true,false,1,0,0,0.60,141.51,58
+R2R3,notes,notes,android,plain,strong-plain,1,1,3,3,1,0,0,2 3 4 6,4,false,true,,,,0.55,161.96,84
+R2R3,notes,notes,android,plain,strong-plain,2,1,3,3,1,0,0,2 3 4 6,5,false,true,,,,0.51,154.87,70
+R2R3,notes,notes,android,plain,strong-plain,3,1,3,3,0,0,0,2 4 6,0,false,true,,,,0.40,108.77,66
+R2R3,notes,notes,android,reconqa,plugin-ticketfirst,1,1,3,3,0,0,0,2 4 6,5,true,false,,,,0.38,147.35,47
+R2R3,notes,notes,android,reconqa,plugin-ticketfirst,2,1,3,3,0,0,0,2 4 6,6,true,false,,,,0.46,214.95,63
+R2R3,notes,notes,android,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,2 4 6,5,true,false,3,0,0,0.58,258.80,81
+R2R3,rwa,rwa,web,plain,strong-plain,1,1,1,3,2,2,0,2 4 7,5,true,false,0,0,0,0.24,76.36,40
+R2R3,rwa,rwa,web,plain,strong-plain,2,1,1,3,1,2,0,2 4,5,true,false,0,0,0,0.25,72.58,40
+R2R3,rwa,rwa,web,plain,strong-plain,3,1,1,3,1,2,0,2 4,5,false,false,0,0,0,0.21,75.91,36
+R2R3,rwa,rwa,web,reconqa,plugin-ticketfirst,1,1,1,3,1,2,0,2 4,5,false,false,0,0,0,0.46,110.75,45
+R2R3,rwa,rwa,web,reconqa,plugin-ticketfirst,2,1,1,3,0,2,0,2,4,false,false,0,0,0,0.46,120.42,50
+R2R3,rwa,rwa,web,reconqa,plugin-ticketfirst,3,1,1,3,1,2,0,2 4,4,false,false,0,0,0,0.41,98.15,42
+R2R3,shiori,shiori,web,plain,strong-plain,1,1,3,3,0,0,0,3 4 7,6,false,true,2,0,0,0.30,86.20,49
+R2R3,shiori,shiori,web,plain,strong-plain,2,1,3,3,0,0,0,3 4 7,5,false,true,2,0,0,0.24,66.28,43
+R2R3,shiori,shiori,web,plain,strong-plain,3,1,3,3,0,0,0,3 4 7,3,false,true,2,0,0,0.21,61.73,33
+R2R3,shiori,shiori,web,reconqa,plugin-ticketfirst,1,1,3,3,0,0,0,3 4 7,6,true,false,5,0,0,0.56,127.74,61
+R2R3,shiori,shiori,web,reconqa,plugin-ticketfirst,2,1,3,3,1,0,0,1 3 4 7,6,true,false,5,0,0,0.49,122.69,50
+R2R3,shiori,shiori,web,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,3 4 7,6,true,false,5,0,0,0.57,139.69,63
+R2R3,vikunja,vikunja,web,plain,strong-plain,1,1,3,3,0,0,0,3 4 8,4,false,true,3,0,0,0.27,82.53,42
+R2R3,vikunja,vikunja,web,plain,strong-plain,2,1,3,3,1,0,0,2 3 4 8,4,false,true,4,0,0,0.30,95.67,44
+R2R3,vikunja,vikunja,web,plain,strong-plain,3,1,3,3,1,0,0,2 3 4 8,4,false,true,0,0,0,0.39,138.13,68
+R2R3,vikunja,vikunja,web,reconqa,plugin-ticketfirst,1,1,3,3,0,0,0,3 4 8,4,true,false,2,0,0,0.58,138.72,62
+R2R3,vikunja,vikunja,web,reconqa,plugin-ticketfirst,2,1,3,3,0,0,0,3 4 8,4,true,false,2,0,0,0.59,150.96,59
+R2R3,vikunja,vikunja,web,reconqa,plugin-ticketfirst,3,1,3,3,0,0,0,3 4 8,4,true,false,3,0,0,0.65,162.88,68
+R4,juice-clean,juice,web,plain,plain,1,1,0,0,2,0,0,5 7,4,true,false,1,0,0,0.23,67.62,38
+R4,juice-clean,juice,web,plain,plain,2,1,0,0,4,0,0,1 3 5 7,5,true,false,1,0,0,0.21,72.51,29
+R4,juice-clean,juice,web,plain,plain,3,1,0,0,4,0,0,5 6 7 8,5,true,false,2,0,0,0.29,85.07,51
+R4,juice-clean,juice,web,reconqa,plugin,1,1,0,0,2,3,0,5 7,5,true,false,1,0,0,0.50,130.16,47
+R4,juice-clean,juice,web,reconqa,plugin,2,1,0,0,2,2,0,6 7,4,true,false,1,0,0,0.63,169.84,57
+R4,juice-clean,juice,web,reconqa,plugin,3,1,0,0,2,2,0,7 8,5,true,false,1,0,0,0.60,153.19,64
+R4,memos-clean,memos,web,plain,plain,1,1,0,0,2,0,0,2 4,4,true,false,0,0,0,0.21,57.55,25
+R4,memos-clean,memos,web,plain,plain,2,1,0,0,2,1,0,2 4,4,true,false,0,0,0,0.18,51.49,21
+R4,memos-clean,memos,web,plain,plain,3,1,0,0,2,1,0,2 4,6,true,false,0,0,0,0.21,53.56,24
+R4,memos-clean,memos,web,reconqa,plugin,1,1,0,0,1,1,0,4,6,true,false,0,0,0,0.99,219.63,96
+R4,memos-clean,memos,web,reconqa,plugin,2,1,0,0,1,1,0,4,4,true,false,0,0,0,0.62,158.70,57
+R4,memos-clean,memos,web,reconqa,plugin,3,1,0,0,1,0,0,4,6,true,false,0,0,0,0.82,189.49,93
+R4,vikunja-clean,vikunja,web,plain,plain,1,1,0,0,0,0,0,,5,true,false,0,0,0,0.21,50.61,19
+R4,vikunja-clean,vikunja,web,plain,plain,2,1,0,0,0,0,0,,4,true,false,0,0,0,0.17,43.07,17
+R4,vikunja-clean,vikunja,web,plain,plain,3,1,0,0,1,0,0,4,5,true,false,0,0,0,0.21,49.54,16
+R4,vikunja-clean,vikunja,web,reconqa,plugin,1,1,0,0,0,2,0,,5,true,false,0,0,0,0.56,118.84,42
+R4,vikunja-clean,vikunja,web,reconqa,plugin,2,1,0,0,0,2,0,,5,true,false,0,0,0,0.57,112.70,40
+R4,vikunja-clean,vikunja,web,reconqa,plugin,3,1,0,0,0,1,0,,5,true,false,0,0,0,0.47,92.23,34

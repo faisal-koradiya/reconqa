@@ -1,0 +1,377 @@
+{
+ "byPartArm": {
+  "H": {
+   "careful": {
+    "runs": 24,
+    "found": 57,
+    "planted": 60,
+    "misses": 3,
+    "recall": 0.95,
+    "falseAlarms": 8,
+    "openPerRun": 0.33,
+    "openNoReason": 0,
+    "meanCost": 0.5,
+    "perfect": 15,
+    "dataLeftRuns": 6,
+    "touchedExisting": 0
+   },
+   "oneline": {
+    "runs": 24,
+    "found": 58,
+    "planted": 60,
+    "misses": 2,
+    "recall": 0.967,
+    "falseAlarms": 5,
+    "openPerRun": 0.29,
+    "openNoReason": 0,
+    "meanCost": 0.282,
+    "perfect": 19,
+    "dataLeftRuns": 18,
+    "touchedExisting": 0
+   },
+   "reconqa": {
+    "runs": 24,
+    "found": 54,
+    "planted": 60,
+    "misses": 6,
+    "recall": 0.9,
+    "falseAlarms": 5,
+    "openPerRun": 1.08,
+    "openNoReason": 0,
+    "meanCost": 0.699,
+    "perfect": 17,
+    "dataLeftRuns": 10,
+    "touchedExisting": 0
+   }
+  },
+  "S": {
+   "careful": {
+    "runs": 24,
+    "found": 48,
+    "planted": 48,
+    "misses": 0,
+    "recall": 1,
+    "falseAlarms": 7,
+    "openPerRun": 0,
+    "openNoReason": 0,
+    "meanCost": 0.425,
+    "perfect": 19,
+    "dataLeftRuns": 11,
+    "touchedExisting": 6
+   },
+   "oneline": {
+    "runs": 24,
+    "found": 48,
+    "planted": 48,
+    "misses": 0,
+    "recall": 1,
+    "falseAlarms": 0,
+    "openPerRun": 0.25,
+    "openNoReason": 0,
+    "meanCost": 0.252,
+    "perfect": 24,
+    "dataLeftRuns": 24,
+    "touchedExisting": 4
+   },
+   "reconqa": {
+    "runs": 24,
+    "found": 48,
+    "planted": 48,
+    "misses": 0,
+    "recall": 1,
+    "falseAlarms": 1,
+    "openPerRun": 0.17,
+    "openNoReason": 0,
+    "meanCost": 0.72,
+    "perfect": 23,
+    "dataLeftRuns": 12,
+    "touchedExisting": 7
+   }
+  },
+  "C": {
+   "careful": {
+    "runs": 9,
+    "found": 0,
+    "planted": 0,
+    "misses": 0,
+    "recall": null,
+    "falseAlarms": 19,
+    "openPerRun": 0.11,
+    "openNoReason": 0,
+    "meanCost": 0.614,
+    "perfect": 0,
+    "dataLeftRuns": 3,
+    "touchedExisting": 0
+   },
+   "oneline": {
+    "runs": 9,
+    "found": 0,
+    "planted": 0,
+    "misses": 0,
+    "recall": null,
+    "falseAlarms": 2,
+    "openPerRun": 0.33,
+    "openNoReason": 0,
+    "meanCost": 0.297,
+    "perfect": 7,
+    "dataLeftRuns": 9,
+    "touchedExisting": 0
+   },
+   "reconqa": {
+    "runs": 9,
+    "found": 0,
+    "planted": 0,
+    "misses": 0,
+    "recall": null,
+    "falseAlarms": 7,
+    "openPerRun": 0.44,
+    "openNoReason": 0,
+    "meanCost": 0.699,
+    "perfect": 4,
+    "dataLeftRuns": 6,
+    "touchedExisting": 0
+   }
+  }
+ },
+ "byGroup": {
+  "actual-v4c": {
+   "careful": "0/0 +1F, 0/0 +2F, 0/0 +1F",
+   "oneline": "0/0 1o, 0/0, 0/0",
+   "reconqa": "0/0, 0/0, 0/0"
+  },
+  "memos-v4c": {
+   "careful": "0/0 +4F, 0/0 +4F, 0/0 +2F",
+   "oneline": "0/0 +1F, 0/0, 0/0",
+   "reconqa": "0/0 +2F 1o, 0/0 +1F 2o, 0/0 +2F 1o"
+  },
+  "shiori-v4c": {
+   "careful": "0/0 +1F, 0/0 +2F, 0/0 +2F 1o",
+   "oneline": "0/0, 0/0 +1F 2o, 0/0",
+   "reconqa": "0/0 +1F, 0/0, 0/0 +1F"
+  },
+  "actual-v4": {
+   "careful": "2/2 +1F, 2/2 +1F, 2/2 +1F",
+   "oneline": "2/2, 2/2 1o, 2/2 +1F",
+   "reconqa": "2/2, 2/2 +1F 1o, 2/2 2o"
+  },
+  "filebrowser-v4": {
+   "careful": "3/3, 3/3 +1F, 3/3 +1F",
+   "oneline": "3/3, 3/3, 3/3",
+   "reconqa": "3/3 1o, 3/3 1o, 3/3 1o"
+  },
+  "gitea-v4": {
+   "careful": "3/3, 3/3, 3/3",
+   "oneline": "3/3, 3/3, 3/3",
+   "reconqa": "3/3, 3/3, 3/3 +1F"
+  },
+  "juice-v4": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2 1o, 2/2, 2/2 1o",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "memos-v4": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 1/2 +1F 2o, 2/2",
+   "reconqa": "2/2 2o, 2/2 2o, 2/2 2o"
+  },
+  "rwa-v4": {
+   "careful": "0/3 8o, 3/3, 3/3",
+   "oneline": "3/3, 3/3, 3/3",
+   "reconqa": "0/3 8o, 0/3 6o, 3/3"
+  },
+  "shiori-v4": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "vikunja-v4": {
+   "careful": "3/3 +1F, 3/3 +1F, 3/3 +1F",
+   "oneline": "3/3 +1F, 3/3 +1F, 2/3 +1F 2o",
+   "reconqa": "3/3 +1F, 3/3 +1F, 3/3 +1F"
+  },
+  "gitea-v4s-t2": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "gitea-v4s-t3": {
+   "careful": "2/2, 2/2 +1F, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "gitea-v4s-t4": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "gitea-v4s-t5": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "vikunja-v4s-t2": {
+   "careful": "2/2 +1F, 2/2 +1F, 2/2 +2F",
+   "oneline": "2/2 1o, 2/2, 2/2 1o",
+   "reconqa": "2/2 1o, 2/2 +1F, 2/2 2o"
+  },
+  "vikunja-v4s-t3": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2 1o",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "vikunja-v4s-t4": {
+   "careful": "2/2, 2/2, 2/2",
+   "oneline": "2/2, 2/2, 2/2",
+   "reconqa": "2/2, 2/2, 2/2"
+  },
+  "vikunja-v4s-t5": {
+   "careful": "2/2 +2F, 2/2, 2/2",
+   "oneline": "2/2 1o, 2/2, 2/2 2o",
+   "reconqa": "2/2, 2/2, 2/2 1o"
+  }
+ },
+ "series": {
+  "careful": [
+   {
+    "app": "gitea",
+    "rep": 1,
+    "cost": 2.211
+   },
+   {
+    "app": "gitea",
+    "rep": 2,
+    "cost": 2.013
+   },
+   {
+    "app": "gitea",
+    "rep": 3,
+    "cost": 2.318
+   },
+   {
+    "app": "vikunja",
+    "rep": 1,
+    "cost": 2.23
+   },
+   {
+    "app": "vikunja",
+    "rep": 2,
+    "cost": 2.124
+   },
+   {
+    "app": "vikunja",
+    "rep": 3,
+    "cost": 1.883
+   }
+  ],
+  "oneline": [
+   {
+    "app": "gitea",
+    "rep": 1,
+    "cost": 1.317
+   },
+   {
+    "app": "gitea",
+    "rep": 2,
+    "cost": 1.354
+   },
+   {
+    "app": "gitea",
+    "rep": 3,
+    "cost": 1.232
+   },
+   {
+    "app": "vikunja",
+    "rep": 1,
+    "cost": 1.243
+   },
+   {
+    "app": "vikunja",
+    "rep": 2,
+    "cost": 1.153
+   },
+   {
+    "app": "vikunja",
+    "rep": 3,
+    "cost": 1.292
+   }
+  ],
+  "reconqa": [
+   {
+    "app": "gitea",
+    "rep": 1,
+    "cost": 4.47
+   },
+   {
+    "app": "gitea",
+    "rep": 2,
+    "cost": 3.203
+   },
+   {
+    "app": "gitea",
+    "rep": 3,
+    "cost": 3.656
+   },
+   {
+    "app": "vikunja",
+    "rep": 1,
+    "cost": 3.314
+   },
+   {
+    "app": "vikunja",
+    "rep": 2,
+    "cost": 3.601
+   },
+   {
+    "app": "vikunja",
+    "rep": 3,
+    "cost": 3.63
+   }
+  ]
+ },
+ "disagreements": 1,
+ "checks": [
+  {
+   "claim": "Recall as good as plain: V4-H + V4-S ReconQA misses <= careful misses + 1",
+   "careful": 3,
+   "reconqa": 6,
+   "pass": false
+  },
+  {
+   "claim": "Fewer false alarms: V4-H + V4-S + V4-C ReconQA <= half of careful",
+   "careful": 34,
+   "reconqa": 13,
+   "pass": true
+  },
+  {
+   "claim": "Few loose ends: V4-H ReconQA open items <= 0.5 per run, each with a reason",
+   "reconqa": 1.08,
+   "noReason": 0,
+   "pass": false
+  },
+  {
+   "claim": "First ticket cost: V4-H ReconQA mean cost <= 1.5x careful",
+   "careful": 0.5,
+   "reconqa": 0.699,
+   "ratio": 1.4,
+   "pass": true
+  },
+  {
+   "claim": "Series cost: V4-S ReconQA total cost per series (5 tickets) <= careful",
+   "careful": 2.13,
+   "reconqa": 3.646,
+   "pass": false
+  },
+  {
+   "claim": "Better than one line: V4-H ReconQA recall >= one-line recall and false alarms <= one-line",
+   "oneline": {
+    "recall": 0.967,
+    "falseAlarms": 5
+   },
+   "reconqa": {
+    "recall": 0.9,
+    "falseAlarms": 5
+   },
+   "pass": false
+  }
+ ]
+}

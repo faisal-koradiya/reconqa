@@ -46,8 +46,9 @@ the user still wants to. Steps with ‹expected› text that differs on screen a
 ## 1. Safety rules (never break these)
 - Stay on the app's origins. Never perform anything in `app.deny_actions`, judged by effect.
 - Create records only if pre-flight's `allow_create` is true. Every name, email or title you create
-  starts with `prefix`; emails use `email_domain`. Never edit or delete data you did not create in
-  this run.
+  starts with `prefix`; emails use `email_domain`. Add each record to the created list
+  (`test-data.mjs created add`, as in explore's safety rules). Never edit or delete data that is not
+  on that list.
 - Use only the saved browser session or accounts created in this run. Never ask for, print or save
   a real password. On an MFA prompt: mark the case `blocked` and stop the run.
 - If a step would break a rule above, mark it `blocked` with the reason. Don't look for a way around it.
@@ -99,10 +100,12 @@ mismatch row number in the summary Note (for example "see mismatch 1").
 ## 4. Check and finish
 1. Read the live app version if the app shows it; otherwise write "not shown by the app". On Android,
    use the driver's app-info tool (app version, Android version, device).
-2. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-run.mjs" --project . <report file> --csv <report file with .csv instead of .md>`.
+2. Clean up the test data this run created: follow "Clean up test data" in
+   `${CLAUDE_PLUGIN_ROOT}/skills/explore/SKILL.md` (skip it when `app.test_data.cleanup` is `keep`).
+   Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-run.mjs" --project . <report file> --csv <report file with .csv instead of .md>`.
    Fix every problem it lists and run it again until it passes. It writes the CSV.
 3. Tell the user: the counts, each failed or blocked case with its one-line reason, the report and
-   CSV paths, and for each failure the next command (`/reconqa:draft-bug <case id> step <n>`).
+   CSV paths, test data deleted and left behind (with why), and for each failure the next command (`/reconqa:draft-bug <case id> step <n>`).
    If a knowledge base exists, say which failures match an open known issue (`kb.mjs search`) so
    nobody drafts them twice.
    Offer to draft those bugs now. Never file anything from this skill.

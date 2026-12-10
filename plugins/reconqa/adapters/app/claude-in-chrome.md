@@ -57,5 +57,6 @@ There is nothing to save: log in to the app yourself in the test profile, then r
 | Close a tab | `tabs_close_mcp` |
 
 Rules: never trigger a browser alert or confirm dialog by accident (it freezes the extension); if
-the page has a delete button that asks "are you sure", leave it alone. Screenshots from `computer`
+the page has a delete button that asks "are you sure" in a browser dialog, leave it alone (clean-up
+lists that record as left behind). Screenshots from `computer`
 go into the conversation, so take them only for evidence.

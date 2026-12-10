@@ -17,7 +17,8 @@
    For each `[FAIL]` line it says what to do.
 
 Claude Code asks you before each request at first ("Allow …?"). Saying yes each time is fine.
-Before deleting anything, the question starts with "ReconQA:"; say no if you're unsure.
+ReconQA deletes only records it created in this run with the `reconqa` prefix (clean-up at the
+end). With `app.test_data.cleanup: keep` it asks first, with a question that starts with "ReconQA:".
 
 The rest of this page is the detail, for when you need it.
 
@@ -39,6 +40,7 @@ to **one API server**, named in `.reconqa/kit.yml`:
           body_env: { username: QA_API_USER, password: QA_API_PASSWORD }
       test_data:
         allow_create: true                     # lets ReconQA create and change test records (test servers only)
+        parents: [/repos/qa-bot/sandbox]       # optional: records you own; ReconQA may create inside them
     capabilities:
       app_driver:
         tool: http-api
@@ -61,7 +63,7 @@ never a real one.
    and your user settings file: one more reason to use a test account only.
 
    Optional, later: to stop the "Allow …?" question on every request, add the allow rule that the
-   doctor shows to `.claude/settings.local.json`. Deletes are still asked, every time.
+   doctor shows to `.claude/settings.local.json`. Deletes stay limited to the run's own prefixed records.
 2. Run `/reconqa:doctor`. It checks that the API answers.
 
 ## Tools
@@ -72,7 +74,7 @@ never a real one.
 | Log in with the test account | `api_login` |
 | Read: GET, HEAD, OPTIONS | `api_get` (`path` like `/users/1`, optional `query`) |
 | Create or change: POST, PUT, PATCH | `api_send` (`method`, `path`, JSON `body`) |
-| Delete a record this run created (asked) | `api_delete` |
+| Delete a record this run created with the prefix (asked when `cleanup: keep`) | `api_delete` |
 | What this run created | `api_created` |
 
 ## How exploring and running cases differ from the web
@@ -109,6 +111,11 @@ are no screenshots. The API version comes from a version endpoint or header if t
 - POST only creates new records in a collection (`POST /items`). POSTs that name an existing record
   (`POST /users/42/…`) or look like they change settings, passwords, roles or money, and GraphQL,
   are refused: note them as manual checks.
+- To create records inside one you own (an issue in a sandbox repo, a task in a test project), list
+  that record in `test_data.parents`, for example `/repos/qa-bot/sandbox`. POSTs below it are allowed
+  when the last part of the path is a collection (`POST /repos/qa-bot/sandbox/issues`), and only the
+  part below it is checked for risky words. POST to the parent itself, and PUT, PATCH or DELETE on
+  records ReconQA did not create, are still refused. List only records that exist for testing.
 - PUT, PATCH and DELETE only touch records this run created (taken from the POST response).
 - Credentials come from environment variables. The driver never returns them, and the session
   cookie or token is hidden in every response. The write gate blocks shell commands that print

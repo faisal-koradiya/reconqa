@@ -7,6 +7,7 @@
 // Exit code 0 = ok, 1 = problems found, 2 = usage error.
 
 import { load, compile, readCompiled, formatError } from './lib/kit.mjs';
+import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -29,6 +30,9 @@ switch (cmd) {
     const r = compile(project);
     if (r.errors.length) { report(r.errors); process.exit(1); }
     console.log(`Config OK. Compiled to ${r.written}`);
+    // Where pages go, so a skill never has to guess (an atlas once landed in .reconqa/atlas).
+    const out = r.config?.output ?? {};
+    for (const k of ['atlas', 'cases', 'bugs', 'runs', 'reports', 'kb']) if (out[k]) console.log(`output.${k}: ${resolve(project, out[k])}`);
     break;
   }
   case 'show': {

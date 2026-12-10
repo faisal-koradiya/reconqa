@@ -93,3 +93,15 @@ test('9. hash and config come from the same read', () => {
   const data = JSON.parse(readFileSync(r.written, 'utf8'));
   assert.equal(data.source_hash, r.hash);
 });
+
+test('9b. compiled by another plugin copy: the reason says so instead of "recompile"', () => {
+  const dir = project({ 'kit.yml': 'version: 1\n' });
+  const r = compile(dir);
+  const data = JSON.parse(readFileSync(r.written, 'utf8'));
+  assert.match(data.defaults_hash, /^[0-9a-f]{16}$/);
+  // Simulate a copy whose kit.default.yml differs: other defaults bytes give another source and defaults hash.
+  writeFileSync(r.written, JSON.stringify({ ...data, source_hash: 'x'.repeat(64), defaults_hash: '0'.repeat(16) }));
+  assert.match(readCompiled(dir).reason, /different copy or version of the ReconQA plugin/);
+  writeFileSync(r.written, JSON.stringify({ ...data, source_hash: 'x'.repeat(64) }));
+  assert.match(readCompiled(dir).reason, /config changed since it was compiled/);
+});

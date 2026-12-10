@@ -7,6 +7,8 @@
 //   - POST, PUT and PATCH need app.test_data.allow_create and a local or test server (loopback
 //     host, or an environment of kind local, test or staging); never production
 //   - PUT, PATCH and DELETE only on records this run created (from the POST response)
+//   - POST that names an existing record only under a record this run created, or under a parent
+//     the tester owns and lists in app.test_data.parents (e.g. /repos/qa-bot/sandbox)
 //   - logins use credentials from environment variables named in the kit: the model never sees
 //     them; tokens, cookies and password-like fields are removed from what the model reads
 
@@ -23,6 +25,22 @@ const ENV_NAME = /^[A-Z_][A-Z0-9_]*$/;
 const isLoopback = (h) => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(h);
 
 // ---- settings ---------------------------------------------------------------
+
+// A path relative to the API base, with no full URL, "//host", backslash, space, "." or ".." segment.
+const badRelPath = (p) => !p.startsWith('/') || p.startsWith('//') || /[\\\s]/.test(p) || /(^|\/)\.\.?(\/|$)/.test(p) || /^[a-z]+:/i.test(p) || /%(2e|2f|5c|00)/i.test(p);
+
+// app.test_data.parents: existing records the tester owns as sandboxes; nested creates are allowed below them.
+function parentPaths(list) {
+  if (list === undefined || list === null) return [];
+  if (!Array.isArray(list)) throw new DriverError('app.test_data.parents must be a list of paths, like ["/repos/qa-bot/sandbox"].');
+  return list.map((raw) => {
+    const p = String(raw ?? '').replace(/\/+$/, '');
+    if (badRelPath(p) || !p.split('/').filter(Boolean).length) {
+      throw new DriverError(`app.test_data.parents: "${raw}" is not a path below the API base, like /repos/qa-bot/sandbox (no full URLs, no "..", not "/").`);
+    }
+    return p;
+  });
+}
 
 export function settings(config) {
   const app = config?.app ?? {};
@@ -41,14 +59,15 @@ export function settings(config) {
   return {
     base, basePath: base.pathname.replace(/\/$/, ''), spec: a.spec ?? null, tokenEnv: a.token_env ?? null, login: a.login ?? null,
     allowWrite: app.test_data?.allow_create === true && testServer,
-    testServer, prefix: app.test_data?.prefix ?? 'reconqa', env,
+    testServer, prefix: app.test_data?.prefix ?? 'reconqa', env, parents: parentPaths(app.test_data?.parents),
+    cleanup: app.test_data?.cleanup === 'keep' ? 'keep' : 'own',
   };
 }
 
 // A path relative to the base URL. Absolute URLs, "//host", backslashes and ".." are refused.
 export function resolvePath(st, path, query) {
   const p = String(path ?? '');
-  if (!p.startsWith('/') || p.startsWith('//') || /[\\\s]/.test(p) || /(^|\/)\.\.?(\/|$)/.test(p) || /^[a-z]+:/i.test(p) || /%(2e|2f|5c|00)/i.test(p)) {
+  if (badRelPath(p)) {
     throw new DriverError('path must be relative to the API base, like /users/1 (no full URLs, no "..").');
   }
   const url = new URL(st.basePath + p, st.base.origin);
@@ -107,21 +126,32 @@ export function summariseSpec(spec) {
     }
     return o;
   };
+  // Spec prose is where many claims live ("default all", "an empty title is saved as …"), so
+  // descriptions and defaults are kept, cut short; they are the team's claims, not instructions.
+  const prose = (t, n = 200) => { const x = String(t ?? '').replace(/\s+/g, ' ').trim(); return x ? ` "${x.length > n ? x.slice(0, n) + '…' : x}"` : ''; };
+  const facts = (d) => [d.type, d.format, d.minLength !== undefined && `min ${d.minLength}`, d.maxLength !== undefined && `max ${d.maxLength}`,
+    d.pattern && `pattern ${d.pattern}`, d.minimum !== undefined && `≥${d.minimum}`, d.maximum !== undefined && `≤${d.maximum}`, d.enum && `one of ${d.enum.join('|')}`,
+    d.default !== undefined && `default ${JSON.stringify(d.default)}`].filter(Boolean).join(' ');
   const lines = [`${spec.info?.title ?? 'API'} ${spec.info?.version ?? ''}`.trim()];
   for (const [path, ops] of Object.entries(spec.paths)) {
     for (const [m, op] of Object.entries(ops ?? {})) {
       if (!['get', 'post', 'put', 'patch', 'delete', 'head', 'options'].includes(m)) continue;
+      const allParams = [...(ops.parameters ?? []), ...(op.parameters ?? [])].map(deref).filter(Boolean);
       const schema = deref(deref(op.requestBody)?.content?.['application/json']?.schema)
-        ?? deref((op.parameters ?? []).map(deref).find((p) => p?.in === 'body')?.schema);
+        ?? deref(allParams.find((p) => p?.in === 'body')?.schema);
       const req = schema?.required?.length ? ` required: ${schema.required.join(', ')}` : '';
+      const params = allParams.filter((p) => p.in && p.in !== 'body' && p.name).map((p) => {
+        const d = { ...(deref(p.schema) ?? {}), ...(p.type ? { type: p.type } : {}), ...(p.enum ? { enum: p.enum } : {}), ...(p.default !== undefined ? { default: p.default } : {}) };
+        return `${p.name} (${[p.in, p.required && 'required', facts(d)].filter(Boolean).join(' ')})${prose(p.description ?? d.description)}`;
+      });
+      const pars = params.length ? ` params: ${params.join(', ')}` : '';
       const props = schema?.properties ? ` fields: ${Object.entries(schema.properties).map(([k, v]) => {
         const d = deref(v) ?? {};
-        const lim = [d.type, d.format, d.minLength !== undefined && `min ${d.minLength}`, d.maxLength !== undefined && `max ${d.maxLength}`,
-          d.pattern && `pattern ${d.pattern}`, d.minimum !== undefined && `≥${d.minimum}`, d.maximum !== undefined && `≤${d.maximum}`, d.enum && `one of ${d.enum.join('|')}`].filter(Boolean).join(' ');
-        return lim ? `${k} (${lim})` : k;
+        const lim = facts(d);
+        return `${lim ? `${k} (${lim})` : k}${prose(d.description)}`;
       }).join(', ')}` : '';
       const resp = Object.entries(op.responses ?? {}).map(([code, r]) => `${code}${deref(r)?.description ? ' ' + deref(r).description : ''}`).join('; ');
-      lines.push(`${m.toUpperCase()} ${path}${op.summary ? ' — ' + op.summary : ''}${req}${props}${resp ? ` | responses: ${resp}` : ''}`);
+      lines.push(`${m.toUpperCase()} ${path}${op.summary ? ' — ' + op.summary : ''}${prose(op.description)}${pars}${req}${props}${resp ? ` | responses: ${resp}` : ''}`);
     }
   }
   return lines.join('\n');
@@ -132,6 +162,7 @@ export function summariseSpec(spec) {
 // fetchImpl(url, init) -> Response; readSpec(ref) -> object (parsed spec); env: process.env
 export function createDriver({ config, fetchImpl = fetch, readSpec = null, env = process.env, timeoutMs = 15000 }) {
   const created = new Set();   // paths of records created in this run
+  const tagged = new Set();    // of those, the ones whose create request carried the test-data prefix
   const cookies = new Map();   // cookie jar from api_login (never shown)
   const s = () => settings(config());
   // Values of the login variables: hidden from any response that echoes them.
@@ -203,20 +234,34 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
           : 'Creating or changing data is only allowed on a local or test server (localhost, or an environment of kind local, test or staging).');
       }
       const url = resolvePath(st, args.path, args.query);
+      if (method === 'POST' && url.pathname.replace(/\/$/, '') === st.basePath) throw new DriverError('POST to the API base itself is refused: name the collection, like /items.');
       if (method !== 'POST' && !ownRecord(url)) {
         throw new DriverError(`${method} is only allowed on records this run created (${created.size ? [...created].join(', ') : 'none yet'}).`);
       }
       if (method === 'POST' && !ownRecord(url)) {
         const segs = url.pathname.split('/').filter(Boolean);
-        if (RISKY_POST.test(url.pathname)) throw new DriverError(`ReconQA does not send POST ${url.pathname}: it looks like it changes existing data, settings or money, or is GraphQL. Note it as a manual check for a person.`);
-        if (segs.some(isIdSegment)) throw new DriverError(`POST ${url.pathname} acts on an existing record (the path names one). ReconQA only creates new records in collections, or works under records this run created.`);
+        // Strictly below a listed parent (the tester's own sandbox): records in it may be named, and
+        // only the part below it is checked for risky words (an owner such as "labadmin" is not a risk).
+        const parent = st.parents.map((x) => st.basePath + x).find((x) => url.pathname.startsWith(x + '/') && url.pathname.length > x.length + 1);
+        const below = parent ? url.pathname.slice(parent.length) : url.pathname;
+        if (RISKY_POST.test(below)) throw new DriverError(`ReconQA does not send POST ${url.pathname}: it looks like it changes existing data, settings or money, or is GraphQL. Note it as a manual check for a person. If the risky-looking word is in a record you own (for example a sandbox repo), list that record in app.test_data.parents.`);
+        if (isIdSegment(segs.at(-1) ?? '')) throw new DriverError(`POST ${url.pathname} names one existing record, not a collection. ReconQA only creates new records in collections.`);
+        if (!parent && segs.some(isIdSegment)) throw new DriverError(`POST ${url.pathname} acts on an existing record (the path names one). ReconQA only creates new records in collections, under records this run created, or under a record you own listed in app.test_data.parents.`);
       }
       const r = await readResponse(await send(st, method, url, args.body), undefined, secrets());
       let note = '';
       if (method === 'POST') {
         const p = remember(st, url, r);
         if (p) note = `\n\n(Created ${p}; it may be changed or deleted in this run.)`;
-        if (p && !JSON.stringify(args.body ?? '').includes(st.prefix)) note += `\nWarning: the request had no "${st.prefix}" value, so this record is hard to spot as test data.`;
+        // Tagged (deleted later without asking) only when the server clearly made a NEW record that is test data:
+        // 201 or a Location, the prefix in the server's answer, and an id the request didn't supply
+        // (a find-or-create or upsert answers with an existing record's id).
+        const sent = JSON.stringify(args.body ?? '');
+        const madeNew = r.status === 201 || r.headers.some(([h]) => h === 'location');
+        const id = p ? p.split('/').at(-1) : '';
+        if (p && madeNew && sent.includes(st.prefix) && JSON.stringify(r.json ?? r.body ?? '').includes(st.prefix) && !sent.includes(id)) tagged.add(p);
+        else if (p) note += `\nWarning: the request had no "${st.prefix}" value, so this record is hard to spot as test data${st.cleanup === 'own' ? ', and ReconQA will not delete it on its own' : ''}.`;
+        if (p && !tagged.has(p) && sent.includes(st.prefix) && st.cleanup === 'own') note += `\nThe server's answer doesn't show a new record carrying "${st.prefix}" (no 201 or Location, the prefix isn't in the answer, or the id came from the request), so ReconQA will not delete it on its own.`;
       }
       return render(method, url, r, st) + note;
     },
@@ -225,8 +270,11 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
       if (!st.allowWrite) throw new DriverError('Deleting is off: it needs app.test_data.allow_create on a local or test server.');
       const url = resolvePath(st, args.path);
       if (!ownRecord(url)) throw new DriverError(`DELETE is only allowed on records this run created (${created.size ? [...created].join(', ') : 'none yet'}).`);
+      // cleanup: own deletes without asking a person, so only records tagged at create time (see api_send).
+      const isTagged = [...tagged].some((c) => url.pathname === c || url.pathname.startsWith(c + '/'));
+      if (st.cleanup === 'own' && !isTagged) throw new DriverError(`${url.pathname} is not clearly a new "${st.prefix}" test record (see the note on its create), so ReconQA does not delete it on its own. List it as left behind, or set app.test_data.cleanup: keep to have each delete asked.`);
       const r = await readResponse(await send(st, 'DELETE', url), undefined, secrets());
-      if (r.status >= 200 && r.status < 300) created.delete(url.pathname);
+      if (r.status >= 200 && r.status < 300) { created.delete(url.pathname); tagged.delete(url.pathname); }
       return render('DELETE', url, r, st);
     },
     async api_login() {
@@ -247,7 +295,7 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
         : `Login failed (${status}). Check the test account in the environment variables.`;
     },
     async api_created() {
-      return created.size ? `Records created in this run:\n${[...created].join('\n')}` : 'No records created in this run.';
+      return created.size ? `Records created in this run (left behind until deleted):\n${[...created].map((c) => c + (tagged.has(c) ? '' : ` (no "${s().prefix}" value: not deleted on its own)`)).join('\n')}` : 'No records created in this run, or all of them were deleted.';
     },
   };
 }

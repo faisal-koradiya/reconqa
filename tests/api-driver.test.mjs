@@ -1,7 +1,7 @@
 // Built-in API driver (plugins/reconqa/drivers/api): paths, write rules, secrets, login, spec, gate, preflight.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { settings, resolvePath, redact, summariseSpec, createDriver, TOOL_LIST, DriverError } from '../plugins/reconqa/drivers/api/core.mjs';
@@ -122,8 +122,43 @@ test('tool map lists every API tool; the gate asks before deletes and denies unk
   compile(dir);
   const d = (tool) => decide({ tool_name: `mcp__reconqa-api__${tool}`, tool_input: {} }, { projectDir: dir });
   assert.equal(d('api_get').decision, 'none');
-  assert.equal(d('api_delete').decision, 'ask');
+  // cleanup: own (default): the driver limits deletes to its own prefixed records, so the gate lets them through
+  assert.equal(d('api_delete').decision, 'none');
   assert.equal(d('api_raw').decision, 'deny');
+  writeFileSync(join(dir, '.reconqa', 'kit.yml'), readFileSync(join(dir, '.reconqa', 'kit.yml'), 'utf8').replace('  api:\n', '  test_data:\n    cleanup: keep\n  api:\n'));
+  assert.deepEqual(load(dir).errors, []);
+  compile(dir);
+  assert.equal(d('api_delete').decision, 'ask');
+  // the gate refuses the created list to anything but test-data.mjs
+  const g = (tool, input) => decide({ tool_name: tool, tool_input: input }, { projectDir: dir }).decision;
+  assert.equal(g('Write', { file_path: join(dir, '.reconqa', 'created.json'), content: '{}' }), 'deny');
+  assert.equal(g('Bash', { command: 'echo {} > .reconqa/created.json' }), 'deny');
+  assert.equal(g('Bash', { command: 'node scripts/test-data.mjs created add repo reconqa-0123abcd --project .' }), 'none');
+});
+
+test('cleanup own: only a clearly new prefixed record is deleted without asking', async () => {
+  // POST answers: /tagged → 201 with the prefix echoed; /plain → 201 without prefix in the request;
+  // /upsert → 200, existing record (find-or-create); /echo → 201 but the id came from the request
+  const f = () => fakeFetch((u, init) => {
+    if (init.method !== 'POST') return { status: 200, body: {} };
+    const b = JSON.parse(init.body ?? '{}');
+    if (u.pathname === '/upsert') return { status: 200, body: { id: 'm7', note: b.note } };
+    if (u.pathname === '/echo') return { status: 201, body: { id: b.id, name: b.name } };
+    return { status: 201, body: { id: u.pathname === '/tagged' ? 't1' : 'u1', name: b.name } };
+  });
+  const own = driver(cfg(), f());
+  await own.api_send({ method: 'POST', path: '/tagged', body: { name: 'reconqa-a' } });
+  assert.match(await own.api_send({ method: 'POST', path: '/plain', body: { name: 'x' } }), /will not delete it on its own/);
+  assert.match(await own.api_send({ method: 'POST', path: '/upsert', body: { user_id: 3, note: 'reconqa-b' } }), /doesn't show a new record/);
+  assert.match(await own.api_send({ method: 'POST', path: '/echo', body: { id: 'real42', name: 'reconqa-c' } }), /doesn't show a new record/);
+  assert.match(await own.api_created(), /\/plain\/u1 \(no "reconqa" value/);
+  assert.match(await own.api_delete({ path: '/tagged/t1' }), /DELETE \/tagged\/t1 → 200/);
+  for (const p of ['/plain/u1', '/upsert/m7', '/echo/real42']) await assert.rejects(own.api_delete({ path: p }), /not clearly a new "reconqa" test record/, p);
+  await assert.rejects(own.api_delete({ path: '/tagged/t1' }), /records this run created/); // deleted already
+  await assert.rejects(own.api_send({ method: 'POST', path: '/', body: { name: 'reconqa-d' } }), /API base itself/);
+  const keep = driver(cfg({}, { test_data: { allow_create: true, prefix: 'reconqa', cleanup: 'keep' } }), f());
+  await keep.api_send({ method: 'POST', path: '/upsert', body: { note: 'reconqa-e' } });
+  assert.match(await keep.api_delete({ path: '/upsert/m7' }), /DELETE \/upsert\/m7 → 200/); // asked by the gate instead
 });
 
 test('kit: login values must be environment variable names, not passwords', () => {
@@ -203,4 +238,72 @@ test('a nested id next to other keys never becomes an own record; a single wrapp
   assert.match(await nested.api_created(), /No records/);
   const wrapped = driver(cfg(), fakeFetch(() => ({ status: 200, body: { account: { id: 'Ab12cd', name: 'reconqa' } } })));
   assert.match(await wrapped.api_send({ method: 'POST', path: '/bankAccounts', body: { name: 'reconqa' } }), /Created \/bankAccounts\/Ab12cd/);
+});
+
+test('test_data.parents: nested creates under a listed parent only; ids, risky words and bad parents still refused', async () => {
+  const f = fakeFetch(() => ({ status: 201, body: { id: 77 } }));
+  const withParents = (parents, base = 'http://localhost:3101') => cfg({ base_url: base }, { test_data: { allow_create: true, prefix: 'reconqa', parents } });
+  const t = driver(withParents(['/repos/labadmin/sandbox1', '/projects/12/']), f);
+  // An owner name with a risky word ("labadmin") and a numeric parent id are fine when the parent is listed.
+  assert.match(await t.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues', body: { title: 'reconqa' } }), /Created \/repos\/labadmin\/sandbox1\/issues\/77/);
+  assert.match(await t.api_send({ method: 'POST', path: '/projects/12/tasks', body: { title: 'reconqa' } }), /Created/);
+  // Records inside the sandbox may be named on the way, as long as the last segment is a collection.
+  assert.match(await t.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues/5/comments', body: { b: 'reconqa' } }), /Created/);
+  // Unlisted parents: refused as before (a risky word, or a path that names a record).
+  await assert.rejects(t.api_send({ method: 'POST', path: '/repos/labadmin/other/issues', body: {} }), /does not send POST.*app\.test_data\.parents/s);
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/13/tasks', body: {} }), /existing record.*app\.test_data\.parents/s);
+  // A parent is not a prefix match on names: /projects/123 is not under /projects/12.
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/123/tasks', body: {} }), /existing record/);
+  // POST to the parent itself, or a last segment that is an id, names a record.
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/12', body: {} }), /existing record/);
+  await assert.rejects(t.api_send({ method: 'POST', path: '/projects/12/tasks/9', body: {} }), /names one existing record, not a collection/);
+  // Risky words below the parent are still refused.
+  for (const p of ['/projects/12/members/grant', '/projects/12/delete', '/repos/labadmin/sandbox1/transfer']) {
+    await assert.rejects(t.api_send({ method: 'POST', path: p, body: {} }), /does not send POST/, p);
+  }
+  // PUT, PATCH and DELETE on records in the sandbox that this run did not create: still refused.
+  await assert.rejects(t.api_send({ method: 'PATCH', path: '/projects/12/tasks/9', body: {} }), /records this run created/);
+  await assert.rejects(t.api_delete({ path: '/projects/12' }), /records this run created/);
+  // A parent with "..", a full URL, "//host", "/" or not in a list is refused when settings load.
+  for (const bad of [['/repos/../admin'], ['http://evil.example/x'], ['//evil.example/x'], ['/'], [''], ['/a/%2e%2e/b'], '/repos/x']) {
+    assert.throws(() => settings(withParents(bad)), /app\.test_data\.parents/, JSON.stringify(bad));
+  }
+  // With a base path, parents are relative to it.
+  const b = driver(withParents(['/repos/labadmin/sandbox1'], 'http://localhost:3101/api/v1'), f);
+  assert.match(await b.api_send({ method: 'POST', path: '/repos/labadmin/sandbox1/issues', body: { title: 'reconqa' } }), /Created \/api\/v1\/repos\/labadmin\/sandbox1\/issues\/77/);
+  assert.equal(f.calls.at(-1).url.pathname, '/api/v1/repos/labadmin/sandbox1/issues');
+});
+
+test('kit: test_data.parents is a list of paths', () => {
+  const kit = (parents) => {
+    const dir = mkdtempSync(join(tmpdir(), 'reconqa-api-'));
+    mkdirSync(join(dir, '.reconqa'));
+    writeFileSync(join(dir, '.reconqa', 'kit.yml'), `version: 1\napp:\n  target: api\n  api:\n    base_url: http://localhost:3101\n  test_data:\n    allow_create: true\n    parents: ${parents}\ncapabilities:\n  app_driver:\n    tool: http-api\n`);
+    return load(dir);
+  };
+  const ok = kit('[/repos/qa-bot/sandbox]');
+  assert.deepEqual(ok.errors, []);
+  assert.deepEqual(ok.config.app.test_data.parents, ['/repos/qa-bot/sandbox']);
+  assert.ok(kit('/repos/qa-bot/sandbox').errors.length > 0, 'not a list');
+  assert.ok(kit('[http://evil.example/x]').errors.length > 0, 'full URL');
+});
+
+test('spec summary keeps the claims in prose: query parameters, defaults and descriptions', () => {
+  const spec = {
+    openapi: '3.0.0', info: { title: 'Demo', version: '1' },
+    paths: {
+      '/items': {
+        parameters: [{ name: 'X-Team', in: 'header', schema: { type: 'string' } }],
+        get: { description: 'Lists   items.', parameters: [{ name: 'state', in: 'query', schema: { type: 'string', enum: ['open', 'all'], default: 'all' }, description: 'Without it, all items are listed.' }] },
+        post: { requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { title: { type: 'string', maxLength: 100, description: 'An empty title is saved as "Untitled".' }, n: { type: 'integer', default: 1 } } } } } } },
+      },
+      '/old': { get: { parameters: [{ name: 'page', in: 'query', type: 'integer', default: 1, required: true }] } },
+    },
+  };
+  const s = summariseSpec(spec);
+  assert.match(s, /GET \/items "Lists items." params: X-Team \(header string\), state \(query string one of open\|all default "all"\) "Without it, all items are listed."/);
+  assert.match(s, /fields: title \(string max 100\) "An empty title is saved as "Untitled".", n \(integer default 1\)/);
+  assert.match(s, /GET \/old params: page \(query required integer default 1\)/);
+  const long = summariseSpec({ paths: { '/a': { get: { description: 'x'.repeat(500) } } } });
+  assert.ok(long.length < 260, 'long prose is cut');
 });

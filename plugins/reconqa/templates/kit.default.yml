@@ -17,6 +17,7 @@ app:
     allow_create: false           # explore may sign up users / add records only if true; never on production
     prefix: reconqa               # every created name/email/title starts with this, e.g. reconqa-7f3a@example.test
     email_domain: example.test    # reserved domain, never delivers mail
+    cleanup: own                  # at the end, delete what this run created (never accounts); keep = leave it, listed
   deny_actions:                   # never performed, even if asked; judged by effect, not by button label
     - change passwords, credentials, API keys or tokens
     - change security settings (MFA, SSO, permissions, roles)

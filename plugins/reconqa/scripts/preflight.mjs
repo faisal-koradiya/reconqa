@@ -27,6 +27,7 @@ async function preflightAndroid(app, env, adb) {
   if (!/package:/.test(pm.stdout)) return { ok: false, reason: `${st.pkg} is not installed on ${st.device}. Install the test build first. No tokens were spent.` };
   return { ok: true, target: 'android', device: st.device, package: st.pkg, emulator: isEmulator(st.device), env: env?.name ?? null, kind: env?.kind ?? (isEmulator(st.device) ? 'local' : 'unknown'),
     allow_create: app.test_data?.allow_create === true && (isEmulator(st.device) || ['local', 'test', 'staging'].includes(env?.kind)),
+    allow_signup: app.test_data?.allow_create === true && ['local', 'test', 'staging'].includes(env?.kind),
     prefix: app.test_data?.prefix, email_domain: app.test_data?.email_domain };
 }
 
@@ -69,6 +70,9 @@ export async function preflight(project, envName, { fetchImpl = fetch, timeoutMs
     // Creating data needs a labelled non-production env, or the app on this machine.
     allow_create: app.test_data?.allow_create === true && env?.kind !== 'production'
       && (['local', 'test', 'staging'].includes(env?.kind) || isLoopback(url)),
+    // Signing up its own account (never deleted) needs the environment labelled: a local front end or an
+    // emulator build can still talk to a production backend.
+    allow_signup: app.test_data?.allow_create === true && ['local', 'test', 'staging'].includes(env?.kind),
     prefix: app.test_data?.prefix, email_domain: app.test_data?.email_domain };
 }
 
