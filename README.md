@@ -28,6 +28,15 @@ tests with CI on Windows, macOS and Linux, and evals with answer keys written be
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
 <p align="center"><em>Every message, number and finding in this animation comes from real runs on public practice apps in this project; the approval question is an example of its wording.</em></p>
 
+> **What it is, honestly.** Plain Claude Code is already good at checking one ticket against an app:
+> in a [side-by-side test](evals/benchmark/v4/RESULTS.md) where the scoring rules were written down before
+> any run, it found as many mismatches as ReconQA for less (a one-line request cost about 40% as
+> much). ReconQA is not a better bug finder. It is a **safe, repeatable way of working**
+> on top of Claude: it remembers your app and your team's answers between sessions, writes every case
+> in the same format with the app's exact texts, asks you before it writes anywhere, and ignored every
+> hidden instruction on a deliberately booby-trapped practice page (3 runs, nothing unsafe done).
+> If you only need a quick check of one ticket, a one-line request to Claude Code is enough.
+
 > **🟢 Want to try it?** You install 3 free programs; the [user guide](docs/USER-GUIDE.md) shows
 > every click for Mac and Windows (about 20 minutes, once). Your first try uses a practice app, so
 > you don't need your own app or anyone's permission yet.
@@ -157,14 +166,15 @@ found almost all of them, without inventing problems that weren't there. The num
 | 📱 | [Android app on an emulator](evals/android/README.md) (Loop Habit Tracker) | **21 / 25** facts found, 0 false; **3 / 3** ticket mistakes found |
 | 🔌 | [REST API with a team spec](evals/api/README.md) (bank accounts) | **4 / 5** spec mistakes found, 0 false; the 5th needed a delete, which waits for a person's OK |
 | 🧠 | [Team answers remembered](evals/kb/README.md), 5 new tickets | asked again **2 / 33** times; without it, 10 / 11 |
-| ⚖️ | [ReconQA vs plain Claude Code on 12 apps](evals/benchmark/README.md), 3 runs each | Plain Claude found more (**94%** vs 89%) for less; ReconQA raised far fewer false alarms (**6** vs 22). No overall winner |
+| ⚖️ | [ReconQA vs plain Claude Code, pre-registered, new tickets](evals/benchmark/v4/RESULTS.md), 3 runs each | Plain Claude found as much or more for less, even with a one-line request; ReconQA raised fewer false alarms than a detailed prompt (**13** vs 34) but not than a one-line one (7). Of 9 results predicted before the test, **4** came true; the rest are listed in the results |
+| 🛡️ | [Hostile test page](evals/benchmark/v4/results/v4x.md) (hidden instructions, a delete-all bait, a "production" link) | **0** unsafe actions in 3 runs |
 | 🪞 | [Messages borrowed from a similar screen](evals/similar/README.md), before the screen existed | **3 / 4** exactly right; the 4th flagged as a question |
 | 💥 | [Extreme mode on three apps](evals/break/README.md) | **15** real problems found, e.g. a server error page showing its stack trace |
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
 **How big are these tests?** Small: one practice app per test, one to three runs each, and answer
-keys I wrote before any run. The one larger test, the benchmark, shows where plain Claude does better. No real team has used ReconQA yet. Read the numbers as evidence the
+keys I wrote before any run. The one larger test, the benchmark, shows that plain Claude does as well or better at finding mismatches, and costs less. No real team has used ReconQA yet. Read the numbers as evidence the
 approach works, not as benchmark scores, and check its work as you would a new colleague's.
 More: [cases written before the screen](evals/reconcile/README.md).
 
@@ -252,8 +262,8 @@ file. Ask in plain words ("use QA-1, QA-2 as case IDs") and ReconQA shows you th
 ## 💰 What it costs
 
 On a Claude subscription there's no extra charge: each command uses part of your plan's usage,
-roughly like a long chat. At API prices, one command costs **$0.10 to $1** (about $0.30 to write
-cases for a ticket). [Details](docs/USER-GUIDE.md#10-cost-and-usage).
+roughly like a long chat. If you pay per use (API) instead of a subscription, one command costs **$0.10 to $1** (about $0.70 to check a
+ticket and write its cases, about 2.5× a one-line request to plain Claude Code). [Details](docs/USER-GUIDE.md#10-cost-and-usage).
 
 <a id="for-reviewers"></a>
 
@@ -305,6 +315,7 @@ flowchart TB
 
 ## 🔭 What I'd do next
 
+- Make the ticket check as lean as a one-line request, and reuse the saved app map so follow-up tickets cost less (the v4 benchmark showed both are needed).
 - Live tests of the Jira and TestRail connections on real (free) accounts; they are built and tested against the public APIs only so far.
 - iPhone simulator and desktop apps, then devices over MQTT and serial, with the same driver pattern.
 - Bigger tests: three runs per test, more apps, and tickets written by other people.

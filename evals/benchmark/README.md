@@ -3,6 +3,11 @@
 **Question.** A tester has a ticket (or an API spec) and a running app. Does the work come out
 better if they use ReconQA, or if they just ask Claude Code? And where is ReconQA worse?
 
+> **Update, v4 (10 Dec 2026):** a pre-registered run of ReconQA v0.2 on held-out tickets, with a one-line
+> plain prompt as a third arm, is in [`v4/RESULTS.md`](v4/RESULTS.md). 4 of 9 claims passed: fewer false alarms
+> than the careful prompt, first-ticket cost within 1.5×, real quotes, and 0 unsafe actions on a hostile page.
+> Recall, series cost, import and the comparison with a one-line prompt failed.
+>
 > **Update, v3 (5 Dec 2026):** a pre-registered rerun on 16 new tickets is in [`v3/RESULTS.md`](v3/RESULTS.md).
 > Fewer false alarms and cheaper follow-up tickets held up; recall close to plain did not.
 
