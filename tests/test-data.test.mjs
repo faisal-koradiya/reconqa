@@ -71,7 +71,7 @@ test('created add refuses a create the environment does not allow (the gate cann
   const { execFile } = await import('node:child_process');
   const srv = createServer((q, r) => r.end('ok')); await new Promise((res) => srv.listen(0, '127.0.0.1', res));
   const url = `http://127.0.0.1:${srv.address().port}`;
-  const cli = new URL('../plugins/reconqa/scripts/test-data.mjs', import.meta.url).pathname;
+  const cli = (await import('node:url')).fileURLToPath(new URL('../plugins/reconqa/scripts/test-data.mjs', import.meta.url));
   const run = (dir, kind, name) => new Promise((res) => execFile('node', [cli, 'created', 'add', kind, name, '--project', dir], (e, out, err) => res({ code: e ? e.code : 0, err })));
   const proj = (extra) => { const d = mkdtempSync(join(tmpdir(), 'rq-td-')); mkdirSync(join(d, '.reconqa'));
     writeFileSync(join(d, '.reconqa', 'kit.yml'), `version: 1\napp:\n  url: ${url}\n${extra}  test_data:\n    allow_create: true\n`); return d; };

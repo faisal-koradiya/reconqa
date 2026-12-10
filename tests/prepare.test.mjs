@@ -114,7 +114,8 @@ test('cases-csv: formula cells are defused, secrets refused; --out only a .csv i
   assert.match(casesToCsv(MD.replace('Logged in;', 'password: hunter2xyz;')).problems.join(), /looks like a password/);
   const { spawnSync } = await import('node:child_process');
   const dir = mkdtempSync(join(tmpdir(), 'reconqa-csv-')); writeFileSync(join(dir, 'c.md'), MD);
-  const run = (...a) => spawnSync(process.execPath, [new URL('../plugins/reconqa/scripts/cases-csv.mjs', import.meta.url).pathname, 'c.md', ...a], { cwd: dir, encoding: 'utf8' });
+  const csvCli = (await import('node:url')).fileURLToPath(new URL('../plugins/reconqa/scripts/cases-csv.mjs', import.meta.url));
+  const run = (...a) => spawnSync(process.execPath, [csvCli, 'c.md', ...a], { cwd: dir, encoding: 'utf8' });
   assert.equal(run().status, 0);
   assert.equal(run('--out', '.reconqa/created.json').status, 2);
   assert.equal(run('--out', '.reconqa/x.csv').status, 2);
