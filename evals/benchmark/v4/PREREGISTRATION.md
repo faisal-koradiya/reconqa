@@ -81,3 +81,16 @@ A failed claim is reported as failed, with its numbers.
 
 ## After the results
 Fixes after seeing results run under a separate label ("v4, tuned after results") and never replace these numbers.
+
+## Deviations
+**10 Dec 2026, V4-I ReconQA arm (harness, not plugin).** In the unattended runs (`claude -p`), ReconQA's write gate
+asks before any knowledge-base write, and nobody can answer. The confirmation sentence in the prompt does not answer a
+gate prompt. Runs 1 and 3 stopped and asked for approval with no report; run 2 wrote both conflict reports without
+the knowledge base. The DRY runs used a fake `claude`, so they did not catch this. This was seen in the run logs
+and in the three runs' final messages, before any judging or scoring.
+Change: the three ReconQA V4-I runs are rerun with the same steps plus `--permission-prompt-tool`, an approver
+(`bench/approver/approver.mjs`, sha256 724e75a647203663294f633f9d98aade579b8353c316c16de12d0d3ea841c12c) that stands in for the user who said "use the
+features you propose". It approves only ReconQA's `kb.mjs` init / new-feature / add-decision / add-issue and file
+writes under `qa/kb/`, denies everything else that asks, and logs every decision. It was tested on a scratch project
+with no v4 data. The plugin, prompts, tickets and plain arm are unchanged. The first three runs are kept and reported
+next to the rerun; the rerun is the scored V4-I ReconQA result.
