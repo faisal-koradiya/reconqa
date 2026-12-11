@@ -21,7 +21,7 @@ not as a promise.
 | Outdated lines hidden in a user manual | **7 / 7** found, 0 false alarms | [`kb/`](kb/README.md) |
 | Team answers remembered over 5 new tickets | asked again **2** times out of 33, compared with 10 out of 11 without memory | [`kb/`](kb/README.md) |
 | A second, less known app (Actual Budget) | **9 / 9** outdated cases found | [`second-app/`](second-app/README.md) |
-| Screen texts in written test cases | **97 / 97** real, compared with 74 / 85 for an AI that only read the ticket | [`write-cases/`](write-cases/rwa/README.md) |
+| Screen texts in written test cases | **97 / 97** real (a script checks this every time), compared with 74 / 85 for an AI that only read the ticket | [`write-cases/`](write-cases/rwa/README.md) |
 | Exploring a screen and writing down what it shows | checked against hand-written lists of facts | [`explore/`](explore/) |
 | Android app on an emulator (Loop Habit Tracker) | **21 / 25** facts found, 0 false; **3 / 3** ticket mistakes found | [`android/`](android/README.md) |
 | REST API with a team spec | **4 / 5** spec mistakes found, 0 false. The 5th needed a delete, which waits for a person's OK | [`api/`](api/README.md) |

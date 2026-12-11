@@ -112,6 +112,7 @@ A terminal is a window where you type commands instead of clicking.
 
 - **Mac:** press Cmd and Space, type `Terminal`, press Enter.
 - **Windows:** click Start, type `PowerShell`, press Enter.
+- **Linux:** press Ctrl, Alt and T together.
 
 Two things you'll use:
 

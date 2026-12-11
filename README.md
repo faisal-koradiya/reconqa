@@ -38,8 +38,7 @@ and then asks you:
 
 > ❓ *The ticket says 8 characters, but the app accepts 5. Which one is right?*
 
-<p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
-<p align="center"><em>Every message and number in this tour comes from real runs on public practice apps.</em></p>
+<p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
 ## 🧭 How it thinks
 
@@ -69,11 +68,14 @@ to do with it.
 |---|---|
 | 👀 **Looks before it writes** | It opens your app and writes down every field, button and exact message. Every text in a test case is copied from the app, never made up. |
 | 🧹 **Finds what's out of date** | Give it your old test cases or manual. You get a list of every line that no longer matches the app, and you decide what to do with each one. |
-| 🧠 **Remembers your app and your team** | Its notes and your team's answers are saved in your project, so you aren't asked the same question twice, even in a new session. |
+| 🧠 **Remembers your app and your team** | Its notes and your team's answers are saved in your project, so you aren't asked the same question twice, even after you close and reopen Claude Code. |
 | 📋 **Writes your team's way** | Every case comes out in the same format: your IDs, your priorities, your words. You can also get a CSV file to import into your test tool. |
 | ▶️ **Runs the cases and drafts bugs** | Pass or fail for each step, a screenshot of every failure, and a full bug report you can paste into any tracker. |
 | 💥 **Tries to break things** | Extreme mode tries odd inputs, double clicks and random taps on Android, and writes down every crash with the steps to repeat it. |
 | ✋ **Asks before it touches anything** | Test servers only. It never pays, never changes passwords and never deletes data it didn't create. Nothing is sent anywhere until you say yes. |
+
+<p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
+<p align="center"><em>Every message and number in this tour comes from real runs on public practice apps.</em></p>
 
 ## 🙋 Is this for me?
 
@@ -105,8 +107,10 @@ project's `qa/` and `.reconqa/` folders, and asks before anything leaves your co
 | Step | You type | You get |
 |---|---|---|
 | 1️⃣ Look | `/reconqa:explore checkout` | **App notes** for that area: every field, button, rule and exact message |
-| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` (kb = knowledge base, its saved notes about your product) | A **conflict list**: old cases or manual lines that no longer match the app. Nothing is changed for you |
-| 3️⃣ Decide | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
+| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` | A **conflict list**: old cases or manual lines that no longer match the app. Nothing is changed for you |
+| 3️⃣ Decide | `/reconqa:kb answer minimum password length` | Your team's answer, saved in the **knowledge base** so it isn't asked again |
+
+The `kb` commands work with ReconQA's **knowledge base**: its saved notes about your product, your old cases and your team's answers.
 
 **Then, for each new ticket:**
 
@@ -147,8 +151,6 @@ rows from [its report](examples/juice-shop/qa/reports/import-old-cases.md):
 13 passed, and the one failure was a real bug, with a screenshot. Along the way it also noticed a
 password counter showing the wrong limit and [drafted a bug report](examples/juice-shop/qa/bugs/password-counter-shows-20.md).
 
-<p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
-
 ## 📊 Early evidence
 
 We hid mistakes in tickets, old test cases, manuals and API specs, wrote down the right answers
@@ -173,7 +175,7 @@ half the runs left some test data behind. [All results, including what failed](e
 |---|---|
 | 🧪 **Test sites only** | It works on a test (staging) copy of your app, never the real site customers use. In setup you type the test site's address; if you give it the real site's address, it stops. Not sure which is which? Ask your lead before setup. |
 | ✋ **Asks first** | Before sending a bug, changing your team's answers or doing anything risky. Its questions start with "ReconQA:", and saying no is always safe. |
-| 🔑 **Never sees your password** | You log in yourself, and it keeps the session. |
+| 🔑 **Never sees your password** | You log in yourself in the browser, and it stays logged in for its tests. |
 | 🧽 **Tidies up** | Test records it creates are named `reconqa-...` so they're easy to find. At the end it deletes the ones it can and lists what's left. |
 | ↩️ **Easy to undo** | Everything it writes is in two folders, `qa/` and `.reconqa/`. Delete them to start over. |
 
