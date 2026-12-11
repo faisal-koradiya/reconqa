@@ -4,6 +4,37 @@ How ReconQA was designed, built and tested with Claude Code, and what went wrong
 For what the plugin does, see the [README](../README.md); for the design, the
 [technical guide](TECHNICAL.md).
 
+## At a glance
+
+![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757)
+![platforms](https://img.shields.io/badge/Windows_%7C_macOS_%7C_Linux-tested-lightgrey)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
+
+ReconQA is a Claude Code plugin, built with Claude Code itself. It has **skills** for the commands,
+a **hook** that acts as a safety gate on every tool call, two **MCP servers** for Android and APIs
+written from scratch, **persona subagents** used as review gates, and **headless eval runs** with
+cost caps.
+
+```mermaid
+flowchart TB
+    U["👤 Tester types /reconqa:…"] --> S["🧩 Skills<br/>explore · write-cases · run-cases · draft-bug · kb · reconcile"]
+    S --> G{"🛡️ Write gate (hook)<br/>checks every tool call"}
+    G -->|"allowed"| D1["🌐 Playwright / Chrome"]
+    G -->|"allowed"| D2["📱 Android driver (adb)<br/>one device, one app"]
+    G -->|"allowed"| D3["🔌 API driver<br/>one server, own records only"]
+    G -->|"asks you first"| T["🐞 Bug tracker"]
+    G -->|"blocked"| X["⛔ known shell routes,<br/>unlisted tools, live servers"]
+    S --> C["🧮 Node checks, no AI needed<br/>grounding · case rules · config"]
+    S --> F["📒 Files in your project<br/>app notes · cases · runs · knowledge base"]
+```
+
+| Hard problem | How it's solved |
+|---|---|
+| AI test cases invent screen text that sounds right | Every quoted UI string must exist in app notes written from the live app, and a script checks this in CI |
+| An AI agent with trackers, phones and APIs can do damage | The hook denies unknown tools by default, asks with the exact payload before any write, blocks the known shell routes (`curl`, `gh`, `adb shell`) and keeps file tools away from its approval state. It stops mistakes, not a determined attacker ([limits](../SECURITY.md)) |
+| Android and APIs need their own drivers | Two small MCP servers in plain Node with no dependencies. Credentials never reach the model |
+| "It works on my demo" | Evals with hidden mistakes and answer keys written before any run, scored on what it found and what it wrongly claimed. Four rounds of benchmarks against plain Claude Code, reported as run, including the claims that failed |
+
 ## The idea
 
 AI writes test cases quickly, but from the ticket alone. When the ticket is wrong, the cases are

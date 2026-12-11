@@ -20,6 +20,7 @@ that comes with ReconQA, so you can't break anything at work while you learn.
 10. [Cost and usage](#10-cost-and-usage)
 11. [When something goes wrong](#11-when-something-goes-wrong)
 12. [Questions people ask](#12-questions-people-ask)
+13. [All commands](#13-all-commands)
 
 ## 1. What ReconQA does
 
@@ -656,3 +657,27 @@ your project folder is a shared Git repository, check with your team before comm
 devices are planned.
 
 Found a problem or have an idea? Open an issue on the ReconQA GitHub page.
+
+## 13. All commands
+
+Type these inside Claude Code, replacing the example words with your own.
+
+| Command | Example | What it does |
+|---|---|---|
+| `/reconqa:setup` | `/reconqa:setup` | Asks what you test (website, Android app or API) and saves your settings |
+| `/reconqa:doctor` | `/reconqa:doctor` | Checks that everything is ready and tells you how to fix what isn't |
+| `/reconqa:login` | `/reconqa:login` | Opens Chrome so you can log in with a test account, then keeps the session |
+| `/reconqa:explore` | `/reconqa:explore login and sign-up` | Looks at that part of the app and writes the app notes |
+| `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Writes test cases and a list of differences between the ticket and the app |
+| `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step |
+| `/reconqa:draft-bug` | `/reconqa:draft-bug TC-004 step 2` | Writes a full bug report for a failed step |
+| `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
+| `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
+| `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
+| `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
+| `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview (not yet tested on a real account) |
+| `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
+
+Your team's case format (IDs, priorities, number of steps, words to avoid) lives in one settings
+file. Ask in plain words, for example "use QA-1, QA-2 as case IDs", and ReconQA shows you the change
+before making it.
