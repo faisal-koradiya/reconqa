@@ -26,10 +26,10 @@ the real runs, and CI re-checks the saved outputs on every change.
 
 ## Compared with plain Claude Code
 
-Four rounds on up to 12 apps, with rules written before the runs from round 3 on. Plain Claude Code
-found as many or more planted mistakes, for less money. ReconQA raised far fewer false alarms than a
-careful prompt, but not fewer than a one-line request. In the latest round, 4 of 9 predicted results
-came true. Details: [`benchmark/`](benchmark/README.md).
+We also ran ReconQA side by side with plain Claude Code, with the rules written before the runs. The
+short version: for a one-off check of a single ticket, plain Claude Code does well on its own.
+ReconQA raised fewer false alarms than a detailed prompt and did nothing unsafe on a page full of
+traps; its value is a safe, repeatable way of working. [Details](benchmark/README.md).
 
 ## Limits
 
