@@ -4,6 +4,13 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+- README rewritten as a short landing page for testers new to QA or AI. Full results moved to
+  `evals/README.md`, all commands to the user guide (section 13), and the build details to
+  `docs/BUILT-WITH-CLAUDE-CODE.md`.
+- Benchmark rounds 1-3 raw data removed from the main branch; a summary of all four rounds is in
+  `evals/benchmark/README.md`, and the raw data stays at the `v0.2.0` tag.
+- CI: actions updated to `checkout@v5` and `setup-node@v5`.
+
 ## [0.2.0] - 2026-12-09
 
 Measured on new held-out tickets in benchmark v4 (`evals/benchmark/v4/`); its pass/fail thresholds were
