@@ -6,6 +6,7 @@
 
 ReconQA writes test cases, runs them and drafts bug reports for websites, Android apps and APIs.
 It's built for manual testers, including people new to QA or to AI. You don't need to write code.
+It's at its best when you test the same product week after week.
 
 ![Web](https://img.shields.io/badge/🌐_Websites-supported-2ea44f)
 ![Android](https://img.shields.io/badge/📱_Android_apps-supported-2ea44f)
@@ -88,18 +89,23 @@ to do with it.
 stay up to date, answers your team gave once, cases in one format, and old documents checked against
 the app. For a one-off check of a single ticket, plain Claude Code does that well on its own.
 
+**What you need:** a paid Claude plan that includes Claude Code (ask your lead whether your company
+has one), permission to install programs on your computer, and a test copy of your app. For your
+first try, a practice app is included.
+
 ## 🚀 A day with ReconQA
 
 You type short commands into **Claude Code**, Anthropic's AI assistant. It runs in a **terminal**, a
 plain window where you type instead of click (on a Mac, the app called Terminal). New to that? The
-guide shows every step, and nothing in it can harm your computer or your company's app.
+guide shows every step. ReconQA only clicks and types in your test app, writes only inside your
+project's `qa/` and `.reconqa/` folders, and asks before anything leaves your computer.
 
 **Day one on a product that already exists** (most teams start here):
 
 | Step | You type | You get |
 |---|---|---|
 | 1️⃣ Look | `/reconqa:explore checkout` | **App notes** for that area: every field, button, rule and exact message |
-| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` | A **conflict list**: old cases or manual lines that no longer match the app. Nothing is changed for you |
+| 2️⃣ Compare | `/reconqa:kb import old-cases.csv` (kb = knowledge base, its saved notes about your product) | A **conflict list**: old cases or manual lines that no longer match the app. Nothing is changed for you |
 | 3️⃣ Decide | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
 
 **Then, for each new ticket:**
@@ -121,8 +127,8 @@ confirm. When the screen is ready, `/reconqa:reconcile` checks the cases and lis
 Real outputs from the [practice example](examples/juice-shop/), a demo shop app built for testing
 practice.
 
-**A conflict list.** We hid 12 outdated cases among 100 old ones, and ReconQA found all 12. Three of
-them, from [its report](examples/juice-shop/qa/reports/import-old-cases.md):
+**A conflict list.** We hid 12 outdated cases among 100 old ones, and ReconQA flagged all 12. Three
+rows from [its report](examples/juice-shop/qa/reports/import-old-cases.md):
 
 | Old case | Expects | The app really shows | What to do |
 |---|---|---|---|
@@ -130,7 +136,7 @@ them, from [its report](examples/juice-shop/qa/reports/import-old-cases.md):
 | C1029 | 12 security questions | 14 in the list | update the old case |
 | C1081 | 7-character passwords refused | Accepts 5 to 40 characters | ask the team |
 
-**A test case.** Text in «angle quotes» is copied exactly from the app:
+**A test case.** Text inside « » is copied exactly from the app:
 
 | # | Step | Expected |
 |---|---|---|
@@ -138,12 +144,12 @@ them, from [its report](examples/juice-shop/qa/reports/import-old-cases.md):
 | 2 | Add one character so the password is 5 characters long (Ab1!x). | The error should disappear. |
 
 **A test run.** It [ran all 14 cases](examples/juice-shop/qa/runs/new-customer-registration-2026-11-26.md):
-13 passed, and the one failure was a real bug, with a screenshot and a
-[bug report](examples/juice-shop/qa/bugs/password-counter-shows-20.md).
+13 passed, and the one failure was a real bug, with a screenshot. Along the way it also noticed a
+password counter showing the wrong limit and [drafted a bug report](examples/juice-shop/qa/bugs/password-counter-shows-20.md).
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
-## 📊 Does it work?
+## 📊 Early evidence
 
 We hid mistakes in tickets, old test cases, manuals and API specs, wrote down the right answers
 before any run, and counted what it found and what it got wrong.
@@ -152,30 +158,40 @@ before any run, and counted what it found and what it got wrong.
 |---|---|
 | Outdated cases hidden among 100 old ones | **12 / 12** found, 3 runs in a row, no false alarms |
 | Outdated lines hidden in a user manual | **7 / 7** found, no false alarms |
-| Screen texts in its test cases | **97 / 97** real, compared with 74 / 85 for an AI that only read the ticket |
+| Screen texts in its test cases | **97 / 97** real (a script checks this every time), compared with 74 / 85 for an AI that only read the ticket |
 | Team answers remembered over 5 new tickets | asked again only **2** times out of 33 |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** done, 3 runs out of 3 |
 
-[All tests, on web, Android and API](evals/README.md)
+**Where it's weaker.** These are small tests on public practice apps, with answer keys written by
+the author, and no real team has used ReconQA yet. In a larger test with tickets written by someone
+else, importing old cases went less well (19 of 30 outdated items found, 9 false alarms), and about
+half the runs left some test data behind. [All results, including what failed](evals/README.md).
 
 ## 🛡️ Is it safe?
 
 |  |  |
 |---|---|
-| 🧪 **Test servers only** | During setup you give it your test site's address. Any address you mark as live is refused. Not sure which is which? Ask your lead. |
+| 🧪 **Test sites only** | It works on a test (staging) copy of your app, never the real site customers use. In setup you type the test site's address; if you give it the real site's address, it stops. Not sure which is which? Ask your lead before setup. |
 | ✋ **Asks first** | Before sending a bug, changing your team's answers or doing anything risky. Its questions start with "ReconQA:", and saying no is always safe. |
 | 🔑 **Never sees your password** | You log in yourself, and it keeps the session. |
-| 🧽 **Cleans up** | Test records it creates are named `reconqa-...` and deleted at the end. |
+| 🧽 **Tidies up** | Test records it creates are named `reconqa-...` so they're easy to find. At the end it deletes the ones it can and lists what's left. |
 | ↩️ **Easy to undo** | Everything it writes is in two folders, `qa/` and `.reconqa/`. Delete them to start over. |
 
 Your app's text and the files you import go to Claude (run by Anthropic), like anything you paste
 into a chat, so **ask your lead before importing company documents**. [Safety details](SECURITY.md).
 
+## 💰 Cost
+
+ReconQA is free. On a Claude plan, each command uses part of your plan's usage, roughly like a long
+chat. If your team pays per use instead, checking one ticket and writing its cases costs about $0.70.
+[More](docs/USER-GUIDE.md#10-cost-and-usage).
+
 ## 🏁 Try it
 
 **🟢 Your first try uses a practice app**, so you don't need your own app or anyone's permission.
-Setup installs three free programs (Node.js, Claude Code and Git) and takes about 20 minutes, once.
-You need a Claude account that includes Claude Code.
+Setup installs three free programs: Claude Code, plus Node.js and Git, which it needs in the
+background (you won't use them directly). Installing takes about 20 minutes, once; the first try
+then takes about 10.
 
 ### 👉 [Follow the step-by-step guide](docs/USER-GUIDE.md)
 
@@ -184,6 +200,8 @@ Every step is shown for Mac and Windows (Linux works too), from installing to yo
 <details>
 <summary><b>⚡ Already use Claude Code? Quick start</b></summary>
 
+Needs Node 20 or later and a signed-in `claude`.
+
 ```
 git clone https://github.com/faisal-koradiya/reconqa.git
 cd reconqa/examples/juice-shop
@@ -191,19 +209,15 @@ claude --plugin-dir ../../plugins/reconqa
 ```
 
 Then type `/reconqa:write-cases tickets/new-customer-registration.md`. When it asks to run `node`
-commands, say yes: they only run ReconQA's own checks on its files.
+commands, say yes: they only run ReconQA's own checks on its files. You can say no to the
+`playwright` browser helper for this first try.
 
-**What you should see:** within a few minutes, test cases appear in
-`qa/cases/new-customer-registration.md`, ending with a "Mismatches / questions" list that includes
+**What you should see:** within a few minutes, ReconQA rewrites
+`qa/cases/new-customer-registration.md` (an earlier copy ships with the example, so check the file's
+time), ending with a "Mismatches / questions" list that includes
 the password example above. To install for good: `/plugin marketplace add ./reconqa`, then
 `/plugin install reconqa@reconqa`.
 </details>
-
-## 💰 Cost
-
-ReconQA is free. On a Claude subscription each command uses part of your plan, roughly like a long
-chat. Paying per use, checking one ticket and writing its cases costs about $0.70.
-[More](docs/USER-GUIDE.md#10-cost-and-usage).
 
 ## 🤝 Help
 
@@ -212,6 +226,6 @@ Something not working? Type `/reconqa:doctor`, or see
 welcome, even "what does this word mean?": [open an issue](https://github.com/faisal-koradiya/reconqa/issues).
 A confusing step is a bug in the guide.
 
-<sub>Built with Claude Code: skills, a safety hook, two MCP servers written from scratch, 250
+<sub>For developers and reviewers: built with Claude Code: skills, a safety hook, two MCP servers written from scratch, 250
 automated tests. [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md)
 · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).</sub>

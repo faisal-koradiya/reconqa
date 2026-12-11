@@ -7,6 +7,12 @@ finds and what it gets wrong. A "false alarm" is a problem it reports that isn't
 All tests use public practice apps. Each folder holds the inputs, the answer key and the outputs of
 the real runs, and CI re-checks the saved outputs on every change.
 
+## Limits
+
+These tests are small: one practice app per test, one to three runs each, and answer keys written by
+the author. No real team has used ReconQA yet. Read the numbers as evidence that the approach works,
+not as a promise.
+
 ## What it does well
 
 | Test | Result | Folder |
@@ -28,11 +34,5 @@ the real runs, and CI re-checks the saved outputs on every change.
 
 We also ran ReconQA side by side with plain Claude Code, with the rules written before the runs. The
 short version: for a one-off check of a single ticket, plain Claude Code does well on its own.
-ReconQA raised fewer false alarms than a detailed prompt and did nothing unsafe on a page full of
-traps; its value is a safe, repeatable way of working. [Details](benchmark/README.md).
-
-## Limits
-
-These tests are small: one practice app per test, one to three runs each, and answer keys written by
-the author. No real team has used ReconQA yet. Read the numbers as evidence that the approach works,
-not as a promise.
+ReconQA raised fewer false alarms than a detailed prompt (though more than a one-line request) and
+did nothing unsafe on a page full of traps. It passed 4 of the 9 results predicted before the test; its value is a safe, repeatable way of working. [Details](benchmark/README.md).

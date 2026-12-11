@@ -232,7 +232,9 @@ It will say the file "already exists". That's normal: the example was imported o
 this instead (`--replace` only redoes the example's own report):
 ```
 /reconqa:kb import samples/old-cases.csv --replace
-``` After a minute, open `qa/reports/import-old-cases.md` and look at the
+```
+
+After a minute, open `qa/reports/import-old-cases.md` and look at the
 **Conflicts** table: old cases that expect something the app no longer does.
 
 ## 6. Using it on your own app
