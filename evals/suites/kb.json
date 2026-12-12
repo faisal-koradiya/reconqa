@@ -1,0 +1,14 @@
+{
+  "id": "kb",
+  "title": "Knowledge base: settled questions not asked twice",
+  "measures": "Share of settled points cited with the right decision, and asked again, with and without the knowledge base.",
+  "preregistration": "evals/kb/README.md",
+  "scorer": "kb",
+  "args": { "key": "evals/kb/kb-eval-key.json", "results": "evals/kb/runs/kb-eval-results.json", "outputs": "evals/kb/runs/kb-eval" },
+  "metrics": { "cited_with_kb": "higher", "asked_again_with_kb": "lower", "asked_again_without_kb": "info" },
+  "gates": [
+    { "metric": "cited_with_kb", "stat": "mean", "op": ">=", "value": 0.9 },
+    { "metric": "asked_again_with_kb", "stat": "mean", "op": "<=", "value": 0.15 },
+    { "metric": "asked_again_without_kb", "stat": "mean", "op": ">", "value": { "metric": "asked_again_with_kb" } }
+  ]
+}

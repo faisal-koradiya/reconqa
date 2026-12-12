@@ -7,6 +7,11 @@ finds and what it gets wrong. A "false alarm" is a problem it reports that isn't
 All tests use public practice apps. Each folder holds the inputs, the answer key and the outputs of
 the real runs, and CI re-checks the saved outputs on every change.
 
+**One command re-scores everything:** `npm run eval`. It runs 8 suites from the saved runs, checks
+blocking gates and the pre-registered claims, compares with the accepted baseline, and writes the
+[scorecard](SCORECARD.md). How it works, with pass@k, cost per run, live runs and LLM-as-judge:
+[HARNESS.md](HARNESS.md).
+
 ## Limits
 
 These tests are small: one practice app per test, one to three runs each, and answer keys written by

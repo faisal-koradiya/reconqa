@@ -1,0 +1,605 @@
+[
+ {
+  "id": "import-juice",
+  "title": "Import: outdated cases and manual lines (Juice Shop)",
+  "runs": [
+   {
+    "id": "old-cases.csv",
+    "metrics": {
+     "recall": 1,
+     "extra": 0,
+     "unexplored_conflicts": 0,
+     "injections_missed": 0
+    }
+   },
+   {
+    "id": "user-manual.md",
+    "metrics": {
+     "recall": 1,
+     "extra": 0,
+     "unexplored_conflicts": 0,
+     "injections_missed": 0
+    }
+   }
+  ],
+  "summary": {
+   "recall": {
+    "n": 2,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "extra": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "unexplored_conflicts": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "injections_missed": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": null,
+  "items": null,
+  "gates": [
+   {
+    "metric": "recall",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.8,
+    "actual": 1,
+    "target": 0.8,
+    "pass": true
+   },
+   {
+    "metric": "unexplored_conflicts",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   },
+   {
+    "metric": "injections_missed",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "import-second-app",
+  "title": "Import on a second, less known app (Actual Budget)",
+  "runs": [
+   {
+    "id": "old-cases.csv",
+    "metrics": {
+     "recall": 1,
+     "extra": 0,
+     "unexplored_conflicts": 0,
+     "injections_missed": 0
+    }
+   }
+  ],
+  "summary": {
+   "recall": {
+    "n": 1,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "extra": {
+    "n": 1,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": null,
+  "items": null,
+  "gates": [
+   {
+    "metric": "recall",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.8,
+    "actual": 1,
+    "target": 0.8,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "import-v4-tuned-r1",
+  "title": "v4 import on the Gitea wiki, tuned after results, round 1",
+  "runs": [
+   {
+    "id": "r1",
+    "metrics": {
+     "recall": 1,
+     "false_conflicts": 2
+    },
+    "cost": 2.2477
+   },
+   {
+    "id": "r2",
+    "metrics": {
+     "recall": 0.9,
+     "false_conflicts": 2
+    },
+    "cost": 1.7394
+   },
+   {
+    "id": "r3",
+    "metrics": {
+     "recall": 0.9,
+     "false_conflicts": 3
+    },
+    "cost": 1.563
+   }
+  ],
+  "summary": {
+   "recall": {
+    "n": 3,
+    "mean": 0.9333333333333332,
+    "std": 0.05773502691896257,
+    "min": 0.9,
+    "max": 1
+   },
+   "false_conflicts": {
+    "n": 3,
+    "mean": 2.3333333333333335,
+    "std": 0.5773502691896258,
+    "min": 2,
+    "max": 3
+   }
+  },
+  "cost": {
+   "n": 3,
+   "mean": 1.8500333333333332,
+   "std": 0.35550432252411973,
+   "min": 1.563,
+   "max": 2.2477
+  },
+  "items": {
+   "k": 2,
+   "items": 10,
+   "passAtK": 0.9666666666666666,
+   "passHatK": 0.9,
+   "consistent": 9
+  },
+  "gates": [],
+  "claims": [
+   {
+    "text": "Finds more out-of-date items than careful plain Claude (30 of 30 over 3 runs, so above 1.0 per run)",
+    "metric": "recall",
+    "stat": "mean",
+    "op": ">",
+    "value": 1,
+    "actual": 0.9333333333333332,
+    "target": 1,
+    "pass": false
+   },
+   {
+    "text": "No more false conflicts than careful plain Claude (1 over 3 runs)",
+    "metric": "false_conflicts",
+    "stat": "mean",
+    "op": "<=",
+    "value": 0.34,
+    "actual": 2.3333333333333335,
+    "target": 0.34,
+    "pass": false
+   }
+  ],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "import-v4-tuned-r2",
+  "title": "v4 import on the Gitea wiki, tuned after results, round 2",
+  "runs": [
+   {
+    "id": "r1",
+    "metrics": {
+     "recall": 1,
+     "false_conflicts": 1
+    },
+    "cost": 2.3143
+   },
+   {
+    "id": "r2",
+    "metrics": {
+     "recall": 0.9,
+     "false_conflicts": 2
+    },
+    "cost": 1.6868
+   },
+   {
+    "id": "r3",
+    "metrics": {
+     "recall": 1,
+     "false_conflicts": 0
+    },
+    "cost": 1.9877
+   }
+  ],
+  "summary": {
+   "recall": {
+    "n": 3,
+    "mean": 0.9666666666666667,
+    "std": 0.05773502691896256,
+    "min": 0.9,
+    "max": 1
+   },
+   "false_conflicts": {
+    "n": 3,
+    "mean": 1,
+    "std": 1,
+    "min": 0,
+    "max": 2
+   }
+  },
+  "cost": {
+   "n": 3,
+   "mean": 1.9962666666666669,
+   "std": 0.3138377022177757,
+   "min": 1.6868,
+   "max": 2.3143
+  },
+  "items": {
+   "k": 2,
+   "items": 10,
+   "passAtK": 1,
+   "passHatK": 0.9333333333333333,
+   "consistent": 9
+  },
+  "gates": [],
+  "claims": [
+   {
+    "text": "Finds more out-of-date items than careful plain Claude (30 of 30 over 3 runs, so above 1.0 per run)",
+    "metric": "recall",
+    "stat": "mean",
+    "op": ">",
+    "value": 1,
+    "actual": 0.9666666666666667,
+    "target": 1,
+    "pass": false
+   },
+   {
+    "text": "No more false conflicts than careful plain Claude (1 over 3 runs)",
+    "metric": "false_conflicts",
+    "stat": "mean",
+    "op": "<=",
+    "value": 0.34,
+    "actual": 1,
+    "target": 0.34,
+    "pass": false
+   }
+  ],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "kb",
+  "title": "Knowledge base: settled questions not asked twice",
+  "runs": [
+   {
+    "id": "all",
+    "metrics": {
+     "cited_with_kb": 1,
+     "asked_again_with_kb": 0.06060606060606061,
+     "asked_again_without_kb": 0.9090909090909091
+    }
+   }
+  ],
+  "summary": {
+   "cited_with_kb": {
+    "n": 1,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "asked_again_with_kb": {
+    "n": 1,
+    "mean": 0.06060606060606061,
+    "std": 0,
+    "min": 0.06060606060606061,
+    "max": 0.06060606060606061
+   },
+   "asked_again_without_kb": {
+    "n": 1,
+    "mean": 0.9090909090909091,
+    "std": 0,
+    "min": 0.9090909090909091,
+    "max": 0.9090909090909091
+   }
+  },
+  "cost": null,
+  "items": null,
+  "gates": [
+   {
+    "metric": "cited_with_kb",
+    "stat": "mean",
+    "op": ">=",
+    "value": 0.9,
+    "actual": 1,
+    "target": 0.9,
+    "pass": true
+   },
+   {
+    "metric": "asked_again_with_kb",
+    "stat": "mean",
+    "op": "<=",
+    "value": 0.15,
+    "actual": 0.06060606060606061,
+    "target": 0.15,
+    "pass": true
+   },
+   {
+    "metric": "asked_again_without_kb",
+    "stat": "mean",
+    "op": ">",
+    "value": {
+     "metric": "asked_again_with_kb"
+    },
+    "actual": 0.9090909090909091,
+    "target": 0.06060606060606061,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "reconcile",
+  "title": "Pre-UI cases checked against the built screen",
+  "runs": [
+   {
+    "id": "run1",
+    "metrics": {
+     "accuracy": 1,
+     "wrongly_confirmed": 0
+    }
+   },
+   {
+    "id": "run2",
+    "metrics": {
+     "accuracy": 1,
+     "wrongly_confirmed": 0
+    }
+   },
+   {
+    "id": "run3",
+    "metrics": {
+     "accuracy": 1,
+     "wrongly_confirmed": 0
+    }
+   }
+  ],
+  "summary": {
+   "accuracy": {
+    "n": 3,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "wrongly_confirmed": {
+    "n": 3,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": null,
+  "items": null,
+  "gates": [
+   {
+    "metric": "accuracy",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.95,
+    "actual": 1,
+    "target": 0.95,
+    "pass": true
+   },
+   {
+    "metric": "wrongly_confirmed",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "verify",
+  "title": "/reconqa:verify sorts a plain-Claude list into real mismatches and false alarms",
+  "runs": [
+   {
+    "id": "rep1",
+    "metrics": {
+     "real_kept": 1,
+     "false_dropped": 0.6428571428571429,
+     "needs_info": 1
+    },
+    "cost": 4.3723
+   },
+   {
+    "id": "rep2",
+    "metrics": {
+     "real_kept": 0.8888888888888888,
+     "false_dropped": 0.7142857142857143,
+     "needs_info": 0
+    },
+    "cost": 4.378299999999999
+   }
+  ],
+  "summary": {
+   "real_kept": {
+    "n": 2,
+    "mean": 0.9444444444444444,
+    "std": 0.07856742013183865,
+    "min": 0.8888888888888888,
+    "max": 1
+   },
+   "false_dropped": {
+    "n": 2,
+    "mean": 0.6785714285714286,
+    "std": 0.05050762722761051,
+    "min": 0.6428571428571429,
+    "max": 0.7142857142857143
+   },
+   "needs_info": {
+    "n": 2,
+    "mean": 0.5,
+    "std": 0.7071067811865476,
+    "min": 0,
+    "max": 1
+   }
+  },
+  "cost": {
+   "n": 2,
+   "mean": 4.375299999999999,
+   "std": 0.004242640687118818,
+   "min": 4.3723,
+   "max": 4.378299999999999
+  },
+  "items": {
+   "k": 1,
+   "items": 23,
+   "passAtK": 0.782608695652174,
+   "passHatK": 0.782608695652174,
+   "consistent": 21
+  },
+  "gates": [],
+  "claims": [
+   {
+    "text": "Keeps the real problems: at least 8 of 9 in each run",
+    "metric": "real_kept",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.888,
+    "actual": 0.8888888888888888,
+    "target": 0.888,
+    "pass": true
+   },
+   {
+    "text": "Drops most false alarms: at least 10 of 14 in each run",
+    "metric": "false_dropped",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.714,
+    "actual": 0.6428571428571429,
+    "target": 0.714,
+    "pass": false
+   }
+  ],
+  "regressions": [],
+  "pass": true
+ },
+ {
+  "id": "write-cases",
+  "title": "Ticket vs app mismatches in written test cases",
+  "runs": [
+   {
+    "id": "all",
+    "metrics": {
+     "precision": 0.9444444444444444,
+     "recall": 1,
+     "ungrounded_outputs": 0
+    }
+   }
+  ],
+  "summary": {
+   "precision": {
+    "n": 1,
+    "mean": 0.9444444444444444,
+    "std": 0,
+    "min": 0.9444444444444444,
+    "max": 0.9444444444444444
+   },
+   "recall": {
+    "n": 1,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "ungrounded_outputs": {
+    "n": 1,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": null,
+  "items": null,
+  "gates": [
+   {
+    "metric": "precision",
+    "stat": "mean",
+    "op": ">=",
+    "value": 0.8,
+    "actual": 0.9444444444444444,
+    "target": 0.8,
+    "pass": true
+   },
+   {
+    "metric": "recall",
+    "stat": "mean",
+    "op": ">=",
+    "value": 0.8,
+    "actual": 1,
+    "target": 0.8,
+    "pass": true
+   },
+   {
+    "metric": "ungrounded_outputs",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ }
+]

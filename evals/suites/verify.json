@@ -1,0 +1,15 @@
+{
+  "id": "verify",
+  "title": "/reconqa:verify sorts a plain-Claude list into real mismatches and false alarms",
+  "measures": "Share of real items confirmed and of false alarms dropped, per rep over 7 lists (9 real, 14 false items).",
+  "preregistration": "evals/verify/README.md",
+  "scorer": "verify",
+  "args": { "key": "evals/verify/key.json", "dir": "evals/verify/runs", "meta": "evals/verify/runs/meta.json", "reps": [1, 2] },
+  "metrics": { "real_kept": "higher", "false_dropped": "higher", "needs_info": "lower" },
+  "pass_at_k": 1,
+  "claims": [
+    { "text": "Keeps the real problems: at least 8 of 9 in each run", "metric": "real_kept", "stat": "min", "op": ">=", "value": 0.888 },
+    { "text": "Drops most false alarms: at least 10 of 14 in each run", "metric": "false_dropped", "stat": "min", "op": ">=", "value": 0.714 }
+  ],
+  "gates": []
+}

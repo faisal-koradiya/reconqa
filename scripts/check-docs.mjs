@@ -10,7 +10,7 @@ const skills = new Set(readdirSync('plugins/reconqa/skills'));
 const schema = JSON.parse(readFileSync('plugins/reconqa/schema/kit.schema.json', 'utf8'));
 const scripts = new Set();
 const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (f === 'node_modules' || f.startsWith('.git')) continue; if (statSync(p).isDirectory()) walk(p); else if (/\.(mjs|cjs|js|sh)$/.test(f)) scripts.add(f); } };
-walk('plugins'); walk('scripts'); walk('tests'); if (existsSync('docs/media')) walk('docs/media');
+walk('plugins'); walk('scripts'); walk('tests'); walk('evals'); if (existsSync('docs/media')) walk('docs/media');
 
 function keyExists(path) {
   let node = schema;

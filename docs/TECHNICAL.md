@@ -551,9 +551,9 @@ The `.md` next to it explains setup for humans.
 |---|---|---|
 | Explore recall against hand-made golden lists | `evals/explore/`, `scripts/score-recall.mjs` | reported per run |
 | Mismatch precision and recall against hand labels | `evals/write-cases/`, `scripts/score-mismatches.mjs` | ≥ 80% each, in CI |
-| Grounding of every committed sample | `scripts/check-evals.mjs` | 0 ungrounded strings, in CI |
+| Grounding of every committed sample | `npm run eval` (suite `write-cases`) | 0 ungrounded strings, in CI |
 | Plugin structure, app driver maps | `scripts/check-plugin.mjs` | in CI |
-| Import, reconcile and knowledge-base evals | `evals/kb/`, `evals/reconcile/`, `scripts/score-import.mjs`, `score-reconcile.mjs`, `score-kb.mjs`, `scripts/check-evals-kb.mjs` | import recall ≥ 80%, reconcile ≥ 95% right with 0 wrongly confirmed, knowledge base ≥ 90% cited and ≤ 15% asked again; in CI |
+| Import, reconcile and knowledge-base evals | `evals/kb/`, `evals/reconcile/`, `scripts/score-import.mjs`, `score-reconcile.mjs`, `score-kb.mjs`, run by `npm run eval` | import recall ≥ 80%, reconcile ≥ 95% right with 0 wrongly confirmed, knowledge base ≥ 90% cited and ≤ 15% asked again; in CI |
 | Docs match the code | `scripts/check-docs.mjs` | every command, script and config key named in the docs exists; in CI |
 
 Current numbers: 6 fixture tickets on two apps, mismatch precision 94% (17 of 18), recall 100% (17

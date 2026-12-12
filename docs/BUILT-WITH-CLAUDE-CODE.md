@@ -71,6 +71,14 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
   had not created, and logcat could return other apps' logs. All 10 were fixed with a test each
   before moving on.
 
+- **An eval harness, in CI.** `npm run eval` re-scores 8 suites from the recorded runs on every
+  push: blocking gates, pre-registered claims (reported even when they fail), a regression check
+  against an accepted baseline, spread over repeat runs, pass@k and pass^k per item, and cost per
+  run. A deterministic scorer replaced hand scoring for the v4 import test after a test showed it
+  gives exactly the same scores as my hand scoring on all 6 runs. New runs come from a headless
+  runner (`claude -p`, budget cap per run, retry on usage limits) and an LLM-as-judge module with
+  cached answers and Cohen's kappa between judges. Details: [evals/HARNESS.md](../evals/HARNESS.md).
+
 Live eval runs together cost about $17 at API prices; each was capped.
 
 ## What went wrong, and what I changed

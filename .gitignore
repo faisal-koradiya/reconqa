@@ -21,3 +21,6 @@ tests/spikes/*/results/
 
 # Local notes (not part of the project)
 local/
+
+# Eval harness: live run outputs and judge cache (commit only what a suite reads)
+evals/live/

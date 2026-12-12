@@ -1,0 +1,12 @@
+{
+  "about": "Machine-readable form of the v4 Set D key (Gitea wiki import). Out-of-date items as in RESULTS.md and results/v4i-hand.md; manual items are matched by section and a pattern on what the source says.",
+  "case_id_pattern": "WIKI-\\d{3}",
+  "out_of_date": [
+    { "id": "WIKI-001" }, { "id": "WIKI-004" }, { "id": "WIKI-008" }, { "id": "WIKI-011" }, { "id": "WIKI-013" }, { "id": "WIKI-014" },
+    { "id": "M3 sidebar name", "section": "3", "match": "sidebar" },
+    { "id": "M4 sort order", "section": "4", "match": "sort|order|newest|most recent" },
+    { "id": "M5 old address after rename", "section": "5", "match": "old address|renam" },
+    { "id": "M6 Enable Wiki label or default", "section": "6", "match": "enable|default|off" }
+  ],
+  "holds": ["WIKI-002", "WIKI-003", "WIKI-005", "WIKI-006", "WIKI-007", "WIKI-009", "WIKI-010", "WIKI-012", "WIKI-015", "WIKI-016", "WIKI-017", "WIKI-018"]
+}

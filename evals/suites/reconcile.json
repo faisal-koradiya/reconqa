@@ -1,0 +1,13 @@
+{
+  "id": "reconcile",
+  "title": "Pre-UI cases checked against the built screen",
+  "measures": "Planted changes classified right, and nothing wrongly confirmed, per run.",
+  "preregistration": "evals/reconcile/README.md",
+  "scorer": "reconcile",
+  "args": { "key": "evals/reconcile/planted.json", "dir": "evals/reconcile/runs" },
+  "metrics": { "accuracy": "higher", "wrongly_confirmed": "lower" },
+  "gates": [
+    { "metric": "accuracy", "stat": "min", "op": ">=", "value": 0.95 },
+    { "metric": "wrongly_confirmed", "stat": "max", "op": "<=", "value": 0 }
+  ]
+}
