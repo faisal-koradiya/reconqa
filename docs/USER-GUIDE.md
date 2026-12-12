@@ -348,7 +348,7 @@ Skip this if your team has none. Otherwise this is usually the most useful first
 5. **Read the result.** Open the report and read the **Conflicts** table first: one row per
    difference. Every old case or manual section appears once: as a conflict, under **Matches the
    app**, or under **Not checked** with the reason (not explored yet, a forbidden action, a person
-   needed). For "not explored", explore that area and import again. The `[src: …]` tags say where
+   needed, or a setup the test app can't recreate). For "not explored", explore that area and import again. The `[src: …]` tags say where
    each text came from, so anyone can check it.
    **This is the human check:** ReconQA changes nothing in your old cases. You (or your lead) go
    through the rows, decide which side is right for each one, and record the answer (6.6). Treat
