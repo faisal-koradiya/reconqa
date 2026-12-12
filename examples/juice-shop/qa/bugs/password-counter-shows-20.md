@@ -28,7 +28,7 @@ The counter should show the real limit, «n/40», matching the hint «Password m
 - The hint under the field reads «Password must be 5-40 characters long.» and the «Repeat Password» counter reads «0/40».
 
 ## Evidence
-- Screenshot: qa/bugs/shots/password-counter-20.png
+- Screenshot: qa/bugs/shots/password-counter-20.png (counter «40/20» after the 40-character input; retaken 2026-12-12 on the same local build)
 - Reproduced: 2 of 2 attempts on 2026-11-26 (counter «0/20» on load, «40/20» after both the 40-character and the 41-character input)
 - Console: no errors (only DOM autocomplete verbose notices). Text «0/20» and «40/20» observed live (atlas records «40/20» and «n/20»).
 
