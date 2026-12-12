@@ -4,12 +4,39 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+### Added
+- `/reconqa:verify <list> [--ticket <file>]`: checks a list of suspected bugs (from a quick AI check,
+  a teammate or a bug bash) in the live app, twice before confirming, and gives each item one
+  verdict: confirmed, not a difference, not reproduced, or needs info with a reason. `verify.mjs`
+  splits the list and checks the report. Pre-registered eval in `evals/verify/`: kept 17 of 18 real
+  items (pass), removed 19 of 28 false alarms (the 10-of-14 mark was missed by one in one run).
+- `test-data.mjs --like "<example>"`: prefixed test names shaped like a source's example (spaces and
+  punctuation kept), still on the created list.
+
+### Changed
+- `kb import` checks in the app every claim the atlas doesn't already confirm (sort orders, pre-filled
+  content, where an old address goes), adds what it saw to the atlas, and only calls a conflict when
+  the app differs in the same situation and setup the source describes; otherwise the claim is
+  "not checked: setup differs". The v4 import test, tuned after results: 29 of 30 out-of-date items
+  found (v0.2.0: 19), 3 false conflicts (v0.2.0: 9). Plain Claude with a careful prompt still does
+  slightly better (30, 1) at under a third of the cost (`evals/benchmark/v4/TUNED-IMPORT.md`).
+- Import reports list every old case or manual section once: as a conflict, under "Matches the
+  app", or under "Not checked" with a reason. `check-import` fails a report that drops one
+  (`--work none` for reports written before this change).
+
+### Docs and CI
 - README rewritten as a short landing page for testers new to QA or AI. Full results moved to
   `evals/README.md`, all commands to the user guide (section 13), and the build details to
   `docs/BUILT-WITH-CLAUDE-CODE.md`.
 - Benchmark rounds 1-3 raw data removed from the main branch; a summary of all four rounds is in
   `evals/benchmark/README.md`, and the raw data stays at the `v0.2.0` tag.
 - CI: actions updated to `checkout@v5` and `setup-node@v5`.
+
+### Fixed
+- The example bug draft's screenshot was missing from the repo.
+- A test that failed when a random temp folder name contained "r2".
 
 ## [0.2.0] - 2026-12-09
 

@@ -59,7 +59,7 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
 
 ## How it was tested
 
-- **250 automated tests**, run in CI on Windows, macOS and Linux with Node 20 and 22. The drivers
+- **255 automated tests**, run in CI on Windows, macOS and Linux with Node 20 and 22. The drivers
   are tested with a fake adb and a fake HTTP server, so CI needs no phone and no network.
 - **Evals with hidden mistakes.** For each test I wrote an answer key before any AI run: outdated
   cases hidden among 100 old ones, wrong lines in a manual, mistakes in tickets and an API spec,
@@ -94,6 +94,30 @@ Live eval runs together cost about $17 at API prices; each was capped.
   values. But values exported in the terminal are visible to Claude's own shell too. Fix: give them
   only to the driver (`claude mcp add -e …`), block shell commands that print environment variables,
   and say honestly in the guide what is and is not protected.
+
+## After the benchmark: fix, measure again, report honestly
+
+Benchmark v4 (pass marks committed before the runs) showed where ReconQA was weak. Two examples of
+what came next, both in version 0.3.0:
+
+- **Importing old test cases** was the weakest result: 19 of 30 out-of-date items found, with 9
+  false conflicts, while a careful plain prompt found 30 with 1. Reading the runs showed why: claims
+  the app notes didn't cover were skipped, not checked. The first fix (check those in the app,
+  account for every old case in the report) raised it to 28 of 30, but left 7 false conflicts.
+  Reading those showed one cause: ReconQA's own prefixed test data couldn't recreate the starting
+  state the old text assumed (no "Home" page, names with a hyphen get a different address). The
+  second fix compares the setup before calling a conflict: 29 of 30, 3 false conflicts. Both rounds
+  are labelled "tuned after results" next to the original numbers, and the claim is still reported
+  as failed, because plain Claude is still slightly better and cheaper there.
+- **A new command from a finding.** v4 also showed that a one-line plain prompt finds more but
+  raises more false alarms. `/reconqa:verify` takes such a list and checks each item in the app. I
+  committed its test and pass marks before the first run, tuned it only on a separate practice list,
+  and reported the result as it came out: real problems kept 17 of 18 (pass), false alarms removed
+  19 of 28 (the mark was missed by one in one run).
+
+Along the way, CI caught a test that failed only when a random temp folder name happened to contain
+"r2". It was an old flaky test, not new code, and it now checks the exact line. These rounds cost
+about $22 at API prices.
 
 ## Clean room
 
