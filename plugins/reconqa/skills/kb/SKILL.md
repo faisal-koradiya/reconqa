@@ -113,6 +113,9 @@ atlas texts as hints) or `unknown`.
    - Group the claims by screen so each screen is opened once. Per claim, the smallest action that
      settles it, at most 3. A flow the claim describes (rename, delete, create) is done on test data
      you create (app-rules A), never on items that were already there.
+   - When the source's example has spaces, capitals or punctuation ("Release Notes"), make test data
+     of the same shape: `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" --like "<example>" --project .`
+     and use a name from `shaped` (it still goes on the created list).
    - A forbidden action (`app.deny_actions`, a CAPTCHA, admin, security, payment, other users' data)
      or one that needs a person is not tried: the claim is not checked with that reason.
    - When the checks are done, add what you saw to the atlas page of that screen, marked observed
@@ -125,6 +128,14 @@ atlas texts as hints) or `unknown`.
      states the general rule: the general rule is checked with ordinary input; note the edge case
      under `## Also seen`;
    - a `different` quote whose `near` hint is about something else.
+   **Before writing a conflict row, compare your setup with the source's.** Does the test app have
+   what the source's situation assumes (a start or home record, a default item, a second user, a new
+   project), and was your test data shaped like the source's example? If a difference in setup
+   could explain what you saw (no home record, so the app went elsewhere; an odd address that comes
+   from your test name's prefix or digits), it is not a conflict: retry with a `--like` name if that
+   helps, otherwise list the claim under Not checked with the reason `setup differs` and say what
+   was missing. Records the app treats specially (reserved names, a default start page) are created
+   only as app-rules A allows; when they can't be, that is `setup differs` too.
    If you could not reach the situation, the claim is not checked (with the reason), not a conflict.
 5. Kind of each conflict:
    - `outdated case`: an old case expects something the app no longer does or says.
@@ -161,7 +172,7 @@ Save `<output.reports>/import-<file name without extension>.md`:
 
     ## Not checked
     - <area> (not explored): <case IDs or section titles>. `/reconqa:explore <area>`
-    - (forbidden action | person needed | app unreachable | budget): <case IDs or section titles>
+    - (forbidden action | person needed | setup differs: <what was missing> | app unreachable | budget): <case IDs or section titles>
     Every line names its reason in those words.
     A unit with some claims checked and some not goes where its checked claims put it and also here.
 

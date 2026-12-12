@@ -20,7 +20,7 @@ not as a promise.
 | Outdated cases hidden among 100 old ones (Juice Shop) | **12 / 12** found, 3 runs in a row, 0 false alarms | [`kb/`](kb/README.md) |
 | Outdated lines hidden in a user manual | **7 / 7** found, 0 false alarms | [`kb/`](kb/README.md) |
 | Team answers remembered over 5 new tickets | asked again **2** times out of 33, compared with 10 out of 11 without memory | [`kb/`](kb/README.md) |
-| Old cases and a manual on a wiki, written by someone else (v4 import, tuned after results) | **28 / 30** out-of-date items found (was 19 / 30), but 7 false conflicts against plain Claude's 1 | [`benchmark/v4`](benchmark/v4/TUNED-IMPORT.md) |
+| Old cases and a manual on a wiki, written by someone else (v4 import, tuned after results) | **29 / 30** out-of-date items found (was 19 / 30), 3 false conflicts (was 9) against plain Claude's 1 | [`benchmark/v4`](benchmark/v4/TUNED-IMPORT.md) |
 | A second, less known app (Actual Budget) | **9 / 9** outdated cases found | [`second-app/`](second-app/README.md) |
 | Screen texts in written test cases | **97 / 97** real (a script checks this every time), compared with 74 / 85 for an AI that only read the ticket | [`write-cases/`](write-cases/rwa/README.md) |
 | Exploring a screen and writing down what it shows | checked against hand-written lists of facts | [`explore/`](explore/) |

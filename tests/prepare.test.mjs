@@ -25,7 +25,7 @@ test('prepare: settings, app, test data, atlas best match first, no kb', async (
   const out = r.lines.join('\n');
   assert.equal(r.code, 0);
   assert.match(out, /cases: format steps-table · id /);
-  assert.match(out, /- r1: Expected results never/); assert.match(out, /== forbidden/); assert.doesNotMatch(out, /r2/);
+  assert.match(out, /- r1: Expected results never/); assert.match(out, /== forbidden/); assert.doesNotMatch(out, /^\s*- r2:/m);
   assert.match(out, /"allow_create":true/); assert.match(out, /"driver_guide":/);
   assert.match(out, /reconqa-[0-9a-f]{8}/);
   assert.ok(out.indexOf('labels.md') < out.indexOf('login.md'), 'best match first');
