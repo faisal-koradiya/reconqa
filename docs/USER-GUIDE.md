@@ -346,10 +346,15 @@ Skip this if your team has none. Otherwise this is usually the most useful first
    exactly), the type (outdated case, manual vs app, not in the app, needs a decision) and a question
    for your team.
 5. **Read the result.** Open the report and read the **Conflicts** table first: one row per
-   difference. Every old case or manual section appears once: as a conflict, under **Matches the
-   app**, or under **Not checked** with the reason (not explored yet, a forbidden action, a person
-   needed, or a setup the test app can't recreate). For "not explored", explore that area and import again. The `[src: …]` tags say where
-   each text came from, so anyone can check it.
+   difference between an old text and the app. Every old case or manual section appears once in
+   the report, in one of three places:
+   - **Conflicts**: it no longer matches the app.
+   - **Matches the app**: ReconQA checked it and it still holds.
+   - **Not checked**: ReconQA couldn't check it, with the reason. For example, that part of the app
+     isn't explored yet (explore it, then import again), a step it is not allowed to do, or the test
+     app can't be set up the way the old text assumes.
+
+   The `[src: …]` tags say where each text came from, so anyone can check it.
    **This is the human check:** ReconQA changes nothing in your old cases. You (or your lead) go
    through the rows, decide which side is right for each one, and record the answer (6.6). Treat
    each row as a question, not a verdict.
@@ -444,23 +449,57 @@ permission.
 
 ### 6.11 Check someone else's list of bugs
 
-A quick check (plain Claude with a one-line prompt, a teammate, a bug bash) often finds a lot, but
-some of it is wrong: the app actually does what the ticket says, or the difference doesn't matter.
-`/reconqa:verify <list file> --ticket <ticket file>` takes such a list (bullet points, a table or a
-CSV, one problem per line) and tries each item in the app, twice before calling it real. Each item
-gets one answer:
+Sometimes you get a list of possible bugs made quickly: by an AI chat tool, a colleague, or a team
+bug-hunting session. Often some of the items are wrong: the app really does what the ticket says,
+or the difference doesn't matter. `/reconqa:verify` checks each item in the app and tells you which
+ones are real, so only those become bug reports.
+
+**What you need**
+- **The list**, saved as a file in your project folder, for example `findings.md`: one problem per
+  line (bullet points, a table or a CSV all work). You can also paste the list into the chat and
+  ReconQA saves it for you.
+- **The ticket** the list was checked against, as a file, for example `tickets/sign-up.md`. If your
+  tickets are in Jira or another tracker, copy the story text into that file. You can leave it out,
+  but then ReconQA can only compare each item with the "expected" its own author wrote, which may
+  be wrong too.
+- No need to explore first. ReconQA opens the screens the items talk about and adds what it sees to
+  its app notes.
+
+**Example.** The ticket says *"4. The password must be at least 8 characters long"* and *"1. The
+registration page is reachable from the login page"*. A colleague's `findings.md` says:
+
+```
+- AC4: the app accepts a 5-character password.
+- AC1: there is no way to get from the login page to registration.
+```
+
+You type:
+
+```
+/reconqa:verify findings.md --ticket tickets/sign-up.md
+```
+
+ReconQA tries each item two times, so a one-time glitch isn't reported as a bug, and answers:
+
+| Item | Answer | Why |
+|---|---|---|
+| AC4, 5-character password | confirmed | Registered with 5 characters, it worked both times. The ticket says at least 8 |
+| AC1, no link to registration | not reproduced | Clicked "Not yet a customer?" on the login page and reached registration |
+
+**The four answers**
 
 | Answer | Meaning | What to do |
 |---|---|---|
-| confirmed | Seen 2 of 2 times, and it really differs from the ticket | `/reconqa:draft-bug` to write it up |
-| not a difference | The app does that, but it still meets the ticket | Close it, with the reason given |
-| not reproduced | The app does what the ticket says | Close it |
-| needs info | It couldn't be settled, and the reason says why (a forbidden action, a person needed, unclear where) | Ask the person who wrote the item |
+| confirmed | The problem happened both times, and the app really differs from the ticket | `/reconqa:draft-bug` to write it up |
+| not a difference | The item describes the app correctly, but the ticket allows it (same meaning in other words, a detail the ticket doesn't fix) | Close it, with the reason given |
+| not reproduced | ReconQA couldn't make the problem happen: the app did what the ticket says | Close it |
+| needs info | It couldn't decide. The reason says why, for example a step it is not allowed to do, or the item doesn't say which screen | Ask the person who wrote the item |
 
-The report goes to `qa/reports/verify-<list name>.md`. Nothing is filed anywhere. Without
-`--ticket`, each item's own "expected" is used as the reference.
+**What it does in the app.** It uses only your test app, with its own test data (names starting
+with your prefix), and the same safety rules as everywhere else. It never touches your tracker:
+nothing is filed. The report goes to `qa/reports/verify-<list name>.md`.
 
-### 6.11 Testing an Android app or an API
+### 6.12 Testing an Android app or an API
 
 The commands are the same. Only setup is different: in `/reconqa:setup`, say what you test.
 

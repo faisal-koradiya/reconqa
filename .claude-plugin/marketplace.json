@@ -10,7 +10,7 @@
       "name": "reconqa",
       "source": "./plugins/reconqa",
       "description": "Explore a live web app into an atlas, then write test cases and bug drafts grounded in it, in your team's style.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }
