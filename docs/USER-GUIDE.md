@@ -333,7 +333,9 @@ Skip this if your team has none. Otherwise this is usually the most useful first
    stops if it finds a password, a token or a real person's email address in a file. It can't spot
    customer names or phone numbers, so look for those yourself.
 3. **Explore first** the areas the old cases are about (6.4). ReconQA only compares with what it has
-   seen; cases about areas it hasn't explored are listed as "not checked".
+   seen; cases about areas it hasn't explored are listed as "not checked". Within explored areas it
+   also tries in the app anything its notes don't already cover (a sort order, what a new page
+   starts with, where an old address goes after a rename), using its own test data.
 4. **Import:**
    ```
    /reconqa:kb import exports/old-cases.csv
@@ -344,8 +346,10 @@ Skip this if your team has none. Otherwise this is usually the most useful first
    exactly), the type (outdated case, manual vs app, not in the app, needs a decision) and a question
    for your team.
 5. **Read the result.** Open the report and read the **Conflicts** table first: one row per
-   difference. "Not checked" means ReconQA hasn't looked at that screen yet (explore it, then import
-   again). The `[src: …]` tags say where each text came from, so anyone can check it.
+   difference. Every old case or manual section appears once: as a conflict, under **Matches the
+   app**, or under **Not checked** with the reason (not explored yet, a forbidden action, a person
+   needed). For "not explored", explore that area and import again. The `[src: …]` tags say where
+   each text came from, so anyone can check it.
    **This is the human check:** ReconQA changes nothing in your old cases. You (or your lead) go
    through the rows, decide which side is right for each one, and record the answer (6.6). Treat
    each row as a question, not a verdict.
