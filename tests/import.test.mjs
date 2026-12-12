@@ -159,3 +159,25 @@ test('import scorer: the committed example reports find every planted item and f
   const none = scoreImport('| # | Feature | Source | Source says | App shows | Kind | Question |\n|---|---|---|---|---|---|---|\n', KEY, 'old-cases.csv');
   assert.equal(none.found, 0);
 });
+
+test('conflict report check: every imported unit must be in a conflict row, under Matches or under Not checked with a reason', () => {
+  const dir = copy();
+  run(['import', join(dir, 'samples/user-manual.md'), '--project', dir], quiet);
+  const w = work(dir, 'user-manual');
+  const [first, ...others] = w.units;
+  const anchor = (u) => u.ref.slice(u.ref.indexOf('#') + 1);
+  const head = '| # | Feature | Source | Source says | App shows | Kind | Question |\n|---|---|---|---|---|---|---|\n';
+  const table = `## Conflicts\n${head}| 1 | registration | x [src: ${first.ref}] | Something | Other [src: atlas:login-and-registration#M3] | manual vs app | Fix the manual? |\n`;
+  const half = Math.floor(others.length / 2);
+  const good = `${table}\n## Matches the app\n${others.slice(0, half).map((u) => `- ${anchor(u)}`).join('\n')}\n\n## Not checked\n- Shopping (not explored): ${others.slice(half).map(anchor).join('; ')}\n`;
+  assert.deepEqual(checkImportReport(good, ctxOf(dir), w).problems.filter((p) => !p.line), []);
+  // A dropped unit, a missing Matches section and a Not checked line with no allowed reason are all reported.
+  const dropped = good.replace(`- ${anchor(others[0])}\n`, '');
+  assert.match(checkImportReport(dropped, ctxOf(dir), w).problems.map((p) => p.message).join('\n'), new RegExp(`1 imported unit\\(s\\).*${anchor(others[0]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  const noMatches = good.replace('## Matches the app', '## Other');
+  assert.match(checkImportReport(noMatches, ctxOf(dir), w).problems.map((p) => p.message).join('\n'), /needs a "## Matches the app" section/);
+  const noReason = good.replace('(not explored)', '(skipped)');
+  assert.match(checkImportReport(noReason, ctxOf(dir), w).problems.map((p) => p.message).join('\n'), /Not checked line without an allowed reason/);
+  // Without the work file the old check still runs (nothing about accounting).
+  assert.deepEqual(checkImportReport(dropped, ctxOf(dir)).problems.filter((p) => !p.line), []);
+});

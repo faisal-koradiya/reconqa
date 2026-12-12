@@ -135,3 +135,7 @@ these numbers.
   should check each old item in the app, not only against the atlas.
 - The one-line prompt is the bar to beat on cost and false alarms. ReconQA's value has to come from what plain
   Claude Code does not keep: the atlas, the knowledge base, safe writes and the case files.
+
+## Tuned after results
+
+- Import (V4-I), 12 Dec 2026: [TUNED-IMPORT.md](TUNED-IMPORT.md). Found 28/30 (was 19/30), 7 false conflicts (was 9). The claim still fails against plain (30/30, 1).
