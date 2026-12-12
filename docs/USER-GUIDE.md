@@ -438,6 +438,24 @@ It only works on a test server where creating test data is allowed, and it never
 as someone else or see other people's data: that is security testing, which needs separate
 permission.
 
+### 6.11 Check someone else's list of bugs
+
+A quick check (plain Claude with a one-line prompt, a teammate, a bug bash) often finds a lot, but
+some of it is wrong: the app actually does what the ticket says, or the difference doesn't matter.
+`/reconqa:verify <list file> --ticket <ticket file>` takes such a list (bullet points, a table or a
+CSV, one problem per line) and tries each item in the app, twice before calling it real. Each item
+gets one answer:
+
+| Answer | Meaning | What to do |
+|---|---|---|
+| confirmed | Seen 2 of 2 times, and it really differs from the ticket | `/reconqa:draft-bug` to write it up |
+| not a difference | The app does that, but it still meets the ticket | Close it, with the reason given |
+| not reproduced | The app does what the ticket says | Close it |
+| needs info | It couldn't be settled, and the reason says why (a forbidden action, a person needed, unclear where) | Ask the person who wrote the item |
+
+The report goes to `qa/reports/verify-<list name>.md`. Nothing is filed anywhere. Without
+`--ticket`, each item's own "expected" is used as the reference.
+
 ### 6.11 Testing an Android app or an API
 
 The commands are the same. Only setup is different: in `/reconqa:setup`, say what you test.
@@ -678,6 +696,7 @@ Type these inside Claude Code, replacing the example words with your own.
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
+| `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
 | `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview (not yet tested on a real account) |
 | `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
 
