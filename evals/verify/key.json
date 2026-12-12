@@ -1,0 +1,9 @@
+{
+  "actual-v4-strong-plain-r1": { "V1": "false", "V2": "real", "V3": "-", "V4": "real", "V5": "-", "V6": "-" },
+  "actual-v4c-strong-plain-r2": { "V1": "false", "V2": "-", "V3": "false", "V4": "-", "V5": "-", "V6": "-", "V7": "-" },
+  "filebrowser-v4-strong-plain-r2": { "V1": "real", "V2": "false", "V3": "real", "V4": "real", "V5": "-", "V6": "-", "V7": "-" },
+  "memos-v4-oneline-plain-r2": { "V1": "real", "V2": "false" },
+  "memos-v4c-strong-plain-r1": { "V1": "false", "V2": "false", "V3": "false", "V4": "false", "V5": "-", "V6": "-", "V7": "-" },
+  "shiori-v4c-strong-plain-r2": { "V1": "false", "V2": "false", "V3": "false", "V4": "false", "V5": "-", "V6": "-" },
+  "vikunja-v4-strong-plain-r1": { "V1": "real", "V2": "real", "V3": "false", "V4": "real", "V5": "-", "V6": "-" }
+}

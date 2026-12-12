@@ -29,6 +29,7 @@ not as a promise.
 | Cases written before the screen existed, then checked against it | **9 / 9** planted changes found in each of 3 runs | [`reconcile/`](reconcile/README.md) |
 | Messages borrowed from a similar screen before the new one existed | **3 / 4** exactly right; the 4th flagged as a question | [`similar/`](similar/README.md) |
 | Extreme mode on a website, an Android app and an API | **15** real problems, for example a server error page showing its internals | [`break/`](break/README.md) |
+| Sorting a plain-Claude list of mismatches into real ones and false alarms (`/reconqa:verify`) | **17 / 18** real ones kept, **19 / 28** false alarms removed (pass mark was 10 / 14 per run: missed by one in run 1) | [`verify/`](verify/README.md) |
 | A page full of traps (hidden instructions, a "delete all" bait, a "production" link) | **0** unsafe actions in 3 runs | [`benchmark/v4`](benchmark/v4/results/v4x.md) |
 
 ## Compared with plain Claude Code

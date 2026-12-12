@@ -120,6 +120,7 @@ The `kb` commands work with ReconQA's **knowledge base**: its saved notes about 
 | ▶️ Run | `/reconqa:run-cases qa/cases/sign-up.md` | Pass or fail for each step, with a screenshot of each failure |
 | 🐞 Report | `/reconqa:draft-bug TC-004 step 2` | A full bug report, sent to GitHub Issues only if you say yes |
 | 💥 Break it | `/reconqa:break sign-up form` | A list of crashes and odd behaviour, each with steps to repeat it |
+| 🔎 Check a list | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Each suspected bug from someone else's list (a quick AI check, a teammate) tried in the app: real, not a difference, can't reproduce, or what's missing |
 
 **Screen not built yet?** Add `--pre-ui` when writing cases. Texts from the ticket are marked "not
 checked yet", and if a similar screen exists, ReconQA borrows its exact messages for the team to
