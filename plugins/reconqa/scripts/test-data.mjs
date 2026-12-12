@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Fresh, really random test data with the kit's prefix. Models repeat "random" strings across
 // runs, which collides with data from earlier runs; this script doesn't.
-//   node test-data.mjs [--project <dir>] [--env <name>] [--count 5]
+//   node test-data.mjs [--project <dir>] [--env <name>] [--count 5] [--like "<example>"]
+//   --like adds names shaped like a source's example: "<prefix>-<8 hex> <example>" (spaces and
+//   punctuation kept), so a rule about such names is tested with one; they still go on the created list.
 // Prints JSON: { prefix, emails: [...], names: [...] } (+ password only where sign-up is allowed). Exit 1 if the
 // app isn't ready; when creating isn't allowed it warns and the values may be typed but never submitted.
 //
@@ -25,6 +27,12 @@ export function freshData(prefix = 'reconqa', domain = 'example.test', count = 5
   // It shows in this output and in the browser calls only; never in the atlas, created.json or a report.
   const password = `${randomBytes(12).toString('base64url')}-Aa1!`;
   return { prefix, emails: ids.map((id) => `${prefix}-${id}@${domain}`), names: ids.map((id) => `${prefix}-${id}`), password };
+}
+
+// "<prefix>-<id> <example>": the example without control characters, at most 60 characters.
+export function shapedNames(names, like) {
+  const ex = String(like ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return ex ? names.map((n) => `${n} ${ex}`) : [];
 }
 
 // Pure helpers for the created list (state = { records: [...] }).
@@ -114,6 +122,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (!pre.ok) { console.error(pre.reason); process.exit(1); }
   if (!pre.allow_create) { console.error('Creating test data is not allowed here (app.test_data.allow_create is false, or the environment is not local, test or staging). Values below may be typed but must not be submitted to create records.'); }
   const data = freshData(pre.prefix, pre.email_domain, count);
+  const like = arg('--like');
+  if (like) data.shaped = shapedNames(data.names, like);
   if (!pre.allow_signup) delete data.password;   // keep it out of the transcript where it can't be used
   console.log(JSON.stringify(data));
 }

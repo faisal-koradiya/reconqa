@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCreated, markCreated, freshData } from '../plugins/reconqa/scripts/test-data.mjs';
+import { addCreated, markCreated, freshData, shapedNames } from '../plugins/reconqa/scripts/test-data.mjs';
 
 test('created list: records only prefixed test data, once', () => {
   const s = { records: [] };
@@ -111,4 +111,13 @@ test('app-named records are logged as left right away, with the criterion', asyn
   for (const n of ['a', 'b', 'c']) addAppNamed(d, { kind: 'label set', name: n, why: 'AC3' }, '2026-12-08T10:00:00Z');
   assert.throws(() => addAppNamed(d, { kind: 'label set', name: 'd', why: 'AC3' }, '2026-12-08T11:00:00Z'), /already 3/);
   addAppNamed(d, { kind: 'label set', name: 'e', why: 'AC3' }, '2026-12-09T09:00:00Z'); // a new day
+});
+
+test('--like: names shaped like a source example still go on the created list', () => {
+  const [n] = shapedNames(['reconqa-0a1b2c3d'], '  Release\tNotes  ');
+  assert.equal(n, 'reconqa-0a1b2c3d Release Notes');
+  const st = addCreated({ records: [] }, { kind: 'page', name: n }, 'reconqa');
+  assert.equal(st.records[0].name, n);
+  assert.deepEqual(shapedNames(['reconqa-0a1b2c3d'], ''), []);
+  assert.equal(shapedNames(['x'], 'a'.repeat(100))[0].length, 2 + 60);
 });

@@ -239,7 +239,7 @@ export function checkImportReport(text, ctx, work = null) {
 // Every imported unit must end up somewhere: in a conflict row, under "## Matches the app", or
 // under "## Not checked" on a line that gives one of the allowed reasons. A unit is named by its
 // reference anchor (case ID or section title, the part after "#"), so a dropped unit is caught.
-export const NOT_CHECKED_REASONS = ['not explored', 'forbidden action', 'person needed', 'app unreachable', 'budget'];
+export const NOT_CHECKED_REASONS = ['not explored', 'forbidden action', 'person needed', 'setup differs', 'app unreachable', 'budget'];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const anchorOf = (u) => u.ref.slice(u.ref.indexOf('#') + 1);
 const mentions = (text, a) => new RegExp(`(^|[^\\w-])${esc(norm(a))}(?![\\w-])`).test(norm(text));
