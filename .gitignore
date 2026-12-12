@@ -17,6 +17,7 @@ node_modules/
 **/.playwright-output/
 tests/spikes/*/results/
 **/qa/bugs/shots/
+!examples/juice-shop/qa/bugs/shots/
 
 # Local notes (not part of the project)
 local/

@@ -202,7 +202,7 @@ export function prepare(file, ctx, { rel } = {}) {
 // | # | Feature | Source | Source says | App shows | Kind | Question |
 // Source and App shows cite [src: …]; quoted text in each must be in what it cites.
 
-export function checkImportReport(text, ctx) {
+export function checkImportReport(text, ctx, work = null) {
   const problems = [];
   const rows = [];
   let header = null;
@@ -232,5 +232,38 @@ export function checkImportReport(text, ctx) {
     for (const q of quotes(r.app)) if (appTexts.length && !appTexts.some((t) => t.includes(norm(q.text)))) add(`"${q.text}" is not word for word in the cited atlas fact`);
     if (!r.question) add('Question is empty: say what the team must decide or fix');
   }
+  if (work?.units?.length) problems.push(...checkAccounted(text, rows, work.units));
   return { rows, problems };
+}
+
+// Every imported unit must end up somewhere: in a conflict row, under "## Matches the app", or
+// under "## Not checked" on a line that gives one of the allowed reasons. A unit is named by its
+// reference anchor (case ID or section title, the part after "#"), so a dropped unit is caught.
+export const NOT_CHECKED_REASONS = ['not explored', 'forbidden action', 'person needed', 'app unreachable', 'budget'];
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const anchorOf = (u) => u.ref.slice(u.ref.indexOf('#') + 1);
+const mentions = (text, a) => new RegExp(`(^|[^\\w-])${esc(norm(a))}(?![\\w-])`).test(norm(text));
+
+function section(text, title) {
+  const m = text.match(new RegExp(`^## ${title}[^\\n]*\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'mi'));
+  return m ? m[1] : null;
+}
+
+export function checkAccounted(text, rows, units) {
+  const problems = [];
+  const matches = section(text, 'Matches the app');
+  const notChecked = section(text, 'Not checked') ?? '';
+  if (matches === null) problems.push({ line: null, message: 'the report needs a "## Matches the app" section listing every case ID or section title that was checked and still holds (write "None" if there are none)' });
+  const ncLines = notChecked.split('\n').filter((l) => l.trim().startsWith('-'));
+  for (const l of ncLines) if (!NOT_CHECKED_REASONS.some((r) => l.toLowerCase().includes(r)))
+    problems.push({ line: null, message: `Not checked line without an allowed reason (${NOT_CHECKED_REASONS.join(', ')}): ${l.trim().slice(0, 80)}` });
+  const inConflicts = rows.map((r) => r.source).join('\n');
+  const missing = [];
+  for (const u of units) {
+    const a = anchorOf(u);
+    if (inConflicts.includes(u.ref) || mentions(matches ?? '', a) || ncLines.some((l) => mentions(l, a))) continue;
+    missing.push(a);
+  }
+  if (missing.length) problems.push({ line: null, message: `${missing.length} imported unit(s) are in no conflict row, not under "Matches the app" and not under "Not checked" with a reason: ${missing.slice(0, 15).join(', ')}${missing.length > 15 ? ', …' : ''}` });
+  return problems;
 }

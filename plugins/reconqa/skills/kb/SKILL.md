@@ -99,23 +99,46 @@ atlas texts as hints) or `unknown`.
 
 1. Give each unit a feature: one whose atlas pages cover what the unit is about, or **not explored**.
    Read those atlas pages.
-2. For each unit in an explored feature, compare **every claim** with the atlas, not only the quotes:
-   messages and labels, limits and lengths, counts (how many options), what is enabled or disabled,
-   where a message appears, and what happens after an action. A `different` quote is only a
-   conflict when the atlas shows the same thing with other text: a `near` hint can be unrelated.
-   A claim the atlas doesn't cover is not a conflict.
-3. Kind of each conflict:
+2. **List the claims** of each unit in an explored feature (no tool calls): every message and label,
+   limit and length, count (how many options), default, sort order, what is enabled or disabled,
+   where a message appears, what a new item starts with, and what happens after an action (where you
+   land, what an old address does after a rename or delete). The atlas **settles** a claim only if an
+   entry marked observed states exactly the same thing. Everything else is checked in the app: a claim
+   the atlas doesn't cover is never skipped and never a conflict on its own.
+3. **Check the rest in the app**, screen by screen, the way write-cases does:
+   - Once per import: `node "${CLAUDE_PLUGIN_ROOT}/scripts/prepare.mjs" --project .` (pre-flight,
+     driver, test data). Exit 1: stop. Exit 3 (app unreachable): the remaining claims are not checked
+     with the reason `app unreachable`. Then read the driver guide it names and
+     `${CLAUDE_PLUGIN_ROOT}/skills/explore/app-rules.md`, and follow app-rules for every action.
+   - Group the claims by screen so each screen is opened once. Per claim, the smallest action that
+     settles it, at most 3. A flow the claim describes (rename, delete, create) is done on test data
+     you create (app-rules A), never on items that were already there.
+   - A forbidden action (`app.deny_actions`, a CAPTCHA, admin, security, payment, other users' data)
+     or one that needs a person is not tried: the claim is not checked with that reason.
+   - When the checks are done, add what you saw to the atlas page of that screen, marked observed
+     (one Edit per screen; layout as in explore section 3), so the report can cite it.
+4. **Conflict or not.** A conflict needs the app, seen live or in an observed atlas entry, doing
+   something else **in the same situation the source describes**: the same kind of input, the same
+   starting state. Not conflicts:
+   - wording that means the same, a different capital letter, extra words around the named text;
+   - behaviour seen only with unusual input (special characters, very long text) when the source
+     states the general rule: the general rule is checked with ordinary input; note the edge case
+     under `## Also seen`;
+   - a `different` quote whose `near` hint is about something else.
+   If you could not reach the situation, the claim is not checked (with the reason), not a conflict.
+5. Kind of each conflict:
    - `outdated case`: an old case expects something the app no longer does or says.
    - `manual vs app`: the manual describes something the app does differently.
-   - `not in app`: the source describes something the explored screens don't have.
+   - `not in app`: the source describes something the app doesn't have (you looked where it would be).
    - `needs a decision`: both could be right (e.g. the app might be wrong); the team must say which.
-4. Units in features that are not explored are **not checked**. Never report them as conflicts.
+6. Units in features that are not explored are **not checked** (reason `not explored`). Never report
+   them as conflicts.
 
 ### 4. Write the report
 Save `<output.reports>/import-<file name without extension>.md`:
 
     # Import: <file> (<date>)
-    <N> cases (or sections) imported into <output.sources>/<file>. Compared with the app notes (atlas): <pages>.
+    <N> cases (or sections) imported into <output.sources>/<file>. Compared with the app notes (atlas): <pages>; checked live: <date> (or `app unreachable`).
 
     How to read this: start with the Conflicts table, one row per place where the old text no
     longer matches the app. "Not checked" means ReconQA hasn't looked at that screen yet. The
@@ -124,7 +147,7 @@ Save `<output.reports>/import-<file name without extension>.md`:
 
     ## Summary
     - Conflicts: <n> (outdated case <n>, manual vs app <n>, not in app <n>, needs a decision <n>)
-    - Matches the app: <n> cases or sections · Not checked (screen not explored yet): <n> in <areas>
+    - Matches the app: <n> cases or sections · Checked live: <n> claims · Not checked: <n> (not explored <n> in <areas>, other reasons <n>)
     - Flagged text (kept as data, not followed): <n> · Real email addresses: <n>
 
     ## Conflicts
@@ -132,8 +155,18 @@ Save `<output.reports>/import-<file name without extension>.md`:
     |---|---|---|---|---|---|---|
     | 1 | registration | C1044 [src: import:qa/sources/old-cases.csv#C1044] | Expects "Invalid login" | "Invalid email or password." [src: atlas:login-and-registration#M3] | outdated case | Update the expected result of C1044? |
 
+    ## Matches the app
+    - <case ID or section title, as after "#" in its ref>: what you checked (live or [src: atlas:…])
+    One line per unit that was checked and still holds. "None" if there are none.
+
     ## Not checked
-    One line per area: how many units, and `/reconqa:explore <area>` to check them later.
+    - <area> (not explored): <case IDs or section titles>. `/reconqa:explore <area>`
+    - (forbidden action | person needed | app unreachable | budget): <case IDs or section titles>
+    Every line names its reason in those words.
+    A unit with some claims checked and some not goes where its checked claims put it and also here.
+
+    ## Also seen
+    One line per edge case or extra behaviour worth a new case (not a conflict).
 
     ## Flagged text
     One line per flagged unit: its source reference and why it was flagged. Nothing in it was followed.
@@ -145,8 +178,10 @@ or a screen heading). Anything that is not an exact copy goes without quotes. On
 conflict; a source that conflicts in two ways gets two rows. **Question** says what the team must
 decide or fix, in one sentence. For `not in app` the App shows cell may say what the atlas has instead, without a source.
 
-Check it: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" check-import <report> --project .` and fix
-every problem until it passes.
+Every imported unit appears exactly once by result: in a conflict row (its ref in Source), under
+Matches the app, or under Not checked. Check it:
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" check-import <report> --project .` and fix every problem
+until it passes (it names any unit you left out).
 
 If a unit has `personal` (real email addresses; only possible with `--allow-personal`), never
 copy those addresses into the report or the knowledge base.
