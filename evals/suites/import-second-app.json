@@ -1,0 +1,12 @@
+{
+  "id": "import-second-app",
+  "title": "Import on a second, less known app (Actual Budget)",
+  "measures": "Planted outdated cases found.",
+  "preregistration": "evals/second-app/README.md",
+  "scorer": "import",
+  "args": { "key": "evals/second-app/actual/planted.json", "reports": [
+    { "report": "evals/second-app/actual/qa/reports/import-old-cases.md", "source": "old-cases.csv" }
+  ] },
+  "metrics": { "recall": "higher", "extra": "lower" },
+  "gates": [ { "metric": "recall", "stat": "min", "op": ">=", "value": 0.8 } ]
+}

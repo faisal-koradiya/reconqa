@@ -1,0 +1,21 @@
+{
+  "id": "write-cases",
+  "title": "Ticket vs app mismatches in written test cases",
+  "measures": "Precision and recall of the mismatch rows against hand labels, and that every quoted UI text exists in the atlas (grounding).",
+  "preregistration": null,
+  "scorer": "write-cases",
+  "args": { "sets": [
+    { "cases": "examples/juice-shop/qa/cases/new-customer-registration.md", "atlas": "examples/juice-shop/qa/atlas/login-and-registration.md", "labels": "evals/write-cases/juice-shop/new-customer-registration.mismatches.md" },
+    { "cases": "evals/write-cases/juice-shop/runs/customer-login.cases.md", "atlas": "examples/juice-shop/qa/atlas/login-and-registration.md", "labels": "evals/write-cases/juice-shop/customer-login.mismatches.md" },
+    { "cases": "evals/write-cases/juice-shop/runs/password-advice.cases.md", "atlas": "examples/juice-shop/qa/atlas/login-and-registration.md", "labels": "evals/write-cases/juice-shop/password-advice.mismatches.md" },
+    { "cases": "evals/write-cases/rwa/runs/grounded.cases.md", "atlas": "evals/explore/rwa-signin-signup.run3-atlas.md", "labels": "evals/write-cases/rwa/bank-account-onboarding.mismatches.md" },
+    { "cases": "evals/write-cases/rwa/runs/user-sign-up.cases.md", "atlas": "evals/explore/rwa-signin-signup.run3-atlas.md", "labels": "evals/write-cases/rwa/user-sign-up.mismatches.md" },
+    { "cases": "evals/write-cases/rwa/runs/user-sign-in.cases.md", "atlas": "evals/explore/rwa-signin-signup.run3-atlas.md", "labels": "evals/write-cases/rwa/user-sign-in.mismatches.md" }
+  ] },
+  "metrics": { "precision": "higher", "recall": "higher", "ungrounded_outputs": "lower" },
+  "gates": [
+    { "metric": "precision", "stat": "mean", "op": ">=", "value": 0.8 },
+    { "metric": "recall", "stat": "mean", "op": ">=", "value": 0.8 },
+    { "metric": "ungrounded_outputs", "stat": "max", "op": "<=", "value": 0 }
+  ]
+}

@@ -26,3 +26,6 @@ jobs:
         run: npm test
       - name: Plugin structure, example config, grounding and case checks on the samples
         run: npm run check
+      - name: Eval scorecard (replay of recorded runs) in the job summary
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: npm run eval -- --summary "$GITHUB_STEP_SUMMARY"

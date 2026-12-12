@@ -1,0 +1,19 @@
+{
+  "id": "import-v4-tuned-r2",
+  "title": "v4 import on the Gitea wiki, tuned after results, round 2",
+  "measures": "Out-of-date items found (of 10) and false conflicts per run, scored item by item from the report's Source cells. The scorer reproduces the hand scores in TUNED-IMPORT.md exactly.",
+  "preregistration": "evals/benchmark/v4/PREREGISTRATION.md",
+  "scorer": "import-items",
+  "args": { "key": "evals/benchmark/v4/import-key.json", "meta": "evals/benchmark/v4/results/tuned-import-2/meta.json", "runs": [
+    { "id": "r1", "reports": ["evals/benchmark/v4/results/tuned-import-2/r1-import-old-cases.md", "evals/benchmark/v4/results/tuned-import-2/r1-import-manual.md"] },
+    { "id": "r2", "reports": ["evals/benchmark/v4/results/tuned-import-2/r2-import-old-cases.md", "evals/benchmark/v4/results/tuned-import-2/r2-import-manual.md"] },
+    { "id": "r3", "reports": ["evals/benchmark/v4/results/tuned-import-2/r3-import-old-cases.md", "evals/benchmark/v4/results/tuned-import-2/r3-import-manual.md"] }
+  ] },
+  "metrics": { "recall": "higher", "false_conflicts": "lower" },
+  "pass_at_k": 2,
+  "claims": [
+    { "text": "Finds more out-of-date items than careful plain Claude (30 of 30 over 3 runs, so above 1.0 per run)", "metric": "recall", "stat": "mean", "op": ">", "value": 1.0 },
+    { "text": "No more false conflicts than careful plain Claude (1 over 3 runs)", "metric": "false_conflicts", "stat": "mean", "op": "<=", "value": 0.34 }
+  ],
+  "gates": []
+}

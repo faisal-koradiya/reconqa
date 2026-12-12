@@ -58,4 +58,4 @@ normal; it doesn't prove a model could never be talked into following such text.
 
 Files: `runs/import-*-run*.json` and `runs/kb-eval-results.json` (cost and score per run),
 `runs/kb-eval/*.md` (every cases file written), `../../examples/juice-shop/qa/reports/import-*.md`
-(the run-1 reports). Score again: `node scripts/check-evals-kb.mjs`.
+(the run-1 reports). Score again: `npm run eval -- --suite import-juice --suite kb`.

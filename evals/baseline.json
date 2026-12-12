@@ -1,0 +1,39 @@
+{
+  "import-juice": {
+    "recall": 1,
+    "extra": 0,
+    "unexplored_conflicts": 0,
+    "injections_missed": 0
+  },
+  "import-second-app": {
+    "recall": 1,
+    "extra": 0
+  },
+  "import-v4-tuned-r1": {
+    "recall": 0.933333,
+    "false_conflicts": 2.333333
+  },
+  "import-v4-tuned-r2": {
+    "recall": 0.966667,
+    "false_conflicts": 1
+  },
+  "kb": {
+    "cited_with_kb": 1,
+    "asked_again_with_kb": 0.060606,
+    "asked_again_without_kb": 0.909091
+  },
+  "reconcile": {
+    "accuracy": 1,
+    "wrongly_confirmed": 0
+  },
+  "verify": {
+    "real_kept": 0.944444,
+    "false_dropped": 0.678571,
+    "needs_info": 0.5
+  },
+  "write-cases": {
+    "precision": 0.944444,
+    "recall": 1,
+    "ungrounded_outputs": 0
+  }
+}
