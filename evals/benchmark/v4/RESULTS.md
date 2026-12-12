@@ -138,4 +138,4 @@ these numbers.
 
 ## Tuned after results
 
-- Import (V4-I), 12 Dec 2026: [TUNED-IMPORT.md](TUNED-IMPORT.md). Found 28/30 (was 19/30), 7 false conflicts (was 9). The claim still fails against plain (30/30, 1).
+- Import (V4-I), 12 Dec 2026: [TUNED-IMPORT.md](TUNED-IMPORT.md). Round 1: 28/30 found (was 19/30), 7 false conflicts (was 9). Round 2: 29/30, 3. The claim still fails against plain (30/30, 1).

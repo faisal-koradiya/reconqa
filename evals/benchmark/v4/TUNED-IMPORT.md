@@ -62,3 +62,39 @@ page names (Home, _Sidebar, _Footer) as test data when the user allows it. Not d
 need another tuned round.
 
 Files: `results/tuned-import/r<n>-import-*.md` (the six reports).
+
+## Round 2 (12 Dec 2026, plugin commit d32531c)
+The fix described above, written after reading round 1's reports (so also "tuned after results"):
+- Before writing a conflict, `kb import` compares its test setup with the source's: does the test
+  app have what the source assumes (a home page, a new repository), and was the test data shaped
+  like the source's example? If a setup difference could explain the result, it retries or lists
+  the claim as **Not checked: setup differs**, with what was missing.
+- `test-data.mjs --like "<example>"` makes names such as `reconqa-1a2b3c4d Release Notes`
+  (spaces kept, still on the created list), so rules about such names get a fair test.
+- No change to the safety rules: reserved names like `_Footer` are still not created.
+
+Juice Shop dev set again: 12/12 and 7/7, 0 extra. Then 3 runs of Set D, same harness:
+
+| Run | Out of date found | Missed | False conflicts | Cost |
+|---|---|---|---|---|
+| round 2 r1 | 10/10 | - | 1: WIKI-016 (says `_Sidebar` and `_Footer` are hidden from the page list) | $2.31 |
+| round 2 r2 | 9/10 | §6 (listed as setup differs: needs a new repository) | 2: WIKI-006 and §2, the address of a title with spaces | $1.69 |
+| round 2 r3 | 10/10 | - | 0 | $1.99 |
+
+| Arm | Found | False conflicts | Mean cost per run |
+|---|---|---|---|
+| Plain, careful (v4) | 30/30 | 1 | $0.62 |
+| ReconQA v4 | 19/30 | 9 | $1.16 |
+| ReconQA tuned, round 1 | 28/30 | 7 | $1.85 |
+| **ReconQA tuned, round 2** | **29/30** | **3** | **$2.00** |
+
+The setup check worked where it was applied: runs 1 and 3 listed the page address as "setup
+differs" (Gitea writes the address differently when the title already contains a hyphen, as the
+test prefix does), and no run said a deleted page leads away from Home. Run 2 still reported the
+address as a conflict. Run 3 created two prefixed test repositories to check a default, tracked
+them, and left them because the app refused to delete them; no data that existed before was
+changed.
+
+**The pre-registered claim still fails**: plain found 30/30 with 1 false conflict, at under a
+third of the cost. ReconQA is now close on both counts, and every row it reports carries its source
+and what was seen in the app. Reports: `results/tuned-import-2/`.
