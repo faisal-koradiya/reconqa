@@ -9,7 +9,7 @@
 //   load <folder> [--all]             print what a skill should read for this feature (default: decisions + known issues)
 //   import <file> [--replace]         copy a CSV of old cases or a Markdown/text manual into output.sources,
 //                                     split it, compare quoted text with the atlas; writes .reconqa/work/import-<name>.json
-//   check-import <report.md>          check the conflict report the import skill wrote
+//   check-import <report.md> [--work <file>]  check the conflict report the import skill wrote (every unit accounted for)
 //   inventory                         JSON: features, atlas pages, cases, tickets, bugs, sources (for kb build)
 //   features-for [--pages a,b] [--words x,y]   which features cover these atlas pages or words
 //   similar --ticket <path> [--exclude p]   atlas pages of built features most like this ticket (for pre-UI cases)
@@ -158,7 +158,12 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
     case 'check-import': {
       const f = rest[0];
       if (!f || !existsSync(f)) { err('usage: kb.mjs check-import <conflict report.md> [--project <dir>]'); return 2; }
-      const r = checkImportReport(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'), ctx);
+      // The work file the import wrote (same name as the report): used to check that no unit was dropped.
+      const wi = rest.indexOf('--work');
+      const wf = wi >= 0 ? resolve(rest[wi + 1] ?? '') : join(ctx.project, '.reconqa', 'work', basename(f).replace(/\.md$/, '.json'));
+      const work = existsSync(wf) ? JSON.parse(readFileSync(wf, 'utf8')) : null;
+      if (!work) out(`NOTE: no work file ${relative(ctx.project, wf)}; skipped the check that every imported unit is accounted for.`);
+      const r = checkImportReport(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'), ctx, work);
       for (const p of r.problems) out(`ERROR ${f}${p.line ? `:${p.line}` : ''}  ${p.message}`);
       out(`Conflict report: ${r.rows.length} row(s), ${r.problems.length} problem(s).`);
       return r.problems.length ? 1 : 0;
