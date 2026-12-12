@@ -4,6 +4,17 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+### Added
+- Eval harness: `npm run eval` re-scores 8 suites (`evals/suites/`) from the recorded runs, with
+  blocking gates, pre-registered claims, a regression check against `evals/baseline.json`, spread
+  over runs, pass@k and pass^k, and cost per run; writes `evals/SCORECARD.md` and the CI job
+  summary. A deterministic item scorer for import reports reproduces the v4 hand scores exactly.
+  `evals/harness/live.mjs` makes new headless runs; `evals/harness/judge.mjs` is an LLM-as-judge
+  with caching and judge agreement. See `evals/HARNESS.md`.
+
+### Changed
+- `scripts/check-evals.mjs` and `check-evals-kb.mjs` are replaced by `npm run eval` (same gates).
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

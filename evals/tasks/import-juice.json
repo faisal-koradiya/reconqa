@@ -1,0 +1,12 @@
+{
+  "id": "import-juice",
+  "about": "New live runs for the import-juice suite: import the 100 old cases into a fresh copy of the Juice Shop example. Needs Juice Shop on http://localhost:3000 and Claude Code; about $0.50 per run.",
+  "template": "examples/juice-shop",
+  "prompt": "/reconqa:kb import samples/old-cases.csv. The user has confirmed: use the features you propose, with the names you propose.",
+  "model": "sonnet",
+  "max_budget_usd": 3,
+  "timeout_s": 1500,
+  "allowed_tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash(node:*)", "mcp__playwright"],
+  "mcp_config": ".mcp.json",
+  "collect": ["qa/reports"]
+}

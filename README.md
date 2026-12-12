@@ -164,11 +164,18 @@ before any run, and counted what it found and what it got wrong.
 | Screen texts in its test cases | **97 / 97** real (a script checks this every time), compared with 74 / 85 for an AI that only read the ticket |
 | Team answers remembered over 5 new tickets | asked again only **2** times out of 33 |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** done, 3 runs out of 3 |
+| Someone else's list of possible bugs, checked one by one | **17 / 18** real ones kept, **19 / 28** false alarms removed |
 
 **Where it's weaker.** These are small tests on public practice apps, with answer keys written by
 the author, and no real team has used ReconQA yet. In a larger test with tickets written by someone
-else, importing old cases went less well (19 of 30 outdated items found, 9 false alarms), and about
-half the runs left some test data behind. [All results, including what failed](evals/README.md).
+else, importing old cases went less well at first (19 of 30 outdated items found, 9 false alarms).
+After two rounds of fixes it finds 29 of 30 with 3 false alarms, still a little behind a careful
+plain prompt (30, 1). About half the runs left some test data behind.
+[All results, including what failed](evals/README.md).
+
+Every number above is re-scored from the saved runs on each change by one command, `npm run eval`,
+which fails the build if a result gets worse: [scorecard](evals/SCORECARD.md) ·
+[how the eval harness works](evals/HARNESS.md).
 
 ## 🛡️ Is it safe?
 
