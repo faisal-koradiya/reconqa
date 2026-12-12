@@ -8,5 +8,6 @@
   "timeout_s": 1500,
   "allowed_tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash(node:*)", "mcp__playwright"],
   "mcp_config": ".mcp.json",
-  "collect": ["qa/reports"]
+  "clean": ["qa/reports", "qa/sources", "qa/kb"],
+  "collect": ["qa/reports", "qa/kb"]
 }

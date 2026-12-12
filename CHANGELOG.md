@@ -11,6 +11,10 @@ All notable changes to ReconQA. Versions follow semver.
   summary. A deterministic item scorer for import reports reproduces the v4 hand scores exactly.
   `evals/harness/live.mjs` makes new headless runs; `evals/harness/judge.mjs` is an LLM-as-judge
   with caching and judge agreement. See `evals/HARNESS.md`.
+- `docs/RESULTS.md`: one readable page of test results and test data, with charts, built from the
+  saved results by `npm run results`; `npm run check` fails if it is out of date.
+- Live runs: a task can list `clean` paths, removed from each fresh copy so earlier answers kept in
+  the template can't leak into a new run.
 
 ### Changed
 - `scripts/check-evals.mjs` and `check-evals-kb.mjs` are replaced by `npm run eval` (same gates).

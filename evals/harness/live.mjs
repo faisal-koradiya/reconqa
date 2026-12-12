@@ -7,7 +7,8 @@
 //     "setup": "<optional shell command run before each run, e.g. reset the app>",
 //     "model": "sonnet", "max_budget_usd": 3, "timeout_s": 1500,
 //     "allowed_tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash(node:*)", "mcp__playwright"],
-//     "collect": ["qa/reports"] }
+//     "clean": ["qa/reports"], "collect": ["qa/reports"] }
+// "clean" lists paths removed from the fresh copy before the run (earlier answers kept in the template).
 // Each run gets a fresh copy of the template, its own output JSON (cost, turns, result) and a copy
 // of the collected paths. Finished runs are skipped, so a stopped batch can be started again. When
 // Claude reports a usage limit, the run waits and is tried again. Costs real money: every run has a
@@ -38,6 +39,7 @@ export function runLive(task, { reps = 1, out = `evals/live/${task.id}`, plugin 
       const work = join(out, 'work', label);
       rmSync(work, { recursive: true, force: true });
       cpSync(task.template, work, { recursive: true });
+      for (const c of task.clean ?? []) rmSync(join(work, c), { recursive: true, force: true });
       if (task.setup) { const s = spawnSync(task.setup, { shell: true, stdio: 'inherit' }); if (s.status) throw new Error(`setup failed for ${label}`); }
       const t0 = Date.now();
       const p = spawnSync(claude[0], [...claude.slice(1), ...claudeArgs(task, plugin && resolve(plugin))], { cwd: work, encoding: 'utf8', timeout: (task.timeout_s ?? 1500) * 1000, maxBuffer: 64 * 1024 * 1024 });

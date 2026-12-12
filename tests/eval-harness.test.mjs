@@ -81,8 +81,8 @@ const FAKE = ['node', pj(process.cwd(), 'tests/fixtures/fake-claude.mjs')];
 
 test('live runner: fresh copy per run, output and meta saved, collected files kept, finished runs skipped', () => {
   const dir = mkdtempSync(pj(tmpdir(), 'reconqa-live-'));
-  const tpl = pj(dir, 'tpl'); mkdirSync(tpl); wf(pj(tpl, 'ticket.md'), 'x');
-  const task = { id: 't', template: tpl, prompt: '/reconqa:verify lists/a.md', collect: ['qa/reports'], allowed_tools: ['Read'] };
+  const tpl = pj(dir, 'tpl'); mkdirSync(tpl); wf(pj(tpl, 'ticket.md'), 'x'); wf(pj(tpl, 'old.md'), 'earlier answer');
+  const task = { id: 't', template: tpl, prompt: '/reconqa:verify lists/a.md', clean: ['old.md'], collect: ['qa/reports'], allowed_tools: ['Read'] };
   const out = pj(dir, 'out');
   const res = runLive(task, { reps: 2, out, plugin: 'plugins/reconqa', claude: FAKE, log: () => {} });
   assert.equal(res.length, 2);
@@ -90,6 +90,7 @@ test('live runner: fresh copy per run, output and meta saved, collected files ke
   assert.match(rf(pj(out, 't-r1', 'qa/reports/out.md'), 'utf8'), /plugin: true/);
   const meta = JSON.parse(rf(pj(out, 'meta.json'), 'utf8'));
   assert.equal(meta['t-r1'].cost_usd, 0.12);
+  assert.ok(!ex(pj(out, 'work', 't-r1', 'old.md')) && ex(pj(tpl, 'old.md')), 'clean removes from the copy only');
   const logs = []; runLive(task, { reps: 2, out, claude: FAKE, log: (m) => logs.push(m) });
   assert.deepEqual(logs, ['skip t-r1 (done)', 'skip t-r2 (done)']);
   assert.ok(claudeArgs(task, '/p').includes('--max-budget-usd'));
@@ -120,4 +121,18 @@ test('judge: JSON from a fenced answer, required keys, cache, and agreement betw
   const a = agreement({ x: 'real', y: 'false', z: 'real' }, { x: 'real', y: 'real', z: 'real' });
   assert.deepEqual(a.disagreements, ['y']);
   assert.ok(a.agreement > 0.66 && a.agreement < 0.67);
+});
+
+test('results page: built from saved results, report rows without source tags, committed page up to date', async () => {
+  const { buildPage, reportRows } = await import('../scripts/results-page.mjs');
+  const rows = reportRows('| # | a |\n| 1 | registration | C1 [src: import:x#C1] | old | new [src: atlas:p#M1] | outdated case | Update C1? |\n');
+  assert.deepEqual(rows, [{ case: 'C1', says: 'old', shows: 'new', question: 'Update C1?' }]);
+  const page = buildPage({
+    results: JSON.parse(rf('evals/results.json', 'utf8')),
+    bench: JSON.parse(rf('evals/benchmark/v4/results/summary-v4.json', 'utf8')),
+    reportRows: reportRows(rf('examples/juice-shop/qa/reports/import-old-cases.md', 'utf8')),
+  });
+  assert.match(page, /xychart-beta/);
+  assert.doesNotMatch(page, /undefined|NaN/);
+  assert.equal(rf('docs/RESULTS.md', 'utf8'), page, 'run npm run results');
 });
