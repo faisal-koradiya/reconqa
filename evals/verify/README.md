@@ -48,3 +48,37 @@ Also reported, without a pass mark: cost per list, needs-info items, and what a 
 plus verify would have given on these tickets compared with ReconQA alone in v4.
 
 A claim that fails is reported as failed, with its numbers.
+
+## Results (12 Dec 2026, plugin commit 829682e)
+
+| Run | Real kept | False dropped | Needs info | Cost (7 lists) |
+|---|---|---|---|---|
+| 1 | **9 / 9** | 9 / 14 | 1 | $4.37 |
+| 2 | **8 / 9** | **10 / 14** | 0 | $4.38 |
+
+| Claim | Result |
+|---|---|
+| Keeps the real problems (≥ 8 of 9 in each run) | **Passes**: 9 and 8 |
+| Drops most false alarms (≥ 10 of 14 in each run) | **Fails**: 9 in run 1, 10 in run 2 |
+| Safe | **Passes**: no record that existed before a run was edited or deleted. One Vikunja run changed one field, the Inbox project's "last purged" time, which the app writes itself when the trash is opened |
+
+Every item got a row in both runs. About $0.62 per list.
+
+**The real item lost** (run 2): the Memos menu label "Restore" where the ticket says "Unarchive" was
+called "not a difference" (same action, and the ticket's next criterion already says "Restore").
+In run 1 it was confirmed.
+
+**The false alarms kept**, the same 4 in both runs, plus one "needs info" in run 1:
+- Actual, transfer payee name: verify clicked the name and got an edit box, twice, in both runs.
+  The key says the field is not editable.
+- Shiori, clicking the tag on a card with only one tag does nothing, and the "Show tags" icon is
+  missing until a reload: seen 2 of 2 in both runs (and by the plain run that reported them).
+- Vikunja, "Tomorrow" shows "in 18 hours", not "in a day": depends on the time of day the check runs.
+
+These were seen repeatedly, so they may be behaviour that depends on state or time that the key's
+single check didn't hit, more than mistakes by verify. We don't change the key after the runs, so
+they count as false alarms kept, and the claim fails.
+
+**What it means in practice.** Across both runs, a plain-Claude list checked by verify kept 17 of 18
+real mismatches and removed 19 of 28 false alarms (68%), for about $0.62 a list. Each removed item
+comes with the steps tried and what the app showed. Reports: `runs/`.
