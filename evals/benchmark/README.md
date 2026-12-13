@@ -10,7 +10,17 @@ permissions, with 3 runs per ticket. The claims and pass marks were written down
 **before** the first run. "Recall" is the share of planted mistakes found; a "false alarm" is a
 reported mismatch that isn't real.
 
-## Latest round (v5, v0.4.0, 13 Dec 2026)
+## Latest round (v6, v0.4.0, 13 Dec 2026)
+
+Harder material: a six-ticket series on Gitea's issue page where most planted mistakes need several steps to see,
+a team answer given as a file from ticket 3 on, a 40-case old-suite import with partly-right items, and a
+15-case control set with nothing to find. Pass marks pushed before the first run, 2 runs per ticket, $27.38.
+**This round separated the setups:** ReconQA found 26 of 26 planted mistakes (careful 25, one-line 18) with 1
+false alarm (careful 6, one-line 0), and 0 false conflicts on the control. It never used the team's answer
+file (it looks only in its own knowledge base) and asked the settled question again 6 times. Passed 6 of 10
+pass marks. Full report: [`v6/RESULTS.md`](v6/RESULTS.md) · rules: [`v6/PREREGISTRATION.md`](v6/PREREGISTRATION.md).
+
+## Round v5 (v0.4.0, 13 Dec 2026)
 
 A six-ticket series and an old-suite import on Gitea, written in a separate session with no plugin, pass marks
 pushed before the first run, one run per ticket. **Every setup found every planted mistake**, so the round was too

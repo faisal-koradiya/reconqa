@@ -147,6 +147,7 @@ test('results page: every number from data, v4 facts parsed, committed page up t
   assert.deepEqual(importSummary('- Conflicts: 12 (x)\n- Matches the app: 34 cases · Not checked: 54 (y)'), { conflicts: 12, matches: 34, notChecked: 54, total: 100 });
   const page = buildPage(loadInputs());
   assert.match(page, /xychart-beta/);
+  assert.match(page, /Latest benchmark \(v6\)[\s\S]*Previous benchmark \(v5\)/);
   assert.doesNotMatch(page, /undefined|NaN|\[object/);
   assert.equal(rf('docs/RESULTS.md', 'utf8'), page, 'run npm run results');
 });
