@@ -75,7 +75,7 @@ test('suite validation names the problem', () => {
 import { mkdtempSync, mkdirSync, writeFileSync as wf, existsSync as ex, readFileSync as rf } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join as pj } from 'node:path';
-import { runLive, claudeArgs } from '../evals/harness/live.mjs';
+import { runLive, claudeArgs, withApprover } from '../evals/harness/live.mjs';
 import { judge, parseJson, agreement, judgePrompt } from '../evals/harness/judge.mjs';
 const FAKE = ['node', pj(process.cwd(), 'tests/fixtures/fake-claude.mjs')];
 
@@ -94,6 +94,18 @@ test('live runner: fresh copy per run, output and meta saved, collected files ke
   const logs = []; runLive(task, { reps: 2, out, claude: FAKE, log: (m) => logs.push(m) });
   assert.deepEqual(logs, ['skip t-r1 (done)', 'skip t-r2 (done)']);
   assert.ok(claudeArgs(task, '/p').includes('--max-budget-usd'));
+});
+
+test('live runner: approver is added to the MCP config and used as the permission prompt tool', () => {
+  const work = mkdtempSync(pj(tmpdir(), 'reconqa-live-'));
+  wf(pj(work, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: { command: 'npx' } } }));
+  const t = withApprover({ id: 'a', mcp_config: '.mcp.json', approver: 'evals/benchmark/v4/approver.mjs' }, work, pj(work, 'log.jsonl'));
+  const cfg = JSON.parse(rf(pj(work, t.mcp_config), 'utf8'));
+  assert.deepEqual(Object.keys(cfg.mcpServers), ['playwright', 'approver']);
+  assert.equal(cfg.mcpServers.approver.env.APPROVER_LOG, pj(work, 'log.jsonl'));
+  const args = claudeArgs(t);
+  assert.equal(args[args.indexOf('--permission-prompt-tool') + 1], 'mcp__approver__approve');
+  assert.equal(withApprover({ id: 'b' }, work, 'x').permission_prompt_tool, undefined);
 });
 
 test('live runner waits and retries after a usage limit', () => {

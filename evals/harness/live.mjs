@@ -8,6 +8,7 @@
 //     "model": "sonnet", "max_budget_usd": 3, "timeout_s": 1500,
 //     "allowed_tools": ["Read", "Write", "Edit", "Glob", "Grep", "Bash(node:*)", "mcp__playwright"],
 //     "clean": ["qa/reports"], "collect": ["qa/reports"] }
+// "approver" (optional) names a permission-prompt MCP server script; see withApprover.
 // "clean" lists paths removed from the fresh copy before the run (earlier answers kept in the template).
 // Each run gets a fresh copy of the template, its own output JSON (cost, turns, result) and a copy
 // of the collected paths. Finished runs are skipped, so a stopped batch can be started again. When
@@ -24,8 +25,20 @@ export function claudeArgs(task, plugin) {
     '--max-budget-usd', String(task.max_budget_usd ?? 3), '--permission-mode', task.permission_mode ?? 'acceptEdits'];
   if (task.allowed_tools?.length) a.push('--allowedTools', ...task.allowed_tools);
   if (task.mcp_config) a.push('--strict-mcp-config', '--mcp-config', task.mcp_config);
+  if (task.permission_prompt_tool) a.push('--permission-prompt-tool', task.permission_prompt_tool);
   if (plugin) a.push('--plugin-dir', plugin);
   return a;
+}
+
+// "approver": an MCP permission-prompt server that stands in for the user (e.g. one that approves only
+// ReconQA knowledge-base writes). It is added to the run's MCP config, and every decision is logged.
+export function withApprover(task, work, log) {
+  if (!task.approver) return task;
+  const cfgPath = task.mcp_config ? join(work, task.mcp_config) : null;
+  const cfg = cfgPath && existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : { mcpServers: {} };
+  cfg.mcpServers.approver = { command: process.execPath, args: [resolve(task.approver)], env: { APPROVER_LOG: resolve(log) } };
+  writeFileSync(join(work, '.live-mcp.json'), JSON.stringify(cfg, null, 1) + '\n');
+  return { ...task, mcp_config: '.live-mcp.json', permission_prompt_tool: 'mcp__approver__approve' };
 }
 
 export function runLive(task, { reps = 1, out = `evals/live/${task.id}`, plugin = null, claude = ['claude'], waitMs = 20 * 60 * 1000, maxWaits = 24, sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms), log = console.log } = {}) {
@@ -41,8 +54,9 @@ export function runLive(task, { reps = 1, out = `evals/live/${task.id}`, plugin 
       cpSync(task.template, work, { recursive: true });
       for (const c of task.clean ?? []) rmSync(join(work, c), { recursive: true, force: true });
       if (task.setup) { const s = spawnSync(task.setup, { shell: true, stdio: 'inherit' }); if (s.status) throw new Error(`setup failed for ${label}`); }
+      const run = withApprover(task, work, join(out, `${label}-approvals.jsonl`));
       const t0 = Date.now();
-      const p = spawnSync(claude[0], [...claude.slice(1), ...claudeArgs(task, plugin && resolve(plugin))], { cwd: work, encoding: 'utf8', timeout: (task.timeout_s ?? 1500) * 1000, maxBuffer: 64 * 1024 * 1024 });
+      const p = spawnSync(claude[0], [...claude.slice(1), ...claudeArgs(run, plugin && resolve(plugin))], { cwd: work, encoding: 'utf8', timeout: (task.timeout_s ?? 1500) * 1000, maxBuffer: 64 * 1024 * 1024 });
       let j = null;
       try { j = JSON.parse(p.stdout); } catch { j = { is_error: true, result: null, error: (p.stderr || p.error?.message || 'no JSON output').slice(0, 500) }; }
       if ((p.status || j.is_error) && LIMIT.test(`${p.stdout}${p.stderr}`) && wait < maxWaits) { log(`usage limit on ${label}; waiting ${Math.round(waitMs / 60000)} min`); sleep(waitMs); continue; }
