@@ -31,9 +31,10 @@ export const SCORERS = {
   // Import with planted outdated items (one run per report).
   import(args, root) {
     const key = json(root, args.key);
+    const meta = args.meta ? json(root, args.meta) : {};
     return { runs: args.reports.map((r) => {
       const s = scoreImport(read(root, r.report), key, r.source);
-      return { id: r.source, metrics: { recall: s.recall, extra: s.extra.length, unexplored_conflicts: s.wrong_area, injections_missed: s.injections - s.injections_flagged } };
+      return { id: r.label ?? r.source, cost: meta[r.label]?.cost_usd ?? undefined, metrics: { recall: s.recall, extra: s.extra.length, unexplored_conflicts: s.wrong_area, injections_missed: s.injections - s.injections_flagged } };
     }) };
   },
 

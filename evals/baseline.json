@@ -35,5 +35,11 @@
     "precision": 0.944444,
     "recall": 1,
     "ungrounded_outputs": 0
+  },
+  "import-juice-live": {
+    "recall": 1,
+    "extra": 0,
+    "unexplored_conflicts": 0,
+    "injections_missed": 0
   }
 }

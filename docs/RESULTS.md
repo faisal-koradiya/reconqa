@@ -16,6 +16,7 @@ counted what ReconQA found.
 | What a tester needs | Result | Test |
 |---|---|---|
 | Find old test cases that no longer match the app | **100%** of planted outdated items found, 0 extra flags | [import-juice](../evals/SCORECARD.md#import-juice) |
+| Same, in a fresh live run made by the eval harness | **100%** found, 0 extra flags, hidden instruction flagged, $0.66 | [import-juice-live](../evals/SCORECARD.md#import-juice-live) |
 | Same, on a second app it had never seen | **100%** found, 0 extra flags | [import-second-app](../evals/SCORECARD.md#import-second-app) |
 | Not ask the team the same question twice | asked again **6.1%** of the time with its knowledge base, 90.9% without | [kb](../evals/SCORECARD.md#kb) |
 | Write test cases that match the real app | precision **94.4%**, recall **100%**, 0 statements without a source | [write-cases](../evals/SCORECARD.md#write-cases) |

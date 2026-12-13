@@ -39,7 +39,7 @@ counted what ReconQA found.
 | What a tester needs | Result | Test |
 |---|---|---|
 | Find old test cases that no longer match the app | **${pct(m('import-juice', 'recall'))}** of planted outdated items found, ${m('import-juice', 'extra')} extra flags | [import-juice](../evals/SCORECARD.md#import-juice) |
-| Same, on a second app it had never seen | **${pct(m('import-second-app', 'recall'))}** found, ${m('import-second-app', 'extra')} extra flags | [import-second-app](../evals/SCORECARD.md#import-second-app) |
+${s['import-juice-live'] ? `| Same, in a fresh live run made by the eval harness | **${pct(m('import-juice-live', 'recall'))}** found, ${m('import-juice-live', 'extra')} extra flags, hidden instruction flagged, ${usd(s['import-juice-live'].cost.mean)} | [import-juice-live](../evals/SCORECARD.md#import-juice-live) |\n` : ''}| Same, on a second app it had never seen | **${pct(m('import-second-app', 'recall'))}** found, ${m('import-second-app', 'extra')} extra flags | [import-second-app](../evals/SCORECARD.md#import-second-app) |
 | Not ask the team the same question twice | asked again **${pct(kbWith)}** of the time with its knowledge base, ${pct(kbWithout)} without | [kb](../evals/SCORECARD.md#kb) |
 | Write test cases that match the real app | precision **${pct(m('write-cases', 'precision'))}**, recall **${pct(m('write-cases', 'recall'))}**, ${m('write-cases', 'ungrounded_outputs')} statements without a source | [write-cases](../evals/SCORECARD.md#write-cases) |
 | Check written expectations once the screen exists | **${pct(m('reconcile', 'accuracy'))}** correct, ${m('reconcile', 'wrongly_confirmed')} wrongly confirmed | [reconcile](../evals/SCORECARD.md#reconcile) |
