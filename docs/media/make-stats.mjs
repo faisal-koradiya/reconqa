@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds docs/media/stats.png, the stat banner at the top of the README.
 // Numbers: evals/benchmark/v6/RESULTS.md (Gitea, 2 runs: 26 found + 1 false alarm = 27 flags; careful plain 25 + 6 = 31),
-// examples/juice-shop import report (12 of 12), evals/benchmark/v7/RESULTS.md (team answer applied in 12 of 12 checks).
+// examples/juice-shop import report (12 of 12), evals/write-cases (97 of 97 screen texts match the app, enforced by a check).
 // Needs Google Chrome (or Chromium) on PATH.   node docs/media/make-stats.mjs
 import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -16,7 +16,7 @@ const tiles = [
   ['🎯', '26 / 26', 'ticket mistakes found', '2 runs · plain Claude Code: 25'],
   ['✅', '96%', 'of its warnings were real', '26 of 27 · plain Claude Code: 81%'],
   ['🧹', '12 / 12', 'outdated cases caught', 'hidden among 100 old ones'],
-  ['🧠', '12 / 12', "team answers used", 're-test after a fix · 6 runs'],
+  ['🔤', '97 / 97', 'screen texts copied exactly', 'from the app, checked by a script'],
 ];
 const html = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}

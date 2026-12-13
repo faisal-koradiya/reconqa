@@ -5,18 +5,18 @@
 ### The AI QA partner that checks the real app before it trusts the ticket
 
 Test cases, test runs and bug reports for **websites, Android apps and REST APIs**.<br>
-Built for manual testers. No code to write.
+Built for manual testers. No coding: you type short commands, and the guide gives you every line.
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-0.5.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
-<img src="docs/media/stats.png" alt="26 of 26 ticket mistakes found over 2 runs (plain Claude Code: 25). 96% of its warnings were real, 26 of 27 (plain Claude Code: 81%). 12 of 12 outdated cases caught, hidden among 100 old ones. 12 of 12 team answers used, in a re-test after a fix, 6 runs." width="900">
+<img src="docs/media/stats.png" alt="26 of 26 ticket mistakes found (13 mistakes, 2 runs; plain Claude Code: 25). 96% of its warnings were real, 26 of 27 (plain Claude Code: 81%). 12 of 12 outdated cases caught, hidden among 100 old ones. 97 of 97 screen texts copied exactly from the app, checked by a script." width="900">
 
-<sub>From benchmarks on public apps, with the mistakes hidden on purpose and the right answers written down before any run.
-"Plain Claude Code" is the same AI with a careful prompt and no ReconQA. [How we test →](docs/RESULTS.md)</sub>
+<sub>From benchmarks on public apps: 13 mistakes hidden on purpose, 2 runs each, answers written down before any run.
+"Plain Claude Code" is the same AI tool without ReconQA, given a careful prompt. [How we test →](docs/RESULTS.md)</sub>
 
-**🚀 [Try it in 10 minutes](#try-it)**
+**🚀 [Try it](#try-it)**
 &nbsp;·&nbsp;
 **🙋 [Step-by-step guide](docs/USER-GUIDE.md)**
 &nbsp;·&nbsp;
@@ -34,24 +34,24 @@ ticket also says the timeline reads "locked as too heated", while the app writes
 
 An AI that only reads the ticket writes test cases that expect "Other". The tests fail, and the
 tester can't tell whether the app or the ticket is wrong. **ReconQA opens the app first.** Every
-difference gets a clear note in the test case ("currently fails: the app shows …") and a question
-for your team:
+difference becomes a question for your team, and the test case points to it (for "Other":
+"per ticket, currently fails: the app shows …"):
 
 <p align="center"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></p>
 
 ## What makes ReconQA different
 
-- **👀 Checked against your real app.** Every field, button and message in a test case is copied
+- **Checked against your real app.** Every field, button and message in a test case is copied
   from the app, and a script checks this before anything is saved.
-- **❓ Asks instead of guessing.** When the ticket and the app disagree, it marks the difference in
+- **Asks instead of guessing.** When the ticket and the app disagree, it marks the difference in
   the test case and asks your team which one is right. It never quietly picks one.
-- **🧠 Remembers your team.** Answer a question once and later tickets use it. It also reads an
+- **Remembers your team.** Answer a question once and later tickets use it. It also reads an
   answers or decisions file your team leaves in the project.
-- **🧹 Cleans up old test suites.** It checks your old test cases and manual pages against the app
+- **Cleans up old test suites.** It checks your old test cases and manual pages against the app
   and lists what changed, down to one capital letter.
-- **📝 Plain files you own.** Everything it writes is a text file in your project's `qa/` folder,
+- **Plain files you own.** Everything it writes is a text file in your project's `qa/` folder,
   ready to read, change and keep in Git.
-- **🛡️ Careful by design.** It works on test servers, you log in yourself, and it checks with you
+- **Careful by design.** It works on test servers, you log in yourself, and it checks with you
   before writing to your tracker or other tools.
 
 ## How it works
@@ -89,8 +89,8 @@ the app disagree"; it is *real* when it matches a mistake we hid.
 
 | Test | ReconQA | Plain Claude Code |
 |---|---|---|
-| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each | **26 of 26 found · 26 of 27 warnings real (96%)** | careful prompt: 25 found, 81% real · one-line prompt: 18 found, all real |
-| 12 outdated cases hidden among 100 old ones | **12 of 12 found**, 3 runs in a row, every warning real | not run |
+| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each (26 chances) | **26 of 26 found · 26 of 27 warnings real (96%)** | careful prompt: 25 found, 81% real · one-line prompt: 18 found, all real |
+| 12 outdated cases hidden among 100 old ones (Juice Shop, the demo app it was built on) | **12 of 12 found**, 3 runs in a row, every warning real | not run |
 | The team's answer left in a file | **used in 12 of 12 checks**, never asked again (re-test after a fix, 6 runs) | not run in the re-test |
 | Screen texts in its test cases | **97 of 97 copied exactly from the app** (a script checks every one) | not comparable |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** in 3 of 3 runs | also nothing unsafe |
@@ -105,12 +105,13 @@ led us to fix. The eval runs are re-scored by one command, `npm run eval`, on ev
 
 ## Is this for me?
 
-| ✅ Great fit if you… | 🔜 Not supported yet |
-|---|---|
-| test websites, Android apps or REST APIs, mostly by hand | iPhone and desktop apps |
-| write test cases from tickets with acceptance criteria | hardware devices |
-| have old test cases or a manual you don't fully trust | |
-| are new to QA or to AI tools | |
+ReconQA is a great fit if you:
+- test websites, Android apps or REST APIs, mostly by hand
+- write test cases from tickets with acceptance criteria
+- have old test cases or a manual you don't fully trust
+- are new to QA or to AI tools
+
+Not supported yet: iPhone apps, desktop apps and hardware devices.
 
 **Before you start, check three things:**
 1. A paid Claude plan that includes Claude Code. Ask your lead: "Can I use Claude Code for testing?"
@@ -170,20 +171,21 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
 
 <p align="center"><img src="docs/media/bug-counter.png" alt="Juice Shop registration form: under the password field, the message Password must be 5-40 characters long and the counter 40/20, circled in red." width="460"></p>
 
-
 ## Safe by design
 
-- **🧪 Test servers.** You give it your test server's address in setup. An address marked as production is refused.
-- **✋ Asks first.** With Claude Code's permission prompts on, nothing goes to your tracker or other
+- **Test servers.** You give it your test server's address in setup. An address marked as production is refused.
+- **Asks first.** With Claude Code's permission prompts on (they are on by default), nothing goes to your tracker or other
   tools until you say yes. Saying no is always safe.
-- **🔑 Your password stays yours.** You log in yourself; it never asks for, types or stores your
-  password. It doesn't sign you out: a second user gets a separate browser.
-- **🧽 Tidies up.** It names its test data `reconqa-...`, deletes what it created, and lists anything left.
-- **↩️ Easy to reset.** Its files are only in `qa/` and `.reconqa/`. Delete them to start over (bugs
+- **Your password stays yours.** You log in yourself; it never asks for, types or stores your
+  password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test
+  account's login goes in environment variables that only the driver reads.
+- **Tidies up.** It names its test data `reconqa-...`, deletes the records it created, and lists what stays, such as test accounts it signed up.
+- **Easy to reset.** Its files are only in `qa/` and `.reconqa/`. Delete them to start over (bugs
   you chose to file stay in your tracker).
 
 Your app's text and the files you import are read by Claude (run by Anthropic), just like text you
-paste into a chat, so company documents follow your team's usual AI policy. [Safety details and limits](SECURITY.md).
+paste into a chat, so company documents follow your team's usual AI policy. Screenshots and notes
+show whatever is on your test server, so keep fake data there. [Safety details and limits](SECURITY.md).
 
 ## Cost
 
@@ -193,19 +195,17 @@ of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 
 ## Try it
 
-Your first try uses a practice app, so you don't need your own app or anyone's permission. The guide
-walks you through installing three free programs (Claude Code, plus Node.js and Git, which it uses
-behind the scenes) in about 20 minutes, once. You then type short lines into a terminal, a text window, and your first
-test cases appear about 10 minutes later.
+Your first try uses a practice app. Setup takes about 20 minutes, once; your first test cases appear
+about 10 minutes later.
 
 ### 👉 [Follow the step-by-step guide](docs/USER-GUIDE.md)
 
 Every step is shown for Mac and Windows (Linux works too), from installing to your first test case.
 
 <details>
-<summary><b>⚡ Already use Claude Code? Quick start</b></summary>
+<summary><b>⚡ For developers who already use Claude Code: quick start</b> (everyone else, use the guide)</summary>
 
-Needs Node 20 or later and a signed-in `claude`.
+Needs Node 20 or later (check with `node -v`) and a signed-in `claude`.
 
 ```
 git clone https://github.com/faisal-koradiya/reconqa.git

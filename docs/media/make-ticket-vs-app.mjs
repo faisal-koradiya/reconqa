@@ -50,7 +50,7 @@ h1{font-size:30px;margin-bottom:6px}
  <div class="card"><span class="tag r">❓ ReconQA asks your team</span>
   <div class="q"><b>AC6 · mismatch</b><span class="ask">Is "Other" expected, or is the empty entry the "Other"?</span></div>
   <div class="q"><b>AC7 · differs only in a capital letter</b><span class="ask">Is the capital letter acceptable?</span></div>
-  <div style="border-top:1px solid #d0d7de;padding-top:14px;color:#57606a;font-size:16px">Each test case keeps the ticket's requirement but marks it "currently fails: the app shows …", so a ticket slip never surprises the tester.</div>
+  <div style="border-top:1px solid #d0d7de;padding-top:14px;color:#57606a;font-size:16px">Each test case points to its question, and a requirement the app doesn't meet is marked "currently fails: the app shows …", so a ticket slip never surprises the tester.</div>
  </div>
 </div>
 `;
