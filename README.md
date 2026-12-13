@@ -235,5 +235,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, two MCP servers written from
 scratch, 280+ automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
-**Topics:** AI-powered QA · exploratory testing · test case generation · regression testing · bug reports ·
-Claude Code plugin · MCP · Playwright · Android testing · REST API testing · LLM evals</sub>
+**Topics:** AI-powered QA · AI testing agent · agentic testing · manual testing · exploratory testing ·
+test case generation · acceptance criteria · requirements validation · shift-left testing · regression testing ·
+bug reports · human-in-the-loop · prompt-injection safety · Claude Code plugin · MCP · Playwright · Android testing ·
+REST API testing · Jira · TestRail · GitHub Issues · LLM evals</sub>
