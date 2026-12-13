@@ -4,6 +4,11 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+### Added
+- Benchmark v5 (`evals/benchmark/v5/`): a Gitea ticket series and old-suite import with pre-registered pass
+  marks, tickets from a separate session, $11.11 in total. All setups found every planted mistake; ReconQA
+  passed 6 of 8 pass marks, failed series cost, 1 disputed. Summarised on `docs/RESULTS.md`.
+
 ### Changed
 - `docs/RESULTS.md` reworked after five persona reviews: a short verdict first, plain-word glossary,
   counts and run numbers instead of bare percentages, all three setups shown for false alarms,

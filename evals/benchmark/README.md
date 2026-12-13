@@ -10,7 +10,15 @@ permissions, with 3 runs per ticket. The claims and pass marks were written down
 **before** the first run. "Recall" is the share of planted mistakes found; a "false alarm" is a
 reported mismatch that isn't real.
 
-## Latest round (v0.2.0, 9–10 Dec 2026)
+## Latest round (v5, v0.4.0, 13 Dec 2026)
+
+A six-ticket series and an old-suite import on Gitea, written in a separate session with no plugin, pass marks
+pushed before the first run, one run per ticket. **Every setup found every planted mistake**, so the round was too
+easy to tell them apart. ReconQA raised no false alarms (one-line: 0, careful: 2) and cost the most ($2.56 for the
+series, against $1.70 and $0.86). Passed 6 of 8 pass marks, failed 1 (series cost), 1 disputed (an answer-key
+item). Full report: [`v5/RESULTS.md`](v5/RESULTS.md) · rules: [`v5/PREREGISTRATION.md`](v5/PREREGISTRATION.md).
+
+## Previous round (v4, v0.2.0, 9–10 Dec 2026)
 
 ReconQA v0.2.0 on new tickets, written in a separate session that never saw the plugin.
 

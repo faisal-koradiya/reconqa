@@ -46,7 +46,8 @@ has a minimum that stops results getting worse, but no pass mark was written dow
 > - The planted mistakes and answer keys were written by the author, and checked against the app before any run.
 > - Many rows come from one run, and 12 of 12 from one run is weaker proof than it looks. In the new import run,
 >   54 of the 100 old cases were outside the explored area: they were listed as "not checked", not scored.
-> - A harder test on a larger app, with behaviour changes and a set with no planted mistakes, is planned.
+> - Benchmark v5 added behaviour changes and a clean ticket on a bigger app, but every setup found everything:
+>   a test that separates them still needs harder material and more than one run per ticket.
 
 ## What the test data looks like
 
@@ -90,6 +91,23 @@ xychart-beta
   y-axis "false alarms" 0 --> 34
   bar [34, 7, 13]
 ```
+
+## Latest benchmark (v5): too easy to tell the setups apart
+
+On 13 Dec 2026 we gave 6 Gitea tickets in a row (one of them with no planted mistakes) and an old
+test suite with 12 outdated items (careful prompt and ReconQA only), with pass marks pushed to GitHub before the first run.
+Tickets and answer keys came from a separate session with no plugin. One run per ticket, $11.11 in total.
+
+| | Plain, careful | Plain, one line | ReconQA |
+|---|---|---|---|
+| Planted mistakes found | 14 of 14 | 14 of 14 | 14 of 14 |
+| False alarms | 2 | 0 | 0 |
+| Cost for the series | $1.70 | $0.86 | $2.56 |
+| Old-suite import: outdated items found | 12 of 12 | not run | 12 of 12 |
+
+ReconQA passed 6 of 8 pass marks, failed 1 (it cost more than the careful prompt) and 1 is disputed
+(an answer-key item that only holds with the browser's own form check switched off). Every setup found every
+planted mistake, so this round shows no advantage either way ([full results](../evals/benchmark/v5/RESULTS.md)).
 
 ## Where plain Claude Code did better
 
