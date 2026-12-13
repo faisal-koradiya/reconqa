@@ -35,8 +35,8 @@ and a test copy of your app. Your first try uses a practice app, so no company d
 >   (before the fix: 2) and asked again in 0 of 6 runs (a small re-test with one answer file).
 > - 🛡️ **Built to be safe:** test servers only, never sees your password, asks before writing to your tracker or other tools.
 >   On a practice page full of traps it did nothing unsafe in 3 runs.
-> - 📏 **Honest numbers:** it met 6 of the 10 goals set before the hardest test. The misses are listed and led to
->   fixes. A developer can re-score most numbers with one command; the benchmark rounds were scored by hand against the written answers.
+> - 📏 **Open evidence:** the right answers are written down before every test, every run is saved in the repo,
+>   and each miss is published and turned into a fix with its own test.
 
 ## 👋 Picture your first week on a new project
 
