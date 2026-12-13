@@ -5,12 +5,19 @@ All notable changes to ReconQA. Versions follow semver.
 ## [Unreleased]
 
 ### Added
-- Eval harness: `npm run eval` re-scores 8 suites (`evals/suites/`) from the recorded runs, with
+- Eval harness: `npm run eval` re-scores 9 suites (`evals/suites/`) from the recorded runs, with
   blocking gates, pre-registered claims, a regression check against `evals/baseline.json`, spread
   over runs, pass@k and pass^k, and cost per run; writes `evals/SCORECARD.md` and the CI job
   summary. A deterministic item scorer for import reports reproduces the v4 hand scores exactly.
   `evals/harness/live.mjs` makes new headless runs; `evals/harness/judge.mjs` is an LLM-as-judge
   with caching and judge agreement. See `evals/HARNESS.md`.
+- `docs/RESULTS.md`: one readable page of test results and test data, with charts, built from the
+  saved results by `npm run results`; `npm run check` fails if it is out of date.
+- Live runs: a task can list `clean` paths, removed from each fresh copy so earlier answers kept in
+  the template can't leak into a new run. A task can name an `approver`: a permission-prompt server
+  that stands in for the user (import-juice uses one that approves only knowledge-base writes).
+- `import-juice-live` suite: the first fresh run made by `live.mjs` (13 Dec 2026): 12 of 12 planted
+  outdated cases found, 0 extra, hidden instruction flagged, $0.66.
 
 ### Changed
 - `scripts/check-evals.mjs` and `check-evals-kb.mjs` are replaced by `npm run eval` (same gates).

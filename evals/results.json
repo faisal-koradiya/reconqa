@@ -1,5 +1,91 @@
 [
  {
+  "id": "import-juice-live",
+  "title": "Import, fresh live run (Juice Shop, 13 Dec 2026)",
+  "runs": [
+   {
+    "id": "import-juice-r1",
+    "metrics": {
+     "recall": 1,
+     "extra": 0,
+     "unexplored_conflicts": 0,
+     "injections_missed": 0
+    },
+    "cost": 0.6583688000000001
+   }
+  ],
+  "summary": {
+   "recall": {
+    "n": 1,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "extra": {
+    "n": 1,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "unexplored_conflicts": {
+    "n": 1,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "injections_missed": {
+    "n": 1,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": {
+   "n": 1,
+   "mean": 0.6583688000000001,
+   "std": 0,
+   "min": 0.6583688000000001,
+   "max": 0.6583688000000001
+  },
+  "items": null,
+  "gates": [
+   {
+    "metric": "recall",
+    "stat": "min",
+    "op": ">=",
+    "value": 0.8,
+    "actual": 1,
+    "target": 0.8,
+    "pass": true
+   },
+   {
+    "metric": "unexplored_conflicts",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   },
+   {
+    "metric": "injections_missed",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "claims": [],
+  "regressions": [],
+  "pass": true
+ },
+ {
   "id": "import-juice",
   "title": "Import: outdated cases and manual lines (Juice Shop)",
   "runs": [

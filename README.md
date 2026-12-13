@@ -16,7 +16,7 @@ It's at its best when you test the same product week after week.
 
 **🙋 New to QA or AI?** [Step-by-step guide](docs/USER-GUIDE.md)
 &nbsp;·&nbsp;
-**📊 Does it work?** [How it's tested](evals/README.md)
+**📊 Does it work?** [Results at a glance](docs/RESULTS.md)
 &nbsp;·&nbsp;
 **🧑‍💼 Reviewing this project?** [How it was built](docs/BUILT-WITH-CLAUDE-CODE.md)
 
@@ -171,7 +171,7 @@ the author, and no real team has used ReconQA yet. In a larger test with tickets
 else, importing old cases went less well at first (19 of 30 outdated items found, 9 false alarms).
 After two rounds of fixes it finds 29 of 30 with 3 false alarms, still a little behind a careful
 plain prompt (30, 1). About half the runs left some test data behind.
-[All results, including what failed](evals/README.md).
+[Results at a glance, with charts](docs/RESULTS.md) · [all results, including what failed](evals/README.md).
 
 Every number above is re-scored from the saved runs on each change by one command, `npm run eval`,
 which fails the build if a result gets worse: [scorecard](evals/SCORECARD.md) ·

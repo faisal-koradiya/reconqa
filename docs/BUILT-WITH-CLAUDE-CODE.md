@@ -71,7 +71,7 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
   had not created, and logcat could return other apps' logs. All 10 were fixed with a test each
   before moving on.
 
-- **An eval harness, in CI.** `npm run eval` re-scores 8 suites from the recorded runs on every
+- **An eval harness, in CI.** `npm run eval` re-scores 9 suites from the recorded runs on every
   push: blocking gates, pre-registered claims (reported even when they fail), a regression check
   against an accepted baseline, spread over repeat runs, pass@k and pass^k per item, and cost per
   run. A deterministic scorer replaced hand scoring for the v4 import test after a test showed it
