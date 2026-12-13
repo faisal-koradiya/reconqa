@@ -1,7 +1,7 @@
 // Team answers that live outside the knowledge base: an answers or decisions file the team dropped
 // into the project, meeting notes, a decision log. A ticket that says "as agreed for the open question
 // in follow-up 1" points back at one of these; ReconQA must read it instead of asking again.
-import { existsSync, readdirSync, lstatSync } from 'node:fs';
+import { existsSync, readdirSync, lstatSync, realpathSync } from 'node:fs';
 import { join, relative, extname, basename, resolve, sep } from 'node:path';
 
 // File names that usually hold a team's answers or decisions.
@@ -16,8 +16,10 @@ const SKIP = new Set(['node_modules', '.git', '.reconqa', 'dist', 'build', 'cove
 // ReconQA's own folders (`skip`: the knowledge base, atlas, cases, reports, sources), so a file the
 // run writes itself never counts as a team answer.
 export function findAnswerFiles(project, { skip = [], kbRoot = null, depth = 3 } = {}) {
-  const root = resolve(project);
-  const skipped = new Set([...skip, kbRoot].filter(Boolean).map((x) => resolve(x)));
+  // Real paths on both sides: on macOS /var is a link to /private/var, so a path as written may not match.
+  const real = (x) => { try { return realpathSync(resolve(x)); } catch { return resolve(x); } };
+  const root = real(project);
+  const skipped = new Set([...skip, kbRoot].filter(Boolean).map(real));
   const out = [];
   const walk = (dir, d) => {
     let names;
