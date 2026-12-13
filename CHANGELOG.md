@@ -36,6 +36,15 @@ All notable changes to ReconQA. Versions follow semver.
   missed pass marks flagged, a limits box, and every number read from data (nothing typed in).
 - Eval results carry raw counts per run (`counts` in `evals/results.json`); import suites scored per
   source file say "sources", not "runs".
+- README redesigned after two rounds of reviews (a UI expert plus all eight personas, final scores
+  8 to 8.5 of 10): a stat banner, the problem shown with real Gitea screenshots, a short "What makes
+  ReconQA different" list, a side-by-side proof table, a cropped real bug screenshot, plain-word
+  safety lines that match the code, and a "Before you start" checklist.
+- A real-run video (`docs/media/real-run.gif`): one interactive ReconQA session on the Gitea ticket,
+  recorded byte for byte and sped up, including the moment its own safety gate blocks a risky browser
+  command. How it was recorded and the cases it wrote are in `docs/media/real-run/`.
+- Image scripts (`docs/media/make-*.mjs`) rebuild every README image from saved runs and screenshots.
+- CI: answer-file paths use forward slashes on Windows, and paths are compared as real paths on macOS.
 
 ## [0.4.0] - 2026-12-13
 
