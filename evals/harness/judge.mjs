@@ -6,7 +6,8 @@
 // Use a judge only where a script can't decide; every judged suite should also report agreement
 // between two judges, and disagreements are checked by hand (as in benchmark v4).
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { cohenKappa } from './stats.mjs';
@@ -31,7 +32,11 @@ export function judge({ rubric, input, model = 'sonnet', cache = 'evals/live/jud
   const key = createHash('sha256').update(`${model}\n${prompt}`).digest('hex').slice(0, 24);
   const file = join(cache, `${key}.json`);
   if (existsSync(file)) return { ...JSON.parse(readFileSync(file, 'utf8')), cached: true };
-  const p = spawnSync(claude[0], [...claude.slice(1), '-p', prompt, '--model', model, '--output-format', 'json', '--max-budget-usd', '1'], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+  // Runs in an empty temp folder: the judge sees only the prompt, never the repo.
+  const cwd = mkdtempSync(join(tmpdir(), 'reconqa-judge-run-'));
+  let p;
+  try { p = spawnSync(claude[0], [...claude.slice(1), '-p', prompt, '--model', model, '--output-format', 'json', '--max-budget-usd', '1'], { cwd, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }); }
+  finally { rmSync(cwd, { recursive: true, force: true }); }
   if (p.status) throw new Error(`judge call failed: ${(p.stderr || '').slice(0, 300)}`);
   const outer = JSON.parse(p.stdout);
   const answer = parseJson(outer.result);

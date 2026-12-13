@@ -24,3 +24,6 @@ local/
 
 # Eval harness: live run outputs and judge cache (commit only what a suite reads)
 evals/live/
+
+# Stray output from tests run at the repo root
+/qa/
