@@ -14,7 +14,7 @@ and a test copy of your app. Your first try uses a practice app, so no company d
 ![Android](https://img.shields.io/badge/📱_Android_apps-supported-2ea44f)
 ![API](https://img.shields.io/badge/🔌_REST_APIs-supported-2ea44f)
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.4.0-blue)
+![version](https://img.shields.io/badge/version-0.5.0-blue)
 
 **🙋 New to QA or AI?** [Step-by-step guide](docs/USER-GUIDE.md)
 &nbsp;·&nbsp;
