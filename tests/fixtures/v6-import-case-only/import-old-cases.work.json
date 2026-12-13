@@ -1,0 +1,1350 @@
+{
+  "source": "qa/sources/old-cases.csv",
+  "kind": "cases",
+  "columns": {
+    "id": "id",
+    "title": "title",
+    "step": "steps",
+    "expected": "expected",
+    "preconditions": null,
+    "area": null,
+    "priority": "priority"
+  },
+  "problems": [],
+  "features": [
+    "repository-webhooks"
+  ],
+  "atlas_pages": [
+    "repository-webhooks"
+  ],
+  "counts": {
+    "units": 40,
+    "quotes": 49,
+    "confirmed": 39,
+    "different": 7,
+    "unknown": 3,
+    "flagged": 0,
+    "personal": 0,
+    "unassigned": 13
+  },
+  "units": [
+    {
+      "kind": "case",
+      "id": "T001",
+      "title": "Open the webhooks page",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 1,
+          "step": "1. Open a repository. 2. Click Settings. 3. Click Webhooks in the left menu.",
+          "expected": "The page shows the text 'Webhooks automatically make HTTP POST requests to a server when certain Gitea events trigger. Read more in the webhooks guide.' and an 'Add Webhook' button."
+        }
+      ],
+      "rows": [
+        1
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T001",
+      "text": "Open the webhooks page\n1. Open a repository. 2. Click Settings. 3. Click Webhooks in the left menu.\nThe page shows the text 'Webhooks automatically make HTTP POST requests to a server when certain Gitea events trigger. Read more in the webhooks guide.' and an 'Add Webhook' button.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Webhooks automatically make HTTP POST requests to a server when certain Gitea events trigger. Read more in the webhooks guide.",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T002",
+      "title": "List of webhook types",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 2,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' to open its list.",
+          "expected": "The list shows, in this order: Gitea, Gogs, Slack, Discord, DingTalk, Telegram, Microsoft Teams, Feishu / Lark Suite, Matrix, WeCom (Wechat Work), Packagist."
+        }
+      ],
+      "rows": [
+        2
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T002",
+      "text": "List of webhook types\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' to open its list.\nThe list shows, in this order: Gitea, Gogs, Slack, Discord, DingTalk, Telegram, Microsoft Teams, Feishu / Lark Suite, Matrix, WeCom (Wechat Work), Packagist.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T003",
+      "title": "Save a new Gitea webhook",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 3,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gitea. 3. Type http://127.0.0.1:9/hook in Target URL. 4. Click 'Add Webhook' at the bottom of the form.",
+          "expected": "You are taken to the edit page of the new webhook, whose heading is 'Update Webhook'."
+        }
+      ],
+      "rows": [
+        3
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T003",
+      "text": "Save a new Gitea webhook\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gitea. 3. Type http://127.0.0.1:9/hook in Target URL. 4. Click 'Add Webhook' at the bottom of the form.\nYou are taken to the edit page of the new webhook, whose heading is 'Update Webhook'.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Update Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T004",
+      "title": "Default branch filter",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 4,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gitea. 3. Look at the Branch filter field.",
+          "expected": "The Branch filter field already contains * (a single asterisk)."
+        }
+      ],
+      "rows": [
+        4
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T004",
+      "text": "Default branch filter\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gitea. 3. Look at the Branch filter field.\nThe Branch filter field already contains * (a single asterisk).",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T005",
+      "title": "HTTP method choices",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 5,
+          "step": "1. Start adding a Gitea webhook. 2. Open the HTTP Method list.",
+          "expected": "The list has two choices: POST and 'GET (not recommended; only suitable for small payloads)'."
+        }
+      ],
+      "rows": [
+        5
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T005",
+      "text": "HTTP method choices\n1. Start adding a Gitea webhook. 2. Open the HTTP Method list.\nThe list has two choices: POST and 'GET (not recommended; only suitable for small payloads)'.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "GET (not recommended; only suitable for small payloads)",
+          "status": "unknown",
+          "near": []
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T006",
+      "title": "Slack webhook form",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 6,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Slack. 3. Look at the fields of the form.",
+          "expected": "The form has the fields Target URL, Channel and Secret."
+        }
+      ],
+      "rows": [
+        6
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T006",
+      "text": "Slack webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Slack. 3. Look at the fields of the form.\nThe form has the fields Target URL, Channel and Secret.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T007",
+      "title": "Content type choices",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 7,
+          "step": "1. Start adding a Gitea webhook. 2. Open the POST Content Type list.",
+          "expected": "The list has two choices: application/json and application/x-www-form-urlencoded."
+        }
+      ],
+      "rows": [
+        7
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T007",
+      "text": "Content type choices\n1. Start adding a Gitea webhook. 2. Open the POST Content Type list.\nThe list has two choices: application/json and application/x-www-form-urlencoded.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T008",
+      "title": "Remove a webhook from the list",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 8,
+          "step": "1. Open Settings > Webhooks with at least one webhook. 2. Click the red trash icon of the webhook. 3. Click Confirm in the dialog.",
+          "expected": "The message 'The Webhook has been removed.' is shown and the webhook is gone from the list."
+        }
+      ],
+      "rows": [
+        8
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T008",
+      "text": "Remove a webhook from the list\n1. Open Settings > Webhooks with at least one webhook. 2. Click the red trash icon of the webhook. 3. Click Confirm in the dialog.\nThe message 'The Webhook has been removed.' is shown and the webhook is gone from the list.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "The Webhook has been removed.",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": "M4",
+              "text": "The webhook has been removed.",
+              "score": 1
+            },
+            {
+              "page": "repository-webhooks",
+              "id": "M1",
+              "text": "The webhook has been added.",
+              "score": 0.72
+            },
+            {
+              "page": "repository-webhooks",
+              "id": "M2",
+              "text": "The webhook has been updated.",
+              "score": 0.72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T009",
+      "title": "Branch filter help text",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 9,
+          "step": "1. Start adding a Gitea webhook. 2. Read the help text under the Branch filter field.",
+          "expected": "The help text starts with 'Branch (and ref name) allowlist for push, branch creation and branch deletion events, specified as glob pattern.' and says 'If empty or *, events for all branches and tags are reported.'"
+        }
+      ],
+      "rows": [
+        9
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T009",
+      "text": "Branch filter help text\n1. Start adding a Gitea webhook. 2. Read the help text under the Branch filter field.\nThe help text starts with 'Branch (and ref name) allowlist for push, branch creation and branch deletion events, specified as glob pattern.' and says 'If empty or *, events for all branches and tags are reported.'",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Branch (and ref name) allowlist for push, branch creation and branch deletion events, specified as glob pattern.",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "If empty or *, events for all branches and tags are reported.",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "All Events",
+              "score": 0.47
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T010",
+      "title": "Branch filter examples",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 10,
+          "step": "1. Start adding a Gitea webhook. 2. Look below the help text of the Branch filter field.",
+          "expected": "Three examples are shown: main, {main,feature/*} and {refs/heads/feature/*,refs/tags/release/*}."
+        }
+      ],
+      "rows": [
+        10
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T010",
+      "text": "Branch filter examples\n1. Start adding a Gitea webhook. 2. Look below the help text of the Branch filter field.\nThree examples are shown: main, {main,feature/*} and {refs/heads/feature/*,refs/tags/release/*}.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T011",
+      "title": "Default trigger",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 11,
+          "step": "1. Start adding a Gitea webhook. 2. Look at the 'Trigger On:' choices.",
+          "expected": "'All Events' is selected by default."
+        }
+      ],
+      "rows": [
+        11
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T011",
+      "text": "Default trigger\n1. Start adding a Gitea webhook. 2. Look at the 'Trigger On:' choices.\n'All Events' is selected by default.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Trigger On:",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "All Events",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T012",
+      "title": "Empty Target URL",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 12,
+          "step": "1. Start adding a Gitea webhook. 2. Leave Target URL empty. 3. Click 'Add Webhook' at the bottom.",
+          "expected": "The browser stops the form on the Target URL field with the note 'Please fill out this field.' and no webhook is created."
+        }
+      ],
+      "rows": [
+        12
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T012",
+      "text": "Empty Target URL\n1. Start adding a Gitea webhook. 2. Leave Target URL empty. 3. Click 'Add Webhook' at the bottom.\nThe browser stops the form on the Target URL field with the note 'Please fill out this field.' and no webhook is created.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Please fill out this field.",
+          "status": "unknown",
+          "near": []
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T013",
+      "title": "Target URL that is not a URL",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 13,
+          "step": "1. Start adding a Gitea webhook. 2. Type 'not a url' in Target URL. 3. Click 'Add Webhook' at the bottom.",
+          "expected": "The browser stops the form with the note 'Please enter a URL.' and no webhook is created."
+        }
+      ],
+      "rows": [
+        13
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T013",
+      "text": "Target URL that is not a URL\n1. Start adding a Gitea webhook. 2. Type 'not a url' in Target URL. 3. Click 'Add Webhook' at the bottom.\nThe browser stops the form with the note 'Please enter a URL.' and no webhook is created.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "not a url",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Target URL *",
+              "score": 0.35
+            }
+          ]
+        },
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Please enter a URL.",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Target URL *",
+              "score": 0.29
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T014",
+      "title": "Codebase type",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 14,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' to open its list.",
+          "expected": "The list contains an entry 'Codebase' for Codebase repositories."
+        }
+      ],
+      "rows": [
+        14
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T014",
+      "text": "Codebase type\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' to open its list.\nThe list contains an entry 'Codebase' for Codebase repositories.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T015",
+      "title": "Discord webhook form",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 15,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Discord. 3. Look at the fields.",
+          "expected": "The form starts with the fields Target URL, Username and Icon URL, followed by Webhook name, Active and Authorization Header."
+        }
+      ],
+      "rows": [
+        15
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T015",
+      "text": "Discord webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Discord. 3. Look at the fields.\nThe form starts with the fields Target URL, Username and Icon URL, followed by Webhook name, Active and Authorization Header.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T016",
+      "title": "Telegram webhook form",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 16,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Telegram. 3. Look at the fields.",
+          "expected": "The form has the fields Bot Token, Chat ID and Channel."
+        }
+      ],
+      "rows": [
+        16
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T016",
+      "text": "Telegram webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Telegram. 3. Look at the fields.\nThe form has the fields Bot Token, Chat ID and Channel.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T017",
+      "title": "Matrix message type",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 17,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Matrix. 3. Look at the fields Homeserver URL, Room ID and Message Type.",
+          "expected": "The form has Homeserver URL, Room ID and Message Type, and the Message Type shows m.notice by default."
+        }
+      ],
+      "rows": [
+        17
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T017",
+      "text": "Matrix message type\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Matrix. 3. Look at the fields Homeserver URL, Room ID and Message Type.\nThe form has Homeserver URL, Room ID and Message Type, and the Message Type shows m.notice by default.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T018",
+      "title": "DingTalk webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 18,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose DingTalk. 3. Look at the fields.",
+          "expected": "The form has the fields Target URL, Webhook name, Active and Authorization Header. There is no Secret field."
+        }
+      ],
+      "rows": [
+        18
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T018",
+      "text": "DingTalk webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose DingTalk. 3. Look at the fields.\nThe form has the fields Target URL, Webhook name, Active and Authorization Header. There is no Secret field.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T019",
+      "title": "Recent deliveries after a test",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 19,
+          "step": "1. Open an existing Gitea webhook by clicking its name. 2. Click 'Test Push Event'. 3. Reload the page and scroll down.",
+          "expected": "A section titled 'Recent Delivery' lists the test delivery under a long identifier (UUID)."
+        }
+      ],
+      "rows": [
+        19
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T019",
+      "text": "Recent deliveries after a test\n1. Open an existing Gitea webhook by clicking its name. 2. Click 'Test Push Event'. 3. Reload the page and scroll down.\nA section titled 'Recent Delivery' lists the test delivery under a long identifier (UUID).",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Test Push Event",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Recent Delivery",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Recent Deliveries",
+              "score": 0.35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T020",
+      "title": "Packagist webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 20,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Packagist. 3. Look at the fields.",
+          "expected": "The form has the fields Packagist username, API token and Packagist package URL."
+        }
+      ],
+      "rows": [
+        20
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T020",
+      "text": "Packagist webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Packagist. 3. Look at the fields.\nThe form has the fields Packagist username, API token and Packagist package URL.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T021",
+      "title": "Gogs webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 21,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gogs. 3. Look at the fields.",
+          "expected": "The form has Target URL, POST Content Type (application/json), Webhook name, Active, Authorization Header and Secret."
+        }
+      ],
+      "rows": [
+        21
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T021",
+      "text": "Gogs webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Gogs. 3. Look at the fields.\nThe form has Target URL, POST Content Type (application/json), Webhook name, Active, Authorization Header and Secret.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T022",
+      "title": "Invalid branch filter",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 22,
+          "step": "1. Start adding a Gitea webhook. 2. Type http://127.0.0.1:9/x in Target URL. 3. Type {main in Branch filter. 4. Click 'Add Webhook' at the bottom.",
+          "expected": "The webhook is saved as typed; the pattern is only checked when a push happens."
+        }
+      ],
+      "rows": [
+        22
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T022",
+      "text": "Invalid branch filter\n1. Start adding a Gitea webhook. 2. Type http://127.0.0.1:9/x in Target URL. 3. Type {main in Branch filter. 4. Click 'Add Webhook' at the bottom.\nThe webhook is saved as typed; the pattern is only checked when a push happens.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T023",
+      "title": "Webhook without a name",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 23,
+          "step": "1. Add a Slack webhook with Target URL http://127.0.0.1:9/slack and no name. 2. Look at the list on Settings > Webhooks.",
+          "expected": "The list entry is called 'Unnamed Webhook' and the URL is shown next to it."
+        }
+      ],
+      "rows": [
+        23
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T023",
+      "text": "Webhook without a name\n1. Add a Slack webhook with Target URL http://127.0.0.1:9/slack and no name. 2. Look at the list on Settings > Webhooks.\nThe list entry is called 'Unnamed Webhook' and the URL is shown next to it.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Unnamed Webhook",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Add Webhook",
+              "score": 0.35
+            },
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Update Webhook",
+              "score": 0.35
+            },
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Remove Webhook",
+              "score": 0.35
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T024",
+      "title": "Changes are kept",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 24,
+          "step": "1. Open a Gitea webhook. 2. Untick Active, type main in Branch filter and click 'Update Webhook'. 3. Open the webhook again.",
+          "expected": "Active is unticked and Branch filter shows main."
+        }
+      ],
+      "rows": [
+        24
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T024",
+      "text": "Changes are kept\n1. Open a Gitea webhook. 2. Untick Active, type main in Branch filter and click 'Update Webhook'. 3. Open the webhook again.\nActive is unticked and Branch filter shows main.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Update Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T025",
+      "title": "Content types of a Gitea webhook",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 25,
+          "step": "1. Start adding a Gitea webhook. 2. Open the POST Content Type list.",
+          "expected": "The list has three choices: application/json, application/x-www-form-urlencoded and multipart/form-data."
+        }
+      ],
+      "rows": [
+        25
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T025",
+      "text": "Content types of a Gitea webhook\n1. Start adding a Gitea webhook. 2. Open the POST Content Type list.\nThe list has three choices: application/json, application/x-www-form-urlencoded and multipart/form-data.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T026",
+      "title": "Message after adding",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 26,
+          "step": "1. Add a Gitea webhook with Target URL http://127.0.0.1:9/hook. 2. Read the message above the list.",
+          "expected": "The message 'The webhook has been added.' is shown."
+        }
+      ],
+      "rows": [
+        26
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T026",
+      "text": "Message after adding\n1. Add a Gitea webhook with Target URL http://127.0.0.1:9/hook. 2. Read the message above the list.\nThe message 'The webhook has been added.' is shown.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "The webhook has been added.",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T027",
+      "title": "Change the type of a webhook",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 27,
+          "step": "1. Open an existing Gitea webhook by clicking its name. 2. Look at the top of the page.",
+          "expected": "A 'Hook Type' dropdown lets you change the type to Slack or Discord and save."
+        }
+      ],
+      "rows": [
+        27
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T027",
+      "text": "Change the type of a webhook\n1. Open an existing Gitea webhook by clicking its name. 2. Look at the top of the page.\nA 'Hook Type' dropdown lets you change the type to Slack or Discord and save.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Hook Type",
+          "status": "unknown",
+          "near": []
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T028",
+      "title": "Groups of custom events",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 28,
+          "step": "1. Start adding a Gitea webhook. 2. Choose 'Custom Events…'.",
+          "expected": "The events are in four groups: Repository Events, Issue Events, Pull Request Events and Workflow Events."
+        }
+      ],
+      "rows": [
+        28
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T028",
+      "text": "Groups of custom events\n1. Start adding a Gitea webhook. 2. Choose 'Custom Events…'.\nThe events are in four groups: Repository Events, Issue Events, Pull Request Events and Workflow Events.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Custom Events…",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T029",
+      "title": "Text of the Issues event",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 29,
+          "step": "1. Start adding a Gitea webhook. 2. Choose 'Custom Events…'. 3. Read the line under the event 'Issues'.",
+          "expected": "The line says 'Issue opened, closed, reopened, edited or deleted.'"
+        }
+      ],
+      "rows": [
+        29
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T029",
+      "text": "Text of the Issues event\n1. Start adding a Gitea webhook. 2. Choose 'Custom Events…'. 3. Read the line under the event 'Issues'.\nThe line says 'Issue opened, closed, reopened, edited or deleted.'",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Custom Events…",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Issue opened, closed, reopened, edited or deleted.",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T030",
+      "title": "Default content type",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 30,
+          "step": "1. Start adding a Gitea webhook. 2. Look at the POST Content Type field.",
+          "expected": "application/x-www-form-urlencoded is shown by default."
+        }
+      ],
+      "rows": [
+        30
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T030",
+      "text": "Default content type\n1. Start adding a Gitea webhook. 2. Look at the POST Content Type field.\napplication/x-www-form-urlencoded is shown by default.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T031",
+      "title": "Left menu of repository settings",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 31,
+          "step": "1. Open a repository. 2. Click Settings. 3. Read the left menu from top to bottom.",
+          "expected": "The menu has: Repository, Collaborators, Webhooks, Branches, Tags, Deploy Keys, Actions, Audit Log."
+        }
+      ],
+      "rows": [
+        31
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T031",
+      "text": "Left menu of repository settings\n1. Open a repository. 2. Click Settings. 3. Read the left menu from top to bottom.\nThe menu has: Repository, Collaborators, Webhooks, Branches, Tags, Deploy Keys, Actions, Audit Log.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T032",
+      "title": "HTTP method list",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 32,
+          "step": "1. Start adding a Gitea webhook. 2. Look at the HTTP Method field and open its list.",
+          "expected": "POST is shown by default and the list also has PUT."
+        }
+      ],
+      "rows": [
+        32
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T032",
+      "text": "HTTP method list\n1. Start adding a Gitea webhook. 2. Look at the HTTP Method field and open its list.\nPOST is shown by default and the list also has PUT.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": []
+    },
+    {
+      "kind": "case",
+      "id": "T033",
+      "title": "Buttons of an existing webhook",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 33,
+          "step": "1. Open an existing Gitea webhook by clicking its name. 2. Look at the buttons of the form.",
+          "expected": "The buttons are 'Update Webhook', 'Remove Webhook' and 'Test Push Event'."
+        }
+      ],
+      "rows": [
+        33
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T033",
+      "text": "Buttons of an existing webhook\n1. Open an existing Gitea webhook by clicking its name. 2. Look at the buttons of the form.\nThe buttons are 'Update Webhook', 'Remove Webhook' and 'Test Push Event'.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Update Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Remove Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Test Push Event",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T034",
+      "title": "Confirm text for removal",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 34,
+          "step": "1. Open Settings > Webhooks with at least one webhook. 2. Click the red trash icon of the webhook.",
+          "expected": "A dialog says 'Removing a webhook deletes its settings and delivery log. Continue?' with the buttons Cancel and Confirm."
+        }
+      ],
+      "rows": [
+        34
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T034",
+      "text": "Confirm text for removal\n1. Open Settings > Webhooks with at least one webhook. 2. Click the red trash icon of the webhook.\nA dialog says 'Removing a webhook deletes its settings and delivery log. Continue?' with the buttons Cancel and Confirm.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Removing a webhook deletes its settings and delivery log. Continue?",
+          "status": "different",
+          "near": [
+            {
+              "page": "repository-webhooks",
+              "id": "M5",
+              "text": "Removing a webhook deletes its settings and delivery history. Continue?",
+              "score": 0.84
+            },
+            {
+              "page": "repository-webhooks",
+              "id": null,
+              "text": "Settings",
+              "score": 0.33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T035",
+      "title": "Feishu webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 35,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Feishu / Lark Suite'. 3. Look at the fields.",
+          "expected": "The form has Target URL, Webhook name, Active and Secret."
+        }
+      ],
+      "rows": [
+        35
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T035",
+      "text": "Feishu webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Feishu / Lark Suite'. 3. Look at the fields.\nThe form has Target URL, Webhook name, Active and Secret.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Feishu / Lark Suite",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T036",
+      "title": "Microsoft Teams webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 36,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Microsoft Teams'. 3. Look at the fields.",
+          "expected": "The form has Target URL, Webhook name, Active and Authorization Header, and no Secret field."
+        }
+      ],
+      "rows": [
+        36
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T036",
+      "text": "Microsoft Teams webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Microsoft Teams'. 3. Look at the fields.\nThe form has Target URL, Webhook name, Active and Authorization Header, and no Secret field.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Microsoft Teams",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T037",
+      "title": "After updating a webhook",
+      "area": "",
+      "priority": "High",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 37,
+          "step": "1. Open a Gitea webhook by clicking its name. 2. Change the Webhook name. 3. Click 'Update Webhook'.",
+          "expected": "You are taken back to the list on Settings > Webhooks."
+        }
+      ],
+      "rows": [
+        37
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T037",
+      "text": "After updating a webhook\n1. Open a Gitea webhook by clicking its name. 2. Change the Webhook name. 3. Click 'Update Webhook'.\nYou are taken back to the list on Settings > Webhooks.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Update Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T038",
+      "title": "WeCom webhook form",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 38,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'WeCom (Wechat Work)'. 3. Look at the fields.",
+          "expected": "The form has Target URL, Webhook name, Active and Authorization Header."
+        }
+      ],
+      "rows": [
+        38
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T038",
+      "text": "WeCom webhook form\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'WeCom (Wechat Work)'. 3. Look at the fields.\nThe form has Target URL, Webhook name, Active and Authorization Header.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "WeCom (Wechat Work)",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T039",
+      "title": "Feishu webhook fields",
+      "area": "",
+      "priority": "Low",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 39,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Feishu / Lark Suite'. 3. Look for the security fields.",
+          "expected": "The form has a Target URL field and an Authorization Header field."
+        }
+      ],
+      "rows": [
+        39
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T039",
+      "text": "Feishu webhook fields\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose 'Feishu / Lark Suite'. 3. Look for the security fields.\nThe form has a Target URL field and an Authorization Header field.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": "repository-webhooks",
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        },
+        {
+          "text": "Feishu / Lark Suite",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    },
+    {
+      "kind": "case",
+      "id": "T040",
+      "title": "Slack optional fields",
+      "area": "",
+      "priority": "Medium",
+      "preconditions": "",
+      "steps": [
+        {
+          "row": 40,
+          "step": "1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Slack. 3. Look at the fields below Target URL.",
+          "expected": "Below Target URL the form has Channel, Username, Icon URL and Color, in this order."
+        }
+      ],
+      "rows": [
+        40
+      ],
+      "ref": "import:qa/sources/old-cases.csv#T040",
+      "text": "Slack optional fields\n1. Open Settings > Webhooks. 2. Click 'Add Webhook' and choose Slack. 3. Look at the fields below Target URL.\nBelow Target URL the form has Channel, Username, Icon URL and Color, in this order.",
+      "flags": [],
+      "personal": [],
+      "feature_hint": null,
+      "quotes": [
+        {
+          "text": "Add Webhook",
+          "status": "confirmed",
+          "page": "repository-webhooks"
+        }
+      ]
+    }
+  ]
+}

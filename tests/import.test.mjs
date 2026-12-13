@@ -116,6 +116,33 @@ test('atlas comparison: exact text confirmed, close text different with hints, o
   assert.equal(compareWithAtlas('Add to Basket', atlas).status, 'unknown');
 });
 
+test('atlas comparison: same words with other capitals is case_only, never confirmed', () => {
+  const atlas = atlasIndex(join(EXAMPLE, 'qa/atlas'));
+  const c = compareWithAtlas('Email Must Be Unique', atlas);
+  assert.equal(c.status, 'case_only');
+  assert.equal(c.atlas_text, 'Email must be unique');
+  assert.equal(compareWithAtlas('Email must be unique', atlas).status, 'confirmed');
+});
+
+test('regression (benchmark v6): the real report that called T008 a match now fails on T008 only', () => {
+  const dir = join(ROOT, 'tests/fixtures/v6-import-case-only');
+  const w = JSON.parse(readFileSync(join(dir, 'import-old-cases.work.json'), 'utf8'));
+  const problems = checkImportReport(readFileSync(join(dir, 'qa/reports/import-old-cases.md'), 'utf8'), ctxOf(dir), w).problems;
+  assert.equal(problems.length, 1, problems.map((p) => p.message).join('\n'));
+  assert.match(problems[0].message, /^T008 is under "Matches the app".*capitals differ/);
+});
+
+test('conflict report check: a case-only quote listed under Matches the app is a wording conflict', () => {
+  const dir = copy();
+  const units = [{ ref: 'import:qa/sources/old-cases.csv#C9001', quotes: [{ text: 'Email Must Be Unique' }] },
+    { ref: 'import:qa/sources/old-cases.csv#C9002', quotes: [{ text: 'Email must be unique' }] }];
+  const head = '## Conflicts\n| # | Feature | Source | Source says | App shows | Kind | Question |\n|---|---|---|---|---|---|---|\n';
+  const asMatch = `${head}\n## Matches the app\n- C9001\n- C9002\n\n## Not checked\nNone\n`;
+  const msgs = checkImportReport(asMatch, ctxOf(dir), { units }).problems.map((p) => p.message).join('\n');
+  assert.match(msgs, /C9001 is under "Matches the app" but "Email Must Be Unique" is in the app only as "Email must be unique"/);
+  assert.doesNotMatch(msgs, /C9002/);
+});
+
 test('conflict report check: references resolve, quotes word for word, allowed kinds', () => {
   const dir = copy();
   run(['import', join(dir, 'samples/old-cases.csv'), '--project', dir], quiet);
