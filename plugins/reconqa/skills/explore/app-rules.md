@@ -123,6 +123,8 @@ in the browser that started with the saved login.
   `test-data.mjs` values (C. Login wall rules apply), or let the person log in there themselves;
   never ask for a password, and keep the first browser for the saved user; switch between them freely.
   Records the second user creates go on the created list like any other (`--where` says which user).
+  Comments, votes and subscriptions are not on the created list, so the second user makes them only on
+  records this run created, never on items that were already there.
 - **Login screen itself** (its fields and messages): map it in the second-user browser too.
 - **No second-user browser** (doctor says "No second-user browser", or the driver has none): the checks
   that need a second user or the signed-out screens are `open` (in a run: `blocked`) with the reason

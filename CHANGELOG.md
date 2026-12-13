@@ -24,6 +24,9 @@ All notable changes to ReconQA. Versions follow semver.
 - Import: a quoted message that differs from the app only in capitals is a wording conflict
   (`case_only`), never a match; `check-import` refuses it under "Matches the app".
 - Each fix has a regression test that replays the real benchmark v6 outputs it would have caught.
+- Re-test v7 (`evals/benchmark/v7/`): team answer applied 12 of 12 (v6: 2), asked again 0 of 6 runs, no
+  lost login; 4 of 4 pre-registered pass marks, $4.25. README leads with the benchmark results, in plain
+  words, after reviews by all personas.
 
 ### Changed
 - `docs/RESULTS.md` reworked after five persona reviews: a short verdict first, plain-word glossary,

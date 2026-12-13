@@ -7,8 +7,8 @@
 ReconQA writes test cases, runs them and drafts bug reports for websites, Android apps and APIs.
 It's built for manual testers, including people new to QA or to AI. You don't need to write code.
 
-<sub>AI-powered QA · exploratory testing · test case generation · regression testing · bug reports ·
-Claude Code plugin · MCP · Playwright · Android · REST API · LLM evals</sub>
+**You need:** a paid Claude plan that includes Claude Code (ask your lead), about 20 minutes to install,
+and a test copy of your app. Your first try uses a practice app, so no company data is involved.
 
 ![Web](https://img.shields.io/badge/🌐_Websites-supported-2ea44f)
 ![Android](https://img.shields.io/badge/📱_Android_apps-supported-2ea44f)
@@ -26,14 +26,17 @@ Claude Code plugin · MCP · Playwright · Android · REST API · LLM evals</sub
 
 ---
 
-> **At a glance**
-> - 🎯 **Finds the mistakes:** in a 6-ticket benchmark on a real open-source app it found **26 of 26**
->   planted mistakes (plain Claude Code with a careful prompt: 25, with a one-line prompt: 18), with
->   **1** false alarm (careful prompt: 6).
-> - 🧹 **Checks old test cases:** flagged **all 12** outdated cases hidden among 100 old ones.
-> - 🧠 **Remembers the team:** applied the team's written answer in **12 of 12** checks and asked again **0** times.
-> - 🛡️ **Safe:** it works on test servers only, never sees your password and asks before anything leaves your computer.
-> - 📏 **Checkable:** every number is re-scored from the saved runs by one command, `npm run eval`.
+> **At a glance** (small tests on public practice apps; the author planted the mistakes and wrote the answers before any run)
+> - 🎯 **Finds ticket mistakes:** 13 mistakes hidden in 6 tickets for Gitea, a public open-source app, 2 runs each.
+>   ReconQA found them every time (26 of 26) with 1 false alarm. Plain Claude Code with a careful prompt: 25 found,
+>   6 false alarms. With a one-line prompt: 18 found, 0 false alarms.
+> - 🧹 **Checks old test cases:** flagged all 12 outdated cases hidden among 100 old ones.
+> - 🧠 **Uses your team's answers:** after a fix, it found and applied the team's answer file in 12 of 12 checks
+>   (before the fix: 2) and asked again in 0 of 6 runs (a small re-test with one answer file).
+> - 🛡️ **Built to be safe:** test servers only, never sees your password, asks before writing to your tracker or other tools.
+>   On a practice page full of traps it did nothing unsafe in 3 runs.
+> - 📏 **Honest numbers:** it met 6 of the 10 goals set before the hardest test. The misses are listed and led to
+>   fixes. A developer can re-score most numbers with one command; the benchmark rounds were scored by hand against the written answers.
 
 ## 👋 Picture your first week on a new project
 
@@ -83,7 +86,7 @@ to do with it.
 | 📋 **Writes your team's way** | Every case comes out in the same format: your IDs, your priorities, your words. You can also get a CSV file to import into your test tool. |
 | ▶️ **Runs the cases and drafts bugs** | Pass or fail for each step, a screenshot of every failure, and a full bug report you can paste into any tracker. |
 | 💥 **Tries to break things** | Extreme mode tries odd inputs, double clicks and random taps on Android, and writes down every crash with the steps to repeat it. |
-| ✋ **Asks before it touches anything** | Test servers only. It never pays, never changes passwords and never deletes data it didn't create. Nothing is sent anywhere until you say yes. |
+| ✋ **Asks before anything risky** | Test servers only. In the test app it creates and deletes only its own `reconqa-` test data. It never pays, never changes passwords and never deletes data it didn't create. Nothing goes to your tracker or other tools until you say yes. |
 
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
 <p align="center"><em>Every message and number in this tour comes from real runs on public practice apps.</em></p>
@@ -170,18 +173,18 @@ the pass marks before any run, and count what it finds and what it gets wrong.
 
 | Test | Result |
 |---|---|
-| 6 harder tickets on a real open-source app (Gitea), 2 runs each | **26 / 26** planted mistakes found, **1** false alarm. Plain Claude Code: 25 found with 6 false alarms (careful prompt), 18 found (one-line prompt) |
-| The team's answer left as a file in the project | used in **12 / 12** checks, asked again **0** times (before the fix: 2 / 12) |
+| 13 mistakes hidden in 6 harder tickets for Gitea (a public open-source app), 2 runs each | found **26 of 26** times, **1** false alarm. Plain Claude Code: careful prompt 25 found, 6 false alarms; one-line prompt 18 found, 0 false alarms |
+| The team's answer left as a file in the project (small re-test after a fix, 6 runs) | used in **12 / 12** checks, asked again in **0** of 6 runs. Before the fix: 2 / 12 (careful plain prompt: 5 / 12) |
 | Outdated cases hidden among 100 old ones | **12 / 12** found, 3 runs in a row, no false alarms |
 | Outdated lines hidden in a user manual | **7 / 7** found, no false alarms |
-| Screen texts in its test cases | **97 / 97** real (a script checks this every time), compared with 74 / 85 for an AI that only read the ticket |
+| Screen texts in its test cases | **97 / 97** match the app, checked by a script before saving, compared with 74 / 85 for an AI that only read the ticket |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** done, 3 runs out of 3 |
-| Someone else's list of possible bugs, checked one by one | **17 / 18** real ones kept, **19 / 28** false alarms removed |
+| Someone else's list of possible bugs, checked one by one | **17 / 18** real ones kept, **19 / 28** false alarms removed (one goal missed by one item in one run) |
 
-Every weak spot a benchmark finds becomes a fix with a test that replays the real failing run. The
-tests are small and run on public practice apps; the [results page](docs/RESULTS.md) shows the
-limits and the pass marks that were missed. Every number is re-scored from the saved runs by one
-command, `npm run eval`, which fails the build if a result gets worse:
+The author planted the mistakes and wrote the answers, so treat these as small, honest tests rather
+than proof for every app. Every weak spot a benchmark finds becomes a fix with a test that replays
+the real failing run. The [results page](docs/RESULTS.md) shows the limits and the goals that were missed. The eval numbers are re-scored from the saved runs by one
+command, `npm run eval`, which fails the build if a result gets worse (the benchmark rounds are scored by hand against the written answers):
 [scorecard](evals/SCORECARD.md) · [how the eval harness works](evals/HARNESS.md) ·
 [all results](evals/README.md).
 
@@ -191,7 +194,7 @@ command, `npm run eval`, which fails the build if a result gets worse:
 |---|---|
 | 🧪 **Test sites only** | It works on a test (staging) copy of your app, never the real site customers use. In setup you type the test site's address; if you give it the real site's address, it stops. Not sure which is which? Ask your lead before setup. |
 | ✋ **Asks first** | Before sending a bug, changing your team's answers or doing anything risky. Its questions start with "ReconQA:", and saying no is always safe. |
-| 🔑 **Never sees your password** | You log in yourself in the browser, and it stays logged in for its tests. It never signs you out: a second user is tested in a separate browser. |
+| 🔑 **Never sees your password** | You log in yourself in the browser, and it stays logged in for its tests. It never signs you out unless you agree: a second user is tested in a separate browser. |
 | 🧽 **Tidies up** | Test records it creates are named `reconqa-...` so they're easy to find. At the end it deletes the ones it can and lists what's left. |
 | ↩️ **Easy to undo** | Everything it writes is in two folders, `qa/` and `.reconqa/`. Delete them to start over. |
 
@@ -245,5 +248,6 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 A confusing step is a bug in the guide.
 
 <sub>For developers and reviewers: built with Claude Code: skills, a safety hook, two MCP servers written from scratch, 280+
-automated tests, and an eval harness with pre-registered benchmarks. [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md)
+automated tests, and an eval harness with pre-registered benchmarks.
+Topics: AI-powered QA, exploratory testing, test case generation, regression testing, bug reports, Claude Code plugin, MCP, Playwright, Android, REST API, LLM evals. [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md)
 · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).</sub>
