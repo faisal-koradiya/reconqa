@@ -8,6 +8,7 @@
 // Case rules apply to the cases above a "## Mismatches" heading; open points, tried-but-nothing-seen,
 // unobserved mismatches, cases that contradict their mismatch rows and unmarked ticket text are checked too.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
+import { findAnswerFiles, checkTeamAnswers } from './lib/team-answers.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
@@ -235,6 +236,9 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
+  // A ticket that points back to an earlier agreement: every team answer file found must be accounted for.
+  const ticketFile = ticketRef ? resolve(project, ticketRef) : null;
+  if (ticketFile && existsSync(ticketFile)) r.problems.push(...checkTeamAnswers(text, readFileSync(ticketFile, 'utf8'), findAnswerFiles(project, { kbRoot: ctx.root })));
   const atlasTexts = [];
   for (const ref of atlasList) {
     // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.

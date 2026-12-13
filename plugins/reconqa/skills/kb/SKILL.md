@@ -54,7 +54,9 @@ wants), never exact screen text.
    (`atlas:<page>#M<n>` or `#R<n>`), or the import row's `import:`/`manual:` reference. Find the
    feature: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" features-for --pages <atlas page> --project .`.
 2. Ask the user, in one message: what was decided, who decided (a **role**, e.g. "Product owner",
-   never an email address), and the date if not today. Never guess an answer.
+   never an email address), and the date if not today. Never guess an answer. When the answer is in a
+   team file (an answers or decisions file write-cases followed), take the decision from the file in
+   its own words and ask only for what the file doesn't say; the dry run in step 3 is still shown first.
 3. Dry run: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" add-decision --feature <folder> --title "<short title>" --question "<the question in one sentence>" --decision "<the answer in the user's words>" --who "<role>" --src "<refs separated by ;>" --dry-run --project .`
    Show the entry. If it says "Not added", fix what it names.
 4. After the user agrees, run the same command without `--dry-run`, then `check-kb.mjs`.
