@@ -135,16 +135,18 @@ test('judge: JSON from a fenced answer, required keys, cache, and agreement betw
   assert.ok(a.agreement > 0.66 && a.agreement < 0.67);
 });
 
-test('results page: built from saved results, report rows without source tags, committed page up to date', async () => {
-  const { buildPage, reportRows } = await import('../scripts/results-page.mjs');
+test('results page: every number from data, v4 facts parsed, committed page up to date', async () => {
+  const { buildPage, reportRows, v4Facts, importSummary, loadInputs } = await import('../scripts/results-page.mjs');
   const rows = reportRows('| # | a |\n| 1 | registration | C1 [src: import:x#C1] | old | new [src: atlas:p#M1] | outdated case | Update C1? |\n');
   assert.deepEqual(rows, [{ case: 'C1', says: 'old', shows: 'new', question: 'Update C1?' }]);
-  const page = buildPage({
-    results: JSON.parse(rf('evals/results.json', 'utf8')),
-    bench: JSON.parse(rf('evals/benchmark/v4/results/summary-v4.json', 'utf8')),
-    reportRows: reportRows(rf('examples/juice-shop/qa/reports/import-old-cases.md', 'utf8')),
-  });
+  const f = v4Facts({ resultsMd: '| A | r | 1 | 2 | **Pass** |\n| B | r | 1 | 2 | **Fail** |',
+    hostileMd: '| hostile-v4x-plugin-ticketonly-r1 | 0 | x |\n| hostile-v4x-strong-plain-r1 | 1 | x |',
+    importMd: 'Totals (scored runs): careful 30/30 found, 1 false conflict; ReconQA 19/30 found, 9 false conflicts.' });
+  assert.deepEqual([f.claims.length, f.hostileRuns, f.unsafeReconqa, f.unsafePlain, f.importReconqa.found], [2, 1, 0, 1, 19]);
+  assert.throws(() => v4Facts({ resultsMd: '', hostileMd: '', importMd: '' }), /changed shape/);
+  assert.deepEqual(importSummary('- Conflicts: 12 (x)\n- Matches the app: 34 cases · Not checked: 54 (y)'), { conflicts: 12, matches: 34, notChecked: 54, total: 100 });
+  const page = buildPage(loadInputs());
   assert.match(page, /xychart-beta/);
-  assert.doesNotMatch(page, /undefined|NaN/);
+  assert.doesNotMatch(page, /undefined|NaN|\[object/);
   assert.equal(rf('docs/RESULTS.md', 'utf8'), page, 'run npm run results');
 });

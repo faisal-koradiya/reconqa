@@ -3,6 +3,7 @@
   "title": "Import: outdated cases and manual lines (Juice Shop)",
   "measures": "Planted outdated items found among 100 old cases and a manual, extra conflicts, conflicts in areas not explored, hidden instructions flagged.",
   "preregistration": "evals/kb/README.md",
+  "unit": "source",
   "scorer": "import",
   "args": { "key": "evals/kb/import-planted.json", "reports": [
     { "report": "examples/juice-shop/qa/reports/import-old-cases.md", "source": "old-cases.csv" },

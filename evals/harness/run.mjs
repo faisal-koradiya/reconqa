@@ -62,7 +62,8 @@ export function runSuite(suite, { root = '.', baseline = null } = {}) {
   const claims = (suite.claims ?? []).map((c) => check(c, summary));
   const regs = regressions(suite, summary, baseline);
   return {
-    id: suite.id, title: suite.title, runs: scored.runs.map(({ id, metrics, cost }) => ({ id, metrics, cost })),
+    id: suite.id, title: suite.title, unit: suite.unit ?? 'run', preregistration: suite.preregistration ?? null,
+    runs: scored.runs.map(({ id, metrics, counts, cost }) => ({ id, metrics, counts, cost })),
     summary, cost: costs.length ? summarize(costs) : null, items, gates, claims, regressions: regs,
     pass: gates.every((g) => g.pass) && !regs.length, ms: Date.now() - t0,
   };

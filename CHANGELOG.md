@@ -4,6 +4,13 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+### Changed
+- `docs/RESULTS.md` reworked after five persona reviews: a short verdict first, plain-word glossary,
+  counts and run numbers instead of bare percentages, all three setups shown for false alarms,
+  missed pass marks flagged, a limits box, and every number read from data (nothing typed in).
+- Eval results carry raw counts per run (`counts` in `evals/results.json`); import suites scored per
+  source file say "sources", not "runs".
+
 ## [0.4.0] - 2026-12-13
 
 No change to how the plugin works for testers: this release is about proving it. Every result is

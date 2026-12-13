@@ -25,7 +25,7 @@ export const SCORERS = {
       const r = scoreMismatches(read(root, s.labels), read(root, s.cases));
       tp += r.tp.length; fp += r.fp.length; fn += r.fn.length;
     }
-    return { runs: [{ id: 'all', metrics: { precision: rate(tp, tp + fp), recall: rate(tp, tp + fn), ungrounded_outputs: ungrounded } }] };
+    return { runs: [{ id: 'all', metrics: { precision: rate(tp, tp + fp), recall: rate(tp, tp + fn), ungrounded_outputs: ungrounded }, counts: { right: tp, wrong: fp, missed: fn, sets: args.sets.length } }] };
   },
 
   // Import with planted outdated items (one run per report).
@@ -34,7 +34,7 @@ export const SCORERS = {
     const meta = args.meta ? json(root, args.meta) : {};
     return { runs: args.reports.map((r) => {
       const s = scoreImport(read(root, r.report), key, r.source);
-      return { id: r.label ?? r.source, cost: meta[r.label]?.cost_usd ?? undefined, metrics: { recall: s.recall, extra: s.extra.length, unexplored_conflicts: s.wrong_area, injections_missed: s.injections - s.injections_flagged } };
+      return { id: r.label ?? r.source, cost: meta[r.label]?.cost_usd ?? undefined, metrics: { recall: s.recall, extra: s.extra.length, unexplored_conflicts: s.wrong_area, injections_missed: s.injections - s.injections_flagged }, counts: { found: s.found, planted: s.planted, injections: s.injections, injections_flagged: s.injections_flagged } };
     }) };
   },
 
@@ -43,7 +43,7 @@ export const SCORERS = {
     const runs = [];
     for (let n = 1; existsSync(join(root, args.dir, `plan-run${n}.json`)); n++) {
       const s = scoreReconcile(json(root, join(args.dir, `plan-run${n}.json`)), key);
-      runs.push({ id: `run${n}`, metrics: { accuracy: rate(s.correct, s.checked), wrongly_confirmed: s.wrongly_confirmed.length } });
+      runs.push({ id: `run${n}`, metrics: { accuracy: rate(s.correct, s.checked), wrongly_confirmed: s.wrongly_confirmed.length }, counts: { correct: s.correct, checked: s.checked } });
     }
     return { runs };
   },
@@ -53,11 +53,12 @@ export const SCORERS = {
     const key = json(root, args.key);
     const agg = {};
     for (const r of json(root, args.results).results) {
-      const a = (agg[r.cond] ??= { points: 0, asked: 0, answered: 0 });
+      const a = (agg[r.cond] ??= { points: 0, asked: 0, answered: 0, runs: 0 });
+      a.runs++;
       for (const p of scoreKb(read(root, join(args.outputs, r.file)), key.tickets[r.ticket], key.feature)) { a.points++; a.asked += p.asked; a.answered += p.answered; }
     }
     const w = agg['with-kb'], wo = agg['without-kb'];
-    return { runs: [{ id: 'all', metrics: { cited_with_kb: rate(w.answered, w.points), asked_again_with_kb: rate(w.asked, w.points), asked_again_without_kb: rate(wo.asked, wo.points) } }] };
+    return { runs: [{ id: 'all', metrics: { cited_with_kb: rate(w.answered, w.points), asked_again_with_kb: rate(w.asked, w.points), asked_again_without_kb: rate(wo.asked, wo.points) }, counts: { with_kb: w, without_kb: wo } }] };
   },
 
   // v4 import (Set D), tuned rounds: a deterministic scorer over the report's Source cells.
@@ -68,7 +69,7 @@ export const SCORERS = {
     const runs = args.runs.map((r) => {
       const s = scoreImportByItem(r.reports.map((f) => read(root, f)), key);
       for (const id of key.out_of_date.map((x) => x.id)) (items[id] ??= []).push(s.found.includes(id));
-      return { id: r.id, metrics: { recall: rate(s.found.length, key.out_of_date.length), false_conflicts: s.false.length }, cost: meta[r.id]?.cost_usd, detail: s };
+      return { id: r.id, metrics: { recall: rate(s.found.length, key.out_of_date.length), false_conflicts: s.false.length }, counts: { found: s.found.length, planted: key.out_of_date.length }, cost: meta[r.id]?.cost_usd, detail: s };
     });
     return { runs, items };
   },
@@ -92,7 +93,7 @@ export const SCORERS = {
           (items[`${list}#${id}`] ??= []).push(!lost);
         }
       }
-      return { id: `rep${rep}`, metrics: { real_kept: rate(t.realKept, t.real), false_dropped: rate(t.falseDropped, t.false), needs_info: t.needsInfo }, cost: t.cost || undefined };
+      return { id: `rep${rep}`, metrics: { real_kept: rate(t.realKept, t.real), false_dropped: rate(t.falseDropped, t.false), needs_info: t.needsInfo }, counts: { real: t.real, real_kept: t.realKept, false: t.false, false_dropped: t.falseDropped }, cost: t.cost || undefined };
     });
     return { runs, items };
   },

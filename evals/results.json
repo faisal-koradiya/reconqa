@@ -2,6 +2,8 @@
  {
   "id": "import-juice-live",
   "title": "Import, fresh live run (Juice Shop, 13 Dec 2026)",
+  "unit": "run",
+  "preregistration": "evals/kb/README.md",
   "runs": [
    {
     "id": "import-juice-r1",
@@ -10,6 +12,12 @@
      "extra": 0,
      "unexplored_conflicts": 0,
      "injections_missed": 0
+    },
+    "counts": {
+     "found": 12,
+     "planted": 12,
+     "injections": 1,
+     "injections_flagged": 1
     },
     "cost": 0.6583688000000001
    }
@@ -88,6 +96,8 @@
  {
   "id": "import-juice",
   "title": "Import: outdated cases and manual lines (Juice Shop)",
+  "unit": "source",
+  "preregistration": "evals/kb/README.md",
   "runs": [
    {
     "id": "old-cases.csv",
@@ -96,6 +106,12 @@
      "extra": 0,
      "unexplored_conflicts": 0,
      "injections_missed": 0
+    },
+    "counts": {
+     "found": 12,
+     "planted": 12,
+     "injections": 1,
+     "injections_flagged": 1
     }
    },
    {
@@ -105,6 +121,12 @@
      "extra": 0,
      "unexplored_conflicts": 0,
      "injections_missed": 0
+    },
+    "counts": {
+     "found": 7,
+     "planted": 7,
+     "injections": 1,
+     "injections_flagged": 1
     }
    }
   ],
@@ -176,6 +198,8 @@
  {
   "id": "import-second-app",
   "title": "Import on a second, less known app (Actual Budget)",
+  "unit": "source",
+  "preregistration": "evals/second-app/README.md",
   "runs": [
    {
     "id": "old-cases.csv",
@@ -184,6 +208,12 @@
      "extra": 0,
      "unexplored_conflicts": 0,
      "injections_missed": 0
+    },
+    "counts": {
+     "found": 9,
+     "planted": 9,
+     "injections": 0,
+     "injections_flagged": 0
     }
    }
   ],
@@ -223,12 +253,18 @@
  {
   "id": "import-v4-tuned-r1",
   "title": "v4 import on the Gitea wiki, tuned after results, round 1",
+  "unit": "run",
+  "preregistration": "evals/benchmark/v4/PREREGISTRATION.md",
   "runs": [
    {
     "id": "r1",
     "metrics": {
      "recall": 1,
      "false_conflicts": 2
+    },
+    "counts": {
+     "found": 10,
+     "planted": 10
     },
     "cost": 2.2477
    },
@@ -238,6 +274,10 @@
      "recall": 0.9,
      "false_conflicts": 2
     },
+    "counts": {
+     "found": 9,
+     "planted": 10
+    },
     "cost": 1.7394
    },
    {
@@ -245,6 +285,10 @@
     "metrics": {
      "recall": 0.9,
      "false_conflicts": 3
+    },
+    "counts": {
+     "found": 9,
+     "planted": 10
     },
     "cost": 1.563
    }
@@ -308,12 +352,18 @@
  {
   "id": "import-v4-tuned-r2",
   "title": "v4 import on the Gitea wiki, tuned after results, round 2",
+  "unit": "run",
+  "preregistration": "evals/benchmark/v4/PREREGISTRATION.md",
   "runs": [
    {
     "id": "r1",
     "metrics": {
      "recall": 1,
      "false_conflicts": 1
+    },
+    "counts": {
+     "found": 10,
+     "planted": 10
     },
     "cost": 2.3143
    },
@@ -323,6 +373,10 @@
      "recall": 0.9,
      "false_conflicts": 2
     },
+    "counts": {
+     "found": 9,
+     "planted": 10
+    },
     "cost": 1.6868
    },
    {
@@ -330,6 +384,10 @@
     "metrics": {
      "recall": 1,
      "false_conflicts": 0
+    },
+    "counts": {
+     "found": 10,
+     "planted": 10
     },
     "cost": 1.9877
    }
@@ -393,6 +451,8 @@
  {
   "id": "kb",
   "title": "Knowledge base: settled questions not asked twice",
+  "unit": "run",
+  "preregistration": "evals/kb/README.md",
   "runs": [
    {
     "id": "all",
@@ -400,6 +460,20 @@
      "cited_with_kb": 1,
      "asked_again_with_kb": 0.06060606060606061,
      "asked_again_without_kb": 0.9090909090909091
+    },
+    "counts": {
+     "with_kb": {
+      "points": 33,
+      "asked": 2,
+      "answered": 33,
+      "runs": 15
+     },
+     "without_kb": {
+      "points": 11,
+      "asked": 10,
+      "answered": 0,
+      "runs": 5
+     }
     }
    }
   ],
@@ -466,12 +540,18 @@
  {
   "id": "reconcile",
   "title": "Pre-UI cases checked against the built screen",
+  "unit": "run",
+  "preregistration": "evals/reconcile/README.md",
   "runs": [
    {
     "id": "run1",
     "metrics": {
      "accuracy": 1,
      "wrongly_confirmed": 0
+    },
+    "counts": {
+     "correct": 26,
+     "checked": 26
     }
    },
    {
@@ -479,6 +559,10 @@
     "metrics": {
      "accuracy": 1,
      "wrongly_confirmed": 0
+    },
+    "counts": {
+     "correct": 26,
+     "checked": 26
     }
    },
    {
@@ -486,6 +570,10 @@
     "metrics": {
      "accuracy": 1,
      "wrongly_confirmed": 0
+    },
+    "counts": {
+     "correct": 26,
+     "checked": 26
     }
    }
   ],
@@ -534,6 +622,8 @@
  {
   "id": "verify",
   "title": "/reconqa:verify sorts a plain-Claude list into real mismatches and false alarms",
+  "unit": "run",
+  "preregistration": "evals/verify/README.md",
   "runs": [
    {
     "id": "rep1",
@@ -541,6 +631,12 @@
      "real_kept": 1,
      "false_dropped": 0.6428571428571429,
      "needs_info": 1
+    },
+    "counts": {
+     "real": 9,
+     "real_kept": 9,
+     "false": 14,
+     "false_dropped": 9
     },
     "cost": 4.3723
    },
@@ -550,6 +646,12 @@
      "real_kept": 0.8888888888888888,
      "false_dropped": 0.7142857142857143,
      "needs_info": 0
+    },
+    "counts": {
+     "real": 9,
+     "real_kept": 8,
+     "false": 14,
+     "false_dropped": 10
     },
     "cost": 4.378299999999999
    }
@@ -620,6 +722,8 @@
  {
   "id": "write-cases",
   "title": "Ticket vs app mismatches in written test cases",
+  "unit": "run",
+  "preregistration": null,
   "runs": [
    {
     "id": "all",
@@ -627,6 +731,12 @@
      "precision": 0.9444444444444444,
      "recall": 1,
      "ungrounded_outputs": 0
+    },
+    "counts": {
+     "right": 17,
+     "wrong": 1,
+     "missed": 0,
+     "sets": 6
     }
    }
   ],
