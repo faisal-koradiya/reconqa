@@ -34,6 +34,21 @@ Built for manual testers. No code to write.
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
 
+## ✨ What makes ReconQA different
+
+<table>
+<tr>
+<td width="33%" valign="top"><h3>👀 Grounded in the real app</h3>Every field, button and message in a test case is copied from your app. A script checks it before anything is saved.</td>
+<td width="33%" valign="top"><h3>❓ Asks instead of guessing</h3>When the ticket and the app disagree, it keeps the test case true to the app and writes a clear question for your team.</td>
+<td width="33%" valign="top"><h3>🧠 Remembers your team</h3>Answer a question once and every later ticket uses it. It also reads an answers file your team leaves in the project.</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><h3>🧹 Cleans up old test suites</h3>Checks your old test cases and manual pages against the app and lists what changed, down to one capital letter.</td>
+<td width="33%" valign="top"><h3>🛡️ Safe by design</h3>Test servers only. It never sees your password and asks before anything reaches your tracker or other tools.</td>
+<td width="33%" valign="top"><h3>📊 Proven in public</h3>It found every planted mistake in our hardest benchmark, with 1 false alarm against 6 for a careful plain prompt.</td>
+</tr>
+</table>
+
 ## 👋 The problem
 
 Your ticket says *"Password needs at least 8 characters."* You also have 100 old test cases and a
@@ -63,11 +78,10 @@ flowchart LR
     RUN -->|"fails"| BUG["🐞 Bug report<br/>sent only if you say yes"]
 ```
 
+It also does the rest of the testing day for you:
+
 |  |  |
 |---|---|
-| 👀 **Looks before it writes** | Every field, button and exact message comes from the app, never made up. |
-| 🧹 **Finds what's out of date** | Checks old test cases and manuals against the app, down to a single changed capital letter. |
-| 🧠 **Remembers your team** | Saves your team's answers, and reads an answers file you leave in the project, so nobody is asked twice. |
 | 📋 **Writes your team's way** | Your IDs, your priorities, your format, plus a CSV for your test tool. |
 | ▶️ **Runs cases, drafts bugs** | Pass or fail per step, a screenshot of each failure, and a ready bug report. |
 | 💥 **Tries to break things** | Odd inputs, double clicks and random taps, with steps to repeat every crash. |
@@ -96,7 +110,7 @@ test. The eval runs are re-scored by one command, `npm run eval`, on every chang
 
 ## 🙋 Is this for me?
 
-| ✅ Great fit if you… | ⏳ Not yet |
+| ✅ Great fit if you… | 🔜 Not supported yet |
 |---|---|
 | test websites, Android apps or REST APIs, mostly by hand | iPhone and desktop apps |
 | write test cases from tickets with acceptance criteria | hardware devices |
@@ -165,8 +179,8 @@ and the one failure was a real bug, with a screenshot and a [drafted bug report]
 | 🧽 **Tidies up** | It names its test data `reconqa-...`, deletes what it created, and lists anything left. |
 | ↩️ **Easy to undo** | Everything it writes is in `qa/` and `.reconqa/`. Delete them to start over. |
 
-Your app's text and the files you import go to Claude (run by Anthropic), like anything you paste
-into a chat, so ask your lead before importing company documents. [Safety details](SECURITY.md).
+Your app's text and the files you import are read by Claude (run by Anthropic), just like text you
+paste into a chat, so company documents follow your team's usual AI policy. [Safety details](SECURITY.md).
 
 ## 💰 Cost
 
