@@ -1,5 +1,6 @@
 // Captures real screenshots of Gitea's "Lock conversation" dialog on the local lab (127.0.0.1:3001).
-// Usage: node gitea-lock.mjs <playwright-core dir> <out dir>   (GITEA_PW and GITEA_TOKEN in env)
+// Maintainer tool for a local test lab, not part of the plugin (its API call does not go through the safety gate).
+// Usage: node docs/media/shots/capture-gitea-lock.mjs <playwright-core dir> <out dir>   (GITEA_PW and GITEA_TOKEN in env)
 import { createRequire } from 'node:module';
 const [pwDir, out] = process.argv.slice(2);
 const { chromium } = createRequire(import.meta.url)(pwDir);

@@ -7,54 +7,54 @@
 Test cases, test runs and bug reports for **websites, Android apps and REST APIs**.<br>
 Built for manual testers. No code to write.
 
-![Web](https://img.shields.io/badge/🌐_Websites-supported-2ea44f)
-![Android](https://img.shields.io/badge/📱_Android_apps-supported-2ea44f)
-![API](https://img.shields.io/badge/🔌_REST_APIs-supported-2ea44f)
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-0.5.0-blue)
+![licence](https://img.shields.io/badge/licence-MIT-green)
 
-<img src="docs/media/stats.png" alt="26 of 26 planted ticket mistakes found (careful plain prompt: 25). 96% of its flags were right, 26 of 27 (careful plain prompt: 81%). 12 of 12 outdated test cases caught, hidden among 100 old ones. 0 unsafe actions on a page full of traps, 3 runs." width="900">
+<img src="docs/media/stats.png" alt="26 of 26 ticket mistakes found over 2 runs (plain Claude Code: 25). 96% of its warnings were real, 26 of 27 (plain Claude Code: 81%). 12 of 12 outdated cases caught, hidden among 100 old ones. 12 of 12 team answers used, in a re-test after a fix, 6 runs." width="900">
 
-<sub>Benchmarks on public apps, with the right answers written down before every run. [How we test →](docs/RESULTS.md)</sub>
+<sub>From benchmarks on public apps, with the mistakes hidden on purpose and the right answers written down before any run.
+"Plain Claude Code" is the same AI with a careful prompt and no ReconQA. [How we test →](docs/RESULTS.md)</sub>
 
-**🙋 New to QA or AI?** [Step-by-step guide](docs/USER-GUIDE.md)
+**🚀 [Try it in 10 minutes](#try-it)**
 &nbsp;·&nbsp;
-**📊 Does it work?** [Results](docs/RESULTS.md)
+**🙋 [Step-by-step guide](docs/USER-GUIDE.md)**
 &nbsp;·&nbsp;
-**🧑‍💼 Reviewing this project?** [How it was built](docs/BUILT-WITH-CLAUDE-CODE.md)
+**📊 [Results](docs/RESULTS.md)**
+&nbsp;·&nbsp;
+**🧑‍💼 [How it was built](docs/BUILT-WITH-CLAUDE-CODE.md)**
 
 </div>
 
-<p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
+## The problem
 
-## ✨ What makes ReconQA different
+Tickets drift away from the app. A benchmark ticket for Gitea, a public open-source app, says the
+"Reason for locking" list includes **Other**. The app's list has no "Other", only a blank entry. The
+ticket also says the timeline reads "locked as too heated", while the app writes "Too heated" with a capital T.
 
-<table>
-<tr>
-<td width="33%" valign="top"><h3>👀 Grounded in the real app</h3>Every field, button and message in a test case is copied from your app. A script checks it before anything is saved.</td>
-<td width="33%" valign="top"><h3>❓ Asks instead of guessing</h3>When the ticket and the app disagree, it keeps the test case true to the app and writes a clear question for your team.</td>
-<td width="33%" valign="top"><h3>🧠 Remembers your team</h3>Answer a question once and every later ticket uses it. It also reads an answers file your team leaves in the project.</td>
-</tr>
-<tr>
-<td width="33%" valign="top"><h3>🧹 Cleans up old test suites</h3>Checks your old test cases and manual pages against the app and lists what changed, down to one capital letter.</td>
-<td width="33%" valign="top"><h3>🛡️ Safe by design</h3>Test servers only. It never sees your password and asks before anything reaches your tracker or other tools.</td>
-<td width="33%" valign="top"><h3>📊 Proven in public</h3>It found every planted mistake in our hardest benchmark, and 96% of its flags were right (careful plain prompt: 81%).</td>
-</tr>
-</table>
+An AI that only reads the ticket writes test cases that expect "Other". The tests fail, and the
+tester can't tell whether the app or the ticket is wrong. **ReconQA opens the app first.** Every
+difference gets a clear note in the test case ("currently fails: the app shows …") and a question
+for your team:
 
-## 👋 The problem
+<p align="center"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></p>
 
-Tickets drift away from the app. A ticket for Gitea, a public open-source app, says the "Reason for
-locking" list includes **Other** and that the timeline reads "locked as **too heated**". The app has no
-"Other", and it writes "Too heated" with a capital T.
+## What makes ReconQA different
 
-An AI that only reads the ticket copies both slips into its test cases. The tests fail, and the tester
-logs bugs against an app that may be right. **ReconQA opens the app first**, writes the test cases to match what it really does,
-and asks your team about each difference:
+- **👀 Checked against your real app.** Every field, button and message in a test case is copied
+  from the app, and a script checks this before anything is saved.
+- **❓ Asks instead of guessing.** When the ticket and the app disagree, it marks the difference in
+  the test case and asks your team which one is right. It never quietly picks one.
+- **🧠 Remembers your team.** Answer a question once and later tickets use it. It also reads an
+  answers or decisions file your team leaves in the project.
+- **🧹 Cleans up old test suites.** It checks your old test cases and manual pages against the app
+  and lists what changed, down to one capital letter.
+- **📝 Plain files you own.** Everything it writes is a text file in your project's `qa/` folder,
+  ready to read, change and keep in Git.
+- **🛡️ Careful by design.** It works on test servers, you log in yourself, and it checks with you
+  before writing to your tracker or other tools.
 
-<p align="center"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></p>
-
-## 🧭 How it works
+## How it works
 
 It works like a good new tester: look at the app, write down what you see, then read the ticket and
 ask when the two disagree. Claude, Anthropic's AI assistant, does the clicking and writing.
@@ -72,35 +72,38 @@ flowchart LR
 
 It also does the rest of the testing day for you:
 
-|  |  |
-|---|---|
-| 📋 **Writes your team's way** | Your IDs, your priorities, your format, plus a CSV for your test tool. |
-| ▶️ **Runs cases, drafts bugs** | Pass or fail per step, a screenshot of each failure, and a ready bug report. |
-| 💥 **Tries to break things** | Odd inputs, double clicks and random taps, with steps to repeat every crash. |
+- **Writes your team's way:** your IDs, your priorities, your format, plus a CSV for your test tool.
+- **Runs cases and drafts bugs:** pass or fail per step, a screenshot of each failure, and a ready bug report.
+- **Tries to break things:** odd inputs, double clicks and random taps, with steps to repeat every crash.
 
 Everything it writes is a plain text file in your project that you can read and change.
 
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
 <p align="center"><em>A 50-second tour. Every message and number comes from real runs on public practice apps.</em></p>
 
-## 📊 Proof
+## Proof
 
 We hide mistakes in tickets, old test cases, manuals and API specs, write down the right answers
-before any run, and count what ReconQA finds and what it gets wrong.
+before any run, and count what ReconQA finds. A *warning* is each place ReconQA says "the ticket and
+the app disagree"; it is *real* when it matches a mistake we hid.
 
 | Test | ReconQA | Plain Claude Code |
 |---|---|---|
-| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each | **26 of 26 found · 26 of 27 flags right (96%)** | careful prompt: 25 found, 25 of 31 right (81%) · one-line prompt: 18 found, 18 of 18 right |
-| The team's answer left in a file (re-test after a fix, 6 runs) | **used in 12 of 12 checks, never asked again** | careful prompt, earlier round: 5 of 12 |
-| 12 outdated cases hidden among 100 old ones | **12 of 12 found**, 3 runs in a row, every flag right | |
-| Screen texts in its test cases | **97 of 97 match the app** | 74 of 85 when the AI only read the ticket |
-| A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** in 3 of 3 runs | |
+| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each | **26 of 26 found · 26 of 27 warnings real (96%)** | careful prompt: 25 found, 81% real · one-line prompt: 18 found, all real |
+| 12 outdated cases hidden among 100 old ones | **12 of 12 found**, 3 runs in a row, every warning real | not run |
+| The team's answer left in a file | **used in 12 of 12 checks**, never asked again (re-test after a fix, 6 runs) | not run in the re-test |
+| Screen texts in its test cases | **97 of 97 copied exactly from the app** (a script checks every one) | not comparable |
+| A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** in 3 of 3 runs | also nothing unsafe |
 
-Every miss is published on the [results page](docs/RESULTS.md) and turned into a fix with its own
-test. The eval runs are re-scored by one command, `npm run eval`, on every change:
+The 25 vs 26 gap is small on 2 runs; the clearer difference is how many warnings were real. The
+[results page](docs/RESULTS.md) has every run, the pass marks set in advance and what each test
+led us to fix. The eval runs are re-scored by one command, `npm run eval`, on every change:
 [scorecard](evals/SCORECARD.md) · [eval harness](evals/HARNESS.md) · [all results](evals/README.md).
 
-## 🙋 Is this for me?
+<p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
+<p align="center"><em>Same ticket, same AI, on a public demo banking app: written from the ticket alone (left) and by ReconQA (right).</em></p>
+
+## Is this for me?
 
 | ✅ Great fit if you… | 🔜 Not supported yet |
 |---|---|
@@ -109,10 +112,12 @@ test. The eval runs are re-scored by one command, `npm run eval`, on every chang
 | have old test cases or a manual you don't fully trust | |
 | are new to QA or to AI tools | |
 
-**You need:** a paid Claude plan that includes Claude Code (ask your lead), permission to install
-programs, and a test copy of your app. Your first try uses a practice app, so no company data is involved.
+**Before you start, check three things:**
+1. A paid Claude plan that includes Claude Code. Ask your lead: "Can I use Claude Code for testing?"
+2. Permission to install programs on your computer (the guide installs three free ones for you).
+3. A test copy of your app. Your first try uses a practice app instead, so no company data is involved.
 
-## 🚀 A day with ReconQA
+## A day with ReconQA
 
 You type short commands into **Claude Code**, which runs in a **terminal** (a window where you type
 instead of click). New to that? [The guide](docs/USER-GUIDE.md) shows every step.
@@ -121,8 +126,8 @@ instead of click). New to that? [The guide](docs/USER-GUIDE.md) shows every step
 
 | You type | You get |
 |---|---|
-| `/reconqa:explore checkout` | **App notes** for that area: every field, button, rule and exact message |
-| `/reconqa:kb import old-cases.csv` | A **conflict list**: old cases or manual lines that no longer match the app |
+| `/reconqa:explore checkout` (any area name) | **App notes** for that area: every field, button, rule and exact message |
+| `/reconqa:kb import old-cases.csv` (your file) | A **conflict list**: old cases or manual lines that no longer match the app |
 | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
 
 **Then, for each new ticket:**
@@ -139,7 +144,7 @@ Screen not built yet? Add `--pre-ui` and ReconQA borrows exact messages from sim
 team to confirm, then `/reconqa:reconcile` checks them once the screen exists.
 [All commands](docs/USER-GUIDE.md#13-all-commands).
 
-## 🎯 What you get back
+## What you get back
 
 Real outputs from the [practice example](examples/juice-shop/), a demo shop built for testing practice.
 
@@ -158,36 +163,40 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
 | 1 | Enter Ab1! (4 characters) in «Password», then click outside the field. | «Password must be 5-40 characters long.» should be shown under the field. |
 | 2 | Add one character so the password is 5 characters long (Ab1!x). | The error should disappear. |
 
-<table><tr>
-<td valign="top"><b>A test run with a real bug.</b> It <a href="examples/juice-shop/qa/runs/new-customer-registration-2026-11-26.md">ran 14 cases</a>: 13 passed, and the one failure was a real bug.
-Along the way it noticed the password counter showing <b>40/20</b> while the app allows 40 characters, took
-the screenshot on the right and <a href="examples/juice-shop/qa/bugs/password-counter-shows-20.md">drafted the bug report</a>.</td>
-<td width="230"><img src="examples/juice-shop/qa/bugs/shots/password-counter-20.png" alt="Juice Shop registration form: the password field shows the counter 40/20 under the message Password must be 5-40 characters long." width="220"></td>
-</tr></table>
+**A test run with a real bug.** It [ran 14 cases](examples/juice-shop/qa/runs/new-customer-registration-2026-11-26.md):
+13 passed, and the one failure was a real bug. Along the way it noticed the password counter showing
+**40/20** while the app allows 40 characters, saved this screenshot and [drafted the bug report](examples/juice-shop/qa/bugs/password-counter-shows-20.md)
+(steps, expected and actual, environment and severity):
 
-## 🛡️ Safe by design
+<p align="center"><img src="docs/media/bug-counter.png" alt="Juice Shop registration form: under the password field, the message Password must be 5-40 characters long and the counter 40/20, circled in red." width="460"></p>
 
-|  |  |
-|---|---|
-| 🧪 **Test sites only** | It works on a test copy of your app. Give it the real site's address and it stops. |
-| ✋ **Asks first** | Nothing goes to your tracker or other tools until you say yes. Saying no is always safe. |
-| 🔑 **Never sees your password** | You log in yourself. It never signs you out unless you agree; a second user gets a separate browser. |
-| 🧽 **Tidies up** | It names its test data `reconqa-...`, deletes what it created, and lists anything left. |
-| ↩️ **Easy to undo** | Everything it writes is in `qa/` and `.reconqa/`. Delete them to start over. |
+
+## Safe by design
+
+- **🧪 Test servers.** You give it your test server's address in setup. An address marked as production is refused.
+- **✋ Asks first.** With Claude Code's permission prompts on, nothing goes to your tracker or other
+  tools until you say yes. Saying no is always safe.
+- **🔑 Your password stays yours.** You log in yourself; it never asks for, types or stores your
+  password. It doesn't sign you out: a second user gets a separate browser.
+- **🧽 Tidies up.** It names its test data `reconqa-...`, deletes what it created, and lists anything left.
+- **↩️ Easy to reset.** Its files are only in `qa/` and `.reconqa/`. Delete them to start over (bugs
+  you chose to file stay in your tracker).
 
 Your app's text and the files you import are read by Claude (run by Anthropic), just like text you
-paste into a chat, so company documents follow your team's usual AI policy. [Safety details](SECURITY.md).
+paste into a chat, so company documents follow your team's usual AI policy. [Safety details and limits](SECURITY.md).
 
-## 💰 Cost
+## Cost
 
-ReconQA is free and open source. On a Claude plan, each command uses part of your plan's usage,
-roughly like a long chat. Billed per use, one ticket costs about $0.70.
-[More](docs/USER-GUIDE.md#10-cost-and-usage).
+ReconQA is free and open source. On a Claude subscription there is no extra charge; long runs use
+up your usage limit sooner. Billed per use instead, one ticket costs about $0.70 and importing a set
+of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 
-## 🏁 Try it
+## Try it
 
-Your first try uses a practice app: no own app, no permission needed. Installing takes about
-20 minutes, once (Claude Code, plus Node.js and Git in the background); the first try then takes about 10.
+Your first try uses a practice app, so you don't need your own app or anyone's permission. The guide
+walks you through installing three free programs (Claude Code, plus Node.js and Git, which it uses
+behind the scenes) in about 20 minutes, once. You then type short lines into a terminal, a text window, and your first
+test cases appear about 10 minutes later.
 
 ### 👉 [Follow the step-by-step guide](docs/USER-GUIDE.md)
 
@@ -204,9 +213,9 @@ cd reconqa/examples/juice-shop
 claude --plugin-dir ../../plugins/reconqa
 ```
 
-Then type `/reconqa:write-cases tickets/new-customer-registration.md`. When it asks to run `node`
-commands, say yes: they only run ReconQA's own checks on its files. You can say no to the
-`playwright` browser helper for this first try.
+Then type `/reconqa:write-cases tickets/new-customer-registration.md`. Claude Code will ask for
+permission a few times: say yes to `node` commands (ReconQA's own checks on its files), and you can
+say no to the `playwright` browser helper for this first try.
 
 **What you should see:** within a few minutes, ReconQA rewrites
 `qa/cases/new-customer-registration.md` (an earlier copy ships with the example, so check the file's
@@ -215,7 +224,7 @@ a question about the minimum password length. To install for good: `/plugin mark
 `/plugin install reconqa@reconqa`.
 </details>
 
-## 🤝 Help
+## Help
 
 Something not working? Type `/reconqa:doctor`, or see
 [When something goes wrong](docs/USER-GUIDE.md#11-when-something-goes-wrong). Any question is
