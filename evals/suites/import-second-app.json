@@ -3,6 +3,7 @@
   "title": "Import on a second, less known app (Actual Budget)",
   "measures": "Planted outdated cases found.",
   "preregistration": "evals/second-app/README.md",
+  "unit": "source",
   "scorer": "import",
   "args": { "key": "evals/second-app/actual/planted.json", "reports": [
     { "report": "evals/second-app/actual/qa/reports/import-old-cases.md", "source": "old-cases.csv" }

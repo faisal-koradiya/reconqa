@@ -13,7 +13,7 @@ export function scorecard(results, { generated = new Date().toISOString().slice(
   for (const r of results) {
     const [m] = Object.keys(r.summary);
     const claims = r.claims.length ? `${r.claims.filter((c) => c.pass).length}/${r.claims.length}` : '-';
-    L.push(`| [${r.id}](#${r.id}) | ${r.runs.length} | ${m} ${f(m, r.summary[m].mean)} | ${mark(r.pass)} | ${claims} | ${r.cost ? '$' + r.cost.mean.toFixed(2) : '-'} |`);
+    L.push(`| [${r.id}](#${r.id}) | ${r.runs.length}${r.unit === 'run' ? '' : ` ${r.unit}s`} | ${m} ${f(m, r.summary[m].mean)} | ${mark(r.pass)} | ${claims} | ${r.cost ? '$' + r.cost.mean.toFixed(2) : '-'} |`);
   }
   for (const r of results) {
     L.push('', `## ${r.id}`, '', `**${r.title}**`, '');
@@ -36,6 +36,6 @@ export function consoleTable(results) {
     const parts = Object.entries(r.summary).map(([m, s]) => `${m} ${f(m, s.mean)}`).join(' · ');
     const claims = r.claims.length ? ` · claims ${r.claims.filter((c) => c.pass).length}/${r.claims.length}` : '';
     const bad = [...r.gates.filter((g) => !g.pass).map((g) => `gate ${g.metric} ${g.stat} ${g.op} ${typeof g.value === 'object' ? g.value.metric : g.value} (is ${f(g.metric, g.actual)})`), ...r.regressions.map((g) => `regression ${g.metric}: ${f(g.metric, g.was)} → ${f(g.metric, g.now)}`)];
-    return `${r.pass ? 'PASS' : 'FAIL'} ${r.id} (${r.runs.length} run${r.runs.length > 1 ? 's' : ''}): ${parts}${claims}${bad.length ? `\n     ${bad.join('\n     ')}` : ''}`;
+    return `${r.pass ? 'PASS' : 'FAIL'} ${r.id} (${r.runs.length} ${r.unit ?? 'run'}${r.runs.length > 1 ? 's' : ''}): ${parts}${claims}${bad.length ? `\n     ${bad.join('\n     ')}` : ''}`;
   }).join('\n');
 }

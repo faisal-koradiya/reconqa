@@ -6,8 +6,8 @@ Gates block CI (they catch regressions). Claims are the pass marks written befor
 | Suite | Runs | Headline | Gates | Claims | Cost per run |
 |---|---|---|---|---|---|
 | [import-juice-live](#import-juice-live) | 1 | recall 100.0% | ✅ | - | $0.66 |
-| [import-juice](#import-juice) | 2 | recall 100.0% | ✅ | - | - |
-| [import-second-app](#import-second-app) | 1 | recall 100.0% | ✅ | - | - |
+| [import-juice](#import-juice) | 2 sources | recall 100.0% | ✅ | - | - |
+| [import-second-app](#import-second-app) | 1 sources | recall 100.0% | ✅ | - | - |
 | [import-v4-tuned-r1](#import-v4-tuned-r1) | 3 | recall 93.3% | ✅ | 0/2 | $1.85 |
 | [import-v4-tuned-r2](#import-v4-tuned-r2) | 3 | recall 96.7% | ✅ | 0/2 | $2.00 |
 | [kb](#kb) | 1 | cited_with_kb 100.0% | ✅ | - | - |
