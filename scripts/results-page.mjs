@@ -33,7 +33,7 @@ export function importSummary(md) {
   return { conflicts, matches, notChecked, total: conflicts + matches + notChecked };
 }
 
-export function buildPage({ results, bench, v4, reportRows, live }) {
+export function buildPage({ results, bench, v4, reportRows, live, v5 }) {
   const s = Object.fromEntries(results.map((r) => [r.id, r]));
   const m = (id, k) => s[id].summary[k].mean;
   const c = (id, i = 0) => s[id].runs[i].counts;
@@ -109,7 +109,8 @@ has a minimum that stops results getting worse, but no pass mark was written dow
 > - The planted mistakes and answer keys were written by the author, and checked against the app before any run.
 > - Many rows come from one run, and ${lc.found} of ${lc.planted} from one run is weaker proof than it looks. In the new import run,
 >   ${live.notChecked} of the ${live.total} old cases were outside the explored area: they were listed as "not checked", not scored.
-> - A harder test on a larger app, with behaviour changes and a set with no planted mistakes, is planned.
+> - Benchmark v5 added behaviour changes and a clean ticket on a bigger app, but every setup found everything:
+>   a test that separates them still needs harder material and more than one run per ticket.
 
 ## What the test data looks like
 
@@ -137,6 +138,10 @@ ${bars('Settled questions asked again (lower is better)', 'asked again %', ['kno
 Benchmark v4 gave the same tickets to three setups, with the same model and tools and ${reps} runs per ticket.
 
 ${bars('False alarms over all v4 tickets (lower is better)', 'false alarms', ['plain, careful prompt', 'plain, one-line prompt', 'ReconQA'], [fa('careful'), fa('oneline'), fa('reconqa')], Math.max(fa('careful'), 10))}
+
+## Latest benchmark (v5): too easy to tell the setups apart
+
+${v5Section(v5)}
 
 ## Where plain Claude Code did better
 
@@ -170,6 +175,30 @@ npm run results     # rebuild this page
 `;
 }
 
+export function v5Section(v5) {
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const arms = [['Plain, careful', 'careful'], ['Plain, one line', 'oneline'], ['ReconQA', 'reconqa']];
+  const A = (k) => v5.series.arms[k];
+  const planted = sum(v5.series.planted);
+  const pass = v5.claims.filter((c) => c.result === 'pass').length;
+  const fail = v5.claims.filter((c) => c.result === 'fail').length;
+  const disputed = v5.claims.filter((c) => c.result === 'disputed').length;
+  return `On 13 Dec 2026 we gave ${v5.series.tickets.length} Gitea tickets in a row (one of them with no planted mistakes) and an old
+test suite with ${v5.import.planted} outdated items (careful prompt and ReconQA only), with pass marks pushed to GitHub before the first run.
+Tickets and answer keys came from a separate session with no plugin. One run per ticket, $${v5.spend.total.toFixed(2)} in total.
+
+| | Plain, careful | Plain, one line | ReconQA |
+|---|---|---|---|
+| Planted mistakes found | ${arms.map(([, k]) => `${sum(A(k).found)} of ${planted}`).join(' | ')} |
+| False alarms | ${arms.map(([, k]) => sum(A(k).falseAlarms)).join(' | ')} |
+| Cost for the series | ${arms.map(([, k]) => `$${sum(A(k).cost).toFixed(2)}`).join(' | ')} |
+| Old-suite import: outdated items found | ${v5.import.careful.found} of ${v5.import.planted} | not run | ${v5.import.reconqa.found} of ${v5.import.planted} |
+
+ReconQA passed ${pass} of ${v5.claims.length} pass marks, failed ${fail} (it cost more than the careful prompt) and ${disputed} is disputed
+(an answer-key item that only holds with the browser's own form check switched off). Every setup found every
+planted mistake, so this round shows no advantage either way ([full results](../evals/benchmark/v5/RESULTS.md)).`;
+}
+
 export function reportRows(md, n = 5) {
   const strip = (x) => x.replace(/\s*\[src:[^\]]*\]/g, '').trim();
   return md.split('\n').filter((l) => /^\| \d+ \|/.test(l)).slice(0, n).map((l) => {
@@ -185,6 +214,7 @@ export function loadInputs(read = (f) => readFileSync(f, 'utf8')) {
     v4: v4Facts({ resultsMd: read(`${V4}/RESULTS.md`), hostileMd: read(`${V4}/results/v4x.md`), importMd: read(`${V4}/results/v4i-hand.md`) }),
     reportRows: reportRows(read('examples/juice-shop/qa/reports/import-old-cases.md')),
     live: importSummary(read(LIVE_REPORT)),
+    v5: JSON.parse(read('evals/benchmark/v5/results/summary-v5.json')),
   };
 }
 
