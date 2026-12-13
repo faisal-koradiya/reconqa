@@ -238,4 +238,5 @@ scratch, 280+ automated tests on Linux, Windows and macOS, and an eval harness w
 **Topics:** AI-powered QA · AI testing agent · agentic testing · manual testing · exploratory testing ·
 test case generation · acceptance criteria · requirements validation · shift-left testing · regression testing ·
 bug reports · human-in-the-loop · prompt-injection safety · Claude Code plugin · MCP · Playwright · Android testing ·
-REST API testing · Jira · TestRail · GitHub Issues · LLM evals</sub>
+REST API testing · Jira · TestRail · GitHub Issues · LLM evals · LLM evaluation · eval harness ·
+AI benchmarks · regression evals</sub>
