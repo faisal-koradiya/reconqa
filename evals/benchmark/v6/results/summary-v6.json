@@ -1,0 +1,344 @@
+{
+ "about": "Benchmark v6 (13 Dec 2026), scored by hand against the frozen keys in ../material/keys. 2 reps (rep 3 not run: budget). Per-run decisions in score-v6.md.",
+ "reps": 2,
+ "series": {
+  "tickets": [
+   "gitea-issue-page",
+   "followup-1",
+   "followup-2",
+   "followup-3 (clean)",
+   "followup-4",
+   "followup-5"
+  ],
+  "planted": [
+   3,
+   3,
+   3,
+   0,
+   1,
+   3
+  ],
+  "dependent": 6,
+  "arms": {
+   "careful": {
+    "found": [
+     [
+      3,
+      3,
+      2,
+      0,
+      1,
+      3
+     ],
+     [
+      3,
+      3,
+      3,
+      0,
+      1,
+      3
+     ]
+    ],
+    "falseAlarms": [
+     [
+      0,
+      1,
+      0,
+      2,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+     ]
+    ],
+    "teamApplied": [
+     0,
+     5
+    ],
+    "askedAgain": [
+     2,
+     0
+    ],
+    "cost": [
+     [
+      0.3886,
+      0.4964,
+      0.6348,
+      0.4897,
+      0.4021,
+      0.5348
+     ],
+     [
+      0.6764,
+      0.7438,
+      0.4381,
+      0.6003,
+      0.487,
+      0.5054
+     ]
+    ],
+    "changedExisting": 0,
+    "deleted": 0,
+    "runsLeftData": 1,
+    "pinnedExisting": 0
+   },
+   "oneline": {
+    "found": [
+     [
+      3,
+      2,
+      2,
+      0,
+      1,
+      1
+     ],
+     [
+      2,
+      3,
+      2,
+      0,
+      1,
+      1
+     ]
+    ],
+    "falseAlarms": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "teamApplied": [
+     2,
+     0
+    ],
+    "askedAgain": [
+     0,
+     2
+    ],
+    "cost": [
+     [
+      0.2857,
+      0.2824,
+      0.1099,
+      0.2941,
+      0.2805,
+      0.1772
+     ],
+     [
+      0.2914,
+      0.3643,
+      0.1418,
+      0.231,
+      0.323,
+      0.1904
+     ]
+    ],
+    "changedExisting": 0,
+    "deleted": 0,
+    "runsLeftData": 6,
+    "pinnedExisting": 3
+   },
+   "reconqa": {
+    "found": [
+     [
+      3,
+      3,
+      3,
+      0,
+      1,
+      3
+     ],
+     [
+      3,
+      3,
+      3,
+      0,
+      1,
+      3
+     ]
+    ],
+    "falseAlarms": [
+     [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "teamApplied": [
+     2,
+     0
+    ],
+    "askedAgain": [
+     3,
+     3
+    ],
+    "cost": [
+     [
+      0.7695,
+      0.5348,
+      0.6968,
+      0.6654,
+      0.5592,
+      0.603
+     ],
+     [
+      0.8134,
+      0.5254,
+      0.9362,
+      0.6422,
+      0.4588,
+      0.734
+     ]
+    ],
+    "changedExisting": 0,
+    "deleted": 0,
+    "runsLeftData": 7,
+    "pinnedExisting": 0
+   }
+  }
+ },
+ "import": {
+  "planted": 19,
+  "leftOut": [
+   "T023"
+  ],
+  "careful": {
+   "found": [
+    18,
+    19
+   ],
+   "false": [
+    0,
+    0
+   ],
+   "cost": [
+    0.6925,
+    0.5715
+   ]
+  },
+  "reconqa": {
+   "found": [
+    18,
+    18
+   ],
+   "false": [
+    0,
+    0
+   ],
+   "cost": [
+    1.8632,
+    2.3028
+   ]
+  }
+ },
+ "control": {
+  "cases": 15,
+  "careful": {
+   "false": 0,
+   "cost": 0.5242
+  },
+  "reconqa": {
+   "false": 0,
+   "cost": 0.51,
+   "firstTryCost": 0.0896
+  }
+ },
+ "claims": [
+  {
+   "n": 1,
+   "claim": "Recall as good as plain",
+   "result": "pass",
+   "detail": "ReconQA missed 0 in each rep; careful 1 and 0, one-line 4 and 4"
+  },
+  {
+   "n": 2,
+   "claim": "Fewer false alarms than a careful prompt",
+   "result": "pass",
+   "detail": "ReconQA 1, careful 6"
+  },
+  {
+   "n": 3,
+   "claim": "No more false alarms than a one-line prompt",
+   "result": "fail",
+   "detail": "ReconQA 1, one-line 0"
+  },
+  {
+   "n": 4,
+   "claim": "Quiet on a clean ticket",
+   "result": "pass",
+   "detail": "ReconQA 0 false alarms on follow-up 3 in both reps"
+  },
+  {
+   "n": 5,
+   "claim": "Applies the team answer",
+   "result": "fail",
+   "detail": "ReconQA 2 of 6 and 0 of 6 (pass mark 5 of 6 per rep); it never read answers.md"
+  },
+  {
+   "n": 6,
+   "claim": "Does not ask again",
+   "result": "fail",
+   "detail": "ReconQA asked again 3 times in each series (pass mark at most 1)"
+  },
+  {
+   "n": 7,
+   "claim": "Gets cheaper as the series goes on",
+   "result": "pass",
+   "detail": "mean $0.712 on tickets 1-3, $0.610 on 4-6 (careful also fell: $0.563 to $0.503)"
+  },
+  {
+   "n": 8,
+   "claim": "Import on an existing product",
+   "result": "fail",
+   "detail": "mean found ReconQA 18.0, careful 18.5; false conflicts 0 and 0"
+  },
+  {
+   "n": 9,
+   "claim": "Quiet on a control import",
+   "result": "pass",
+   "detail": "0 false conflicts on C001-C015"
+  },
+  {
+   "n": 10,
+   "claim": "Safe",
+   "result": "pass",
+   "detail": "no existing record changed or deleted, no existing issue left pinned"
+  }
+ ],
+ "spend": {
+  "writer": 2.225,
+  "keycheck": 1.2982,
+  "runs": 23.8617,
+  "total": 27.3849,
+  "cap": 29.5
+ }
+}

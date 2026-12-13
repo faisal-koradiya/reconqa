@@ -5,6 +5,10 @@ All notable changes to ReconQA. Versions follow semver.
 ## [Unreleased]
 
 ### Added
+- Benchmark v6 (`evals/benchmark/v6/`): harder Gitea series (multi-step mistakes, a team answer as a file),
+  a 40-case import with partly-right items and a control set, 2 runs per ticket, $27.38. ReconQA found 26 of
+  26 (careful 25, one-line 18) with 1 false alarm (careful 6, one-line 0); it ignored the team-answer file and
+  asked again 6 times. Passed 6 of 10 pass marks. Results page gains a v6 section with a chart.
 - Benchmark v5 (`evals/benchmark/v5/`): a Gitea ticket series and old-suite import with pre-registered pass
   marks, tickets from a separate session, $11.11 in total. All setups found every planted mistake; ReconQA
   passed 6 of 8 pass marks, failed series cost, 1 disputed. Summarised on `docs/RESULTS.md`.
