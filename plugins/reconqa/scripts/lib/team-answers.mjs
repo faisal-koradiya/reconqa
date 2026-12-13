@@ -2,7 +2,7 @@
 // into the project, meeting notes, a decision log. A ticket that says "as agreed for the open question
 // in follow-up 1" points back at one of these; ReconQA must read it instead of asking again.
 import { existsSync, readdirSync, lstatSync } from 'node:fs';
-import { join, relative, extname, basename, resolve } from 'node:path';
+import { join, relative, extname, basename, resolve, sep } from 'node:path';
 
 // File names that usually hold a team's answers or decisions.
 // Whole words only, so "meeting-rooms" or "faq-billing" are not taken for team answers.
@@ -31,7 +31,8 @@ export function findAnswerFiles(project, { skip = [], kbRoot = null, depth = 3 }
       if (st.isSymbolicLink()) continue;
       if (st.isDirectory()) { if (d < depth) walk(p, d + 1); continue; }
       if (!['.md', '.txt'].includes(extname(n).toLowerCase())) continue;
-      if (ANSWER_FILE.test(basename(n, extname(n)))) out.push(relative(root, p));
+      // Forward slashes on every OS, so the path matches what a cases file writes.
+      if (ANSWER_FILE.test(basename(n, extname(n)))) out.push(relative(root, p).split(sep).join('/'));
     }
   };
   if (existsSync(root)) walk(root, 0);

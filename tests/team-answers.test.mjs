@@ -76,7 +76,7 @@ test('review fixes: relative project path, own folders and links skipped, whole-
   const dir = project();
   writeFileSync(join(dir, 'qa/atlas/meeting-notes.md'), 'atlas page'); // ReconQA's own folder: never a team answer
   writeFileSync(join(dir, 'docs/meeting-rooms.md'), 'x'); writeFileSync(join(dir, 'docs/faq-billing.md'), 'x');
-  symlinkSync(join(dir, 'docs/team'), join(dir, 'linked'));
+  symlinkSync(join(dir, 'docs/team'), join(dir, 'linked'), 'junction'); // a junction needs no admin rights on Windows
   const own = ['qa/kb', 'qa/atlas', 'qa/cases'].map((x) => join(dir, x));
   const prev = process.cwd();
   try { process.chdir(dir); assert.deepEqual(findAnswerFiles('.', { skip: own }), ['answers.md', 'docs/team/decision-log.txt']); }
