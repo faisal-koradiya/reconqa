@@ -54,7 +54,9 @@ wants), never exact screen text.
    (`atlas:<page>#M<n>` or `#R<n>`), or the import row's `import:`/`manual:` reference. Find the
    feature: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" features-for --pages <atlas page> --project .`.
 2. Ask the user, in one message: what was decided, who decided (a **role**, e.g. "Product owner",
-   never an email address), and the date if not today. Never guess an answer.
+   never an email address), and the date if not today. Never guess an answer. When the answer is in a
+   team file (an answers or decisions file write-cases followed), take the decision from the file in
+   its own words and ask only for what the file doesn't say; the dry run in step 3 is still shown first.
 3. Dry run: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" add-decision --feature <folder> --title "<short title>" --question "<the question in one sentence>" --decision "<the answer in the user's words>" --who "<role>" --src "<refs separated by ;>" --dry-run --project .`
    Show the entry. If it says "Not added", fix what it names.
 4. After the user agrees, run the same command without `--dry-run`, then `check-kb.mjs`.
@@ -94,8 +96,9 @@ Read the work file. If the import printed parts (`.part1.json`, …), read one p
 note the results before reading the next, instead of the whole file. Each unit (one old case, or one manual section) has `ref` (its source
 reference), `feature_hint` (a guess, often wrong; decide yourself), `flags` (command-like text),
 `personal` (real email addresses) and `quotes`, each with `status`:
-`confirmed` (the exact text is in the atlas), `different` (not in the atlas; `near` lists close
-atlas texts as hints) or `unknown`.
+`confirmed` (the exact text is in the atlas), `case_only` (the same words are in the atlas with
+other capitals, shown in `atlas_text`: a wording conflict), `different` (not in the atlas; `near`
+lists close atlas texts as hints) or `unknown`.
 
 1. Give each unit a feature: one whose atlas pages cover what the unit is about, or **not explored**.
    Read those atlas pages.
@@ -123,11 +126,17 @@ atlas texts as hints) or `unknown`.
 4. **Conflict or not.** A conflict needs the app, seen live or in an observed atlas entry, doing
    something else **in the same situation the source describes**: the same kind of input, the same
    starting state. Not conflicts:
-   - wording that means the same, a different capital letter, extra words around the named text;
+   - wording that means the same, extra words around the named text, or other capitals when the
+     source only names a button or field in a sentence (click save) instead of quoting it;
    - behaviour seen only with unusual input (special characters, very long text) when the source
      states the general rule: the general rule is checked with ordinary input; note the edge case
      under `## Also seen`;
    - a `different` quote whose `near` hint is about something else.
+   A **quoted** message or label that differs from the app only in capitals ("Sign In" vs "Sign in")
+   **is** a conflict (kind `outdated case` or `manual vs app`): an exact-text check would fail on it.
+   Never list it under Matches the app; `check-import` refuses that. A quote inside a step instruction
+   (Click "Save") names a control: capitals there are not a conflict. Only an expected message or
+   label (what the app should show) is compared letter for letter.
    **Before writing a conflict row, compare your setup with the source's.** Does the test app have
    what the source's situation assumes (a start or home record, a default item, a second user, a new
    project), and was your test data shaped like the source's example? If a difference in setup

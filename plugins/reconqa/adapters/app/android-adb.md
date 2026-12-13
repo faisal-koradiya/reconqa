@@ -100,8 +100,10 @@ the driver only ever talks to `app.android.device`. A real phone is refused unle
 
 The driver uses whatever account is already signed in on the device. Sign in to the test app on
 the device yourself with a test account, once; ReconQA never sees or types the password, and
-`/reconqa:login` has nothing to save. To map the sign-in screen itself, sign out first or use
-`android_clear_app_data` (asked).
+`/reconqa:login` has nothing to save. There is no second-user session on a device: checks that need a
+second user, or the sign-in screen itself, are open with the reason `second browser not set up` unless
+the user agrees in this session to sign out or to `android_clear_app_data` (asked); then do them last,
+after the clean-up (app-rules F).
 
 ## Evidence in bugs and runs
 

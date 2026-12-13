@@ -1,6 +1,8 @@
 {
   "_about": "Tool map for the Playwright MCP server, used by the write gate. Any tool on this server that is not listed is denied. Checked against @playwright/mcp 0.0.85 and 0.0.86 (same tool list, 2026-11-26). Tools that reveal session tokens are asked, not allowed (security review 2026-11-26).",
   "default_prefix": "mcp__playwright__",
+  "second_user_prefix": "mcp__playwright2__",
+  "_second_user": "A second Playwright server named playwright2, started without the saved login, so a second user can be tested without signing out the first. Same tool map.",
   "target": "web",
   "allow": [
     "browser_navigate",

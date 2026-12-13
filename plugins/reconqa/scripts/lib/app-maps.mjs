@@ -30,6 +30,7 @@ export function checkAppMap(name, map) {
   const p = [];
   if (!map || typeof map !== 'object' || Array.isArray(map)) return [`${name}: must be a JSON object`];
   if (!PREFIX.test(map.default_prefix ?? '')) p.push(`${name}: default_prefix must look like mcp__<server>__`);
+  if (map.second_user_prefix !== undefined && (!PREFIX.test(map.second_user_prefix) || map.second_user_prefix === map.default_prefix)) p.push(`${name}: second_user_prefix must look like mcp__<server>__ and differ from default_prefix`);
   if (!TARGETS.includes(map.target) && map.target !== HELPER_TARGET) p.push(`${name}: target must be one of ${TARGETS.join(', ')}`);
   const seen = new Map();
   for (const l of LISTS) {
@@ -66,6 +67,8 @@ export function driverPrefixes(maps, appDriver = {}) {
   const out = [];
   for (const [name, map] of Object.entries(maps)) {
     out.push({ name, map, prefix: map.default_prefix });
+    // A second server of the same driver for a second user (no saved login): same map, deny by default.
+    if (map.second_user_prefix) out.push({ name, map, prefix: map.second_user_prefix });
     if (appDriver.tool === name && appDriver.server_prefix && appDriver.server_prefix !== map.default_prefix) {
       out.push({ name, map, prefix: appDriver.server_prefix });
     }

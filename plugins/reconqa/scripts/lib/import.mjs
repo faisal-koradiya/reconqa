@@ -141,6 +141,13 @@ export const unitQuotes = looseQuotes;
 export function compareWithAtlas(quote, atlas) {
   const n = norm(quote);
   for (const p of atlas) if (p.normText.includes(n)) return { status: 'confirmed', page: p.page };
+  // Same words, other capitals: a quoted message that differs only in case is a wording conflict, never a match.
+  // Whole words only: "Sign in" must not match inside "design input".
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
+  for (const p of atlas) {
+    const m = p.normText.match(re);
+    if (m) return { status: 'case_only', page: p.page, atlas_text: p.normText.substr(m.index + m[1].length, n.length) };
+  }
   const near = atlas.flatMap((p) => p.strings.map((s) => ({ page: p.page, id: s.id, text: s.text, score: Math.round(similarity(quote, s.text) * 100) / 100 })))
     .filter((x) => x.score >= 0.2).sort((a, b) => b.score - a.score).slice(0, 3);
   // Close atlas texts are hints for the model, not a verdict: it decides which one (if any) is the same thing.
@@ -183,7 +190,7 @@ export function prepare(file, ctx, { rel } = {}) {
   const indexFile = join(ctx.root, 'index.md');
   const features = existsSync(indexFile) ? parseIndex(readFileSync(indexFile, 'utf8')).rows : [];
   const atlas = atlasIndex(ctx.atlasDir);
-  const counts = { units: parsed.units.length, quotes: 0, confirmed: 0, different: 0, unknown: 0, flagged: 0, personal: 0, unassigned: 0 };
+  const counts = { units: parsed.units.length, quotes: 0, confirmed: 0, case_only: 0, different: 0, unknown: 0, flagged: 0, personal: 0, unassigned: 0 };
   for (const u of parsed.units) {
     u.flags = commandLike(u.text);
     u.personal = sensitive(u.text, ctx.testDomain);
@@ -232,7 +239,7 @@ export function checkImportReport(text, ctx, work = null) {
     for (const q of quotes(r.app)) if (appTexts.length && !appTexts.some((t) => t.includes(norm(q.text)))) add(`"${q.text}" is not word for word in the cited atlas fact`);
     if (!r.question) add('Question is empty: say what the team must decide or fix');
   }
-  if (work?.units?.length) problems.push(...checkAccounted(text, rows, work.units));
+  if (work?.units?.length) problems.push(...checkAccounted(text, rows, work.units), ...checkCaseOnly(text, rows, work.units, atlasIndex(ctx.atlasDir)));
   return { rows, problems };
 }
 
@@ -265,5 +272,22 @@ export function checkAccounted(text, rows, units) {
     missing.push(a);
   }
   if (missing.length) problems.push({ line: null, message: `${missing.length} imported unit(s) are in no conflict row, not under "Matches the app" and not under "Not checked" with a reason: ${missing.slice(0, 15).join(', ')}${missing.length > 15 ? ', …' : ''}` });
+  return problems;
+}
+
+// A unit listed under "Matches the app" whose quoted text is in the atlas only with other capitals
+// ("Sign In" vs "Sign in") does not match: the exact wording differs, so it belongs in a conflict row.
+export function checkCaseOnly(text, rows, units, atlas) {
+  const problems = [];
+  const matches = section(text, 'Matches the app') ?? '';
+  const inConflicts = rows.map((r) => r.source).join('\n');
+  for (const u of units) {
+    if (inConflicts.includes(u.ref) || !mentions(matches, anchorOf(u))) continue;
+    for (const q of u.quotes ?? []) {
+      const t = typeof q === 'string' ? q : q.text;
+      const c = compareWithAtlas(t, atlas);
+      if (c.status === 'case_only') problems.push({ line: null, message: `${anchorOf(u)} is under "Matches the app" but "${t}" is in the app only as "${c.atlas_text}" (atlas:${c.page}): capitals differ, so this is a wording conflict; give it a conflict row` });
+    }
+  }
   return problems;
 }

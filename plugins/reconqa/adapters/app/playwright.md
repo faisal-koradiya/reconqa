@@ -15,8 +15,18 @@ Add it to a project (local scope, run in the project folder):
       --allowed-origins "http://localhost:3000" --image-responses omit --output-dir .playwright-output
 
 Add `--storage-state .reconqa/auth/state.json` once that file exists (a logged-in start).
+**Second-user browser (optional).** Checks that need a second user, or the signed-out screens, run in a
+second Playwright server named `playwright2` that never loads the saved login, so the first browser is
+never signed out (signing out would end the saved session on the server). Add it the same way, with the
+same flags but **without** `--storage-state` (`/reconqa:doctor` prints the exact command):
+
+    claude mcp add playwright2 -- npx -y @playwright/mcp@0.0.85 --isolated --headless \
+      --allowed-origins "http://localhost:3000" --image-responses omit --output-dir .playwright-output/second
+
+Its tools are `mcp__playwright2__browser_*`, checked by the same tool map. Without it, those checks stay open.
+
 To avoid a prompt on every browser step, allow its tools in `.claude/settings.local.json`:
-`{"permissions": {"allow": ["mcp__playwright__*"]}}` (use your prefix if you named the server differently). Example: `examples/juice-shop/.mcp.json`.
+`{"permissions": {"allow": ["mcp__playwright__*", "mcp__playwright2__*"]}}` (use your prefix if you named the server differently). Example: `examples/juice-shop/.mcp.json`.
 
 | Need | Tool |
 |---|---|

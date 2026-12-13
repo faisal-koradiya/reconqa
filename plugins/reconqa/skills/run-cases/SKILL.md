@@ -68,8 +68,11 @@ them to files.
 ## 3. Run each case
 For each case, in order:
 
-1. **Preconditions.** Set them up by navigating (for example open the start page, log out, open the
-   page the case starts on). If you can't, mark the first step `blocked`, the rest `not run`, take a
+1. **Preconditions.** Set them up by navigating (for example open the start page, open the page the
+   case starts on). A case for a second user or a signed-out screen runs in the second-user browser
+   (app-rules F); never sign out of the saved login. Start each such step with the user it runs as
+   ("(second user)"). With no second-user browser, the case is `blocked` with the reason
+   `second browser not set up`. If you can't, mark the first step `blocked`, the rest `not run`, take a
    screenshot, and go to the next case.
 2. **Steps.** Do exactly what the step says, then read the page (text snapshot first) and compare
    with the Expected cell:

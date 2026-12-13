@@ -13,6 +13,21 @@ All notable changes to ReconQA. Versions follow semver.
   marks, tickets from a separate session, $11.11 in total. All setups found every planted mistake; ReconQA
   passed 6 of 8 pass marks, failed series cost, 1 disputed. Summarised on `docs/RESULTS.md`.
 
+### Fixed (after benchmark v6)
+- Team answers: when a ticket points back to an earlier agreement, `prepare` lists the answers or
+  decisions files in the project; write-cases follows them under "Answered by a team file" instead of
+  asking again, and offers a `kb answer` dry run to record them. `check-cases` refuses a cases file that
+  leaves out an answer file it found.
+- Second user: a second Playwright server (`playwright2`) starts signed out, so ReconQA never signs out
+  of the saved login and can still clean up its own test data. `/reconqa:doctor` prints the command;
+  `check-cases` refuses test data left because the login was signed out.
+- Import: a quoted message that differs from the app only in capitals is a wording conflict
+  (`case_only`), never a match; `check-import` refuses it under "Matches the app".
+- Each fix has a regression test that replays the real benchmark v6 outputs it would have caught.
+- Re-test v7 (`evals/benchmark/v7/`): team answer applied 12 of 12 (v6: 2), asked again 0 of 6 runs, no
+  lost login; 4 of 4 pre-registered pass marks, $4.25. README leads with the benchmark results, in plain
+  words, after reviews by all personas.
+
 ### Changed
 - `docs/RESULTS.md` reworked after five persona reviews: a short verdict first, plain-word glossary,
   counts and run numbers instead of bare percentages, all three setups shown for false alarms,

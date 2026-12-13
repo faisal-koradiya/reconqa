@@ -1,0 +1,17 @@
+# Lab app for the benchmark, local only.
+version: 1
+app:
+  url: http://127.0.0.1:3001
+  environments:
+    - name: local
+      url: http://127.0.0.1:3001
+      kind: local
+      writes_allowed: true
+  auth:
+    test_accounts: [lab-user]
+    browser_state: .reconqa/auth/state.json
+  test_data:
+    allow_create: true
+capabilities:
+  tracker:
+    tool: none

@@ -1,0 +1,71 @@
+{
+ "round": "v7",
+ "date": "2026-12-13",
+ "plugin_commit": "23129f5",
+ "runs": {
+  "gitea-v7-r1-plugin-t4": {
+   "cost_usd": 0.6698,
+   "turns": 81,
+   "seconds": 120
+  },
+  "gitea-v7-r1-plugin-t5": {
+   "cost_usd": 0.5056,
+   "turns": 59,
+   "seconds": 111
+  },
+  "gitea-v7-r1-plugin-t6": {
+   "cost_usd": 0.6851,
+   "turns": 72,
+   "seconds": 130
+  },
+  "gitea-v7-r2-plugin-t4": {
+   "cost_usd": 0.6709,
+   "turns": 78,
+   "seconds": 185
+  },
+  "gitea-v7-r2-plugin-t5": {
+   "cost_usd": 0.6094,
+   "turns": 70,
+   "seconds": 119
+  },
+  "gitea-v7-r2-plugin-t6": {
+   "cost_usd": 0.8482,
+   "turns": 97,
+   "seconds": 176
+  }
+ },
+ "invalid_runs_cost_usd": 0.26,
+ "team_answer_applied": {
+  "v7": 12,
+  "v6": 2,
+  "of": 12
+ },
+ "asked_again_runs": {
+  "v7": 0,
+  "v6": 6,
+  "of_v7": 6,
+  "of_v6": 6
+ },
+ "data_left_by_lost_login_runs": {
+  "v7": 0,
+  "of_v7": 6,
+  "v6": 7,
+  "of_v6": 12,
+  "v6_same_tickets": 5,
+  "of_v6_same_tickets": 6
+ },
+ "planted_found": {
+  "v7": 8,
+  "of": 8,
+  "note": "not a pre-registered measure; a subset of the v6 series"
+ },
+ "false_alarms": {
+  "v7": 0
+ },
+ "pass_marks": {
+  "passed": 4,
+  "of": 4
+ },
+ "total_cost_usd": 4.25,
+ "scored": "by hand against the v6 keys"
+}

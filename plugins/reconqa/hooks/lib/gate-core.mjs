@@ -5,11 +5,12 @@
 // not a determined attacker with a shell.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve, dirname } from 'node:path';
+import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCompiled, looksSecret } from '../../scripts/lib/kit.mjs';
 import { findProject } from './find-project.mjs';
 import { loadAppMaps, driverPrefixes, TM_ADAPTERS } from '../../scripts/lib/app-maps.mjs';
+import { ANSWER_FILE } from '../../scripts/lib/team-answers.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ADAPTERS = resolve(HERE, '..', '..', 'adapters', 'tracker');
@@ -192,6 +193,8 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     if (PAGE_IN_CONFIG.test(target)) return deny('.reconqa/ holds only config. Write atlas pages to the folder in output.atlas (kit compile prints it, by default qa/atlas), and cases, bugs and reports to their output.* folders.');
     if (KIT_FILE.test(target)) return { decision: 'ask', reason: 'ReconQA: this changes the ReconQA config (tracker, filing and safety settings live here). Check the change before approving.' };
     if (kbPattern(project).test(target)) return { decision: 'ask', reason: KB_ASK };
+    // A file named like a team answer steers later cases (write-cases follows it): only people write those.
+    if (/\.(md|txt)$/i.test(target) && ANSWER_FILE.test(basename(target).replace(/\.(md|txt)$/i, ''))) return { decision: 'ask', reason: 'ReconQA: this file is named like a team answers or decisions file, which later test cases will follow. Only a person should write it. Check before approving.' };
     if (addsUiMarksToPreUi(tool, args, target, project)) return { decision: 'ask', reason: PRE_UI_ASK };
     return none();
   }

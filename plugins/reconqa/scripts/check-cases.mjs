@@ -8,6 +8,9 @@
 // Case rules apply to the cases above a "## Mismatches" heading; open points, tried-but-nothing-seen,
 // unobserved mismatches, cases that contradict their mismatch rows and unmarked ticket text are checked too.
 // Exit 0 = clean, 1 = problems (listed with line numbers), 2 = usage/config error.
+import { findAnswerFiles, checkTeamAnswers, pointsBack, ownDirs } from './lib/team-answers.mjs';
+import { sensitive } from './lib/import.mjs';
+import { looksSecret } from './lib/kit.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join, relative, isAbsolute } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
@@ -123,6 +126,24 @@ export function checkBudgetReason(text) {
   return text.split('\n').flatMap((l, i) => /\bopen\b/i.test(l) && /\bbudget\b/i.test(l) && /\bsteps?\b|ran (?:out|low)|\blimit\b/i.test(l) && !/budget \(\d+ of \d+ steps\)/i.test(l)
     ? [{ line: i + 1, rule: 'open-points', msg: 'a budget reason must say how many steps were used: "budget (<used> of <max> steps)"' }] : []);
 }
+// Test data left behind because the saved login was signed out (to switch to a second user): the run
+// could no longer clean up. app-rules F: never sign out; use the second-user browser.
+const LOST_LOGIN = /(?:session|login)\b[^.;\n]{0,60}\b(?:ended|lost|replaced|gone)|\b(?:signed|logged) out\b|\blog ?out\b|signed in as (?:that|the second|another) user/i;
+export function checkSignedOut(text) {
+  const m = text.match(/^#{1,6}\s*Test data[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+  if (!m) return [];
+  const start = text.slice(0, m.index).split('\n').length;
+  return m[1].split('\n').flatMap((l, i) => /\bleft\b/i.test(l) && LOST_LOGIN.test(l) && !/\bleft:?\s*(?:none|nothing|0)\b|nothing (?:was )?left|user agreed/i.test(l)
+    ? [{ line: start + 1 + i, rule: 'second-user', msg: 'test data was left because the saved login was signed out: never sign out of it; test the second user in the second-user browser (app-rules F), or leave those checks open with the reason "second browser not set up"' }] : []);
+}
+// What a team file says goes into the cases file: never a secret or a real email address.
+export function checkTeamSection(text, testDomain) {
+  const m = text.match(/^#{1,6}\s*Answered by a team file[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+  if (!m) return [];
+  const start = text.slice(0, m.index).split('\n').length;
+  return m[1].split('\n').flatMap((l, i) => (looksSecret(l) || sensitive(l, testDomain).length)
+    ? [{ line: start + 1 + i, rule: 'team-answers', msg: 'a line under "Answered by a team file" has a secret or a real email address: give only the decision, and roles instead of names' }] : []);
+}
 // Ticket-first files (header "Checked live:") list every open criterion with its reason.
 export function checkNotCheckedSection(text) {
   const head = text.split('\n').slice(0, 6).join('\n');
@@ -230,11 +251,16 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text));
   const warnings = checkNotCheckedSection(text);
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
+  // A ticket that points back to an earlier agreement: every team answer file found must be accounted for.
+  const ticketFile = ticketRef ? resolve(project, ticketRef) : null;
+  const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
+  if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
+  r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {
     // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.
