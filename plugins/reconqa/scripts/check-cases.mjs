@@ -124,6 +124,16 @@ export function checkBudgetReason(text) {
   return text.split('\n').flatMap((l, i) => /\bopen\b/i.test(l) && /\bbudget\b/i.test(l) && /\bsteps?\b|ran (?:out|low)|\blimit\b/i.test(l) && !/budget \(\d+ of \d+ steps\)/i.test(l)
     ? [{ line: i + 1, rule: 'open-points', msg: 'a budget reason must say how many steps were used: "budget (<used> of <max> steps)"' }] : []);
 }
+// Test data left behind because the saved login was signed out (to switch to a second user): the run
+// could no longer clean up. app-rules F: never sign out; use the second-user browser.
+const LOST_LOGIN = /(?:session|login)\b[^.;\n]{0,60}\b(?:ended|lost|replaced|expired after|gone)|\b(?:signed|logged) out\b|\blog ?out\b|signed in as (?:that|the second|another) user/i;
+export function checkSignedOut(text) {
+  const m = text.match(/^#{1,6}\s*Test data[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+  if (!m) return [];
+  const start = text.slice(0, m.index).split('\n').length;
+  return m[1].split('\n').flatMap((l, i) => /\bleft\b/i.test(l) && LOST_LOGIN.test(l)
+    ? [{ line: start + 1 + i, rule: 'second-user', msg: 'test data was left because the saved login was signed out: never sign out of it; test the second user in the second-user browser (app-rules F), or leave those checks open with the reason "second browser not set up"' }] : []);
+}
 // Ticket-first files (header "Checked live:") list every open criterion with its reason.
 export function checkNotCheckedSection(text) {
   const head = text.split('\n').slice(0, 6).join('\n');
@@ -231,7 +241,7 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text));
   const warnings = checkNotCheckedSection(text);
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));

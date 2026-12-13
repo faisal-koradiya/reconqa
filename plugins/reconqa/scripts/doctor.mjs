@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { load, formatError, PLUGIN_ROOT } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
 import { summariseState } from './lib/auth-state.mjs';
-import { findServers, isPlaywright, isGithub, isAtlassian, checkPlaywright, playwrightAddCommand, playwrightArgs } from './lib/mcp-config.mjs';
+import { findServers, isPlaywright, isGithub, isAtlassian, checkPlaywright, playwrightAddCommand, playwrightArgs, SECOND_USER_SERVER, checkPlaywrightSecond, playwrightSecondAddCommand } from './lib/mcp-config.mjs';
 import { PLAYWRIGHT_MCP, NODE_MIN_MAJOR } from './lib/versions.mjs';
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
@@ -86,7 +86,9 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
   // Browser helper
   const servers = findServers(project, { home });
   const driver = config.capabilities?.app_driver?.tool ?? 'playwright';
-  const pw = driver === 'playwright' ? servers.filter(isPlaywright) : [];
+  const pwAll = driver === 'playwright' ? servers.filter(isPlaywright) : [];
+  const pw = pwAll.filter((x) => x.name !== SECOND_USER_SERVER);
+  const pw2 = pwAll.find((x) => x.name === SECOND_USER_SERVER);
   if (driver === 'none') add('info', 'No browser helper chosen', 'capabilities.app_driver.tool is none: exploring and running cases are off.', 'Set capabilities.app_driver.tool: playwright (or claude-in-chrome) in .reconqa/kit.yml');
   else if (driver === 'claude-in-chrome') {
     add('info', 'Browser helper: your own Chrome (Claude in Chrome extension)', 'ReconQA cannot see from here whether the extension is connected.',
@@ -129,6 +131,14 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     const prefix = config.capabilities?.app_driver?.server_prefix;
     if (prefix && prefix !== `mcp__${s.name}__`) add('fail', 'Browser helper name does not match the settings', `Server is "${s.name}", settings expect ${prefix}.`, `Set capabilities.app_driver.server_prefix: mcp__${s.name}__ in .reconqa/kit.yml`);
     if (!hasAllowRule(project, s.name, home)) add('warn', 'Claude Code will ask before every browser step', 'Exploring works, but you will see many permission questions.', `Add to .claude/settings.local.json:  {"permissions": {"allow": ["mcp__${s.name}__*"]}}`);
+  }
+  // Optional: a second browser for a second user, so the saved login is never signed out.
+  if (!pw2) add('info', 'No second-user browser', 'Checks that need a second user (another account opening or commenting) stay open, because signing out would end the saved login.', `To test them, run in this folder, then restart Claude Code:\n  ${playwrightSecondAddCommand(config)}`);
+  else {
+    const r2 = checkPlaywrightSecond(pw2, config);
+    if (r2.problems.length) add('fail', `Second-user browser "${pw2.name}" needs a change`, r2.problems.join('; ') + '.', `Run in this folder, then restart Claude Code:\n  claude mcp remove ${pw2.name} -s ${pw2.scope}\n  ${playwrightSecondAddCommand(config)}`);
+    else add('ok', `Second-user browser "${pw2.name}" (${pw2.scope} scope)`, 'Starts signed out; used for a second user.');
+    if (!hasAllowRule(project, pw2.name, home)) add('warn', 'Claude Code will ask before every second-user browser step', 'It works, but you will see many permission questions.', `Add to .claude/settings.local.json:  {"permissions": {"allow": ["mcp__${pw2.name}__*"]}}`);
   }
   }
   if (driver !== 'none' && !android && !api && !chromeCandidates().some((p) => existsSync(p))) add('warn', 'Google Chrome not found', 'The browser helper and /reconqa:login use Chrome.', `Install it from https://www.google.com/chrome, or run: npx -y -p ${PLAYWRIGHT_MCP} playwright install chrome`);

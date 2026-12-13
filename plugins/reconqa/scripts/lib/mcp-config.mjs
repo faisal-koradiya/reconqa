@@ -65,3 +65,20 @@ export function playwrightArgs(config, { stateExists = false } = {}) {
 export function playwrightAddCommand(config, { name = 'playwright', stateExists = false } = {}) {
   return `claude mcp add ${name} -- npx ${playwrightArgs(config, { stateExists }).map(quote).join(' ')}`;
 }
+
+// The second-user browser: a second Playwright server that never loads the saved login, so a second
+// user can sign up or log in there while the first browser keeps the saved session (signing out would
+// end that session on the server, and the run could no longer clean up its own test data).
+export const SECOND_USER_SERVER = 'playwright2';
+export function playwrightSecondArgs(config) {
+  return playwrightArgs(config, { stateExists: false }).map((a) => (a === '.playwright-output' ? '.playwright-output/second' : a));
+}
+export function playwrightSecondAddCommand(config) {
+  return `claude mcp add ${SECOND_USER_SERVER} -- npx ${playwrightSecondArgs(config).map(quote).join(' ')}`;
+}
+export function checkPlaywrightSecond(server, config) {
+  const r = checkPlaywright(server, config, { stateExists: false });
+  if (argValue(server.args, '--storage-state') !== undefined) r.problems.push('it loads a saved login (--storage-state): the second-user browser must start signed out');
+  if (!server.args.includes('--isolated')) r.problems.push('no --isolated: it could share a profile with the first browser');
+  return r;
+}

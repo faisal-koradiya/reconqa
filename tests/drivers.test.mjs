@@ -37,6 +37,15 @@ test('playwright map: listed tools pass, risky ones ask, unlisted and unsafe one
   assert.match(r.reason, /not in the playwright tool map/);
 });
 
+test('second-user browser (playwright2): same tool map, deny by default, not mistaken for another server', () => {
+  const dir = project();
+  assert.equal(d(dir, call('mcp__playwright2__browser_click')).decision, 'none');
+  assert.equal(d(dir, call('mcp__playwright2__browser_cookie_list')).decision, 'ask');
+  assert.equal(d(dir, call('mcp__playwright2__browser_run_code_unsafe')).decision, 'deny');
+  assert.match(d(dir, call('mcp__playwright2__browser_teleport')).reason, /not in the playwright tool map/);
+  assert.ok(driverPrefixes(loadAppMaps()).some((x) => x.prefix === 'mcp__playwright2__' && x.name === 'playwright'));
+});
+
 test('a configured server_prefix is checked too, and the default prefix stays checked', () => {
   const dir = project('version: 1\ncapabilities:\n  app_driver:\n    tool: playwright\n    server_prefix: mcp__pw__\n');
   assert.equal(d(dir, call('mcp__pw__browser_click')).decision, 'none');

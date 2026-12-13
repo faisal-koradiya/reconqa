@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { summariseState } from '../plugins/reconqa/scripts/lib/auth-state.mjs';
-import { findServers, checkPlaywright, playwrightAddCommand, isGithub } from '../plugins/reconqa/scripts/lib/mcp-config.mjs';
+import { findServers, checkPlaywright, playwrightAddCommand, isGithub, checkPlaywrightSecond, playwrightSecondAddCommand, playwrightArgs } from '../plugins/reconqa/scripts/lib/mcp-config.mjs';
 import { doctor, hasAllowRule, render } from '../plugins/reconqa/scripts/doctor.mjs';
 import { PLAYWRIGHT_MCP } from '../plugins/reconqa/scripts/lib/versions.mjs';
 
@@ -124,4 +124,30 @@ test('doctor: own Chrome driver skips the Playwright checks and explains the ext
   assert.ok(!checks.some((c) => /Playwright/.test(c.title)));
   assert.ok(checks.some((c) => /your own Chrome/.test(c.title) && /claude --chrome/.test(c.fix)));
   assert.ok(checks.some((c) => /ask before every browser step/.test(c.title) && /mcp__claude-in-chrome__\*/.test(c.fix)));
+});
+
+test('second-user browser: its command never loads the saved login and passes its own check', () => {
+  const cmd = playwrightSecondAddCommand(config);
+  assert.match(cmd, /^claude mcp add playwright2 -- npx /);
+  assert.doesNotMatch(cmd, /--storage-state/);
+  assert.match(cmd, /--output-dir \.playwright-output\/second/);
+  const args = cmd.split(' -- npx ')[1].split(' ').map((a) => a.replace(/^"|"$/g, ''));
+  assert.deepEqual(checkPlaywrightSecond({ name: 'playwright2', scope: 'local', args }, config).problems, []);
+  // A second server that loads the saved login would share the first user's session: refused.
+  const withState = playwrightArgs(config, { stateExists: true });
+  assert.match(checkPlaywrightSecond({ name: 'playwright2', scope: 'local', args: withState }, config).problems.join(), /must start signed out/);
+});
+
+test('doctor: no second-user browser is an info line with the command; one that loads the login fails', async () => {
+  const dir = fakeProject(`version: 1\napp:\n  url: ${APP}\n`);
+  const main = { command: 'npx', args: playwrightArgs({ app: { url: APP } }) };
+  writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: main } }));
+  let checks = await doctor(dir, { home: fakeHome(), fetchImpl: ok200 });
+  const info = checks.find((c) => c.title === 'No second-user browser');
+  assert.equal(info?.level, 'info', render(checks));
+  assert.match(info.fix, /claude mcp add playwright2 -- npx/);
+  assert.ok(checks.some((c) => /^Browser helper "playwright"/.test(c.title) && c.level === 'ok'), 'the first browser is still the one checked');
+  writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: main, playwright2: { command: 'npx', args: [...main.args, '--storage-state', '.reconqa/auth/state.json'] } } }));
+  checks = await doctor(dir, { home: fakeHome(), fetchImpl: ok200 });
+  assert.match(checks.find((c) => /Second-user browser/.test(c.title) && c.level === 'fail')?.detail ?? '', /must start signed out/, render(checks));
 });

@@ -60,3 +60,7 @@ Rules: never trigger a browser alert or confirm dialog by accident (it freezes t
 the page has a delete button that asks "are you sure" in a browser dialog, leave it alone (clean-up
 lists that record as left behind). Screenshots from `computer`
 go into the conversation, so take them only for evidence.
+
+**Second user.** This driver works in your own Chrome session, so there is no separate second-user
+browser: checks that need a second user, or the signed-out screens, are open with the reason
+`second browser not set up` (app-rules F). Use the Playwright driver with its `playwright2` server for them.
