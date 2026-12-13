@@ -4,6 +4,8 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-13
+
 ### Added
 - Benchmark v6 (`evals/benchmark/v6/`): harder Gitea series (multi-step mistakes, a team answer as a file),
   a 40-case import with partly-right items and a control set, 2 runs per ticket, $27.38. ReconQA found 26 of
