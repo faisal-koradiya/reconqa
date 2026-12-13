@@ -78,6 +78,10 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
   gives exactly the same scores as my hand scoring on all 6 runs. New runs come from a headless
   runner (`claude -p`, budget cap per run, retry on usage limits) and an LLM-as-judge module with
   cached answers and Cohen's kappa between judges. Details: [evals/HARNESS.md](../evals/HARNESS.md).
+  The first fresh live run (0.4.0) stopped after 13 seconds: ReconQA's own write gate asked for
+  approval, and a headless run can't answer. The runner now takes an approver that stands in for the
+  user and approves only knowledge-base writes, logging each decision. The rerun found 12 of 12
+  planted outdated cases for $0.66. All results are on one page: [docs/RESULTS.md](RESULTS.md).
 
 Live eval runs together cost about $17 at API prices; each was capped.
 

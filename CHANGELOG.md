@@ -4,6 +4,12 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
+No change to how the plugin works for testers: this release is about proving it. Every result is
+now re-scored in CI, the first fresh run made by the harness is in, and the results have a page
+anyone can read.
+
 ### Added
 - Eval harness: `npm run eval` re-scores 9 suites (`evals/suites/`) from the recorded runs, with
   blocking gates, pre-registered claims, a regression check against `evals/baseline.json`, spread
@@ -21,6 +27,10 @@ All notable changes to ReconQA. Versions follow semver.
 
 ### Changed
 - `scripts/check-evals.mjs` and `check-evals-kb.mjs` are replaced by `npm run eval` (same gates).
+
+### Fixed
+- The LLM-as-judge runs `claude` in an empty temp folder, so it sees only its prompt; this also stops
+  a test from leaving `qa/reports/out.md` at the repo root (removed).
 
 ## [0.3.0] - 2026-12-12
 
