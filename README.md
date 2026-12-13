@@ -51,16 +51,15 @@ Built for manual testers. No code to write.
 
 ## 👋 The problem
 
-Your ticket says *"Password needs at least 8 characters."* You also have 100 old test cases and a
-user manual. Nobody knows which of them are still true.
+Tickets drift away from the app. A ticket for Gitea, a public open-source app, says the "Reason for
+locking" list includes **Other** and that the timeline reads "locked as **too heated**". The app has no
+"Other", and it writes "Too heated" with a capital T.
 
-Hand those documents to an AI chatbot and it copies their mistakes. It writes a test case that
-expects 8 characters, the test fails, and you log a bug that isn't a bug.
+An AI that only reads the ticket copies both slips into its test cases. The tests fail, and the tester
+logs bugs against an app that may be right. **ReconQA opens the app first**, writes the test cases to match what it really does,
+and asks your team about each difference:
 
-**ReconQA opens the app first.** It sees that the app accepts 5 to 40 characters and shows
-«Password must be 5-40 characters long.», writes the test case to match, and asks you:
-
-> ❓ *The ticket says 8 characters, but the app accepts 5. Which one is right?*
+<p align="center"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></p>
 
 ## 🧭 How it works
 
@@ -166,8 +165,12 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
 | 1 | Enter Ab1! (4 characters) in «Password», then click outside the field. | «Password must be 5-40 characters long.» should be shown under the field. |
 | 2 | Add one character so the password is 5 characters long (Ab1!x). | The error should disappear. |
 
-**A test run:** [14 cases](examples/juice-shop/qa/runs/new-customer-registration-2026-11-26.md), 13 passed,
-and the one failure was a real bug, with a screenshot and a [drafted bug report](examples/juice-shop/qa/bugs/password-counter-shows-20.md).
+<table><tr>
+<td valign="top"><b>A test run with a real bug.</b> It <a href="examples/juice-shop/qa/runs/new-customer-registration-2026-11-26.md">ran 14 cases</a>: 13 passed, and the one failure was a real bug.
+Along the way it noticed the password counter showing <b>40/20</b> while the app allows 40 characters, took
+the screenshot on the right and <a href="examples/juice-shop/qa/bugs/password-counter-shows-20.md">drafted the bug report</a>.</td>
+<td width="230"><img src="examples/juice-shop/qa/bugs/shots/password-counter-20.png" alt="Juice Shop registration form: the password field shows the counter 40/20 under the message Password must be 5-40 characters long." width="220"></td>
+</tr></table>
 
 ## 🛡️ Safe by design
 
@@ -215,7 +218,7 @@ commands, say yes: they only run ReconQA's own checks on its files. You can say 
 **What you should see:** within a few minutes, ReconQA rewrites
 `qa/cases/new-customer-registration.md` (an earlier copy ships with the example, so check the file's
 time), ending with a "Mismatches / questions" list that includes
-the password example above. To install for good: `/plugin marketplace add ./reconqa`, then
+a question about the minimum password length. To install for good: `/plugin marketplace add ./reconqa`, then
 `/plugin install reconqa@reconqa`.
 </details>
 
