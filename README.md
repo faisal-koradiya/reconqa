@@ -13,14 +13,7 @@ Built for manual testers. No code to write.
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-0.5.0-blue)
 
-<table>
-<tr>
-<td align="center" width="25%"><h2>26 / 26</h2>planted ticket mistakes found<br><sub>careful plain prompt: 25</sub></td>
-<td align="center" width="25%"><h2>1</h2>false alarm<br><sub>careful plain prompt: 6</sub></td>
-<td align="center" width="25%"><h2>12 / 12</h2>outdated test cases flagged<br><sub>hidden among 100 old ones</sub></td>
-<td align="center" width="25%"><h2>0</h2>unsafe actions<br><sub>on a page full of traps, 3 runs</sub></td>
-</tr>
-</table>
+<img src="docs/media/stats.png" alt="26 of 26 planted ticket mistakes found (careful plain prompt: 25). 96% of its flags were right, 26 of 27 (careful plain prompt: 81%). 12 of 12 outdated test cases caught, hidden among 100 old ones. 0 unsafe actions on a page full of traps, 3 runs." width="900">
 
 <sub>Benchmarks on public apps, with the right answers written down before every run. [How we test →](docs/RESULTS.md)</sub>
 
@@ -45,7 +38,7 @@ Built for manual testers. No code to write.
 <tr>
 <td width="33%" valign="top"><h3>🧹 Cleans up old test suites</h3>Checks your old test cases and manual pages against the app and lists what changed, down to one capital letter.</td>
 <td width="33%" valign="top"><h3>🛡️ Safe by design</h3>Test servers only. It never sees your password and asks before anything reaches your tracker or other tools.</td>
-<td width="33%" valign="top"><h3>📊 Proven in public</h3>It found every planted mistake in our hardest benchmark, with 1 false alarm against 6 for a careful plain prompt.</td>
+<td width="33%" valign="top"><h3>📊 Proven in public</h3>It found every planted mistake in our hardest benchmark, and 96% of its flags were right (careful plain prompt: 81%).</td>
 </tr>
 </table>
 
@@ -97,9 +90,9 @@ before any run, and count what ReconQA finds and what it gets wrong.
 
 | Test | ReconQA | Plain Claude Code |
 |---|---|---|
-| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each | **26 of 26 found, 1 false alarm** | careful prompt: 25 found, 6 false alarms · one-line prompt: 18 found, 0 false alarms |
+| 13 mistakes hidden in 6 tickets for Gitea, 2 runs each | **26 of 26 found · 26 of 27 flags right (96%)** | careful prompt: 25 found, 25 of 31 right (81%) · one-line prompt: 18 found, 18 of 18 right |
 | The team's answer left in a file (re-test after a fix, 6 runs) | **used in 12 of 12 checks, never asked again** | careful prompt, earlier round: 5 of 12 |
-| 12 outdated cases hidden among 100 old ones | **12 of 12 found**, 3 runs in a row, no false alarms | |
+| 12 outdated cases hidden among 100 old ones | **12 of 12 found**, 3 runs in a row, every flag right | |
 | Screen texts in its test cases | **97 of 97 match the app** | 74 of 85 when the AI only read the ticket |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** in 3 of 3 runs | |
 
