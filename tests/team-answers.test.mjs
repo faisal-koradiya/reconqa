@@ -41,6 +41,9 @@ test('cases check: an answer file the cases never mention is refused; naming it 
   assert.equal(p.rule, 'team-answers');
   assert.match(p.msg, /\(AC7, AC8\).*answers\.md.*Do not ask the question again/);
   assert.deepEqual(checkTeamAnswers('## Answered by a team file\n- AC7, AC8: answers.md says commenting subscribes\n', t, ['answers.md']), []);
+  const half = checkTeamAnswers('## Answered by a team file\n- AC7: answers.md: "the first comment subscribes"\n', t, ['answers.md']);
+  assert.match(half[0].msg, /missing: AC8/, 'every criterion that points back needs its own line');
+  assert.equal(checkTeamAnswers('## Notes\nanswers.md was read\n', t, ['answers.md']).length, 1, 'a passing mention outside the section does not count');
   assert.deepEqual(checkTeamAnswers('anything', ticket(1), ['answers.md']), [], 'no pointing back: nothing to check');
   assert.deepEqual(checkTeamAnswers('anything', t, []), [], 'no file: an open question is fine');
 });
@@ -66,4 +69,30 @@ test('regression (benchmark v6): every recorded ReconQA cases file for follow-up
     assert.match(cases, new RegExp(`^Ticket: tickets/gitea-issue-page-followup-${n}\\.md`, 'm'));
     assert.equal(checkTeamAnswers(cases, ticket(n), ['answers.md']).length, 1, `rep ${rep} follow-up ${n}`);
   }
+});
+
+test('review fixes: relative project path, own folders and links skipped, whole-word names only', async () => {
+  const { symlinkSync } = await import('node:fs');
+  const dir = project();
+  writeFileSync(join(dir, 'qa/atlas/meeting-notes.md'), 'atlas page'); // ReconQA's own folder: never a team answer
+  writeFileSync(join(dir, 'docs/meeting-rooms.md'), 'x'); writeFileSync(join(dir, 'docs/faq-billing.md'), 'x');
+  symlinkSync(join(dir, 'docs/team'), join(dir, 'linked'));
+  const own = ['qa/kb', 'qa/atlas', 'qa/cases'].map((x) => join(dir, x));
+  const prev = process.cwd();
+  try { process.chdir(dir); assert.deepEqual(findAnswerFiles('.', { skip: own }), ['answers.md', 'docs/team/decision-log.txt']); }
+  finally { process.chdir(prev); }
+});
+
+test('review fixes: a secret or real email under "Answered by a team file" is refused', async () => {
+  const { checkTeamSection } = await import('../plugins/reconqa/scripts/check-cases.mjs');
+  assert.equal(checkTeamSection('## Answered by a team file\n- AC7: answers.md, agreed by jane@company.com\n', 'example.test').length, 1);
+  assert.deepEqual(checkTeamSection('## Answered by a team file\n- AC7: answers.md: "commenting subscribes" (product owner)\n', 'example.test'), []);
+});
+
+test('review fixes: the gate asks before writing a file named like a team answer', async () => {
+  const { decide } = await import('../plugins/reconqa/hooks/lib/gate-core.mjs');
+  const dir = project();
+  const { compile } = await import('../plugins/reconqa/scripts/lib/kit.mjs'); compile(dir);
+  assert.equal(decide({ tool_name: 'Write', tool_input: { file_path: join(dir, 'qa/agreed.md'), content: 'x' } }, { projectDir: dir }).decision, 'ask');
+  assert.equal(decide({ tool_name: 'Write', tool_input: { file_path: join(dir, 'qa/cases/sign-up.md'), content: 'x' } }, { projectDir: dir }).decision, 'none');
 });

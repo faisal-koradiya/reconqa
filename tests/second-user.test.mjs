@@ -15,6 +15,7 @@ test('cases check: data left because the saved login was signed out is refused; 
   assert.equal(p.line, 4);
   assert.match(p.msg, /never sign out.*second-user browser/);
   assert.deepEqual(checkSignedOut('## Test data\n- Left: account x@example.test (accounts are not deleted).\n- Deleted: issue B.\n'), []);
+  assert.deepEqual(checkSignedOut('## Test data\n- Left: none; signed out last after clean-up (user agreed).\n'), [], 'the consented path of app-rules F passes');
   assert.deepEqual(checkSignedOut('## Checked in the app\n- AC1: logged out page shows the login form; left menu\n'), [], 'only the Test data section counts');
 });
 

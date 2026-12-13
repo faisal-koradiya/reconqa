@@ -142,10 +142,11 @@ export function compareWithAtlas(quote, atlas) {
   const n = norm(quote);
   for (const p of atlas) if (p.normText.includes(n)) return { status: 'confirmed', page: p.page };
   // Same words, other capitals: a quoted message that differs only in case is a wording conflict, never a match.
-  const low = n.toLowerCase();
+  // Whole words only: "Sign in" must not match inside "design input".
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
   for (const p of atlas) {
-    const i = p.normText.toLowerCase().indexOf(low);
-    if (i >= 0) return { status: 'case_only', page: p.page, atlas_text: p.normText.slice(i, i + n.length) };
+    const m = p.normText.match(re);
+    if (m) return { status: 'case_only', page: p.page, atlas_text: p.normText.substr(m.index + m[1].length, n.length) };
   }
   const near = atlas.flatMap((p) => p.strings.map((s) => ({ page: p.page, id: s.id, text: s.text, score: Math.round(similarity(quote, s.text) * 100) / 100 })))
     .filter((x) => x.score >= 0.2).sort((a, b) => b.score - a.score).slice(0, 3);

@@ -30,6 +30,7 @@ export function checkAppMap(name, map) {
   const p = [];
   if (!map || typeof map !== 'object' || Array.isArray(map)) return [`${name}: must be a JSON object`];
   if (!PREFIX.test(map.default_prefix ?? '')) p.push(`${name}: default_prefix must look like mcp__<server>__`);
+  if (map.second_user_prefix !== undefined && (!PREFIX.test(map.second_user_prefix) || map.second_user_prefix === map.default_prefix)) p.push(`${name}: second_user_prefix must look like mcp__<server>__ and differ from default_prefix`);
   if (!TARGETS.includes(map.target) && map.target !== HELPER_TARGET) p.push(`${name}: target must be one of ${TARGETS.join(', ')}`);
   const seen = new Map();
   for (const l of LISTS) {

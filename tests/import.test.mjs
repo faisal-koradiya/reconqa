@@ -122,6 +122,7 @@ test('atlas comparison: same words with other capitals is case_only, never confi
   assert.equal(c.status, 'case_only');
   assert.equal(c.atlas_text, 'Email must be unique');
   assert.equal(compareWithAtlas('Email must be unique', atlas).status, 'confirmed');
+  assert.notEqual(compareWithAtlas('ail must be uniq', atlas).status, 'case_only', 'never inside other words');
 });
 
 test('regression (benchmark v6): the real report that called T008 a match now fails on T008 only', () => {

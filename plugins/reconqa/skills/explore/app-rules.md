@@ -119,11 +119,14 @@ and the run can no longer delete its own test data. So never use the app's sign-
 in the browser that started with the saved login.
 - **Second user** (another account that opens, comments, creates or must not see something): use the
   **second-user browser** the driver guide names (web: the `playwright2` server, tools
-  `mcp__playwright2__browser_*`). It starts signed out. Sign up or log in the second user there
-  (C. Login wall rules apply), and keep the first browser for the saved user; switch between them freely.
+  `mcp__playwright2__browser_*`). It starts signed out. Sign up the second user there with
+  `test-data.mjs` values (C. Login wall rules apply), or let the person log in there themselves;
+  never ask for a password, and keep the first browser for the saved user; switch between them freely.
   Records the second user creates go on the created list like any other (`--where` says which user).
 - **Login screen itself** (its fields and messages): map it in the second-user browser too.
 - **No second-user browser** (doctor says "No second-user browser", or the driver has none): the checks
-  that need a second user or the signed-out screens are `open` with the reason
+  that need a second user or the signed-out screens are `open` (in a run: `blocked`) with the reason
   `second browser not set up` (run `/reconqa:doctor` for the command), unless the user, asked in this
-  session, agrees to sign out; then do every other check and the clean-up first, and sign out last.
+  session, agrees to sign out; then do every other check and the clean-up first, sign out last, and
+  say in the report that the user agreed and that the saved login must be renewed (`/reconqa:login`).
+- In cases and reports, mark each step done as the second user ("(second user)").

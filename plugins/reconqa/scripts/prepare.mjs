@@ -6,7 +6,7 @@
 //   node prepare.mjs --project <dir> [--ticket <file>] [--env <name>] [--pre-ui]
 // Exit 0 = go. 1 = stop (config error, or a production environment). 3 = app or driver unreachable
 // (settings and atlas are still printed, for an atlas-only run).
-import { findAnswerFiles, pointsBack } from './lib/team-answers.mjs';
+import { findAnswerFiles, pointsBack, ownDirs } from './lib/team-answers.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, relative, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -93,7 +93,7 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
   // A ticket that points back to an earlier agreement: list the team's answer files so they are read, not asked again.
   const back = tText ? pointsBack(tText) : [];
   if (back.length) {
-    const files = findAnswerFiles(project, { kbRoot: ctx.root });
+    const files = findAnswerFiles(project, { skip: ownDirs(ctx) });
     lines.push('== team answers (the ticket points back to an earlier agreement)',
       ...back.map((b) => `${b.ac ? `AC${b.ac}` : 'ticket'}: ${b.text}`),
       ...(files.length ? files.map((f) => `answer file: ${f} → read it before asking; offer /reconqa:kb answer to record what it says`)

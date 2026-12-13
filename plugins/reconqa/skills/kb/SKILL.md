@@ -134,7 +134,9 @@ lists close atlas texts as hints) or `unknown`.
    - a `different` quote whose `near` hint is about something else.
    A **quoted** message or label that differs from the app only in capitals ("Sign In" vs "Sign in")
    **is** a conflict (kind `outdated case` or `manual vs app`): an exact-text check would fail on it.
-   Never list it under Matches the app; `check-import` refuses that.
+   Never list it under Matches the app; `check-import` refuses that. A quote inside a step instruction
+   (Click "Save") names a control: capitals there are not a conflict. Only an expected message or
+   label (what the app should show) is compared letter for letter.
    **Before writing a conflict row, compare your setup with the source's.** Does the test app have
    what the source's situation assumes (a start or home record, a default item, a second user, a new
    project), and was your test data shaped like the source's example? If a difference in setup

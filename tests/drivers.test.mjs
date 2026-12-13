@@ -44,6 +44,7 @@ test('second-user browser (playwright2): same tool map, deny by default, not mis
   assert.equal(d(dir, call('mcp__playwright2__browser_run_code_unsafe')).decision, 'deny');
   assert.match(d(dir, call('mcp__playwright2__browser_teleport')).reason, /not in the playwright tool map/);
   assert.ok(driverPrefixes(loadAppMaps()).some((x) => x.prefix === 'mcp__playwright2__' && x.name === 'playwright'));
+  assert.match(checkAppMap('x', { default_prefix: 'mcp__a__', second_user_prefix: 'mcp__', target: 'web', allow: [], ask: [], deny: [] }).join(), /second_user_prefix/);
 });
 
 test('a configured server_prefix is checked too, and the default prefix stays checked', () => {
