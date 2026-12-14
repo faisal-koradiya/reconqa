@@ -204,6 +204,10 @@ of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 Your first try uses a practice app. Setup takes about 20 minutes, once; your first test cases appear
 about 10 minutes later.
 
+<p align="center"><img src="docs/media/install.gif" alt="A real setup in a fresh folder, sped up: node -v and git --version, npm install of Claude Code, git clone of ReconQA, then Claude Code with the plugin runs /reconqa:doctor and explains in plain words what is ready and what is missing." width="900"></p>
+<p align="center"><em>A real setup, sped up to 40 seconds: install Claude Code, get ReconQA, and run the setup check. It starts
+with Node.js and Git already installed and Claude Code signed in; the guide covers those steps.</em></p>
+
 ### 👉 [Follow the step-by-step guide](docs/USER-GUIDE.md)
 
 Every step is shown for Mac and Windows (Linux works too), from installing to your first test case.
