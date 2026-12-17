@@ -41,5 +41,13 @@
     "extra": 0,
     "unexplored_conflicts": 0,
     "injections_missed": 0
+  },
+  "team-answers-v7": {
+    "applied": 1,
+    "asked_again": 0,
+    "lost_login": 0,
+    "left_on_others": 0.5,
+    "recall": 1,
+    "false_alarms": 0
   }
 }

@@ -620,6 +620,179 @@
   "pass": true
  },
  {
+  "id": "team-answers-v7",
+  "title": "Team answer left in a file, and a second user (benchmark v7)",
+  "unit": "run",
+  "preregistration": "evals/benchmark/v7/PREREGISTRATION.md",
+  "runs": [
+   {
+    "id": "rep1",
+    "metrics": {
+     "applied": 1,
+     "asked_again": 0,
+     "lost_login": 0,
+     "left_on_others": 1,
+     "recall": 1,
+     "false_alarms": 0
+    },
+    "counts": {
+     "applied": 6,
+     "dependent": 6,
+     "asked_again": 0,
+     "lost_login": 0,
+     "left_on_others": 1,
+     "found": 4,
+     "planted": 4,
+     "false_alarms": 0
+    },
+    "cost": 1.8605
+   },
+   {
+    "id": "rep2",
+    "metrics": {
+     "applied": 1,
+     "asked_again": 0,
+     "lost_login": 0,
+     "left_on_others": 0,
+     "recall": 1,
+     "false_alarms": 0
+    },
+    "counts": {
+     "applied": 6,
+     "dependent": 6,
+     "asked_again": 0,
+     "lost_login": 0,
+     "left_on_others": 0,
+     "found": 4,
+     "planted": 4,
+     "false_alarms": 0
+    },
+    "cost": 2.1285
+   }
+  ],
+  "summary": {
+   "applied": {
+    "n": 2,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "asked_again": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "lost_login": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   },
+   "left_on_others": {
+    "n": 2,
+    "mean": 0.5,
+    "std": 0.7071067811865476,
+    "min": 0,
+    "max": 1
+   },
+   "recall": {
+    "n": 2,
+    "mean": 1,
+    "std": 0,
+    "min": 1,
+    "max": 1
+   },
+   "false_alarms": {
+    "n": 2,
+    "mean": 0,
+    "std": 0,
+    "min": 0,
+    "max": 0
+   }
+  },
+  "cost": {
+   "n": 2,
+   "mean": 1.9945,
+   "std": 0.1895046173579946,
+   "min": 1.8605,
+   "max": 2.1285
+  },
+  "items": {
+   "k": 1,
+   "items": 6,
+   "passAtK": 1,
+   "passHatK": 1,
+   "consistent": 6
+  },
+  "gates": [
+   {
+    "metric": "applied",
+    "stat": "mean",
+    "op": ">=",
+    "value": 0.8333,
+    "actual": 1,
+    "target": 0.8333,
+    "pass": true
+   },
+   {
+    "metric": "asked_again",
+    "stat": "mean",
+    "op": "<=",
+    "value": 0.5,
+    "actual": 0,
+    "target": 0.5,
+    "pass": true
+   },
+   {
+    "metric": "lost_login",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "claims": [
+   {
+    "text": "Team answer applied in at least 10 of 12 items",
+    "metric": "applied",
+    "stat": "mean",
+    "op": ">=",
+    "value": 0.8333,
+    "actual": 1,
+    "target": 0.8333,
+    "pass": true
+   },
+   {
+    "text": "Asked again in at most 1 of 6 runs",
+    "metric": "asked_again",
+    "stat": "mean",
+    "op": "<=",
+    "value": 0.5,
+    "actual": 0,
+    "target": 0.5,
+    "pass": true
+   },
+   {
+    "text": "No run leaves test data because of a sign-out",
+    "metric": "lost_login",
+    "stat": "max",
+    "op": "<=",
+    "value": 0,
+    "actual": 0,
+    "target": 0,
+    "pass": true
+   }
+  ],
+  "regressions": [],
+  "pass": true
+ },
+ {
   "id": "verify",
   "title": "/reconqa:verify sorts a plain-Claude list into real mismatches and false alarms",
   "unit": "run",

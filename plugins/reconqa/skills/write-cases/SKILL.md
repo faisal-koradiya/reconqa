@@ -126,6 +126,10 @@ Template: the case template read in section 0.
 - If buttons or titles display differently from their text (e.g. all capitals by CSS), say so once
   in the cases file's header notes, and quote the text as written.
   Text from the ticket that the app never showed is marked `(per ticket, not seen in app)`.
+- Never expect a time that moves ("now", "5 minutes ago"): expect the text without it ("a line with your name and
+  «pinned this»") and, if the time matters, say "followed by the time".
+- A case that needs a second user says how to get one in its Preconditions ("register a second user at
+  «Register» in a second browser, with a new test email"), or once in the header notes.
 - A value that depends on what was typed (a file size, a count, a generated name) is derived from the
   input in the step ("the size equals the number of characters typed"), not copied from one run.
 - Exact UI text (labels, buttons, messages) is marked per `cases.ui_string_markup` («text» by default)
