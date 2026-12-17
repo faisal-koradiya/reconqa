@@ -5,6 +5,7 @@
 // Every number comes from committed data: evals/results.json (from `npm run eval -- --write`), the v4
 // benchmark summary and its hand-scored result files, and the import reports. Nothing is typed in.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { compare } from '../evals/benchmark/v6/blind/compare.mjs';
 import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 const OUT = 'docs/RESULTS.md';
@@ -34,7 +35,8 @@ export function importSummary(md) {
   return { conflicts, matches, notChecked, total: conflicts + matches + notChecked };
 }
 
-export function buildPage({ results, bench, v4, reportRows, live, v5, v6, v7 }) {
+export function buildPage({ results, bench, v4, reportRows, live, v5, v6, v7, blind }) {
+  const same = (a) => `${Math.round(a.agreement * a.n)} of ${a.n}`;
   const s = Object.fromEntries(results.map((r) => [r.id, r]));
   const m = (id, k) => s[id].summary[k].mean;
   const c = (id, i = 0) => s[id].runs[i].counts;
@@ -123,6 +125,9 @@ has a minimum that stops results getting worse, but no pass mark was written dow
 > - Benchmark v6 (harder tickets, ${v6.reps} runs per ticket) is the first round that separated the setups, and 2 runs
 >   is still few. The re-test of its fixes (v7) is small: ${Object.keys(v7.runs).length} runs, ReconQA only, one team answer file,
 >   scored by hand; the jump from ${v7.team_answer_applied.v6} to ${v7.team_answer_applied.v7} is before and after a fix, not a side-by-side comparison.
+> - Benchmark v6 was scored by someone who knew the setups. A second AI scorer who didn't know them agreed on
+>   ${same(blind.agreement.found)} found-or-missed decisions and ${same(blind.agreement.false_alarm)} false-alarm decisions
+>   ([blind re-scoring](../evals/benchmark/v6/blind/RESULTS.md)).
 
 ## What the test data looks like
 
@@ -280,6 +285,7 @@ export function loadInputs(read = (f) => readFileSync(f, 'utf8')) {
     v5: JSON.parse(read('evals/benchmark/v5/results/summary-v5.json')),
     v6: JSON.parse(read('evals/benchmark/v6/results/summary-v6.json')),
     v7: JSON.parse(read('evals/benchmark/v7/results/summary-v7.json')),
+    blind: compare(),
   };
 }
 

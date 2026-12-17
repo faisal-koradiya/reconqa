@@ -558,6 +558,7 @@ The `.md` next to it explains setup for humans.
 | Mismatch precision and recall against hand labels | `evals/write-cases/`, `scripts/score-mismatches.mjs` | ≥ 80% each, in CI |
 | Grounding of every committed sample | `npm run eval` (suite `write-cases`) | 0 ungrounded strings, in CI |
 | Plugin structure, app driver maps | `scripts/check-plugin.mjs` | in CI |
+| Team answer in a file (benchmark v7) | `evals/benchmark/v7/`, `scripts/score-team-answers.mjs` | ≥ 10 of 12 applied, asked again in at most 1 of 6 runs, no lost login; in CI |
 | Import, reconcile and knowledge-base evals | `evals/kb/`, `evals/reconcile/`, `scripts/score-import.mjs`, `score-reconcile.mjs`, `score-kb.mjs`, run by `npm run eval` | import recall ≥ 80%, reconcile ≥ 95% right with 0 wrongly confirmed, knowledge base ≥ 90% cited and ≤ 15% asked again; in CI |
 | Docs match the code | `scripts/check-docs.mjs` | every command, script and config key named in the docs exists; in CI |
 
@@ -574,7 +575,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (162 tests)
+npm test        # unit tests, node:test, no installs (301 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

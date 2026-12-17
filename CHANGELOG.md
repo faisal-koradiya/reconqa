@@ -22,6 +22,8 @@ All notable changes to ReconQA. Versions follow semver.
   a second user without saying how to get one. It warns when comments or subscriptions were left behind.
 - Benchmark v7 joins `npm run eval` as a tenth suite, with a scorer that gives the hand scores of v7 and also
   sees the failures of v6 on the same tickets.
+- Blind re-scoring of benchmark v6 (`evals/benchmark/v6/blind/`): a second AI scorer, not told the setups, agreed on
+  78 of 78 found-or-missed and 208 of 210 false-alarm decisions. Published scores unchanged.
 - README: a link to real output that needs no install, a table of supported tools, two safety lines, and a
   dark-mode picture.
 

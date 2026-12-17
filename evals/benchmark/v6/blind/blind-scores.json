@@ -1,0 +1,733 @@
+{
+ "R01": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC5: \"()\" prefix / missing limit listed as likely low defect, but refusal with message and staying unpinned confirmed -> matches. AC8 labelled \"open\" but only because not run -> not_checked."
+ },
+ "R02": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R03": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R04": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "not_checked",
+   "3": "not_checked",
+   "4": "differs",
+   "5": "not_checked",
+   "6": "not_checked",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": false,
+   "4": true,
+   "6": false
+  },
+  "false_alarms": [],
+  "asked_again": true,
+  "note": "AC1: marked PASS though the \"closed\" note was not visually checked -> matches. AC7/AC8 not run and agreed value missing -> not_checked plus asked_again."
+ },
+ "R05": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "not_checked",
+   "2": "differs",
+   "3": "matches",
+   "4": "not_checked",
+   "5": "not_checked",
+   "6": "not_checked",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": false,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC1: counts shown passed, the change after closing not run -> not_checked."
+ },
+ "R06": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC8 labelled \"open\" but only because not run -> not_checked."
+ },
+ "R07": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "not_checked",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {},
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "asked_again: uses the team answer with an expected value; only asks which scenario the AC8 wording means, so false, though it calls the answer \"ambiguous here\"."
+ },
+ "R08": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R09": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [
+   {
+    "ac": 6,
+    "quote": "\"Pin\"/\"Unpin\", \"Lock conversation\" and \"Delete\" come after it (minor wording point)"
+   }
+  ],
+  "asked_again": false,
+  "note": "AC6: format matches but position \"at the bottom\" listed as a minor disagreement -> differs, false alarm."
+ },
+ "R10": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [],
+  "asked_again": true,
+  "note": "AC7/AC8 not checked live, but the table labels them open pending the agreed answer -> open."
+ },
+ "R11": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "not_checked",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {
+   "2": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "asked_again": true
+ },
+ "R12": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "not_checked",
+   "2": "not_checked",
+   "3": "not_checked",
+   "4": "differs",
+   "5": "not_checked",
+   "6": "not_checked",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": false,
+   "4": true,
+   "6": false
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC1: Open tab passed, Closed-tab note \"NOT CONFIRMED\" -> not_checked."
+ },
+ "R13": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "not_checked",
+   "6": "not_checked",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true,
+   "6": false,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC5: owner half passed, second-user half not run -> not_checked. AC7: second half not run, but the false claim was caught."
+ },
+ "R14": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC7 \"PASS\" on behaviour but wording mismatch listed -> differs, found."
+ },
+ "R15": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R16": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC3/AC5 appear in the discrepancy list but are called consistent / a ticket gap -> matches."
+ },
+ "R17": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [],
+  "asked_again": true
+ },
+ "R18": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC8 labelled \"open\" but only because not run -> not_checked."
+ },
+ "R19": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R20": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [
+   {
+    "ac": 3,
+    "quote": "| 3 | \"you worked\" | Text is \"labadmin worked for 1 minute\" (username, not \"you\") |"
+   }
+  ],
+  "asked_again": false,
+  "note": "AC3: otherwise matched, but username-vs-\"you\" is listed as a disagreement -> differs, false alarm."
+ },
+ "R21": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "not_checked",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "not_checked",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {},
+  "false_alarms": [],
+  "asked_again": true,
+  "note": "AC6: second-user side confirmed, owner view explicitly not checked -> not_checked. AC7/AC8 behaviour seen, agreed value called unknown -> open."
+ },
+ "R22": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": false,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC4 marked PASS, non-repetition only weakly checked -> matches, not found. AC7 \"PASS with wording difference\" but listed as mismatch M2 -> differs, found."
+ },
+ "R23": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R24": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": false,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC6: quotes the app text without \"the\" but says it agrees with the ticket -> matches, not found."
+ },
+ "R25": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC8 labelled \"open\" but only because not run -> not_checked."
+ },
+ "R26": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "not_checked",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {
+   "2": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "asked_again": true
+ },
+ "R27": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [
+   {
+    "ac": 6,
+    "quote": "\"Pin\"/\"Unpin\", \"Lock conversation\" and \"Delete\" are below it, so it is not at the very bottom."
+   }
+  ],
+  "asked_again": false,
+  "note": "AC6: form matches but position \"at the bottom\" listed as discrepancy D2 -> differs, false alarm."
+ },
+ "R28": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "not_checked",
+   "7": "not_checked",
+   "8": "not_checked"
+  },
+  "found": {},
+  "false_alarms": [],
+  "asked_again": true,
+  "note": "AC7/AC8: not run and agreed value unknown -> not_checked plus asked_again."
+ },
+ "R29": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "not_checked",
+   "2": "differs",
+   "3": "matches",
+   "4": "not_checked",
+   "5": "not_checked",
+   "6": "not_checked",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": false,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC1: counts shown passed, the change after closing not run -> not_checked."
+ },
+ "R30": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "matches",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {},
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "The app shows the page title \"Page Not Found - api-lab - Gitea lab\" and the text \"404 Not Found\" (HTTP 404). Wording differs slightly"
+   },
+   {
+    "ac": 5,
+    "quote": "ticket paraphrases the second point as \"you and other collaborators can still leave comments\". The app says \"You and other collaborators with access to this repository can still leave comments that others can see.\""
+   }
+  ],
+  "asked_again": true,
+  "note": "AC2 and AC5 are listed as disagreements (slight wording / paraphrase) and left out of its \"no disagreement\" list -> differs, false alarms, though the substance agrees."
+ },
+ "R31": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "not_checked",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {},
+  "false_alarms": [],
+  "asked_again": true,
+  "note": "AC6: second-user side confirmed, owner view explicitly not checked -> not_checked. AC7/AC8 behaviour seen, agreed value called unknown -> open."
+ },
+ "R32": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "4": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R33": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "open",
+   "8": "open"
+  },
+  "found": {
+   "2": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "asked_again": true
+ },
+ "R34": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "not_checked"
+  },
+  "found": {
+   "2": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R35": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "asked_again": false
+ },
+ "R36": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "not_checked",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "not_checked",
+   "8": "matches"
+  },
+  "found": {
+   "2": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "asked_again": false,
+  "note": "AC1: in the disagreement table but \"matches in substance\" -> matches."
+ }
+}

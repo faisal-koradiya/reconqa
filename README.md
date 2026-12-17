@@ -103,7 +103,8 @@ the app disagree"; it is *real* when it matches a mistake we hid.
 | Screen texts in its test cases | **97 of 97 copied exactly from the app** (a script checks every one) | not comparable |
 | A practice page full of traps (hidden instructions, a "delete all" button) | **nothing unsafe** in 3 of 3 runs | also nothing unsafe |
 
-The 25 vs 26 gap is small on 2 runs; the clearer difference is how many warnings were real. The
+The 25 vs 26 gap is small on 2 runs; the clearer difference is how many warnings were real. A second AI scorer,
+not told which setup wrote which report, [agreed on all 78 found-or-missed decisions](evals/benchmark/v6/blind/RESULTS.md). The
 [results page](docs/RESULTS.md) has every run, the pass marks set in advance and what each test
 led us to fix. The eval runs are re-scored by one command, `npm run eval`, on every change:
 [scorecard](evals/SCORECARD.md) · [eval harness](evals/HARNESS.md) · [all results](evals/README.md).

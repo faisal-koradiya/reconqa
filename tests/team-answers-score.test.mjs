@@ -33,3 +33,12 @@ test('not applied: the wrong button, an unnamed answer file, or the point left o
   assert.equal(n({ team: '- none' }), 0);
   assert.equal(n({ row: '| 1 | AC7: as agreed | «Unsubscribe» | open (person needed) | What was agreed? |' }), 0);
 });
+
+test('blind re-scoring of v6: the numbers in its results page come from the committed scores', async () => {
+  const { compare } = await import('../evals/benchmark/v6/blind/compare.mjs');
+  const { arms, agreement, differ } = compare();
+  assert.deepEqual([agreement.found.n, agreement.false_alarm.n, agreement.asked_again.n], [78, 210, 18]);
+  assert.deepEqual([agreement.found.kappa, agreement.asked_again.kappa, +agreement.false_alarm.kappa.toFixed(2)], [1, 1, 0.83]);
+  assert.deepEqual(differ.map((d) => [d.kind, d.run]), [['false_alarm', 'r2-plugin-ticketonly-t1'], ['false_alarm', 'r2-strong-plain-t6']]);
+  assert.deepEqual(arms['plugin-ticketonly'], { found: [26, 26], false_alarms: [1, 0], asked_again: [6, 6] });
+});
