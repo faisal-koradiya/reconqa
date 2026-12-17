@@ -67,6 +67,11 @@ docs/                             ADRs, review gates, spike reports, these guide
 
 Only `plugins/reconqa/` ships to users. Everything else is for development and evidence.
 
+**Paths.** `scripts/lib/paths.mjs` is the only place that compares, prints or limits paths, or checks whether a
+script was started directly (`isMain`). Windows backslashes, the macOS `/var` link and linked folders each
+caused a bug before; `tests/paths.test.mjs` covers them, starts every script directly and through a link, and
+fails if another file handles paths itself.
+
 ## 3. Architecture
 
 ```mermaid

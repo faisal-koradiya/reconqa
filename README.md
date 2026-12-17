@@ -16,7 +16,9 @@ Built for manual testers. No coding: you type short commands, and the guide give
 <sub>From benchmarks on public apps: 13 mistakes hidden on purpose, 2 runs each, answers written down before any run.
 "Plain Claude Code" is the same AI tool without ReconQA, given a careful prompt. [How we test →](docs/RESULTS.md)</sub>
 
-**🚀 [Try it](#try-it)**
+**👀 [See real output, nothing to install](examples/juice-shop/qa/cases/new-customer-registration.md)**
+&nbsp;·&nbsp;
+**🚀 [Try it (about 30 minutes)](#try-it)**
 &nbsp;·&nbsp;
 **🙋 [Step-by-step guide](docs/USER-GUIDE.md)**
 &nbsp;·&nbsp;
@@ -37,7 +39,7 @@ tester can't tell whether the app or the ticket is wrong. **ReconQA opens the ap
 difference becomes a question for your team, and the test case points to it (for "Other":
 "per ticket, currently fails: the app shows …"):
 
-<p align="center"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/ticket-vs-app-dark.png"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></picture></p>
 
 ### Watch a real run
 
@@ -180,8 +182,9 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
 ## Safe by design
 
 - **Test servers.** You give it your test server's address in setup. An address marked as production is refused.
+  It creates test data only on an address you label local, test or staging, or on an app running on your own computer.
 - **Asks first.** With Claude Code's permission prompts on (they are on by default), nothing goes to your tracker or other
-  tools until you say yes. Saying no is always safe.
+  tools until you say yes. Saying no is always safe. It never deletes or closes anything in your tracker.
 - **Your password stays yours.** You log in yourself; it never asks for, types or stores your
   password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test
   account's login goes in environment variables that only the driver reads.
@@ -192,6 +195,17 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
 Your app's text and the files you import are read by Claude (run by Anthropic), just like text you
 paste into a chat, so company documents follow your team's usual AI policy. Screenshots and notes
 show whatever is on your test server, so keep fake data there. [Safety details and limits](SECURITY.md).
+
+## Works with your tools
+
+| Tool | What ReconQA does | Tested on a real account? |
+|---|---|---|
+| **Any tool** | Text files to copy from, plus a CSV of your test cases to import | no account needed |
+| **GitHub Issues** | Files the bug after you approve it | yes |
+| **Jira** | Files the bug after you approve it | not yet |
+| **TestRail** | Adds cases and run results after a preview | not yet |
+
+[How to connect them](docs/USER-GUIDE.md#8-filing-a-bug). If you try Jira or TestRail, [tell us how it went](https://github.com/faisal-koradiya/reconqa/issues).
 
 ## Cost
 
@@ -243,7 +257,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, two MCP servers written from
-scratch, 280+ automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
+scratch, 300 automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

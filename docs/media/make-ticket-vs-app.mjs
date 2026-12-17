@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds docs/media/ticket-vs-app.png: a ticket's acceptance criteria next to real Gitea screenshots
+// Builds docs/media/ticket-vs-app.png and ticket-vs-app-dark.png (GitHub's dark mode): a ticket's acceptance criteria next to real Gitea screenshots
 // (docs/media/shots, captured by shots/capture-gitea-lock.mjs on a local Gitea 28.4.0) and ReconQA's questions,
 // quoted from evals/benchmark/v6/results/runs/gitea-v6-r1-plugin-ticketonly-t1.md (shortened).
 // Needs Google Chrome (or Chromium) on PATH.   node docs/media/make-ticket-vs-app.mjs
@@ -14,7 +14,10 @@ const CHROME = process.env.CHROME || 'google-chrome';
 const img = f => 'data:image/png;base64,' + readFileSync(join(HERE, 'shots', f)).toString('base64');
 const W = 1400, H = 850;
 
-const html = `<!doctype html><meta charset="utf-8"><style>
+const DARK = `body{color:#e6edf3;background:linear-gradient(135deg,#0d1117,#161b2e)}.sub,.cap,.q b,.foot,.more{color:#9ea7b3!important}
+.card{background:#161b22;box-shadow:none;border:1px solid #30363d}.t{background:#3d2409;color:#ffa657}.a{background:#12361f;color:#56d364}.r{background:#0c2d4a;color:#79c0ff}
+.ac{border-color:#3d444d}.bad{background:#5a1e22;color:#ffb3ad}`;
+const html = (dark) => `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 body{width:${W}px;height:${H}px;font:20px/1.45 -apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#1f2328;
  background:linear-gradient(135deg,#f6f8fa,#eef2ff);padding:34px 40px}
@@ -32,6 +35,7 @@ h1{font-size:30px;margin-bottom:6px}
 .q b{display:block;font-size:15px;color:#57606a;margin-bottom:2px}
 .q .ask{font-size:21px;font-weight:600}
 .foot{position:absolute;left:40px;bottom:22px;font-size:14px;color:#57606a}
+${dark ? DARK : ''}
 </style>
 <h1>🔍 The ticket says one thing. The app does another.</h1>
 <div class="sub">A benchmark ticket for Gitea, a public open-source app. ReconQA opened the app before writing a single test case.</div>
@@ -50,13 +54,15 @@ h1{font-size:30px;margin-bottom:6px}
  <div class="card"><span class="tag r">❓ ReconQA asks your team</span>
   <div class="q"><b>AC6 · mismatch</b><span class="ask">Is "Other" expected, or is the empty entry the "Other"?</span></div>
   <div class="q"><b>AC7 · differs only in a capital letter</b><span class="ask">Is the capital letter acceptable?</span></div>
-  <div style="border-top:1px solid #d0d7de;padding-top:14px;color:#57606a;font-size:16px">Each test case points to its question, and a requirement the app doesn't meet is marked "currently fails: the app shows …", so a ticket slip never surprises the tester.</div>
+  <div class="more" style="border-top:1px solid #8c959f66;padding-top:14px;color:#57606a;font-size:16px">Each test case points to its question, and a requirement the app doesn't meet is marked "currently fails: the app shows …", so a ticket slip never surprises the tester.</div>
  </div>
 </div>
 `;
 
-const dir = tmpdir(), page = join(dir, 'reconqa-ticket-vs-app.html'), out = join(HERE, 'ticket-vs-app.png');
-writeFileSync(page, html);
+for (const dark of [false, true]) {
+const page = join(tmpdir(), 'reconqa-ticket-vs-app.html'), out = join(HERE, dark ? 'ticket-vs-app-dark.png' : 'ticket-vs-app.png');
+writeFileSync(page, html(dark));
 execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1.5',
   `--window-size=${W},${H}`, `--screenshot=${out}`, `file://${page}`], { stdio: 'ignore' });
 console.log('wrote', out);
+}

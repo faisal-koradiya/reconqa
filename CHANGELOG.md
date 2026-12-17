@@ -4,6 +4,27 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [Unreleased]
 
+### Fixed
+- **Windows: `/reconqa:kb` and `/reconqa:verify` did nothing.** Their scripts never started, because the start
+  check only knew forward slashes, and they still reported success, so the CI on Windows stayed green.
+  Present in 0.5.0 and earlier versions with these commands.
+- Through a linked folder, `check-run`, `prepare`, `doctor`, `test-data` and `cases-csv` did nothing in the
+  same way. Tests now start every script directly and through a link, on all three systems.
+- The API spec file, the ticket and the CSV export follow links before they are read or written, so a link in
+  the project can't lead outside it. `verify` writes forward slashes in its files on Windows.
+- User guide: the Jira and TestRail answer said "not yet" while section 8 explained how to connect them.
+
+### Added
+- One path helper (`scripts/lib/paths.mjs`) for all path handling; a test refuses path code elsewhere.
+- Comments, votes, pins and subscriptions only on records the run created. `test-data.mjs created add comment
+  <name> --on <record>` refuses any other record, and the comment is ticked off with its record.
+- `check-cases` refuses an expected text with a time that moves ("now", "5 minutes ago") and a case that needs
+  a second user without saying how to get one. It warns when comments or subscriptions were left behind.
+- Benchmark v7 joins `npm run eval` as a tenth suite, with a scorer that gives the hand scores of v7 and also
+  sees the failures of v6 on the same tickets.
+- README: a link to real output that needs no install, a table of supported tools, two safety lines, and a
+  dark-mode picture.
+
 ## [0.5.0] - 2026-12-13
 
 ### Added

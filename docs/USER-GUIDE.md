@@ -710,8 +710,10 @@ text with a little formatting.
 your team's own rules all live in `.reconqa/kit.yml`. Ask Claude "change my ReconQA case IDs to
 QA-{n}" and it will show you the change first.
 
-**Does it work with Jira or TestRail?** Not yet. Today it files to GitHub Issues and exports CSV,
-and it can import old test cases exported from them as CSV. More tools are planned.
+**Does it work with Jira or TestRail?** Yes, but both are new and not yet tested on a real account.
+It can file bugs in Jira and add cases and results to TestRail, always after you approve
+([how to connect them](#8-filing-a-bug)). Filing to GitHub Issues, the CSV export and importing old test
+cases from a CSV file are tested.
 
 **How do I remove what ReconQA wrote?** Everything is in two folders in your project: `qa/` (app
 notes, cases, reports, knowledge base) and `.reconqa/` (settings). Delete them to start over. If
