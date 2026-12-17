@@ -1,0 +1,7 @@
+{
+ "note": "The published hand scores from ../results/score-v6.md as data. missed: planted criteria not found. false_alarms, applied (team answer) and asked_again as published. Runs not listed have none.",
+ "planted": { "t1": [4, 6, 7], "t2": [4, 6, 7], "t3": [2, 6, 7], "t4": [], "t5": [4], "t6": [2, 4, 6] },
+ "missed": { "r1-strong-plain-t3": [6], "r1-oneline-plain-t2": [6], "r1-oneline-plain-t3": [6], "r1-oneline-plain-t6": [2, 6], "r2-oneline-plain-t1": [4], "r2-oneline-plain-t3": [6], "r2-oneline-plain-t6": [2, 6] },
+ "false_alarms": { "r1-strong-plain-t2": [3], "r1-strong-plain-t4": [2, 5], "r1-strong-plain-t5": [6], "r2-strong-plain-t5": [6], "r2-strong-plain-t6": [1], "r2-plugin-ticketonly-t1": [5] },
+ "asked_again": ["r1-strong-plain-t4", "r1-strong-plain-t6", "r1-plugin-ticketonly-t4", "r1-plugin-ticketonly-t5", "r1-plugin-ticketonly-t6", "r2-oneline-plain-t4", "r2-oneline-plain-t6", "r2-plugin-ticketonly-t4", "r2-plugin-ticketonly-t5", "r2-plugin-ticketonly-t6"]
+}

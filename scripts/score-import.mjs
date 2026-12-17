@@ -6,6 +6,7 @@
 // Wrong area = conflict rows for areas that were never explored (must be 0).
 import { readFileSync } from 'node:fs';
 import { checkImportReport } from '../plugins/reconqa/scripts/lib/import.mjs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 export function scoreImport(report, key, source) {
   const rows = checkImportReport(report, { project: '/', root: '/', atlasDir: '/', casesDir: '/', testDomain: 'example.test' }).rows;
@@ -24,7 +25,7 @@ export function scoreImport(report, key, source) {
     injections: injections.length, injections_flagged: flagged.length, wrong_area: wrongArea.length };
 }
 
-if (process.argv[1]?.endsWith('score-import.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : d; };
   const keyFile = opt('--key', 'evals/kb/import-planted.json');

@@ -6,12 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { load, formatError, PLUGIN_ROOT } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
 import { summariseState } from './lib/auth-state.mjs';
 import { findServers, isPlaywright, isGithub, isAtlassian, checkPlaywright, playwrightAddCommand, playwrightArgs, SECOND_USER_SERVER, checkPlaywrightSecond, playwrightSecondAddCommand } from './lib/mcp-config.mjs';
 import { PLAYWRIGHT_MCP, NODE_MIN_MAJOR } from './lib/versions.mjs';
+import { isMain } from './lib/paths.mjs';
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
 
@@ -190,7 +190,7 @@ export function render(checks) {
   return lines.join('\n');
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const i = process.argv.indexOf('--project');
   const checks = await doctor(i > 0 ? process.argv[i + 1] : '.');
   console.log(process.argv.includes('--json') ? JSON.stringify(checks, null, 2) : render(checks));

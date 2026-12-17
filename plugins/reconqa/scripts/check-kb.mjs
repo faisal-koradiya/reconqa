@@ -6,8 +6,9 @@
 // Exit 0 = clean (warnings allowed), 1 = errors, 2 = usage or config error.
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKb } from './lib/kb.mjs';
+import { isMain } from './lib/paths.mjs';
 
-if (process.argv[1]?.endsWith('check-kb.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args[pi + 1] : '.';

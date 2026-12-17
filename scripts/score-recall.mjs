@@ -7,6 +7,7 @@
 // "G60": "n/a"}. n/a items are left out of the denominator (not visible in the UI / out of area).
 // Rows containing "Absence check" pass when their quoted strings do NOT appear (text the app never shows).
 import { readFileSync, existsSync } from 'node:fs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -39,7 +40,7 @@ export function score(golden, atlas, manual = {}) {
     recall: found + missed ? found / (found + missed) : null };
 }
 
-if (process.argv[1]?.endsWith('score-recall.mjs')) {
+if (isMain(import.meta.url)) {
   const [g, a, m] = process.argv.slice(2);
   if (!g || !a) { console.error('usage: score-recall.mjs <golden.md> <atlas.md> [manual.json]'); process.exit(2); }
   const r = score(readFileSync(g, 'utf8'), readFileSync(a, 'utf8'), m && existsSync(m) ? JSON.parse(readFileSync(m, 'utf8')) : {});

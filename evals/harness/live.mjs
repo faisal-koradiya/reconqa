@@ -17,6 +17,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { isMain } from '../../plugins/reconqa/scripts/lib/paths.mjs';
 
 const LIMIT = /usage limit|rate.limit|limit reached|hit your limit|resets at|overloaded/i;
 
@@ -73,7 +74,7 @@ export function runLive(task, { reps = 1, out = `evals/live/${task.id}`, plugin 
   return results;
 }
 
-if (process.argv[1]?.endsWith('live.mjs')) {
+if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   if (!opt('--task')) { console.error('usage: live.mjs --task <task.json> [--reps n] [--out dir] [--plugin dir]'); process.exit(2); }

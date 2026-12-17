@@ -54,6 +54,9 @@ has a minimum that stops results getting worse, but no pass mark was written dow
 > - Benchmark v6 (harder tickets, 2 runs per ticket) is the first round that separated the setups, and 2 runs
 >   is still few. The re-test of its fixes (v7) is small: 6 runs, ReconQA only, one team answer file,
 >   scored by hand; the jump from 2 to 12 is before and after a fix, not a side-by-side comparison.
+> - Benchmark v6 was scored by someone who knew the setups. A second AI scorer who didn't know them agreed on
+>   78 of 78 found-or-missed decisions and 208 of 210 false-alarm decisions
+>   ([blind re-scoring](../evals/benchmark/v6/blind/RESULTS.md)).
 
 ## What the test data looks like
 

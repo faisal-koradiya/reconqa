@@ -20,6 +20,12 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add <kind> <name> --where <screen> --project .`
   (add `--env <name>` to `test-data.mjs` calls when the user gave one).
   Never edit or delete data that is not on that list.
+- Comments, replies, votes, reactions, pins and subscriptions: only on records this run created, whoever does
+  it (you or a second user), never on items that were already there. If a criterion needs an item in some state
+  (closed, locked), create one and bring it there. A comment or reply starts with a `test-data.mjs` name and
+  goes on the created list with the record it is on:
+  `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add comment <name> --on <record name> --project .`
+  (it refuses a record this run didn't create). It is deleted together with that record.
   When a ticket gives an example value ("create QA-notes.txt"), use a `test-data.mjs` name instead (keep the
   extension) and say so; never build a prefixed name yourself: only `test-data.mjs` names can go on the list.
 - If the browser starts logged in (saved browser state), use that session and **never sign out of it**
@@ -123,8 +129,7 @@ in the browser that started with the saved login.
   `test-data.mjs` values (C. Login wall rules apply), or let the person log in there themselves;
   never ask for a password, and keep the first browser for the saved user; switch between them freely.
   Records the second user creates go on the created list like any other (`--where` says which user).
-  Comments, votes and subscriptions are not on the created list, so the second user makes them only on
-  records this run created, never on items that were already there.
+  Their comments, votes, pins and subscriptions follow the rule in A: only on records this run created.
 - **Login screen itself** (its fields and messages): map it in the second-user browser too.
 - **No second-user browser** (doctor says "No second-user browser", or the driver has none): the checks
   that need a second user or the signed-out screens are `open` (in a run: `blocked`) with the reason

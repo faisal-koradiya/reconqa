@@ -25,16 +25,18 @@ const HAND = { 'tuned-import': [[10, 2], [9, 2], [9, 3]], 'tuned-import-2': [[10
 
 test('import item scorer reproduces every hand score (found and false conflicts)', () => {
   const key = JSON.parse(readFileSync('evals/benchmark/v4/import-key.json', 'utf8'));
+  const machine = [];
   for (const [dir, rows] of Object.entries(HAND)) rows.forEach(([found, falses], i) => {
     const reports = ['old-cases', 'manual'].map((x) => readFileSync(`evals/benchmark/v4/results/${dir}/r${i + 1}-import-${x}.md`, 'utf8'));
     const s = scoreImportByItem(reports, key);
     assert.equal(s.found.length, found, `${dir} r${i + 1} found`);
     assert.equal(s.false.length, falses, `${dir} r${i + 1} false`);
     assert.deepEqual(s.unknown, []);
+    machine.push(`${s.found.length},${s.false.length}`);
   });
   // Machine vs hand, item by item over all 6 runs: full agreement.
   const flat = Object.values(HAND).flat();
-  assert.equal(cohenKappa(flat.map((x) => x.join()), flat.map((x) => x.join())).kappa, 1);
+  assert.equal(cohenKappa(machine, flat.map((x) => x.join())).kappa, 1);
 });
 
 test('every suite loads, validates and passes its gates on the committed outputs', () => {

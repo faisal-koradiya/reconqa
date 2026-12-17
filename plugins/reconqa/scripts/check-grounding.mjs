@@ -5,6 +5,7 @@
 // Quoted text after a "## Mismatches" heading is ignored (it quotes the ticket on purpose).
 // Exit 0 = grounded, 1 = guessed strings found (listed), 2 = usage error.
 import { readFileSync } from 'node:fs';
+import { isMain } from './lib/paths.mjs';
 
 // Case-sensitive on purpose: «Sign in» is not grounded by "Sign In". Only quotes and spacing are normalised.
 const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
@@ -38,7 +39,7 @@ export function checkGrounding(casesText, atlasTexts, markup = 'guillemets') {
   return { checked: strings.length, missing };
 }
 
-if (process.argv[1]?.endsWith('check-grounding.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   let markup = 'guillemets';
   const mi = args.indexOf('--markup');

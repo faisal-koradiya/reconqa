@@ -12,10 +12,11 @@ import { findAnswerFiles, checkTeamAnswers, pointsBack, ownDirs } from './lib/te
 import { sensitive } from './lib/import.mjs';
 import { looksSecret } from './lib/kit.mjs';
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, join, relative, isAbsolute } from 'node:path';
+import { resolve, join } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
+import { isMain, inside } from './lib/paths.mjs';
 
 export function parseCases(text) {
   const lines = text.split('\n');
@@ -136,6 +137,36 @@ export function checkSignedOut(text) {
   return m[1].split('\n').flatMap((l, i) => /\bleft\b/i.test(l) && LOST_LOGIN.test(l) && !/\bleft:?\s*(?:none|nothing|0)\b|nothing (?:was )?left|user agreed/i.test(l)
     ? [{ line: start + 1 + i, rule: 'second-user', msg: 'test data was left because the saved login was signed out: never sign out of it; test the second user in the second-user browser (app-rules F), or leave those checks open with the reason "second browser not set up"' }] : []);
 }
+// A time that moves ("now", "5 minutes ago") in an expected text: the case fails for everyone who runs it later.
+// "now" counts alone or after an event ("<user> pinned this now"), not in a button such as "Pay now".
+const MOVING_TIME = /^(?:just )?now$|\bjust now$|\b(?:\d+|an?|one) (?:second|minute|hour|day|week|month|year)s? ago\b|^(?:<|\S+ )?.*\b(?!started\b)\w+ed (?:this|it|the \w+|\w+ \w+)(?: \w+){0,3} now$/;
+const TIME_SAID = /relative time|followed by the time|changes? (?:with|over) time|time varies|per ticket/i;
+export function checkMovingTime(text) {
+  return parseCases(text).flatMap((k) => k.rows.flatMap((r) => {
+    if (TIME_SAID.test(r.expected)) return [];
+    const q = [...r.expected.matchAll(/«([^»]+)»|"([^"]+)"|“([^”]+)”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim()).find((x) => MOVING_TIME.test(x));
+    return q ? [{ line: r.line, rule: 'moving-time', msg: `${k.id} step ${r.n} expects "${q}", a time that changes: expect the text without it, and say "followed by the time" if it matters` }] : [];
+  }));
+}
+// "A second user is signed in" doesn't tell a tester how to get one. Said in the case or once in the header notes.
+const SECOND_USER = /\b(?:second|another|other) (?:\w+ )?(?:user|account)\b/i;
+const HOW_SECOND_USER = /\b(?:register|sign(?:ing)? up|create)\b[^.|]{0,60}\b(?:user|account|one|email|name)\b|\b(?:log|sign) in (?:as|with)\b|\btest account\b/i;
+export function checkSecondUserSetup(text) {
+  const header = text.split(/^###\s/m)[0].split(/^#{1,6}\s*Checked in the app/im)[0];
+  if (HOW_SECOND_USER.test(header)) return [];
+  const bad = parseCases(text).filter((k) => SECOND_USER.test(k.preconditions ?? '') && !HOW_SECOND_USER.test(k.preconditions));
+  return bad.length ? [{ line: bad[0].line, rule: 'second-user-setup', msg: `${bad.map((k) => k.id).join(', ')}: the preconditions need a second user but not how to get one. Say it there (register one with a new test email, in a second browser), or once in the header notes` }] : [];
+}
+// Comments or subscriptions left on records that were there before the run. A warning: the report is honest
+// and must stay so, but the user should hear it.
+export function checkLeftOnOthers(text) {
+  const m = text.match(/^#{1,6}\s*Test data[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
+  if (!m) return [];
+  const start = text.slice(0, m.index).split('\n').length;
+  const said = (l) => l.replace(/"[^"]*"|«[^»]*»/g, '').replace(/\([^)]*\bdeleted\b[^)]*\)/gi, ''); // not words in a record's title
+  return m[1].split('\n').flatMap((line, i) => { const l = said(line); return /\b(?:comments?|repl(?:y|ies)|votes?|reactions?|pins?|subscri\w+|unsubscri\w+)\b/i.test(l) && /\bleft\b/i.test(l) && !/\bleft:?\s*(?:none|nothing|0)\b|nothing (?:was )?left|left with (?:the|its|their) /i.test(l)
+    ? [{ line: start + 1 + i, rule: 'left-on-others', msg: 'comments or subscriptions were left behind: tell the user where, so a person can remove them; next time make them only on records the run created (app-rules A)' }] : []; });
+}
 // What a team file says goes into the cases file: never a secret or a real email address.
 export function checkTeamSection(text, testDomain) {
   const m = text.match(/^#{1,6}\s*Answered by a team file[^\n]*\n([\s\S]*?)(?=^#{1,6}\s|(?![\s\S]))/im);
@@ -234,7 +265,7 @@ export function checkTicketTextMarked(text, ticketText, atlasTexts) {
   return problems;
 }
 
-if (process.argv[1]?.endsWith('check-cases.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args.splice(pi, 2)[1] : '.';
@@ -251,29 +282,26 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text));
-  const warnings = checkNotCheckedSection(text);
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
+  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text)];
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
   // A ticket that points back to an earlier agreement: every team answer file found must be accounted for.
-  const ticketFile = ticketRef ? resolve(project, ticketRef) : null;
+  const ticketFile = ticketRef && inside(project, resolve(project, ticketRef)) ? resolve(project, ticketRef) : null;
   const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
   if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
   r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {
     // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.
-    const inside = (f) => { const r = relative(resolve(project), f); return !r.startsWith('..') && !isAbsolute(r); };
-    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].filter(inside).find((f) => existsSync(f)) ?? resolve(project, ref);
-    if (!inside(af)) { r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) is outside the project` }); continue; }
+    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].filter((f) => inside(project, f)).find((f) => existsSync(f)) ?? resolve(project, ref);
+    if (!inside(project, af)) { r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) is outside the project` }); continue; }
     if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) was not found` });
     else atlasTexts.push(readFileSync(af, 'utf8'));
   }
   r.problems.push(...checkCasesAgreeWithMismatches(text, atlasTexts));
-  const tf = ticketRef ? resolve(project, ticketRef) : null;
-  if (atlasTexts.length && tf && !relative(resolve(project), tf).startsWith('..') && existsSync(tf))
-    r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), atlasTexts));
+  if (atlasTexts.length && ticketText) r.problems.push(...checkTicketTextMarked(text, ticketText, atlasTexts));
   if (atlasTexts.length) {
     const markup = config.cases?.ui_string_markup ?? 'guillemets';
     for (const m of checkGrounding(text, atlasTexts, markup).missing) r.problems.push({ line: m.line, rule: 'grounding', msg: `«${m.text}» is not in the atlas (${atlasList.join(', ')})` });

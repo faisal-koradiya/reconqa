@@ -8,12 +8,12 @@
 // (settings and atlas are still printed, for an atlas-only run).
 import { findAnswerFiles, pointsBack, ownDirs } from './lib/team-answers.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve, relative, isAbsolute } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { join, resolve } from 'node:path';
 import { compile, formatError } from './lib/kit.mjs';
 import { kbContext, featuresFor } from './lib/kb.mjs';
 import { preflight, driverGuide } from './preflight.mjs';
 import { freshData } from './test-data.mjs';
+import { isMain, inside } from './lib/paths.mjs';
 
 const STOP_WORDS = new Set('the a an and or of to in on for with is are be as at by it its this that from when then should can user users page screen button field shows show see app'.split(' '));
 const words = (s) => new Set(String(s).toLowerCase().match(/[a-z][a-z0-9-]{2,}/g)?.filter((w) => !STOP_WORDS.has(w)) ?? []);
@@ -77,8 +77,7 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
     }
   }
   const tPath = ticket ? resolve(project, ticket) : null;
-  const tIn = tPath && !relative(resolve(project), tPath).startsWith('..') && !isAbsolute(relative(resolve(project), tPath));
-  const tText = tIn && existsSync(tPath) ? readFileSync(tPath, 'utf8') : '';
+  const tText = tPath && inside(project, tPath) && existsSync(tPath) ? readFileSync(tPath, 'utf8') : '';
   const ctx = kbContext(project, config);
   const pages = atlasPages(ctx.atlasDir, tText);
   lines.push('== atlas (best match for the ticket first)');
@@ -102,7 +101,7 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
   return { code, lines: lines.filter((l) => l !== '') };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const project = arg('--project') ?? '.';
   const out = await prepare(project, { ticket: arg('--ticket'), env: arg('--env'), preUi: process.argv.includes('--pre-ui') });

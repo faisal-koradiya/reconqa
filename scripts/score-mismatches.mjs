@@ -8,6 +8,7 @@
 // "AC<n>" or "criterion <n>" and its kind is mismatch, missing in app or likely defect. Other kinds
 // (missing in ticket, open question) and rows marked unconfirmed are not counted either way.
 import { readFileSync } from 'node:fs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 export function readLabels(text) {
   const labels = new Map();
@@ -49,7 +50,7 @@ export function scoreMismatches(labelsText, casesText) {
     recall: truth.length ? tp.length / truth.length : null };
 }
 
-if (process.argv[1]?.endsWith('score-mismatches.mjs')) {
+if (isMain(import.meta.url)) {
   const [l, c] = process.argv.slice(2);
   if (!l || !c) { console.error('usage: score-mismatches.mjs <labels.md> <cases.md>'); process.exit(2); }
   const r = scoreMismatches(readFileSync(l, 'utf8'), readFileSync(c, 'utf8'));

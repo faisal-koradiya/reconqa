@@ -17,10 +17,11 @@
 //   add-issue --feature f --title t (--bug path | --link url) [--status open|fixed|wont-fix] [--screens s] [--dry-run]
 //   check                             same as check-kb.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
-import { join, relative, basename, resolve } from 'node:path';
+import { join, basename, resolve } from 'node:path';
 import { prepare, checkImportReport } from './lib/import.mjs';
 import { load, PLUGIN_ROOT } from './lib/kit.mjs';
 import { kbContext, parseIndex, coverage, stamp, search, loadFeature, checkKb, FEATURE_FILES, inventory, featuresFor, similar, addDecision, addIssue } from './lib/kb.mjs';
+import { isMain, relPath } from './lib/paths.mjs';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TEMPLATES = join(PLUGIN_ROOT, 'templates', 'kb');
@@ -50,16 +51,16 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
     const rs = rows();
     if (all) return rs;
     const r = rs.find((x) => x.folder === name);
-    if (!r) { err(`No feature "${name}" in ${relative(ctx.project, index)}. Features: ${rs.map((x) => x.folder).join(', ') || 'none'}`); return null; }
+    if (!r) { err(`No feature "${name}" in ${relPath(ctx.project, index)}. Features: ${rs.map((x) => x.folder).join(', ') || 'none'}`); return null; }
     return [r];
   };
 
   switch (cmd) {
     case 'init': {
-      if (existsSync(index)) { out(`${relative(ctx.project, index)} already exists.`); return 0; }
+      if (existsSync(index)) { out(`${relPath(ctx.project, index)} already exists.`); return 0; }
       mkdirSync(ctx.root, { recursive: true });
       writeFileSync(index, readFileSync(join(TEMPLATES, 'index.md'), 'utf8'));
-      out(`Created ${relative(ctx.project, index)}.`);
+      out(`Created ${relPath(ctx.project, index)}.`);
       return 0;
     }
     case 'new-feature': {
@@ -72,7 +73,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       for (const f of FEATURE_FILES) writeFileSync(join(dir, f), readFileSync(join(TEMPLATES, f), 'utf8').replaceAll('{{feature}}', name));
       const text = readFileSync(index, 'utf8');
       writeFileSync(index, text.replace(/\n*$/, '\n') + `| ${name.replace(/\|/g, '/')} | ${folder} | — | — | — | ${today()} |\n`);
-      out(`Created ${relative(ctx.project, dir)}/ (${FEATURE_FILES.join(', ')}) and its row in index.md. Fill in atlas pages, cases and tickets in the row.`);
+      out(`Created ${relPath(ctx.project, dir)}/ (${FEATURE_FILES.join(', ')}) and its row in index.md. Fill in atlas pages, cases and tickets in the row.`);
       return 0;
     }
     case 'coverage': {
@@ -82,7 +83,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
         if (!existsSync(dir)) { err(`Folder ${r.folder}/ does not exist.`); return 1; }
         const text = coverage(r, ctx);
         writeFileSync(join(dir, 'coverage.md'), text);
-        out(`${relative(ctx.project, join(dir, 'coverage.md'))}: ${text.match(/Covered: .*|None found\./g)?.slice(-1)[0] ?? 'written'}`);
+        out(`${relPath(ctx.project, join(dir, 'coverage.md'))}: ${text.match(/Covered: .*|None found\./g)?.slice(-1)[0] ?? 'written'}`);
       }
       return 0;
     }
@@ -93,7 +94,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
         if (!existsSync(f)) continue;
         const s = stamp(readFileSync(f, 'utf8'), ctx);
         if (s.added) writeFileSync(f, s.text);
-        out(`${relative(ctx.project, f)}: ${s.added} atlas reference(s) fingerprinted.`);
+        out(`${relPath(ctx.project, f)}: ${s.added} atlas reference(s) fingerprinted.`);
       }
       return 0;
     }
@@ -120,9 +121,9 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       const name = basename(from).replace(/[^A-Za-z0-9._-]+/g, '-');
       const dest = join(ctx.sourcesDir, name);
       const inPlace = resolve(dest) === from;
-      if (existsSync(dest) && !inPlace && !replace) { err(`${relative(ctx.project, dest)} already exists. Add --replace to import the new version over it.`); return 1; }
+      if (existsSync(dest) && !inPlace && !replace) { err(`${relPath(ctx.project, dest)} already exists. Add --replace to import the new version over it.`); return 1; }
       // Check before copying: a file with secrets is never copied into the project.
-      const probe = prepare(from, ctx, { rel: relative(ctx.project, dest).split('\\').join('/') });
+      const probe = prepare(from, ctx, { rel: relPath(ctx.project, dest) });
       if (probe.error) { err(probe.error); return 1; }
       // Real people's email addresses would be committed with the copy: refuse unless the user said so.
       if (probe.counts.personal && !allowPersonal) {
@@ -145,14 +146,14 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       }
       const est = Math.ceil(JSON.stringify(result.units).length / 4);
       const c = result.counts;
-      out(`Imported ${relative(ctx.project, dest)} (${result.kind === 'cases' ? 'old test cases' : 'manual'}): ${c.units} ${result.kind === 'cases' ? 'cases' : 'sections'}.`);
+      out(`Imported ${relPath(ctx.project, dest)} (${result.kind === 'cases' ? 'old test cases' : 'manual'}): ${c.units} ${result.kind === 'cases' ? 'cases' : 'sections'}.`);
       if (result.columns) out(`Columns used: ${Object.entries(result.columns).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(', ')}`);
       out(`Quoted texts: ${c.quotes} (in the atlas: ${c.confirmed}; close to an atlas text but different: ${c.different}; not found: ${c.unknown}).`);
       out(`Feature hint for ${c.units - c.unassigned} of ${c.units} (a guess from shared words; confirm each one).`);
       if (c.flagged) out(`WARNING: ${c.flagged} unit(s) contain command-like text (kept as data only, never followed).`);
       if (c.personal) out(`WARNING: ${c.personal} unit(s) contain real email addresses (kept because --allow-personal was given); never copy them into the knowledge base.`);
       for (const p of result.problems) out(`NOTE: ${p}`);
-      out(`Details for the next step: ${relative(ctx.project, work)} (about ${est} tokens)${pages > 1 ? `; also in ${pages} parts of 40: ${relative(ctx.project, work).replace(/\.json$/, '.part1.json')} … .part${pages}.json (read one part at a time)` : ''}`);
+      out(`Details for the next step: ${relPath(ctx.project, work)} (about ${est} tokens)${pages > 1 ? `; also in ${pages} parts of 40: ${relPath(ctx.project, work).replace(/\.json$/, '.part1.json')} … .part${pages}.json (read one part at a time)` : ''}`);
       return 0;
     }
     case 'check-import': {
@@ -163,7 +164,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       const wf = wi >= 0 ? resolve(rest[wi + 1] ?? '') : join(ctx.project, '.reconqa', 'work', basename(f).replace(/\.md$/, '.json'));
       const legacy = rest[wi + 1] === 'none'; // reports written before v0.2.1 have no accounting sections
       const work = !legacy && existsSync(wf) ? JSON.parse(readFileSync(wf, 'utf8')) : null;
-      if (!work && !legacy) out(`NOTE: no work file ${relative(ctx.project, wf)}; skipped the check that every imported unit is accounted for.`);
+      if (!work && !legacy) out(`NOTE: no work file ${relPath(ctx.project, wf)}; skipped the check that every imported unit is accounted for.`);
       const r = checkImportReport(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'), ctx, work);
       for (const p of r.problems) out(`ERROR ${f}${p.line ? `:${p.line}` : ''}  ${p.message}`);
       out(`Conflict report: ${r.rows.length} row(s), ${r.problems.length} problem(s).`);
@@ -198,9 +199,9 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
         : addIssue(ctx, named.feature, named);
       if (r.problem) { err(`Not added: ${r.problem}`); return 1; }
       out(r.entry.trimEnd());
-      if (dry) { out(`(dry run: ${r.id} would be added to ${relative(ctx.project, r.file)})`); return 0; }
+      if (dry) { out(`(dry run: ${r.id} would be added to ${relPath(ctx.project, r.file)})`); return 0; }
       writeFileSync(r.file, r.text);
-      out(`Added ${r.id} to ${relative(ctx.project, r.file)}.`);
+      out(`Added ${r.id} to ${relPath(ctx.project, r.file)}.`);
       return 0;
     }
     case 'check': {
@@ -216,4 +217,4 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   }
 }
 
-if (/[\/]kb\.mjs$/.test(process.argv[1] ?? '')) process.exit(run(process.argv.slice(2)));
+if (isMain(import.meta.url)) process.exit(run(process.argv.slice(2)));

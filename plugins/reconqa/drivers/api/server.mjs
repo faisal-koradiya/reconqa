@@ -3,7 +3,8 @@
 //   claude mcp add reconqa-api --scope project -- node <plugin>/drivers/api/server.mjs
 // Settings come from .reconqa/kit.yml (app.api), re-read on every call. See adapters/app/http-api.md.
 import { readFileSync } from 'node:fs';
-import { resolve, sep } from 'node:path';
+import { resolve } from 'node:path';
+import { inside } from '../../scripts/lib/paths.mjs';
 import { readCompiled } from '../../scripts/lib/kit.mjs';
 import { parse as parseYaml } from '../../scripts/lib/yaml-lite.mjs';
 import { serve, findProject } from '../lib/mcp-stdio.mjs';
@@ -26,9 +27,8 @@ async function readSpec(ref, st) {
     if (!res.ok) throw new DriverError(`The spec at ${ref} answered ${res.status}.`);
     text = await res.text();
   } else {
-    const root = resolve(project);
-    const file = resolve(root, ref);
-    if (!file.startsWith(root + sep)) throw new DriverError('app.api.spec must be a file inside the project, or a path on the API server.');
+    const file = resolve(project, ref);
+    if (!inside(project, file)) throw new DriverError('app.api.spec must be a file inside the project, or a path on the API server.');
     try { text = readFileSync(file, 'utf8'); } catch { throw new DriverError(`Cannot read the spec file ${ref}.`); }
   }
   try { return JSON.parse(text); } catch { /* YAML */ }
