@@ -2,6 +2,7 @@
 // Only names, args and env variable NAMES are returned; env values (which can hold tokens) are never read out.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { realPath, slash } from './paths.mjs';
 import { homedir } from 'node:os';
 import { PLAYWRIGHT_MCP } from './versions.mjs';
 
@@ -12,13 +13,14 @@ const strip = (servers, scope, file) => Object.entries(servers ?? {}).map(([name
 // Returns [{ name, scope: 'project'|'local'|'user', file, command, args, url }]
 export function findServers(projectDir, { home = homedir() } = {}) {
   const abs = resolve(projectDir);
+  const real = realPath(abs) ?? abs;
   const out = [];
   const projectFile = join(abs, '.mcp.json');
   if (existsSync(projectFile)) out.push(...strip(readJson(projectFile)?.mcpServers, 'project', projectFile));
   const userFile = join(home, '.claude.json');
   const user = readJson(userFile);
   if (user) {
-    const proj = user.projects?.[abs] ?? user.projects?.[abs.replace(/\\/g, '/')];
+    const proj = [abs, slash(abs), real, slash(real)].map((k) => user.projects?.[k]).find(Boolean);
     out.push(...strip(proj?.mcpServers, 'local', userFile));
     out.push(...strip(user.mcpServers, 'user', userFile));
   }

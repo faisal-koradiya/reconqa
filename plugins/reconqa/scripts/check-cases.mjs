@@ -12,10 +12,11 @@ import { findAnswerFiles, checkTeamAnswers, pointsBack, ownDirs } from './lib/te
 import { sensitive } from './lib/import.mjs';
 import { looksSecret } from './lib/kit.mjs';
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, join, relative, isAbsolute } from 'node:path';
+import { resolve, join } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
+import { isMain, inside } from './lib/paths.mjs';
 
 export function parseCases(text) {
   const lines = text.split('\n');
@@ -234,7 +235,7 @@ export function checkTicketTextMarked(text, ticketText, atlasTexts) {
   return problems;
 }
 
-if (process.argv[1]?.endsWith('check-cases.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args.splice(pi, 2)[1] : '.';
@@ -257,23 +258,20 @@ if (process.argv[1]?.endsWith('check-cases.mjs')) {
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
   // A ticket that points back to an earlier agreement: every team answer file found must be accounted for.
-  const ticketFile = ticketRef ? resolve(project, ticketRef) : null;
+  const ticketFile = ticketRef && inside(project, resolve(project, ticketRef)) ? resolve(project, ticketRef) : null;
   const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
   if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
   r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {
     // A bare page name ("labels.md") is looked up in the atlas folder; a path is taken from the project.
-    const inside = (f) => { const r = relative(resolve(project), f); return !r.startsWith('..') && !isAbsolute(r); };
-    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].filter(inside).find((f) => existsSync(f)) ?? resolve(project, ref);
-    if (!inside(af)) { r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) is outside the project` }); continue; }
+    const af = [resolve(project, ref), join(ctx.atlasDir, ref)].filter((f) => inside(project, f)).find((f) => existsSync(f)) ?? resolve(project, ref);
+    if (!inside(project, af)) { r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) is outside the project` }); continue; }
     if (!existsSync(af)) r.problems.push({ line: 1, rule: 'grounding', msg: `the atlas named in the header (${ref}) was not found` });
     else atlasTexts.push(readFileSync(af, 'utf8'));
   }
   r.problems.push(...checkCasesAgreeWithMismatches(text, atlasTexts));
-  const tf = ticketRef ? resolve(project, ticketRef) : null;
-  if (atlasTexts.length && tf && !relative(resolve(project), tf).startsWith('..') && existsSync(tf))
-    r.problems.push(...checkTicketTextMarked(text, readFileSync(resolve(project, ticketRef), 'utf8'), atlasTexts));
+  if (atlasTexts.length && ticketText) r.problems.push(...checkTicketTextMarked(text, ticketText, atlasTexts));
   if (atlasTexts.length) {
     const markup = config.cases?.ui_string_markup ?? 'guillemets';
     for (const m of checkGrounding(text, atlasTexts, markup).missing) r.problems.push({ line: m.line, rule: 'grounding', msg: `«${m.text}» is not in the atlas (${atlasList.join(', ')})` });

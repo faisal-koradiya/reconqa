@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { settings, parseDevices, isEmulator } from '../drivers/android/core.mjs';
 import { settings as apiSettings } from '../drivers/api/core.mjs';
+import { isMain } from './lib/paths.mjs';
 
 const adbRun = (args) => new Promise((res) => execFile(process.env.RECONQA_ADB || 'adb', args, { timeout: 15000 },
   (err, stdout, stderr) => res({ code: err ? (typeof err.code === 'number' ? err.code : 127) : 0, stdout: String(stdout), stderr: String(stderr || err?.message || '') })));
@@ -84,7 +85,7 @@ export function driverGuide(config) {
   return tool !== 'none' && existsSync(f) ? f : null;
 }
 
-if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('preflight.mjs')) {
+if (isMain(import.meta.url)) {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const r = await preflight(arg('--project') ?? '.', arg('--env'));
   if (r.ok) { try { const c = load(arg('--project') ?? '.').config; r.driver_guide = driverGuide(c); r.max_steps = c?.explore?.max_steps ?? 80; } catch { /* optional */ } console.log(JSON.stringify(r)); } else console.error(r.reason);

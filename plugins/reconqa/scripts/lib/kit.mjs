@@ -11,7 +11,8 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { relPath } from './paths.mjs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { parse, YamlError } from './yaml-lite.mjs';
@@ -207,7 +208,7 @@ export function compile(projectDir) {
     format: COMPILED_FORMAT,
     source_hash: result.hash,
     defaults_hash: defaultsHash(),
-    sources: result.layers.map((l) => ({ layer: l.name, file: l.name === 'defaults' ? 'plugin:templates/kit.default.yml' : relative(resolve(projectDir), l.file) })),
+    sources: result.layers.map((l) => ({ layer: l.name, file: l.name === 'defaults' ? 'plugin:templates/kit.default.yml' : relPath(projectDir, l.file) })),
     config: result.config,
   };
   mkdirSync(dirname(out), { recursive: true });
@@ -242,6 +243,6 @@ export function readCompiled(projectDir) {
 }
 
 export function formatError(e, cwd = process.cwd()) {
-  const f = e.file ? relative(cwd, e.file) || e.file : '(config)';
+  const f = e.file ? relPath(cwd, e.file) || e.file : '(config)';
   return `${f}${e.line ? `:${e.line}` : ''}: ${e.message}`;
 }

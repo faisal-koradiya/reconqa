@@ -8,7 +8,8 @@
 //   different  - not in the atlas, but close to an atlas message (likely outdated)
 //   unknown    - not in the atlas and nothing close (not UI text, or an area not explored yet)
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { basename, extname, join, relative } from 'node:path';
+import { basename, extname, join } from 'node:path';
+import { relPath } from './paths.mjs';
 import { csvRecords, mapColumns } from './csv.mjs';
 import { looksSecret } from './kit.mjs';
 import { norm, observedAtlas, parseIndex, parseRefs, quotes, resolveRef, looseQuotes } from './kb.mjs';
@@ -180,7 +181,7 @@ export function prepare(file, ctx, { rel } = {}) {
   const kind = IMPORT_KINDS[ext];
   if (!kind) return { error: `${basename(file)}: only CSV (old test cases) and Markdown or text files (manuals) can be imported today. Save PDFs, Word or HTML pages as Markdown or text first.` };
   const text = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-  rel = rel ?? relative(ctx.project, file).split('\\').join('/');
+  rel = rel ?? relPath(ctx.project, file);
   const secrets = text.split('\n').map((l, i) => (looksSecret(l) ? i + 1 : 0)).filter(Boolean);
   if (secrets.length) return { error: `${basename(file)} contains something that looks like a password, token or key (line${secrets.length > 1 ? 's' : ''} ${secrets.slice(0, 5).join(', ')}). Remove it from the file, then import again. Nothing was copied.` };
 

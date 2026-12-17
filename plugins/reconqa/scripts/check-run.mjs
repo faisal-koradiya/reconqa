@@ -9,9 +9,9 @@
 // Exit 0 = clean, 1 = problems (with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { load } from './lib/kit.mjs';
 import { parseCases } from './check-cases.mjs';
+import { isMain } from './lib/paths.mjs';
 
 const STEP = ['pass', 'fail', 'blocked', 'observed', 'not run'];
 const CASE = ['passed', 'failed', 'blocked', 'not run'];
@@ -131,7 +131,7 @@ export function toCsv(results) {
   return rows.map((r) => r.map((c) => csvCell(c.replace(/«|»/g, '"'))).join(',')).join('\n') + '\n';
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
   const project = opt('--project') ?? '.';

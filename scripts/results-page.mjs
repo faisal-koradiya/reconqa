@@ -5,6 +5,7 @@
 // Every number comes from committed data: evals/results.json (from `npm run eval -- --write`), the v4
 // benchmark summary and its hand-scored result files, and the import reports. Nothing is typed in.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 const OUT = 'docs/RESULTS.md';
 const V4 = 'evals/benchmark/v4';
@@ -282,7 +283,7 @@ export function loadInputs(read = (f) => readFileSync(f, 'utf8')) {
   };
 }
 
-if (process.argv[1]?.endsWith('results-page.mjs')) {
+if (isMain(import.meta.url)) {
   const page = buildPage(loadInputs());
   if (process.argv.includes('--check')) {
     if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== page) { console.error(`${OUT} is out of date: run npm run results`); process.exit(1); }

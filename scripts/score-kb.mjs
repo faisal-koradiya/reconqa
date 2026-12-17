@@ -2,6 +2,7 @@
 // Scores write-cases output for the knowledge-base eval.
 //   node scripts/score-kb.mjs <cases.md> <ticket file name> [--key evals/kb/kb-eval-key.json]
 import { readFileSync } from 'node:fs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 // Rows of the ticket-vs-app table (found by its "Ticket says" column, whatever the heading says).
 export function mismatchRows(text) {
@@ -29,7 +30,7 @@ export function scoreKb(text, points, feature = 'registration') {
   });
 }
 
-if (process.argv[1]?.endsWith('score-kb.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const ki = args.indexOf('--key');
   const key = JSON.parse(readFileSync(ki >= 0 ? args.splice(ki, 2)[1] : 'evals/kb/kb-eval-key.json', 'utf8'));

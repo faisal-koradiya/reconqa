@@ -17,9 +17,9 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { load } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
+import { isMain } from './lib/paths.mjs';
 
 export function freshData(prefix = 'reconqa', domain = 'example.test', count = 5, rand = () => randomBytes(4).toString('hex')) {
   const ids = Array.from({ length: count }, rand);
@@ -70,7 +70,7 @@ export function markCreated(state, name, status, why = null) {
   return state;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv[2] === 'created') {
+if (isMain(import.meta.url) && process.argv[2] === 'created') {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const project = arg('--project') ?? '.';
   const { config, errors } = load(project);
@@ -112,7 +112,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
   process.exit(0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const project = arg('--project') ?? '.';
   const count = Math.min(Math.max(Number(arg('--count') ?? 5), 1), 50);
