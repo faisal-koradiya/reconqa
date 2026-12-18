@@ -1,0 +1,1 @@
+We decided: rule patterns are case-sensitive, so "main" and "Main" are two different rules that are listed separately and keep their own settings. A rule only protects branches whose names match its pattern with the same capital letters, so the rule "Hotfix/**" does not protect the branch "hotfix/a" and that branch gets no shield mark.
