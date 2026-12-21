@@ -121,3 +121,15 @@ test('--like: names shaped like a source example still go on the created list', 
   assert.deepEqual(shapedNames(['reconqa-0a1b2c3d'], ''), []);
   assert.equal(shapedNames(['x'], 'a'.repeat(100))[0].length, 2 + 60);
 });
+
+test('a capitalised test name is still a test name (criteria about letter case)', async () => {
+  const { casedNames } = await import('../plugins/reconqa/scripts/test-data.mjs');
+  const [n] = freshData('reconqa', 'example.test', 1).names;
+  const [c] = casedNames([n]);
+  assert.equal(c, 'R' + n.slice(1));
+  const s = { records: [] };
+  addCreated(s, { kind: 'rule', name: n }, 'reconqa', 't');
+  addCreated(s, { kind: 'rule', name: c }, 'reconqa', 't');
+  assert.equal(s.records.length, 2);
+  assert.throws(() => addCreated(s, { kind: 'rule', name: 'Main' }, 'reconqa'), /not test data/);
+});

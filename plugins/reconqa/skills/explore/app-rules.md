@@ -35,6 +35,9 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   (it refuses a record this run didn't create). It is deleted together with that record.
   When a ticket gives an example value ("create QA-notes.txt"), use a `test-data.mjs` name instead (keep the
   extension) and say so; never build a prefixed name yourself: only `test-data.mjs` names can go on the list.
+  This holds for patterns and branch names too: for "release/**" use a `--like "/**"` name, never the example itself.
+  A criterion about letter case ("Main" next to "main") uses a name and its `cased` form from the same output;
+  both go on the created list. Never leave a criterion open only because the example name can't be used.
 - If the browser starts logged in (saved browser state), use that session and **never sign out of it**
   (see F). Log in to existing accounts only with those in `app.auth.test_accounts` (via saved browser
   state). Never ask for, print or save a real password. On an MFA prompt: stop and say so.

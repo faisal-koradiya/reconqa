@@ -4,6 +4,8 @@
 //   node test-data.mjs [--project <dir>] [--env <name>] [--count 5] [--like "<example>"]
 //   --like adds names shaped like a source's example: "<prefix>-<8 hex> <example>" (spaces and
 //   punctuation kept), so a rule about such names is tested with one; they still go on the created list.
+//   "cased" in the output: each name with its first letter in capitals (Reconqa-1a2b3c4d), for criteria about
+//   letter case ("Main" next to "main"); it is the same test name, so it can go on the created list too.
 // Prints JSON: { prefix, emails: [...], names: [...] } (+ password only where sign-up is allowed). Exit 1 if the
 // app isn't ready; when creating isn't allowed it warns and the values may be typed but never submitted.
 //
@@ -37,6 +39,9 @@ export function shapedNames(names, like) {
   return ex ? names.map((n) => `${n} ${ex}`) : [];
 }
 
+// The same names with a capital first letter: for criteria about letter case. Still test names: the list check accepts exactly this form.
+export const casedNames = (names) => names.map((n) => n.charAt(0).toUpperCase() + n.slice(1));
+
 // Pure helpers for the created list (state = { records: [...] }).
 // Written on another record. Only allowed on a record this run made, so nothing is left on real ones.
 const ON_A_RECORD = new Set(['comment', 'reply']);
@@ -45,7 +50,8 @@ export function addCreated(state, { kind, name, where, on }, prefix, now = new D
   // Only names made by freshData (<prefix>-<8 hex>), so a real record that merely starts with the
   // prefix ("ReconQA demo") or a name a page suggested can't get on the list.
   const esc = String(prefix).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  if (!new RegExp(`^${esc}-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
+  const cap = esc.charAt(0).toUpperCase() + esc.slice(1);   // the casedNames form only, not any capitals
+  if (!new RegExp(`^(?:${esc}|${cap})-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
   if (ON_A_RECORD.has(String(kind).toLowerCase())) {
     if (!on) throw new Error(`say which record the ${kind} is on: --on <name of a record this run created>`);
     if (!state.records.some((r) => r.name === on && r.status === 'open')) throw new Error(`"${on}" is not an open record on the created list. Comment only on records this run created. If the ${kind} is already there, delete it in the app now; if you can't, report it as left behind.`);
@@ -134,6 +140,7 @@ if (isMain(import.meta.url)) {
   const data = freshData(pre.prefix, pre.email_domain, count);
   const like = arg('--like');
   if (like) data.shaped = shapedNames(data.names, like);
+  data.cased = casedNames(data.names);
   if (!pre.allow_signup) delete data.password;   // keep it out of the transcript where it can't be used
   console.log(JSON.stringify(data));
 }
