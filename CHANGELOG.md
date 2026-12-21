@@ -15,6 +15,19 @@ All notable changes to ReconQA. Versions follow semver.
 - User guide: the Jira and TestRail answer said "not yet" while section 8 explained how to connect them.
 
 ### Added
+- **Risks from past bugs.** `/reconqa:kb risks <bugs.csv>` reads a bug export from any tracker and writes a short
+  list per feature of what went wrong before (`qa/kb/<feature>/risks.md`, plus one for patterns across features).
+  `write-cases` then checks the items that apply and lists them under "Risks covered". The export itself is
+  never copied; emails are masked and lines with secrets dropped.
+- **Ask before guessing.** `write-cases` lists the open points in a ticket with its working assumption for each,
+  and asks whether to go on or wait for answers (`--go` skips the question). Assumptions are marked in the cases.
+- **Rules from your corrections.** When you correct the cases with a general rule, `write-cases` offers to save
+  it as a team rule (`kit.mjs add-rule`, shown as a dry run first) so every later case is checked against it.
+- **Quick mode** (`--quick`) for one-off tickets: one light pass, about 30 steps.
+- `app.test_data.own_settings` (ask, yes, no): checks that need a Save in the test login's own settings (its
+  name, language, default view) ask once and put the old values back, instead of being left unchecked.
+- One row, one claim: the Mismatches table lists only real differences from what a criterion says. Other
+  findings go under "Also seen"; `check-cases` warns about a matching criterion in the table.
 - One path helper (`scripts/lib/paths.mjs`) for all path handling; a test refuses path code elsewhere.
 - Comments, votes, pins and subscriptions only on records the run created. `test-data.mjs created add comment
   <name> --on <record>` refuses any other record, and the comment is ticked off with its record.
