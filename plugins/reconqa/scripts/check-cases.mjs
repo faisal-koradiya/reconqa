@@ -223,6 +223,13 @@ export function checkMismatchObserved(text) {
     .map((r) => ({ line: r.line, rule: 'mismatch-observed', msg: 'a mismatch must say what the app showed instead; if nothing was seen it is open (with a reason), or "mismatch, message not seen" if the effect happened but no text showed' }));
 }
 
+// A criterion that matches never goes in the Mismatches table, not even as a note (write-cases "one row,
+// one claim"): readers and scorers count every row as a reported difference.
+export function checkNoMatchRows(text) {
+  return mismatchRows(text).filter((r) => /^(?:match(?:es)?|ok|none|note|info|pass(?:es)?)\b/.test(r.label))
+    .map((r) => ({ line: r.line, rule: 'match-row', msg: 'a matching criterion is listed in the Mismatches table: remove the row; put a small display point in the header notes or "## Also seen"' }));
+}
+
 // Distinctive bits of a text: quoted strings and numbers with a unit (16px, 10 characters, 30 days).
 const bits = (s) => new Set([...s.matchAll(/«([^»]{2,})»|"([^"]{2,})"|“([^”]{2,})”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim().toLowerCase())
   .concat([...s.matchAll(/\b(\d+(?:\.\d+)?)\s?(px|%|kb|mb|b|characters?|chars|digits|days?|hours?|minutes?|seconds?|items?|labels?)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`)));
@@ -283,7 +290,7 @@ if (isMain(import.meta.url)) {
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
   r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
-  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text)];
+  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text), ...checkNoMatchRows(text)];
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];

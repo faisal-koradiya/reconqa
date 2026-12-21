@@ -4,9 +4,11 @@
 //   node kit.mjs compile  [--project <dir>]   validate, then write .reconqa/.compiled.json
 //   node kit.mjs show     [--project <dir>]   print the effective (merged) config as JSON
 //   node kit.mjs status   [--project <dir>]   is the compiled file present and current?
+//   node kit.mjs add-rule --id <id> --text <text> [--must-not-match <re>] [--dry-run]   add a team rule (validated first)
 // Exit code 0 = ok, 1 = problems found, 2 = usage error.
 
 import { load, compile, readCompiled, formatError } from './lib/kit.mjs';
+import { addRule } from './lib/kit-rules.mjs';
 import { resolve } from 'node:path';
 
 const args = process.argv.slice(2);
@@ -47,7 +49,21 @@ switch (cmd) {
     console.log('Compiled config is current.');
     break;
   }
+  case 'add-rule': {
+    // add-rule --id <id> --text <text> [--scope write-cases,...] [--field any] [--must-not-match <re>|--must-match <re>] [--ignore-case] [--dry-run]
+    const val = (k) => { const i = args.indexOf(k); return i !== -1 ? args[i + 1] : undefined; };
+    const id = val('--id'), text = val('--text');
+    if (!id || !text) { console.error('usage: kit.mjs add-rule --id <id> --text <text> [--scope <list>] [--field <field>] [--must-not-match <regex> | --must-match <regex>] [--ignore-case] [--dry-run] [--project <dir>]'); process.exit(2); }
+    const rule = { id, text, scope: (val('--scope') ?? 'write-cases').split(',').map((s) => s.trim()).filter(Boolean) };
+    const re = { must_not_match: val('--must-not-match'), must_match: val('--must-match') };
+    if (re.must_not_match || re.must_match) rule.check = { field: val('--field') ?? 'any', ...Object.fromEntries(Object.entries(re).filter(([, v]) => v)), ...(args.includes('--ignore-case') ? { ignore_case: true } : {}) };
+    const r = addRule(project, rule, { dryRun: args.includes('--dry-run') });
+    if (!r.ok) { report(r.errors); process.exit(1); }
+    console.log(`${args.includes('--dry-run') ? 'Would add to' : 'Added to'} .reconqa/kit.yml:\n${r.added.join('\n')}`);
+    if (!args.includes('--dry-run')) { const c = compile(project); if (c.errors.length) { report(c.errors); process.exit(1); } console.log('Config compiled.'); }
+    break;
+  }
   default:
-    console.error('usage: kit.mjs <validate|compile|show|status> [--project <dir>]');
+    console.error('usage: kit.mjs <validate|compile|show|status|add-rule> [--project <dir>]');
     process.exit(2);
 }

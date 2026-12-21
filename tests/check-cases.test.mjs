@@ -63,3 +63,11 @@ test('open points: items listed under "Checked in the app" may stay open', () =>
 test('open points: pre-UI cases are skipped', () => {
   assert.deepEqual(checkOpenPoints('# Pre-UI cases: Sign-up\n' + ticketTable('| 1 | AC2 | not tried | open question | ? |').split('\n').slice(1).join('\n')), []);
 });
+
+test('a matching criterion in the Mismatches table is refused', async () => {
+  const { checkNoMatchRows } = await import('../plugins/reconqa/scripts/check-cases.mjs');
+  const text = '# Cases\n\n## Mismatches / questions\n| # | Ticket says | App shows | Kind | Question |\n|---|---|---|---|---|\n| 1 | AC4: limit 100 | 101 saved | mismatch | Max? |\n| 2 | AC6 | message starts with an icon | match | none |\n| 3 | AC2 | Saved | open | Who decides? |\n';
+  const p = checkNoMatchRows(text);
+  assert.equal(p.length, 1);
+  assert.equal(p[0].line, 7);
+});
