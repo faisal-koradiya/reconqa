@@ -145,6 +145,9 @@ lists close atlas texts as hints) or `unknown`.
    helps, otherwise list the claim under Not checked with the reason `setup differs` and say what
    was missing. Records the app treats specially (reserved names, a default start page) are created
    only as app-rules A allows; when they can't be, that is `setup differs` too.
+   A claim that needs a Save in the test login's own settings is checked as app-rules A says for own
+   settings (ask once, put the old value back); only when that is not allowed is it `not checked` with the
+   reason `own settings not allowed`. Never mark a whole group of such claims not checked without asking.
    If you could not reach the situation, the claim is not checked (with the reason), not a conflict.
 5. Kind of each conflict:
    - `outdated case`: an old case expects something the app no longer does or says.
@@ -181,7 +184,7 @@ Save `<output.reports>/import-<file name without extension>.md`:
 
     ## Not checked
     - <area> (not explored): <case IDs or section titles>. `/reconqa:explore <area>`
-    - (forbidden action | person needed | setup differs: <what was missing> | app unreachable | budget): <case IDs or section titles>
+    - (forbidden action | person needed | setup differs: <what was missing> | own settings not allowed | app unreachable | budget): <case IDs or section titles>
     Every line names its reason in those words.
     A unit with some claims checked and some not goes where its checked claims put it and also here.
 

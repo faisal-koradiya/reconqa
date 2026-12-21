@@ -18,6 +18,7 @@ app:
     prefix: reconqa               # every created name/email/title starts with this, e.g. reconqa-7f3a@example.test
     email_domain: example.test    # reserved domain, never delivers mail
     cleanup: own                  # at the end, delete what this run created (never accounts); keep = leave it, listed
+    own_settings: ask             # the test login's own settings/preferences: ask once per session | yes | no; old values are put back
   deny_actions:                   # never performed, even if asked; judged by effect, not by button label
     - change passwords, credentials, API keys or tokens
     - change security settings (MFA, SSO, permissions, roles)

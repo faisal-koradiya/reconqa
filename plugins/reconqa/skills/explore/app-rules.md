@@ -20,6 +20,13 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add <kind> <name> --where <screen> --project .`
   (add `--env <name>` to `test-data.mjs` calls when the user gave one).
   Never edit or delete data that is not on that list.
+- **The test login's own settings** (its profile name, language, theme, default view, notification
+  choices) are not on that list, but checking a case sometimes needs a Save there. `app.test_data.own_settings`:
+  `no` → never (the check is not checked, reason `own settings not allowed`); `yes` → allowed; `ask` (default) →
+  ask the user once per session: "May I change the test login's own settings (<which>) to check this, and put
+  them back afterwards?" With no answer possible, treat it as `no`. Before each change, note the old value;
+  put every one back in clean-up (E) and check it shows the old value again. Never a password, email, security
+  setting, another user's settings or anything in `app.deny_actions`.
 - Comments, replies, votes, reactions, pins and subscriptions: only on records this run created, whoever does
   it (you or a second user), never on items that were already there. If a criterion needs an item in some state
   (closed, locked), create one and bring it there. A comment or reply starts with a `test-data.mjs` name and
@@ -101,6 +108,7 @@ in" message):
   criterion still untried is `open`, reason `budget (<used> of <max> steps)`.
 
 ## E. Clean up test data (unless `app.test_data.cleanup` is `keep`)
+First put back every own setting you changed (A), even when `cleanup` is `keep`, and say so in the report.
 When the atlas page is written, delete what you created, from
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created list --project .`:
 - Only records on that list, and only where the name shown is exactly the list entry. One at a time,

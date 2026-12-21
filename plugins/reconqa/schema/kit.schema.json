@@ -128,7 +128,10 @@
               "description": "Prefix on every name, email or title the agent creates, so test data is easy to find and clean up."
             },
             "cleanup": {
-              "enum": ["own", "keep"],
+              "enum": [
+                "own",
+                "keep"
+              ],
               "description": "At the end of a run, delete the test records this run created (own, the default), one by one through the app's own delete, never accounts. keep: leave them and list them; API deletes are then asked."
             },
             "email_domain": {
@@ -143,6 +146,14 @@
                 "pattern": "^/[^/\\s]"
               },
               "description": "API only: existing records you own as a sandbox (paths below app.api.base_url, e.g. /repos/qa-bot/sandbox). With allow_create, ReconQA may create records below them (POST /repos/qa-bot/sandbox/issues). Default none."
+            },
+            "own_settings": {
+              "enum": [
+                "ask",
+                "yes",
+                "no"
+              ],
+              "description": "May the agent change the saved test login's own settings and preferences (profile name, language, default view) to check a case, putting each old value back afterwards? ask (default): ask the user once per session; yes: allowed; no: never (such checks stay not checked). Never passwords, security settings or anything in deny_actions."
             }
           }
         },
@@ -244,7 +255,7 @@
                     "type": "string",
                     "pattern": "^[A-Z_][A-Z0-9_]*$"
                   },
-                  "description": "Body field → environment variable name, e.g. {username: QA_API_USER, password: QA_API_PASSWORD}."
+                  "description": "Body field \u2192 environment variable name, e.g. {username: QA_API_USER, password: QA_API_PASSWORD}."
                 }
               }
             }
@@ -583,7 +594,7 @@
             "guillemets",
             "double-quotes"
           ],
-          "description": "How exact UI strings are marked so the grounding check can verify them: guillemets = «text» (default; never clashes with quotes copied from a ticket), double-quotes = \"text\"."
+          "description": "How exact UI strings are marked so the grounding check can verify them: guillemets = \u00abtext\u00bb (default; never clashes with quotes copied from a ticket), double-quotes = \"text\"."
         }
       }
     },
