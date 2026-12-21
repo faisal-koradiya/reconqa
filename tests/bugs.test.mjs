@@ -9,10 +9,10 @@ import { run } from '../plugins/reconqa/scripts/kb.mjs';
 // Invented export: any tracker's CSV looks roughly like this (reporter columns included on purpose).
 const CSV = [
   'Issue key,Summary,Description,Component/s,Priority,Status,Created,Labels,Reporter,Reporter Email',
-  'BUG-1,Saving a note with 501 characters is accepted,"Limit is 500. Steps: type 501 chars, save. Contact ana@realmail.com",Notes,High,Done,2026-03-01,customer-reported,Ana,ana@realmail.com',
-  'BUG-2,Note title lost after reload,"api_key=sk_live_abcdefghijklmnop1234\nReload the page after editing the title",Notes,Medium,Done,2026-03-04,regression,Ben,ben@realmail.com',
-  'BUG-3,Login button stays disabled after a wrong password,,Accounts,High,Open,2026-04-02,production,Cy,cy@realmail.com',
-  ',Row without a key,Something odd,,Low,Open,2026-04-03,,Di,di@realmail.com',
+  'BUG-1,Saving a note with 501 characters is accepted,"Limit is 500. Steps: type 501 chars, save. Contact ana@mailbox.test",Notes,High,Done,2026-03-01,customer-reported,Ana,ana@mailbox.test',
+  'BUG-2,Note title lost after reload,"api_key=sk_live_abcdefghijklmnop1234\nReload the page after editing the title",Notes,Medium,Done,2026-03-04,regression,Ben,ben@mailbox.test',
+  'BUG-3,Login button stays disabled after a wrong password,,Accounts,High,Open,2026-04-02,production,Cy,cy@mailbox.test',
+  ',Row without a key,Something odd,,Low,Open,2026-04-03,,Di,di@mailbox.test',
 ].join('\n') + '\n';
 
 function project() {
@@ -32,7 +32,7 @@ test('parseBugs keeps only what is needed: emails masked, secret lines dropped, 
   assert.equal(columns.area, 'component/s');
   assert.equal(bugs.length, 4);
   const all = JSON.stringify(bugs);
-  assert.doesNotMatch(all, /realmail|Ana|Ben\b|sk_live/);
+  assert.doesNotMatch(all, /mailbox\.test|Ana|Ben\b|sk_live/);
   assert.match(bugs[0].text, /\[email\]/);
   assert.deepEqual(bugs.map((b) => b.prod), [true, false, true, false]);
   assert.equal(bugs[3].id, 'row-4');
@@ -57,7 +57,7 @@ test('check-risks: format, cited bugs must exist, no people; load includes risks
   writeFileSync(join(dir, 'qa', 'kb', 'notes', 'risks.md'), good);
   const lines = [];
   assert.equal(run(['check-risks', '--project', dir], { out: (s) => lines.push(s), err: (s) => lines.push(s) }), 0, lines.join('\n'));
-  writeFileSync(join(dir, 'qa', 'kb', 'risks.md'), '# Cross-area risks\n\n- R1 Buttons stay disabled — check: retry after an error [src: bug:BUG-99]\n- R2 Ask ana@realmail.com\n- R3 no check part [src: bug:BUG-3]\n');
+  writeFileSync(join(dir, 'qa', 'kb', 'risks.md'), '# Cross-area risks\n\n- R1 Buttons stay disabled — check: retry after an error [src: bug:BUG-99]\n- R2 Ask ana@mailbox.test\n- R3 no check part [src: bug:BUG-3]\n');
   const bad = [];
   assert.equal(run(['check-risks', '--project', dir], { out: (s) => bad.push(s), err: (s) => bad.push(s) }), 1);
   const text = bad.join('\n');
