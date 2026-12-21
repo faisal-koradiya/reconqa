@@ -15,6 +15,9 @@
 //   similar --ticket <path> [--exclude p]   atlas pages of built features most like this ticket (for pre-UI cases)
 //   add-decision --feature f --title t --question q --decision d --who w --src "kind:path#anchor; …" [--date d] [--dry-run]
 //   add-issue --feature f --title t (--bug path | --link url) [--status open|fixed|wont-fix] [--screens s] [--dry-run]
+//   import-bugs <file.csv>            read a bug export (any tracker): keep id, title, text, area, severity, where found;
+//                                     emails masked, secrets dropped, raw file NOT copied; writes .reconqa/work/bugs-<name>.json
+//   check-risks                       check <kb>/risks.md and <kb>/<feature>/risks.md (format, cited bugs exist, no people)
 //   check                             same as check-kb.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { join, basename, resolve } from 'node:path';
@@ -22,6 +25,8 @@ import { prepare, checkImportReport } from './lib/import.mjs';
 import { load, PLUGIN_ROOT } from './lib/kit.mjs';
 import { kbContext, parseIndex, coverage, stamp, search, loadFeature, checkKb, FEATURE_FILES, inventory, featuresFor, similar, addDecision, addIssue } from './lib/kb.mjs';
 import { isMain, relPath } from './lib/paths.mjs';
+import { parseBugs, areaCounts, checkRisks, workName } from './lib/bugs.mjs';
+import { suggestFeature, atlasIndex } from './lib/import.mjs';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TEMPLATES = join(PLUGIN_ROOT, 'templates', 'kb');
@@ -155,6 +160,40 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       for (const p of result.problems) out(`NOTE: ${p}`);
       out(`Details for the next step: ${relPath(ctx.project, work)} (about ${est} tokens)${pages > 1 ? `; also in ${pages} parts of 40: ${relPath(ctx.project, work).replace(/\.json$/, '.part1.json')} … .part${pages}.json (read one part at a time)` : ''}`);
       return 0;
+    }
+    case 'import-bugs': {
+      const src = rest[0];
+      if (!src) { err('usage: kb.mjs import-bugs <bugs.csv> [--project <dir>]'); return 2; }
+      const from = resolve(src);
+      if (!existsSync(from)) { err(`File not found: ${src}`); return 2; }
+      if (!/\.csv$/i.test(from)) { err('Only a CSV bug export can be read today. Export the bugs from your tracker as CSV (see the tracker adapter).'); return 2; }
+      let parsed;
+      try { parsed = parseBugs(readFileSync(from, 'utf8')); } catch (e) { err(`${basename(from)}: ${e.message}`); return 1; }
+      const features = existsSync(join(ctx.root, 'index.md')) ? parseIndex(readFileSync(join(ctx.root, 'index.md'), 'utf8')).rows : [];
+      const atlas = atlasIndex(ctx.atlasDir);
+      for (const b of parsed.bugs) b.feature_hint = suggestFeature({ title: b.title, area: b.area, text: b.text }, features, atlas);
+      const workDir = join(ctx.project, '.reconqa', 'work');
+      mkdirSync(workDir, { recursive: true });
+      const work = join(workDir, `${workName(from)}.json`);
+      const result = { source: basename(from), imported: today(), columns: parsed.columns, problems: parsed.problems, features: features.map((f) => f.folder), bugs: parsed.bugs };
+      writeFileSync(work, JSON.stringify(result, null, 1) + '\n');
+      const PAGE = 60, pages = Math.ceil(parsed.bugs.length / PAGE);
+      if (pages > 1) for (let n = 0; n < pages; n++) writeFileSync(work.replace(/\.json$/, `.part${n + 1}.json`), JSON.stringify({ ...result, part: n + 1, parts: pages, bugs: parsed.bugs.slice(n * PAGE, (n + 1) * PAGE) }, null, 1) + '\n');
+      const prod = parsed.bugs.filter((b) => b.prod).length, hinted = parsed.bugs.filter((b) => b.feature_hint).length;
+      out(`Read ${parsed.bugs.length} bugs from ${basename(from)} (${prod} found in production or by customers). The file itself was not copied.`);
+      out(`Columns used: ${Object.entries(parsed.columns).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+      out(`Areas in the export: ${areaCounts(parsed.bugs).slice(0, 15).map(([a, n]) => `${a} (${n})`).join(', ')}`);
+      out(`Feature hint for ${hinted} of ${parsed.bugs.length} (a guess from shared words; the area column usually maps better).`);
+      for (const p of parsed.problems) out(`NOTE: ${p}`);
+      out(`Details for the next step: ${relPath(ctx.project, work)}${pages > 1 ? `; also in ${pages} parts of ${PAGE}: ${relPath(ctx.project, work).replace(/\.json$/, '.part1.json')} … (read one part at a time)` : ''}`);
+      return 0;
+    }
+    case 'check-risks': {
+      const r = checkRisks(ctx);
+      if (!r.files.length) { out('No risks.md files yet.'); return 0; }
+      for (const p of r.problems) out(`${p.file}${p.line ? `:${p.line}` : ''}: ${p.message}`);
+      out(`Risk lists: ${r.files.length} file(s), ${r.problems.length} problem(s).`);
+      return r.problems.length ? 1 : 0;
     }
     case 'check-import': {
       const f = rest[0];

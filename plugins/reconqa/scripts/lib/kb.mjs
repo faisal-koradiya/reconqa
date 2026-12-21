@@ -495,7 +495,9 @@ export function loadFeature(folder, ctx, { all = false } = {}) {
   if (!isSlug(folder)) throw new Error(`"${folder}" is not a feature folder name`);
   const dir = join(ctx.root, folder);
   const files = all ? [...FEATURE_FILES, 'coverage.md'] : DEFAULT_LOAD;
-  const parts = files.map((f) => join(dir, f)).filter(existsSync).map((p) => `<!-- ${relPath(ctx.project, p)} -->\n${read(p)}`);
+  // Risks learned from past bugs (kb risks): the feature's own list and the cross-area list, when present.
+  const risky = [join(dir, 'risks.md'), join(ctx.root, 'risks.md')].filter(existsSync);
+  const parts = [...files.map((f) => join(dir, f)).filter(existsSync), ...risky].map((p) => `<!-- ${relPath(ctx.project, p)} -->\n${read(p)}`);
   const text = parts.join('\n');
   return { text, tokens: tokens(text), over: tokens(text) > ctx.cap * (all ? 3 : 1) };
 }
