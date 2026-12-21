@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds docs/media/stats.png, the stat banner at the top of the README.
-// Numbers: evals/benchmark/v6/RESULTS.md (Gitea, 2 runs: 26 found + 1 false alarm = 27 flags; careful plain 25 + 6 = 31),
-// examples/juice-shop import report (12 of 12), evals/write-cases (97 of 97 screen texts match the app, enforced by a check).
+// Numbers: evals/benchmark/v8/RESULTS.md (3 apps, 2 rounds, blind scoring: false alarms 10 vs careful 29; team answer 36 of 36 vs 26;
+// settled question asked again in 0 of 6 series vs 4 of 6; found 68 of 72 vs 72 and 70).
 // Needs Google Chrome (or Chromium) on PATH.   node docs/media/make-stats.mjs
 import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -13,10 +13,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME || 'google-chrome';
 const W = 1400, H = 250;
 const tiles = [
-  ['🎯', '26 / 26', 'ticket mistakes found', '2 runs · plain Claude Code: 25'],
-  ['✅', '96%', 'of its warnings were real', '26 of 27 · plain Claude Code: 81%'],
-  ['🧹', '12 / 12', 'outdated cases caught', 'hidden among 100 old ones'],
-  ['🔤', '97 / 97', 'screen texts copied exactly', 'from the app, checked by a script'],
+  ['🎯', '68 / 72', 'hidden mistakes found', 'careful prompt: 72 · one-line: 70'],
+  ['🔕', '10', 'wrong reports', 'careful prompt: 29 · one-line: 5'],
+  ['🤝', '36 / 36', "team answers used", 'careful prompt: 26 · one-line: 36'],
+  ['🔁', '0 / 6', 'answered points re-asked', 'careful prompt: 4 · one-line: 0'],
 ];
 const html = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}

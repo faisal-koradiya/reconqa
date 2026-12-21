@@ -384,6 +384,17 @@ something. `kb build`, `kb search` and `kb check` are optional helpers.
 To sort everything into features the first time: `/reconqa:kb build` (it proposes a list; you
 confirm it). To look something up: `/reconqa:kb search duplicate email`.
 
+**Learn from past bugs.** Export your bugs from your tracker as a CSV file (most trackers have an
+"Export CSV" button; a title column is enough, a component or area column helps), then:
+```
+/reconqa:kb risks bugs.csv
+```
+ReconQA groups the bugs into patterns per feature ("limits not checked when saving", "list not updated
+after a change") and shows you a short risk list for each before saving it. From then on, `write-cases`
+checks the risks that apply to a ticket and lists them under "Risks covered". The CSV itself is not
+copied into your project, emails in it are hidden and lines that look like passwords are dropped. Run
+it again every month or two with a fresh export.
+
 ### 6.7 Write test cases
 
 ```
@@ -398,6 +409,16 @@ reached, it works from the atlas alone and lists what it couldn't check. The res
 `qa/cases/` as a readable file and a CSV you can import into a spreadsheet or test tool. If the
 knowledge base already answers one of the ticket's questions, it's listed under "Answered by the
 knowledge base" instead of being asked again.
+
+**Before writing, it asks.** ReconQA first lists what the ticket leaves unclear, with its best guess
+for each, and asks: go on with these guesses, or wait for answers? If you wait, it saves the questions
+to a file you can send to your team. To skip the question, add `--go`.
+
+**When you correct the cases.** Change what you like and say what was wrong. If your correction is a
+general rule ("never write *should work*"), ReconQA offers to save it as a team rule, shows it first,
+and from then on checks every case against it.
+
+**Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, the same checks.
 
 **The screen isn't built yet?** Add `--pre-ui`:
 ```
@@ -734,11 +755,12 @@ Type these inside Claude Code, replacing the example words with your own.
 | `/reconqa:doctor` | `/reconqa:doctor` | Checks that everything is ready and tells you how to fix what isn't |
 | `/reconqa:login` | `/reconqa:login` | Opens Chrome so you can log in with a test account, then keeps the session |
 | `/reconqa:explore` | `/reconqa:explore login and sign-up` | Looks at that part of the app and writes the app notes |
-| `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Writes test cases and a list of differences between the ticket and the app |
+| `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Asks about unclear points, then writes test cases and a list of differences between the ticket and the app. Add `--go` (don't ask), `--quick` (one light pass) or `--pre-ui` (screen not built yet) |
 | `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step |
 | `/reconqa:draft-bug` | `/reconqa:draft-bug TC-004 step 2` | Writes a full bug report for a failed step |
 | `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
+| `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |

@@ -2,7 +2,7 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-22
 
 ### Fixed
 - **Windows: `/reconqa:kb` and `/reconqa:verify` did nothing.** Their scripts never started, because the start

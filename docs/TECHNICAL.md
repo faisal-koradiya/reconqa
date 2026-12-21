@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.5.0 (team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
+Version: 0.6.0 (risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
 
 ## Contents
 
