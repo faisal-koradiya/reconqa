@@ -39,7 +39,8 @@ instruction $0.30. [Wins and losses →](#proof)</sub>
   offers to save the rule, so every later case is checked against it.
 - ⚡ **Quick mode** for a small one-off ticket: one light pass, lower cost.
 
-These are new: they are covered by automated tests, but the numbers below were measured on 0.5.0.
+These are new: they are covered by automated tests and a [small smoke test](evals/benchmark/smoke-0.6/RESULTS.md);
+the numbers below were measured on 0.5.0.
 
 ## The problem
 
@@ -133,7 +134,8 @@ answer, didn't ask again, no wrong reports on a set of old cases that were all s
 
 0.6 changes the instructions behind the losses it could fix: each reported difference must contradict what its
 criterion says (other observations go to a separate "Also seen" list), and it asks before changing the test login's
-settings and puts them back. These have not been measured in a full test yet.
+settings and puts them back. A [small smoke test of 0.6](evals/benchmark/smoke-0.6/RESULTS.md) on the 6 Gitea
+tickets (1 run, scored by hand, not blind) found 10 of 12 with 1 false alarm; a full benchmark is still to come.
 
 [Full results](evals/benchmark/v8/RESULTS.md) · [all tests](docs/RESULTS.md) · [scorecard](evals/SCORECARD.md).
 Earlier tests: 12 of 12 outdated cases found among 100 old ones, 97 of 97 screen texts copied exactly from the app,
