@@ -14,7 +14,7 @@ Written and committed before any v8 report was scored, following [the pre-regist
    `answers.md`, old cases, manual and control cases of that app, and the scorer brief (`BRIEF.md`). The list that
    links numbers to runs is kept outside the bundle until scoring is done.
 3. One fresh headless Claude Code session per app (Sonnet, no plugin, no access to this repository, started in the
-   bundle folder) scores every report by `BRIEF.md` and writes `scores.json`. It is told several setups wrote the
+   bundle folder) scores every report by `BRIEF.md`, writing one file per report (`scores/<id>.json`), joined into `scores-<app>.json`. It is told several setups wrote the
    reports, not which or how many.
 4. Hand check: the author's assistant checks every "found" and every "false alarm" decision (series and import)
    against the report text, and writes its own reading to `hand-scores.json` (only the decisions it reads

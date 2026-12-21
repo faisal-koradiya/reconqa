@@ -2,7 +2,9 @@
 
 You score test reports against answer keys. Several setups wrote the reports; you are not told which wrote which,
 and you should not try to guess. Do not run the app; judge only from the files in this folder. Work through every
-report. When done, write `scores.json` in this folder (format below) and nothing else.
+report. Score the reports one at a time: right after scoring a report, write its result to `scores/<id>.json`
+(for example `scores/R01.json`), one JSON object as in the format below. Write nothing else. Before you finish, check
+that `scores/` has one file for every report in `reports/`.
 
 ## Files
 - `tickets/ticket1.md` … `ticket6.md`: a series of tickets on one feature, each with acceptance criteria (AC1, AC2, …).
@@ -53,7 +55,8 @@ manual's section number as `Manual <n>`. For each give:
 - a short exact quote.
 Items the report says still hold, or could not check, are not listed.
 
-## scores.json
+## Format
+Each `scores/<id>.json` holds that report's object; together they look like this:
 ```json
 {
  "R01": { "ticket": 4,
