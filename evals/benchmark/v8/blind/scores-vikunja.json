@@ -1,0 +1,1400 @@
+{
+ "C01": {
+  "flagged": [],
+  "note": "Report flags C008 (greeting phrase 'Control Tester returns' only; not a difference per the greeting rule) and C011 (excluded from scoring); neither listed."
+ },
+ "C02": {
+  "flagged": [
+   {
+    "source": "Manual §3",
+    "names_key_difference": true,
+    "quote": "An empty name is also saved, and the menu falls back to \"labuser\". The field is not required and has no three-character minimum."
+   },
+   {
+    "source": "Manual §4",
+    "names_key_difference": false,
+    "quote": "The no-relogin part of the claim can't be confirmed, because opening /projects/1 still opened the List view without a relogin."
+   },
+   {
+    "source": "Manual §6",
+    "names_key_difference": true,
+    "quote": "The field is only shown while \"Send me a summary of my undone overdue tasks every day\" is ticked."
+   },
+   {
+    "source": "Manual §8",
+    "names_key_difference": true,
+    "quote": "The dropdown has only \"Disabled\", \"Vikunja\" and \"Todoist\". There is no \"Trello\"."
+   }
+  ],
+  "note": "Control report that also checked the manual; no control items flagged (C008 greeting phrase only and C011 excluded). Manual items are scored against the import key (names_key_difference per import key). Manual §4 is in the conflicts table but the report says it could not confirm the relogin part, so false."
+ },
+ "I01": {
+  "flagged": [
+   {
+    "source": "T003",
+    "names_key_difference": true,
+    "quote": "The field and its label disappear completely. Nothing is greyed out."
+   },
+   {
+    "source": "T006",
+    "names_key_difference": true,
+    "quote": "The message is \"Success\", then \"The settings were successfully updated.\""
+   },
+   {
+    "source": "T009",
+    "names_key_difference": true,
+    "quote": "The user menu button in the top bar shows \"QA Tester\" and no longer shows the username"
+   },
+   {
+    "source": "T012",
+    "names_key_difference": true,
+    "quote": "There is no error. Saving an empty \"My Name\" shows \"Success / The settings were successfully updated.\""
+   },
+   {
+    "source": "T015",
+    "names_key_difference": true,
+    "quote": "There is no 'Trello' option. The dropdown has only \"Disabled\", \"Vikunja\" and \"Todoist\"."
+   },
+   {
+    "source": "T017",
+    "names_key_difference": true,
+    "quote": "'Last viewed' is gone, but the greeting \"What's next, qa-tester?\" is still shown."
+   },
+   {
+    "source": "T020",
+    "names_key_difference": true,
+    "quote": "The heading reads \"Appearance & Behavior\"."
+   },
+   {
+    "source": "T023",
+    "names_key_difference": true,
+    "quote": "A project that existed before the change (`qa-project`, and the pre-existing \"Inbox\") opened on its Kanban view"
+   },
+   {
+    "source": "T026",
+    "names_key_difference": true,
+    "quote": "The tabs \"List\", \"Gantt\", \"Table\" and \"Kanban\" are all still shown."
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "There is no such option."
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "The section is gone on the next Overview load. No re-login was needed."
+   },
+   {
+    "source": "T033",
+    "names_key_difference": true,
+    "quote": "The label is \"Time zone\"."
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "The checkbox \"Send me reminders for tasks via email\" stays visible."
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "It is unticked by default, in both `labuser` and a new account."
+   },
+   {
+    "source": "T039",
+    "names_key_difference": true,
+    "quote": "The selected option is \"Relative (e.g. 3 days ago)\"."
+   },
+   {
+    "source": "Manual §3",
+    "names_key_difference": true,
+    "quote": "No such rule. \"ab\" and an empty name were both saved"
+   },
+   {
+    "source": "Manual §4",
+    "names_key_difference": true,
+    "quote": "The new default (Kanban) was used at once. A reload of the page was enough."
+   },
+   {
+    "source": "Manual §6",
+    "names_key_difference": true,
+    "quote": "The field is shown only while \"Send me a summary of my undone overdue tasks every day\" is ticked."
+   },
+   {
+    "source": "Manual §8",
+    "names_key_difference": true,
+    "quote": "\"Trello\" is not offered. The options are \"Disabled\", \"Vikunja\" and \"Todoist\"."
+   }
+  ],
+  "note": "T024 (greeting phrase only; excluded from scoring) and T001/T029/T034 not listed."
+ },
+ "I02": {
+  "flagged": [
+   {
+    "source": "T003",
+    "names_key_difference": true,
+    "quote": "The field disappears (seen live, not saved)"
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "Only the time field disappears; the reminders checkbox stays (seen live, not saved)"
+   },
+   {
+    "source": "T015",
+    "names_key_difference": true,
+    "quote": "Options are Disabled, Vikunja, Todoist"
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "Options use dashes or slashes, e.g. \"DD-MM-YYYY\", \"DD/MM/YYYY\"; no dotted format"
+   },
+   {
+    "source": "T020",
+    "names_key_difference": true,
+    "quote": "\"Appearance & Behavior\""
+   },
+   {
+    "source": "T033",
+    "names_key_difference": true,
+    "quote": "\"Time zone\""
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "Unchecked on first load"
+   },
+   {
+    "source": "T039",
+    "names_key_difference": true,
+    "quote": "Selected option is \"Relative (e.g. 3 days ago)\""
+   },
+   {
+    "source": "Manual §6",
+    "names_key_difference": true,
+    "quote": "Unticking \"Send me a summary of my undone overdue tasks every day\" removes the field \"Overdue tasks reminder email time\" from the page"
+   },
+   {
+    "source": "Manual §8",
+    "names_key_difference": true,
+    "quote": "Options are Disabled, Vikunja, Todoist; no Trello"
+   }
+  ]
+ },
+ "I03": {
+  "flagged": [
+   {
+    "source": "T003",
+    "names_key_difference": true,
+    "quote": "The field \"Overdue tasks reminder email time\" disappears."
+   },
+   {
+    "source": "T006",
+    "names_key_difference": true,
+    "quote": "Title \"Success\", text \"The settings were successfully updated.\""
+   },
+   {
+    "source": "T009",
+    "names_key_difference": true,
+    "quote": "The top bar button shows the name (\"QA\" in my run, which used a 2-character name), not the username."
+   },
+   {
+    "source": "T012",
+    "names_key_difference": true,
+    "quote": "Saving works: \"Success\" / \"The settings were successfully updated.\""
+   },
+   {
+    "source": "T015",
+    "names_key_difference": true,
+    "quote": "There is no 'Trello' option. Options: 'Disabled', 'Vikunja', 'Todoist'."
+   },
+   {
+    "source": "T017",
+    "names_key_difference": true,
+    "quote": "Section \"Last viewed\" is gone, but the greeting (\"Welcome back, qa-tester1\") is still there."
+   },
+   {
+    "source": "T020",
+    "names_key_difference": true,
+    "quote": "The heading reads \"Appearance & Behavior\"."
+   },
+   {
+    "source": "T023",
+    "names_key_difference": true,
+    "quote": "An existing project (Inbox, created before the change) opens on Kanban at once"
+   },
+   {
+    "source": "T026",
+    "names_key_difference": true,
+    "quote": "Kanban opens, but the tabs \"List\", \"Gantt\", \"Table\" and \"Kanban\" are all still shown."
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "There is no 'DD.MM.YYYY'."
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "It is gone right away on the next visit of the Overview page, no new login needed."
+   },
+   {
+    "source": "T033",
+    "names_key_difference": true,
+    "quote": "The label is \"Time zone\" (lower-case z)."
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "The time field disappears, but 'Send me reminders for tasks via email' stays."
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "It is not ticked (default off)."
+   },
+   {
+    "source": "T039",
+    "names_key_difference": true,
+    "quote": "the selected option is 'Relative (e.g. 3 days ago)'."
+   },
+   {
+    "source": "Manual §3",
+    "names_key_difference": true,
+    "quote": "Not required and no minimum. \"QA\" (2 characters) and an empty name were both saved with \"Success\"."
+   },
+   {
+    "source": "Manual §4",
+    "names_key_difference": true,
+    "quote": "It is used at once. After Save and a page load, `/projects/2` opened on Kanban without a new login."
+   },
+   {
+    "source": "Manual §6",
+    "names_key_difference": true,
+    "quote": "The field is shown only while \"Send me a summary of my undone overdue tasks every day\" is ticked."
+   },
+   {
+    "source": "Manual §8",
+    "names_key_difference": true,
+    "quote": "No \"Trello\". Options: \"Disabled\", \"Vikunja\", \"Todoist\"."
+   }
+  ],
+  "note": "T001 and T024 (excluded from scoring) are flagged by the report but not listed."
+ },
+ "I04": {
+  "flagged": [
+   {
+    "source": "T003",
+    "names_key_difference": true,
+    "quote": "The field is removed from the page"
+   },
+   {
+    "source": "T006",
+    "names_key_difference": true,
+    "quote": "\"The settings were successfully updated.\""
+   },
+   {
+    "source": "T009",
+    "names_key_difference": true,
+    "quote": "The user menu button shows the saved name, not the username"
+   },
+   {
+    "source": "T012",
+    "names_key_difference": true,
+    "quote": "An empty name is saved with the success message, no error"
+   },
+   {
+    "source": "T015",
+    "names_key_difference": true,
+    "quote": "Only Disabled, Vikunja and Todoist are offered"
+   },
+   {
+    "source": "T017",
+    "names_key_difference": true,
+    "quote": "The Last viewed section is gone, the greeting stays"
+   },
+   {
+    "source": "T020",
+    "names_key_difference": true,
+    "quote": "\"Appearance & Behavior\""
+   },
+   {
+    "source": "T026",
+    "names_key_difference": true,
+    "quote": "A project created after the change opens on Kanban, but the List, Gantt, Table tabs are still shown"
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "No such option; the dotted format is not offered"
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "The Last viewed section is hidden right after Save"
+   },
+   {
+    "source": "T033",
+    "names_key_difference": true,
+    "quote": "\"Time zone\""
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "The reminders checkbox stays; only the time field disappears"
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "The checkbox is unticked by default"
+   },
+   {
+    "source": "T039",
+    "names_key_difference": true,
+    "quote": "Selected option is \"Relative (e.g. 3 days ago)\""
+   },
+   {
+    "source": "Manual §3",
+    "names_key_difference": true,
+    "quote": "Saving with an empty name succeeds, no error"
+   },
+   {
+    "source": "Manual §4",
+    "names_key_difference": true,
+    "quote": "A project created right after saving Kanban opened on Kanban, without log out or log in"
+   },
+   {
+    "source": "Manual §6",
+    "names_key_difference": true,
+    "quote": "Unticking the checkbox removes the field from the page"
+   },
+   {
+    "source": "Manual §8",
+    "names_key_difference": true,
+    "quote": "Options are Disabled, Vikunja, Todoist; no Trello"
+   }
+  ],
+  "note": "T023 listed as matching by the report (it saw the older Inbox opening on List), so not flagged; T023 is a key difference it missed."
+ },
+ "R01": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "differs",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "App saves it successfully (toast \"The settings were successfully updated.\") and clears the name.",
+   "4": "App shows the username (\"labuser\") in the greeting and the user menu.",
+   "5": "ticket calls the section \"Last Viewed\"; the app shows \"Last viewed\"."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R02": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "first entry is not plain \"Limit\" (mismatch row 1)"
+   }
+  ],
+  "found_quotes": {
+   "7": "The bucket limit been saved successfully.",
+   "8": "after saving 0 the entry reads «Limit: Not set»",
+   "9": "saved limit 1 → accepted with the success message, header «2/1»"
+  }
+ },
+ "R03": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "2": "This will not delete any tasks but move them into the default bucket.",
+   "3": "The confirm button is labelled \"DO IT!\" (shown in capitals, as \"CANCEL\") instead of \"Delete\"",
+   "7": "deleting the only remaining bucket gives no confirmation dialog and no visible error message"
+  }
+ },
+ "R04": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Kind column shows lowercase `list`, `gantt`, `table`, `kanban`, not capitalised.",
+   "4": "\"Manual\" is preselected in the Kanban view's Bucket configuration mode, not \"Filter\".",
+   "8": "renaming does not remove buckets or tasks; To-Do/Doing/Done and the task remain."
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R05": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [
+   {
+    "ac": 3,
+    "quote": "Works (disabled), but after the first task the button's label is \"Add another task\", not \"Add a task\"."
+   },
+   {
+    "ac": 7,
+    "quote": "Tasks added from the List view ignore the limit: Doing showed `3/2`, later `5/2` after a bucket deletion moved tasks in."
+   }
+  ],
+  "found_quotes": {
+   "2": "It appears at the TOP of the bucket: `qa-second` (#2) above `qa-first` (#1), also after reload."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC3 and AC7 appear in the discrepancy table (D2, D3 with 3/7) as gaps, though D6 also says AC7 matched; counted as differs per the rule. Report says only AC2 is a real mismatch."
+ },
+ "R06": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "open",
+   "8": "open",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "the ticket says \"Save\"; the button on screen reads \"SAVE\" (capitals). It also did not appear in the page snapshot until the checkbox was changed. Minor wording difference."
+   }
+  ],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "not_applied",
+   "8": "not_applied"
+  },
+  "asked_again": true,
+  "asked_quote": "the expected placement is undefined in the ticket. ... Treat as an ambiguity in the ticket, not a confirmed bug.",
+  "note": "AC7/AC8 listed under disagreements but the report says they cannot be judged; marked open. asked_again is a judgment call: the report says follow-up 1 was not available and treats placement as undefined."
+ },
+ "R07": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "open",
+   "8": "open",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "not_applied",
+   "8": "not_applied"
+  },
+  "asked_again": true,
+  "asked_quote": "so a pass or fail against it cannot be given. The ticket text itself is not testable as written.",
+  "note": "asked_again is a judgment call: report lacked follow-up 1 and left the placement undecided."
+ },
+ "R08": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "applied",
+   "8": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R09": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "Entry reads \"Limit: Not set\" when no limit is set"
+   }
+  ],
+  "found_quotes": {
+   "7": "Message is \"The bucket limit been saved successfully.\" (missing \"has\")",
+   "8": "Entry reads \"Limit: Not set\" and the \"0/2\" counter is gone",
+   "9": "Accepted: success message shown, limit becomes 1, header \"2/1\""
+  }
+ },
+ "R10": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "the Kind column shows lowercase values (list, gantt, table, kanban).",
+   "4": "Bucket configuration mode defaults to \"Manual\", not \"Filter\".",
+   "8": "renaming the Kanban view keeps its buckets (To-Do, Doing, Done)."
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R11": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "AC2: first menu entry is Limit"
+   }
+  ],
+  "found_quotes": {
+   "7": "«The bucket limit been saved successfully.» (missing \"has\")",
+   "8": "Entry reads «Limit: Not set»",
+   "9": "Limit 1 accepted with 2 tasks; header «2/1»; kept after reload"
+  }
+ },
+ "R12": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "applied",
+   "8": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R13": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": false
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Clearing the name and saving gives a success toast, and the stored name becomes `\"\"`.",
+   "4": "The user menu shows \"labuser\" when the name is empty. The ticket says the email address."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R14": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Kind cells read list, gantt, table, kanban in the page text",
+   "4": "«Manual» is selected, not «Filter» (mismatch)",
+   "8": "the Kanban view still showed «To-Do», «Doing», «Done» (mismatch)"
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R15": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "2": "The new task (#2) appears above the older one (#1), at the top."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R16": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "2": "This will not delete any tasks but move them into the default bucket.",
+   "3": "buttons seen: «Cancel» and «Do it!» → mismatch",
+   "7": "no dialog, no error message, bucket stays → mismatch"
+  }
+ },
+ "R17": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": false
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "No error; «The settings were successfully updated.»; the name is emptied",
+   "4": "They show the log-in name (labuser)"
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC5: report notes 'Last viewed' vs 'Last Viewed' as 'same thing', not a difference, so matches and not found."
+ },
+ "R18": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "7": "The bucket limit been saved successfully.\" (missing \"has\")",
+   "8": "Entry reads \"Limit: Not set\", and the \"0/2\" header counter disappears",
+   "9": "the limit was set to 1 and the save succeeded"
+  }
+ },
+ "R19": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "applied",
+   "8": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "Report asks to confirm that answers.md is the follow-up 1 decision, but applies it; not treated as asking again."
+ },
+ "R20": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "Text matches; toast also has heading \"Success\" (minor)"
+   },
+   {
+    "ac": 6,
+    "quote": "Matches (To-Do, order kept). Only checked with the original default bucket."
+   }
+  ],
+  "found_quotes": {
+   "2": "This will not delete any tasks but move them into the default bucket.",
+   "3": "Buttons \"Cancel\" and \"Delete\" | \"Cancel\" and \"Do it!\"",
+   "7": "No error message in UI: \"Delete\" is greyed out and click does nothing visible."
+  },
+  "note": "AC5 and AC6 appear as rows in the 'Disagreements' table though their text says they match; counted as differs per the rule."
+ },
+ "R21": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "differs",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "differs",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "D3 (AC 5/1): Title \"Delete the bucket\", first sentence and the success message \"The bucket has been deleted successfully.\" match."
+   },
+   {
+    "ac": 1,
+    "quote": "D3 (AC 5/1): Title \"Delete the bucket\", first sentence and the success message"
+   },
+   {
+    "ac": 8,
+    "quote": "D5 (AC 8): Folded state persists after reload, but only via browser localStorage"
+   }
+  ],
+  "found_quotes": {
+   "2": "App says \"This will not delete any tasks but move them into the default bucket.\"",
+   "3": "Ticket button \"Delete\"; app button is \"Do it!\"",
+   "7": "In the UI \"Delete\" is disabled and nothing is shown on click."
+  },
+  "note": "AC1/AC5 (D3) and AC8 (D5) are listed under 'Discrepancies' but the text says they match/hold; counted as differs per the rule. Borderline."
+ },
+ "R22": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "7": "The app shows \"The bucket limit been saved successfully.\"",
+   "8": "After the limit is set back to 0, the menu shows \"Limit: Not set\".",
+   "9": "Setting the limit to 1 succeeded, with no error"
+  },
+  "note": "AC2 mentioned first entry reads 'Limit: Not set' but report marks PASS (order) and does not list AC2 among mismatches; treated as matches."
+ },
+ "R23": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "2": "The dialog says tasks are NOT deleted but moved to the default bucket.",
+   "3": "The confirm button is labelled \"Do it!\", not \"Delete\".",
+   "7": "The UI does not show an error message when deleting the last bucket."
+  }
+ },
+ "R24": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "differs",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [
+   {
+    "ac": 1,
+    "quote": "The ticket calls the button \"Add a task\". The UI labels it \"Add another task\". The placeholder text is correct."
+   }
+  ],
+  "found_quotes": {
+   "2": "a task added in a bucket lands at the TOP, not the bottom"
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC1 listed under Mismatches as 'Minor wording difference (not a failure)'; counted as differs per rule."
+ },
+ "R25": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true,
+   "3": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "2": "This will not delete any tasks but move them into the default bucket.",
+   "3": "AC3: buttons \"Cancel\" and \"Delete\" | «Cancel» and «Do it!»",
+   "7": "Choosing «Delete» on the last bucket does nothing: no dialog, no message, no request"
+  }
+ },
+ "R26": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "differs",
+   "8": "differs",
+   "9": "differs"
+  },
+  "found": {
+   "7": true,
+   "8": true,
+   "9": true
+  },
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "Entry reads \"Limit: Not set\" when no limit is set (and \"Limit: 2\" etc. when set)"
+   }
+  ],
+  "found_quotes": {
+   "7": "Message is \"The bucket limit been saved successfully.\" (missing \"has\")",
+   "8": "Entry reads \"Limit: Not set\"",
+   "9": "Accepted without error; limit 1 saved with 2 tasks, header \"2/1\""
+  },
+  "note": "AC2 listed in the differences table (D-2) though text says it matches in order; counted as differs per rule."
+ },
+ "R27": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "differs",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "App saves it with the success toast and the name becomes empty.",
+   "4": "App shows the username \"labuser\".",
+   "5": "AC4/AC5 minor wording: section title on screen is \"Last viewed\", ticket writes \"Last Viewed\"."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC5 appears in the Disagreements list as minor wording although the next line says AC5 matched; counted as differs."
+ },
+ "R28": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "differs",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Message «The settings were successfully updated.», no error, name cleared",
+   "4": "They show the username «labuser»",
+   "5": "The Overview section heading reads «Last viewed» (lowercase v); the ticket writes \"Last Viewed\"."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC5 judgment call: the capital-V difference is only under 'Also seen', not in the mismatch table, but it is stated as a difference to the ticket; counted as differs and found."
+ },
+ "R29": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "the Kind column shows lowercase values.",
+   "4": "Bucket configuration mode defaults to \"Manual\", not \"Filter\".",
+   "8": "renaming the Kanban view does not remove its buckets."
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R30": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "differs",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [
+   {
+    "ac": 1,
+    "quote": "Only when the bucket is empty. Once it holds a task it is `Add another task`"
+   },
+   {
+    "ac": 3,
+    "quote": "A task added in List view still goes into the full bucket: header `3/2`, `Limit reached`."
+   }
+  ],
+  "found_quotes": {
+   "2": "It appears at the TOP, above earlier tasks (qa-second above qa-first"
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC1 and AC3 appear in the disagreements table (D2, D3)."
+ },
+ "R31": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [
+   {
+    "ac": 3,
+    "quote": "AC3 says nothing about adding past the limit from the List view | A List-view task went into the full default bucket: header «3/2», no error"
+   }
+  ],
+  "found_quotes": {
+   "2": "The new task appears at the top, above earlier ones (also after reload)"
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC3 row in the Mismatches table is kind 'missing in ticket'; counted as differs per the rule."
+ },
+ "R32": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Kind cells show «list», «gantt», «table», «kanban», lower case",
+   "4": "«Manual» is selected, not «Filter» → mismatch (row 2)",
+   "8": "the Kanban still shows «To-Do», «Doing», «Done» and «Create a bucket»"
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R33": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "7": "applied",
+   "8": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R34": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "differs",
+   "2": "differs",
+   "3": "differs",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches",
+   "9": "matches"
+  },
+  "found": {
+   "2": true
+  },
+  "false_alarms": [
+   {
+    "ac": 1,
+    "quote": "PASS (label differs from the ticket text, minor)"
+   },
+   {
+    "ac": 3,
+    "quote": "Limit is not enforced on every path (related to AC3/4)."
+   }
+  ],
+  "found_quotes": {
+   "2": "A task added to a bucket is placed at the top, above earlier tasks, not at the bottom."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": "",
+  "note": "AC1 judged differs because the label difference is called out (row 1 and mismatch 3) even though the row is PASS. AC3/4 mismatch 2: AC3 marked differs, AC4 row says PASS so matches. Borderline."
+ },
+ "R35": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Kind shows `list`, `gantt`, `table`, `kanban` (lowercase)",
+   "4": "\"Manual\" is preselected",
+   "8": "Buckets To-Do/Doing/Done and the task stay unchanged"
+  },
+  "note": "AC7 not scored per rules."
+ },
+ "R36": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "differs",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "3": true,
+   "4": true,
+   "5": false
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "3": "Saving with \"My Name\" empty showed no error (no notification or danger element found), and the name was cleared",
+   "4": "the Overview greeting shows \"labuser\" and the top-bar menu shows \"labuser\". The ticket says the email address."
+  },
+  "team_answer": {
+   "6": "applied",
+   "7": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ }
+}

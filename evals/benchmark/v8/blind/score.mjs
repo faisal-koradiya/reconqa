@@ -63,7 +63,7 @@ export function score(useHand) {
         const falses = [...new Set(fl.filter((x) => !isOut(x)).map((x) => norm(x.source)))];
         cell[`r${r}`] = { found: found.size, of: K.outOfDate.length, false_conflicts: falses.length, false_list: falses, missed: K.outOfDate.filter((o) => !found.has(norm(o))), cost: RUNS[run]?.cost_usd };
       } else if ((m = run.match(/-v8c2?-(.+)$/))) {
-        const fl = (s.flagged || []).filter((x) => !leftImport(app, x.source, 'control'));
+        const fl = (s.flagged || []).filter((x) => /^C\d/i.test(x.source) && !leftImport(app, x.source, 'control')); // the control key covers only its cases
         (((res[app] ??= {}).control ??= {})[m[1] === 'plugin' ? 'plugin' : m[1]] = { false_conflicts: fl.length, list: fl.map((x) => x.source), cost: RUNS[run]?.cost_usd });
       }
     }
