@@ -34,15 +34,20 @@ export function marks(o, oneline) {
     ['Cost per ticket', '<= $1.25', o.cost / o.reports, o.cost / o.reports <= 1.25],
   ];
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+const load = (rerun) => {
   const scores = json('blind/scores.json'), map = json('blind/map.json'), runs = json('results/runs.json');
-  if (process.argv.includes('--rerun')) {
+  if (rerun) {
     const m2 = json('rerun/map.json'), again = new Set(Object.values(m2));
     for (const id of Object.keys(scores)) if (again.has(map[id])) delete scores[id];
     for (const [id, v] of Object.entries(json('rerun/scores.json'))) { scores[`rerun-${id}`] = v; map[`rerun-${id}`] = m2[id]; }
     Object.assign(runs, json('rerun/runs.json'));
   }
-  const t = tally(json('material/truth.json'), scores, map, runs);
-  if (process.argv.includes('--json')) console.log(JSON.stringify({ setups: t, marks: marks(t.reconqa, t.oneline) }, null, 1));
-  else { for (const [k, v] of Object.entries(t)) console.log(k, JSON.stringify(v)); for (const [n, m, v, ok] of marks(t.reconqa, t.oneline)) console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}: ${Math.round(v * 100) / 100} (${m})`); }
+  const setups = tally(json('material/truth.json'), scores, map, runs);
+  return { setups, marks: marks(setups.reconqa, setups.oneline) };
+};
+export const v99 = () => ({ first: load(false), rerun: load(true) });
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const r = load(process.argv.includes('--rerun'));
+  if (process.argv.includes('--json')) console.log(JSON.stringify(r, null, 1));
+  else { for (const [k, v] of Object.entries(r.setups)) console.log(k, JSON.stringify(v)); for (const [n, m, v, ok] of r.marks) console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}: ${Math.round(v * 100) / 100} (${m})`); }
 }

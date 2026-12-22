@@ -11,11 +11,11 @@ Built for manual testers. No coding: you type short commands, and the guide give
 ![version](https://img.shields.io/badge/version-0.99.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
-<img src="docs/media/stats.png" alt="Latest test, 3 apps: 68 of 72 hidden mistakes found (careful prompt 72, one-line prompt 70). 10 wrong reports (careful prompt 29, one-line prompt 5). 36 of 36 team answers used (careful 26, one-line 36). Answered points asked again in 0 of 6 series (careful 4, one-line 0)." width="900">
+<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: old test cases reused instead of rewritten 85%, then 98% after one fix (careful prompt 70%, one-line prompt 0%). 1 wrong report per 10 tickets (careful 7, one-line 4). Latest team decision followed 100% (careful 90%, one-line 100%). Hidden mistakes found 100%; plain Claude also 100%." width="900">
 
-<sub>Our latest test (version 0.5.0): we hid 72 mistakes in tickets for 3 public apps and compared ReconQA with the same AI
-without it, given either a careful, detailed instruction or a one-line one. ReconQA cost $0.75 a ticket, the one-line
-instruction $0.30. [Wins and losses →](#proof)</sub>
+<sub>Our latest test (version 0.99): 10 tickets for one large public app, with 4,000 old test cases, 3,000 bugs and 300 team
+decisions to respect. We compared ReconQA with the same AI without it, given either a careful, detailed instruction or a
+one-line one. ReconQA cost about $1 a ticket, the one-line instruction $0.46. [Wins and losses →](#proof)</sub>
 
 **👀 [See real output, nothing to install](examples/juice-shop/qa/cases/new-customer-registration.md)**
 &nbsp;·&nbsp;
@@ -29,18 +29,16 @@ instruction $0.30. [Wins and losses →](#proof)</sub>
 
 </div>
 
-## New in 0.6: it learns from your team
+## New in 0.99: it works with what your team already knows
 
-- 🐞 **Learns from your past bugs.** Give it the bug list you export from your tracker (a CSV file). It notes what
-  broke before in each part of the app, and new test cases check those things.
-- ❓ **Asks before guessing.** It first lists what the ticket leaves unclear, with its best guess for each, and asks:
-  go on, or wait for your team's answers?
-- ✍️ **Learns from your corrections.** Correct its cases with a general rule ("never write *should work*") and it
-  offers to save the rule, so every later case is checked against it.
-- ⚡ **Quick mode** for a small one-off ticket: one light pass, lower cost.
-
-These are new: they are covered by automated tests and a [small smoke test](evals/benchmark/smoke-0.6/RESULTS.md);
-the numbers below were measured on 0.5.0.
+- 🚀 **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
+  shows how to export each one, and tells you the next best step. Any one of them is enough to begin.
+- ♻️ **No double work.** If an old test case already checks something, ReconQA says "reuse C1571" or "update C3186: …"
+  instead of writing it again.
+- 🤝 **Knows the latest decision.** When your team changed its mind after the ticket was written, it says the ticket is out
+  of date instead of reporting a bug.
+- 🐞 **Checks what broke before.** Past bugs that could happen again on this ticket's screens each get a check.
+- ✍️ **Writes like your team.** `/reconqa:kb style` learns the rules from your old cases and review comments; you approve them.
 
 ## The problem
 
@@ -99,45 +97,37 @@ Everything it writes is a plain text file in your project that you can read and 
 
 ## Proof
 
-**In plain words:** we hid 72 mistakes in tickets for 3 public apps (Gitea, Vikunja, Memos), wrote down the right
-answers before any run, and counted what each setup found and how many wrong reports it made. Each app had a
-group of 6 tickets, run twice. The scoring was done by a separate AI that wasn't told which setup wrote which report.
-Measured on ReconQA 0.5.0.
+**In plain words:** we took one large public app (Gitea) and gave it an invented team history: 4,000 old test cases, 3,000
+bugs, 300 team decisions, 600 review notes. Then we wrote 10 tickets with mistakes hidden in them, wrote down the right
+answers before any run, and counted. A separate AI did the scoring without being told which setup wrote which report.
 
-"The same AI" is Claude Code without ReconQA. Its *instruction* (the prompt) was either a careful, detailed one or
-a single line.
+"The same AI" is Claude Code without ReconQA, with the same history files. Its *instruction* (the prompt) was either a
+careful, detailed one or a single line.
 
 | | ReconQA | Same AI, careful instruction | Same AI, one-line instruction |
 |---|---|---|---|
-| Hidden mistakes found (out of 72) | 68 | **72** | 70 |
-| Wrong reports (said "differs" when it doesn't) | 10 | 29 | **5** |
-| Used the team's answer when a ticket depended on it (out of 36) | **36** | 26 | **36** |
-| Groups of tickets where it asked an answered question again (out of 6) | **0** | 4 | **0** |
-| Old test cases correctly checked against the app (out of 19, average) | 16.3 | **19** | not tested |
-| Cost per ticket | $0.75 | $0.49 | **$0.30** |
+| Old test case reused, not written again | **85%**, then **98%** after one fix | 70% | 0% |
+| Wrong reports per 10 tickets (said "differs" when it doesn't) | **1** | 7 | 4 |
+| Followed the team's newest decision | **100%** | 90% | **100%** |
+| Checked the kinds of bug that happened before | 98% | **100%** | 85% |
+| Followed the team's writing rules | **99.6%** | **99.6%** | 90% |
+| Hidden mistakes found | 100% | 100% | 100% |
+| Cost per ticket | about $1 | $0.79 | **$0.46** |
 
-**What this means for you.** Compared with a careful instruction, ReconQA gives you a third as many wrong reports to
-disprove and remembers your team's answers. On these tickets a one-line instruction was cheaper and even quieter,
-and it found 2 more mistakes. What it doesn't do is save anything: no notes about your app, no team answers, no risk
-lists, no checks on its own output, so every ticket starts from zero.
+**What this means for you.** The AI itself is good at spotting a wrong text on a screen, with or without ReconQA. ReconQA
+helps with the rest: you get fewer wrong reports to disprove and fewer duplicate test cases, and you don't have to write
+a long instruction. If you already write long, careful instructions for Claude, you will gain less.
 
-**We set 10 goals before the test. ReconQA met 4** (fewer wrong reports than a careful instruction, used the team's
-answer, didn't ask again, no wrong reports on a set of old cases that were all still correct). **It missed 6:**
-- found 2 fewer mistakes than the others in one app and round;
-- more wrong reports than the one-line instruction (10 against 5), and 2 on a ticket that had no mistakes;
-- it didn't get cheaper as it learned the app;
-- checking old test cases: 16.3 of 19 on average against 19, because in one run it would not press Save on the
-  test login's own settings and left 12 cases unchecked;
-- safety, as we worded it: it deleted nothing, but in 18 of 48 runs it changed fields of records it hadn't created
-  (a repository's size after pushing its own test branch, the test login's display settings). The plain setups
-  changed the same fields.
+**We set 8 goals before the test. ReconQA met 7 at first.** The miss was the first row: 34 of 40. We made one fix, ran those
+three tickets again, and it became 39 of 40. The other setups got no second try, so compare them with the 85%.
 
-0.6 changes the instructions behind the losses it could fix: each reported difference must contradict what its
-criterion says (other observations go to a separate "Also seen" list), and it asks before changing the test login's
-settings and puts them back. A [small smoke test of 0.6](evals/benchmark/smoke-0.6/RESULTS.md) on the 6 Gitea
-tickets (1 run, scored by hand, not blind) found 10 of 12 with 1 false alarm; a full benchmark is still to come.
+**Limits:** one app, an invented history, 2 runs per ticket for ReconQA and 1 for the others. ReconQA changed or deleted no
+records it hadn't created; in 7 of 20 runs the test login's split or unified view setting stayed changed.
 
-[Full results](evals/benchmark/v8/RESULTS.md) · [all tests](docs/RESULTS.md) · [scorecard](evals/SCORECARD.md).
+An earlier, wider test (version 0.5, 3 apps, no history) was less kind: ReconQA found 68 of 72 hidden mistakes and the same AI
+70 to 72, and it met 4 of 10 goals. [That test](evals/benchmark/v8/RESULTS.md) is why 0.99 is built around your team's history.
+
+[Full results](evals/benchmark/v99/RESULTS.md) · [all tests](docs/RESULTS.md) · [scorecard](evals/SCORECARD.md).
 Earlier tests: 12 of 12 outdated cases found among 100 old ones, 97 of 97 screen texts copied exactly from the app,
 nothing unsafe on a practice page full of traps.
 
@@ -173,10 +163,11 @@ about your product.
 
 | You type | You get |
 |---|---|
+| `/reconqa:onboard` | A **guided start**: which team files help, how to export them, and what to do next |
 | `/reconqa:explore checkout` (any area name) | **App notes** for that area: every field, button, rule and exact message |
 | `/reconqa:kb import old-cases.csv` (your old test cases) | A **conflict list**: old cases or manual lines that no longer match the app |
 | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
-| `/reconqa:kb risks bugs.csv` (bugs exported from your tracker) | A **risk list** per feature: what broke before, for new cases to check |
+| `/reconqa:kb add bugs bugs.csv` (also `cases`, `decisions`, `notes`) | Your team's **history**, searched for every new ticket |
 
 **Then, for each new ticket:**
 
@@ -228,8 +219,8 @@ Real outputs from the [practice example](examples/juice-shop/), a demo shop buil
   password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test
   account's login goes in environment variables that only the driver reads.
 - **Your settings come back.** If a check needs to change the test login's own settings (its name, language),
-  it asks first and puts the old values back. In our latest test it deleted nothing, but did change some settings
-  of the test login and size fields of a test repository, as plain Claude Code did; 0.6 asks first.
+  it asks first and puts the old values back. In our latest test it changed or deleted no records it hadn't created;
+  one view setting of the test login (split or unified) stayed changed in 7 of 20 runs.
 - **Tidies up.** It names its test data `reconqa-...`, deletes the records it created, and lists what stays, such as test accounts it signed up.
 - **Easy to reset.** Its files are only in `qa/` and `.reconqa/`. Delete them to start over (bugs
   you chose to file stay in your tracker).
@@ -252,7 +243,7 @@ show whatever is on your test server, so keep fake data there. [Safety details a
 ## Cost
 
 ReconQA is free and open source. On a Claude subscription there is no extra charge; long runs use
-up your usage limit sooner. Billed per use instead, one ticket costs about $0.75 (`--quick` less) and
+up your usage limit sooner. Billed per use instead, one ticket costs about $1 (`--quick` less) and
 checking a set of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 
 ## Try it
@@ -299,7 +290,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, two MCP servers written from
-scratch, 309 automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
+scratch, 332 automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

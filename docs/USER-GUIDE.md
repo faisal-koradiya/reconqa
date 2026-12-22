@@ -708,6 +708,9 @@ Measured runs (from the examples in this project):
 | Import 100 old cases | 14 | 585,554 | 73,798 | 7,962 | $0.43 | $0.031 |
 | Import a short manual | 12 | 327,758 | 33,576 | 4,755 | $0.21 | $0.018 |
 
+With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 in our latest test:
+ReconQA searches the history and writes a check for each past bug that fits.
+
 Example: the 14-case run cost 4,123,397 × $0.0000001 + 89,625 × $0.000004 + 19,643 × $0.00001 =
 $0.41 + $0.36 + $0.20 = $0.97. Input that wasn't cached was a few hundred tokens, under a cent.
 
