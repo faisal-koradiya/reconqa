@@ -27,7 +27,8 @@ const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
 const SCRIPT_WRITES = [
-  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|new-feature|init)\b/, 'kb'],
+  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|new-feature|init|add\s+(?:cases|bugs|decisions|notes))\b/, 'kb'],
+  [/\bkit\.mjs\b[^|;&]*\sadd-rule\b/, 'rule'],
   [/\breconcile\.mjs\b[^|;&]*\sapply\b/, 'reconcile'],
 ];
 // Shell routes that write to a tracker or repo host. Pattern checks stop mistakes, not attackers.
@@ -210,7 +211,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
       if (hit) return deny(`${hit} holds the API test account's login (app.api in kit.yml); only the API driver may read it.`);
     }
     for (const [re, what] of SCRIPT_WRITES) {
-      if (re.test(cmd) && !/\s--dry-run\b/.test(cmd)) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
+      if (re.test(cmd) && !/\s--dry-run\b/.test(cmd)) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : what === 'rule' ? 'ReconQA: this adds a team rule to .reconqa/kit.yml that every later case must follow. Approve only if you agreed with the rule.' : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
     }
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };

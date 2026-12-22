@@ -86,9 +86,19 @@ Learns how this team writes cases, so new ones look the same. Needs old cases or
    notes that disagree are a question for the user. Prefer a setting to a rule when one exists in the kit:
    `cases.max_steps`, `cases.max_expected`, `cases.priority_scale`, `cases.id_pattern`, `words.banned`.
    Everyday names the old cases use for things on screen can go to `words.glossary` (at most 10).
-3. After the user agrees (all, some, or changed): one `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" add-rule --project . --id <short-id> --text "<rule>"`
-   per rule, with `--field <title|preconditions|steps|expected> --must-match|--must-not-match "<regex>" [--ignore-case]`
-   when a pattern can catch it, so the case checker enforces it. Settings: show the kit.yml edit, then write it.
+3. After the user agrees (all, some, or changed): read `.reconqa/kit.yml` and add everything in **one** Edit, so they
+   approve it once (Claude Code asks, because this file steers every later run). Under the existing `rules:` list, or a
+   new one at the end:
+
+       rules:
+         - id: title-check                 # lowercase words with dashes, not used yet
+           text: "Start every case title with \"Check\"."
+           scope: [write-cases]
+           check:                          # only when a pattern can catch it, so the case checker enforces it
+             field: title                  # title | preconditions | steps | expected | any
+             must_match: "^Check "         # or must_not_match: "\\bshould\\b"
+             ignore_case: false
+
 4. `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .` and say which rules a script checks and which
    only the writing follows.
 
