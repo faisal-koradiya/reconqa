@@ -150,11 +150,18 @@ export function searchHistory(records, query, { limits = LIMITS } = {}) {
   const docs = records.filter((r) => limits[r.kind]).map((r) => ({ r, k: terms(`${r.area} ${r.title} ${r.text}`) }));
   const avg = docs.reduce((s, d) => s + d.k.length, 0) / (docs.length || 1), df = new Map();
   for (const d of docs) for (const w of new Set(d.k)) df.set(w, (df.get(w) ?? 0) + 1);
-  const q = [...new Set(terms(query))];
-  const score = (d) => q.reduce((s, w) => {
-    const f = df.has(w) ? d.k.filter((x) => x === w).length : 0;
-    return f ? s + Math.log(1 + (docs.length - df.get(w) + 0.5) / (df.get(w) + 0.5)) * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * d.k.length / avg)) : s;
-  }, 0);
+  const idf = (w) => Math.log(1 + (docs.length - df.get(w) + 0.5) / (df.get(w) + 0.5));
+  const count = (k, w) => k.reduce((s, x) => s + (x === w), 0);
+  const q = new Map(terms(query).filter((w) => df.has(w)).map((w) => [w, 1]));
+  const score = (d) => { let s = 0; for (const [w, weight] of q) { const f = count(d.k, w); if (f) s += weight * idf(w) * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * d.k.length / avg)); } return s; };
+  // Second look with the team's own words: a term that several of the best first hits share and that is rare elsewhere
+  // ("guard" in old texts about what the ticket calls a protection rule) joins the search.
+  if (docs.length > 100) {
+    const best = Object.keys(limits).flatMap((kind) => docs.filter((d) => d.r.kind === kind).map((d) => ({ d, s: score(d) })).filter((x) => x.s > 0).sort((x, y) => y.s - x.s).slice(0, 10).map((x) => x.d));
+    const seen = new Map();
+    for (const d of best) for (const w of new Set(d.k)) if (!q.has(w) && w.length > 2 && !/^\d+$/.test(w)) seen.set(w, (seen.get(w) ?? 0) + 1);
+    for (const [w] of [...seen].filter(([, n]) => n >= 2).map(([w, n]) => [w, n * idf(w) * (n / df.get(w)) ** 0.5]).sort((x, y) => y[1] - x[1]).slice(0, 5)) q.set(w, 1);
+  }
   const out = {};
   for (const [kind, n] of Object.entries(limits)) out[kind] = docs.filter((d) => d.r.kind === kind).map((d) => ({ ...d.r, score: score(d) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
   if (out.decision) {

@@ -61,6 +61,13 @@ test('search finds reworded cases among many others', () => {
   assert.equal(searchHistory([...noise, hit], 'rename a note: title heading caption lost reload').case[0].id, 'C900');
 });
 
+test('search learns the team\'s own word from the first hits', () => {
+  const noise = Array.from({ length: 300 }, (_, i) => ({ id: `B${i}`, kind: 'bug', area: 'Tags', title: `Colour ${i} wrong`, text: 'The tag colour is wrong.' }));
+  const bridge = ['one', 'two', 'three'].map((n) => ({ id: `C-${n}`, kind: 'case', area: '', title: `Check the folder lock ${n}`, text: 'Turn the padlock on for the folder.' }));
+  const far = { id: 'B-far', kind: 'bug', area: 'Other', title: 'Padlock gone', text: 'A colleague saved after me.' };
+  assert.ok(searchHistory([...noise, ...bridge, far], 'lock a folder').bug.some((b) => b.id === 'B-far'));
+});
+
 test('style: habits measured in old cases, notes counted once with their label removed', () => {
   const d = dir();
   kb(d, 'add', 'cases', put(d, 'c.csv', 'ID,Title,Steps,Expected,Priority\nC1,Check a name,"1. Open it. 2. Change it. 3. Save it.",It should be saved,High\nC2,Check a colour,Open it,It is shown,Low\n'));
