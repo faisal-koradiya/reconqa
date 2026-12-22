@@ -51,9 +51,9 @@ team's answers go into a **knowledge base**, so the same question isn't asked tw
 Everything it writes is a normal text file on your computer. You read it, change it and decide
 what to do with it.
 
-**Bug trackers.** ReconQA can send bug reports to GitHub Issues (after you approve each one). If
-your team uses Jira, TestRail or something else, you still get the test cases (also as a CSV file
-for import) and the bug reports as files, and you copy them in yourself.
+**Your team's tools.** After you approve each one, ReconQA can send bug reports to GitHub Issues or
+Jira (Jira isn't tried on a real site yet), and test cases and results to TestRail. With any other
+tool you get the same things as files, test cases also as a CSV file for import, and copy them in yourself.
 
 ## 2. Words you'll see
 
@@ -214,6 +214,8 @@ results before setting anything up.
 4. Claude will ask permission to run a few commands that start with `node`, with a question like
    "Do you want to proceed?" and numbered options. These are ReconQA's own checks. Pick **Yes**.
    If something asks for anything else and you're not sure, pick **No**. Nothing breaks.
+   ReconQA may also list unclear points and ask "Go on with these assumptions, or wait for answers?".
+   For this practice ticket, answer **go on**.
 5. After a minute or two it tells you where it saved the cases. Open
    `Documents/reconqa/examples/juice-shop/qa/cases/new-customer-registration.md`:
    - **Mac:** in Finder, right-click the file, choose Open With, then TextEdit.
@@ -227,13 +229,9 @@ an 8-character password while the app accepts 5.
 **Try the existing-product path too.** The example also has 100 old test cases and a short manual
 with outdated parts hidden in them. Type:
 ```
-/reconqa:kb import samples/old-cases.csv
-```
-It will say the file "already exists". That's normal: the example was imported once already. Type
-this instead (`--replace` only redoes the example's own report):
-```
 /reconqa:kb import samples/old-cases.csv --replace
 ```
+(`--replace` is only needed here because the example was imported once already. Leave it out for your own files.)
 
 After a minute, open `qa/reports/import-old-cases.md` and look at the
 **Conflicts** table: old cases that expect something the app no longer does.
@@ -645,8 +643,9 @@ no keys to copy). Details: [Jira](../plugins/reconqa/adapters/tracker/jira.md),
 [GitHub](../plugins/reconqa/adapters/tracker/github-issues.md). (Jira filing is new and not yet
 tested on a real Jira site; GitHub filing is.)
 When ReconQA wants to file, Claude Code shows a question with the full bug text and the line
-"ReconQA write, check before approving". Read it. Say yes only if it's right. Say no and nothing is
-sent.
+"ReconQA write, check before approving". That line only shows the start of a long text: **scroll up in
+the question to read the whole report**. Say yes only if it's right. Say no and nothing is sent. The
+same report is also saved in `qa/bugs/`, if a file is easier to read.
 
 ReconQA will never delete or close issues, assign people, file in a different project, or file the
 same bug twice. Attach the screenshot yourself; the issue tells you where the file is.
@@ -673,7 +672,7 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |
 | "adds «…» screen text to cases written before the screen existed" | Something is trying to mark ticket text as confirmed screen text without checking the real screen | No. Then run `/reconqa:reconcile`, which checks it first. |
 | "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. |
-| "ReconQA write, check before approving" | Sending something to your bug tracker | Read the whole text. Yes only if it's right. |
+| "ReconQA write, check before approving" | Sending something to your bug tracker | Scroll up and read the whole text. Yes only if it's right. |
 | Anything you don't understand | | No. Then ask Claude "what was that for?" |
 
 A real question looks like this: a box with the tool name, the details, and numbered options such
@@ -797,6 +796,15 @@ Found a problem or have an idea? Open an issue on the ReconQA GitHub page.
 ## 13. All commands
 
 Type these inside Claude Code, replacing the example words with your own.
+
+**Start with these four** (after `/reconqa:setup`, once per project). You can do most of your work with them:
+
+1. `/reconqa:onboard` brings in what your team already has.
+2. `/reconqa:write-cases` turns a ticket into checked test cases and questions.
+3. `/reconqa:run-cases` runs them.
+4. `/reconqa:draft-bug` writes up what failed.
+
+The full list, for when you need more:
 
 | Command | Example | What it does |
 |---|---|---|

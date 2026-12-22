@@ -66,6 +66,16 @@ test('tracker server: reads pass, deletes and unknown tools are denied, other se
   assert.equal(d(dir, call('mcp__playwright__browser_click', {})), 'none');
 });
 
+test('writes: a long text is never cut silently in the question', () => {
+  const dir = project();
+  const body = '## Steps\n' + 'Click Save and read the message.\n'.repeat(60);
+  const r = decide(create({ body }), { projectDir: dir });
+  assert.equal(r.decision, 'ask');
+  assert.match(r.reason, new RegExp(`body: ## Steps Click Save.*only the start: the full text is ${body.length} characters; scroll up`));
+  assert.ok(r.reason.length < 900, 'short enough that Claude Code does not fold it');
+  assert.doesNotMatch(decide(create({ body: 'Short text' }), { projectDir: dir }).reason, /only the start/);
+});
+
 test('writes: asked with the payload shown, only to the configured repo, no assignee, no closing', () => {
   const dir = project();
   const r = decide(create(), { projectDir: dir });

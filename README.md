@@ -11,13 +11,7 @@ Built for manual testers. No coding: you type short commands, and the guide give
 ![version](https://img.shields.io/badge/version-0.99.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
-<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
-
-<sub>Our latest test (version 0.99): 10 tickets for one large public app (Gitea), with an invented team history of 4,000 old
-test cases, 3,000 bugs and 300 team decisions. We compared ReconQA with Claude alone, asked in two ways: a long, careful request
-(first number) or one line (second number). ReconQA cost about $1 a ticket, the one-line request $0.46. [Wins and losses →](#proof)</sub>
-
-**👀 [See real output, nothing to install](examples/juice-shop/qa/cases/new-customer-registration.md)**
+**👀 [See real output, nothing to install](docs/SAMPLE-REPORT.md)**
 &nbsp;·&nbsp;
 **🚀 [Try it (about 30 minutes)](#try-it)**
 &nbsp;·&nbsp;
@@ -46,7 +40,8 @@ difference becomes a question for your team, and the test case points to it (for
 
 <p align="center"><img src="docs/media/real-run.gif" alt="A real ReconQA session in a terminal, sped up: it runs /reconqa:write-cases on the Gitea ticket, reports that the pinned issue still appears in the normal list, is blocked by its own safety gate when it tries an unsafe browser command and switches to the normal tools, deletes the four test issues it created, and Claude Code asks before running a shell command." width="900"></p>
 <p align="center"><em>One real session, recorded byte for byte and sped up from 2.5 minutes to 45 seconds. Watch for the moment its own
-safety gate blocks a risky browser command. <a href="docs/media/real-run/">How it was recorded, full video and the test cases it wrote</a>.</em></p>
+safety gate blocks a risky browser command. <a href="docs/media/real-run/">How it was recorded, full video and the test cases it wrote</a>.<br>
+It shows an earlier version (0.5) on the same ticket. That run caught the missing "Other" but not the capital T.</em></p>
 
 ## What makes ReconQA different
 
@@ -96,6 +91,14 @@ Everything it writes is a plain text file in your project that you can read and 
 <p align="center"><em>A 50-second tour. Every message and number comes from real runs on public practice apps.</em></p>
 
 ## Proof
+
+<div align="center">
+
+<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
+
+<sub>Two numbers for Claude alone: a long, careful request first, then a one-line request.</sub>
+
+</div>
 
 **In plain words:** we took one large public app (Gitea) and gave it an invented team history: 4,000 old test cases, 3,000
 bugs, 300 team decisions, 600 review notes. Then we wrote 10 tickets with mistakes hidden in them, wrote down the right
@@ -159,7 +162,7 @@ but hasn't been tried on a real Jira site yet.
 You type short commands into **Claude Code**, which runs in a **terminal** (a window where you type
 instead of click). New to that? [The guide](docs/USER-GUIDE.md) shows every step.
 
-**Start here:** try the first command of each table. *kb* is short for knowledge base: ReconQA's saved notes
+**Four commands do most of the work:** `onboard`, `write-cases`, `run-cases` and `draft-bug`. The others are there when you need them. *kb* is short for knowledge base: ReconQA's saved notes
 about your product.
 
 **Day one on an existing product** (after `/reconqa:setup`, once per project):
@@ -188,7 +191,8 @@ team to confirm, then `/reconqa:reconcile` checks them once the screen exists.
 
 ## What you get back
 
-Real outputs from the [practice example](examples/juice-shop/), a demo shop built for testing practice.
+**Newest:** [a full 0.99 report, explained](docs/SAMPLE-REPORT.md). The shorter samples below come from the
+[practice example](examples/juice-shop/), a demo shop built for testing practice, made with an early version.
 
 **A conflict list** ([full report](examples/juice-shop/qa/reports/import-old-cases.md)):
 
@@ -292,8 +296,8 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 
 ---
 
-<sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, two MCP servers written from
-scratch, 332 automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
+<sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, three MCP servers written from
+scratch, 333 automated tests on Linux, Windows and macOS, and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

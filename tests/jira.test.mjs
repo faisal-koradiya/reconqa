@@ -23,6 +23,8 @@ test('jira: create and comment in the configured project are asked with the payl
   assert.equal(c.decision, 'ask');
   assert.match(c.reason, /createJiraIssue on QA · .*summary: Repeat password error missing/);
   assert.doesNotMatch(c.reason, /cloudId/);
+  const long = d(dir, 'createJiraIssue', { projectKey: 'QA', issueTypeName: 'Bug', summary: 'S', description: 'Open the page. '.repeat(100) });
+  assert.match(long.reason, /description: Open the page\..*full text is 1500 characters; scroll up/);
   assert.equal(d(dir, 'addCommentToJiraIssue', { issueIdOrKey: 'QA-12', commentBody: 'Seen again on 2.3' }).decision, 'ask');
 });
 

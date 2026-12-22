@@ -92,13 +92,16 @@ function adapters() {
 }
 const opName = (tool) => tool.slice(tool.lastIndexOf('__') + 2);
 
+// Claude Code shows the call's whole input in the same question, but folds this reason text after
+// about 11 lines. So long fields get their start and size here, never a silent cut.
+const LONG = 200;
 function summarise(op, input, repo) {
   const parts = [`${op} on ${repo}`];
   for (const [k, v] of Object.entries(input)) {
     if (k === 'owner' || k === 'repo' || k === 'cloudId') continue;
     const s = typeof v === 'string' ? v : JSON.stringify(v);
-    const max = k === 'body' ? 1500 : 200;
-    parts.push(`${k}: ${s.length > max ? s.slice(0, max).replace(/\s+/g, ' ') + ` … (${s.length} chars)` : s.replace(/\s+/g, ' ')}`);
+    const flat = s.replace(/\s+/g, ' ');
+    parts.push(`${k}: ${s.length > LONG ? `${flat.slice(0, 120)} … [only the start: the full text is ${s.length} characters; scroll up in this question to read it all]` : flat}`);
   }
   return parts.join(' · ');
 }
@@ -169,7 +172,7 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
     if (!f || !existsSync(f)) return deny('this upload has no saved preview. Run the preview first.');
     let s; try { s = JSON.parse(readFileSync(f, 'utf8')); } catch { return deny('the saved preview for this upload cannot be read.'); }
     const list = (s.titles ?? s.results ?? []).join('; ');
-    return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${(s.titles ?? s.results ?? []).length >= 12 ? ' …' : ''}` };
+    return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${list.length > 900 || (s.titles ?? s.results ?? []).length >= 12 ? ' … [list may go on: check the preview above for all of it]' : ''}` };
   }
   if (map.deny.includes(op)) return deny(`${op} is blocked for the ${name} driver: ${map.deny_reasons?.[op] ?? 'it is on the deny list'}.`);
   // Clean-up of the run's own test data: the driver itself limits these to records the run created.

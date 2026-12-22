@@ -4,7 +4,7 @@ description: First-time ReconQA setup for a project. Asks three questions (app U
 allowed-tools: Bash(node:*), Read, Write, Edit, Glob
 ---
 
-# Set up ReconQA (v0.1: three questions)
+# Set up ReconQA
 
 Safe defaults cover everything else; the user can change any key in `.reconqa/kit.yml` later.
 Run each script command exactly as written, one `node` command per Bash call.

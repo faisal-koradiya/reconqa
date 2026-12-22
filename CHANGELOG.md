@@ -41,6 +41,11 @@ The version before 1.0: it works with what your team already knows.
 - The Jira guide uses Atlassian's new address (the old one stops on 1 March 2027) and explains how to use the Atlassian
   connector you already have in Claude.
 
+- The question before a bug is filed says when its summary line shows only the start of a long text, and to scroll up for
+  the rest. Before, a long Jira description was cut after 200 characters in that line (the full text was always above it).
+- README: the product comes before the numbers, a [real 0.99 report](docs/SAMPLE-REPORT.md) is explained, and four commands
+  are named as the ones to start with.
+
 ### Fixed
 Found by trying TestRail on a real account and comparing the Jira rules with Atlassian's own connector:
 - **TestRail: a second upload made duplicates** when the section already held more than 250 cases. ReconQA read only the

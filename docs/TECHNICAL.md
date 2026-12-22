@@ -460,7 +460,10 @@ From the hook spike, run headless against a fake MCP server: plugin hooks fire o
 tools; `ask` reaches the prompt in every permission mode, including auto and bypass; another hook
 returning `allow` doesn't override a `deny` or `ask`; `updatedInput` replaces the payload. An
 interactive check against the real GitHub server (sandbox repo) confirmed the approval prompt shows
-the full payload, even in auto mode.
+the full payload, even in auto mode. Rechecked on Claude Code 2.1.355 with a local test server: the
+question shows the tool's whole input with its line breaks (scroll up for a long one), but folds the
+hook's own reason after about 11 lines. So the gate's reason stays short and says when it shows only
+the start of a field. Not checked in the VS Code or desktop apps.
 
 ## 9. Safety for the app under test
 
@@ -589,7 +592,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (301 tests)
+npm test        # unit tests, node:test, no installs (333 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 
