@@ -3,7 +3,9 @@
 Three apps (Gitea 28.4.0, Vikunja 2.8.0, Memos 26.11.3), 2 rounds, 3 setups, run 18–21 Dec 2026 by the
 [pre-registration](PREREGISTRATION.md) committed before the first run. Scored blind ([protocol](blind/PROTOCOL.md));
 **the blind reading is the score**. Numbers: `node blind/claims.mjs` (claims) and `node blind/score.mjs` (per run),
-from `blind/scores-<app>.json`, `blind/hand-scores.json` and `results/runs.json`. Every report is in `results/runs/`.
+from `blind/scores-<app>.json`, `blind/hand-scores.json` and `results/runs.json`. The reports are in `results/runs/`, except 8 careful-prompt and one-line-prompt reports
+(Gitea r1 careful t1; Vikunja r1 one-line t2, r1 careful t1–t3, r2 careful t1, t2, t5) that the author's local
+word filter kept out of the repo. They were scored like the others; their scores are in `blind/scores-<app>.json` (run names in `blind/map-<app>.json`).
 
 ## In short
 
