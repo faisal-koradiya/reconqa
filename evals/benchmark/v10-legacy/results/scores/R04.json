@@ -1,0 +1,5 @@
+{"ticket": "l3-quiz",
+ "found": {"2": {"hit": false, "quote": ""},
+           "4": {"hit": true, "quote": "A Description before a question moves that question's column number up (student \"Question 1\" is column `Q. 2`)."}},
+ "extra": [{"claim": "Shuffle can still be changed and saved after the first attempt has started, from a Questions page opened before the attempt.", "criterion": 2, "quote": "clicking \"Shuffle\" there is **saved** after the attempt has started. No message is shown."},
+           {"claim": "With Shuffle on, the Grades report columns follow the editing order, not the number the student saw.", "criterion": 4, "quote": "Columns keep the editing order, not the order the student saw (student \"Question 2\", the essay, is column `Q. 4`)."}]}

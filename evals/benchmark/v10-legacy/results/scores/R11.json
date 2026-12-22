@@ -1,0 +1,5 @@
+{"ticket": "l4-question-bank",
+ "found": {"2": {"hit": true, "quote": "The categories list shows `&` as `&amp;`; other pages checked show `&`"}},
+ "extra": [{"claim": "Text starting with < at the end of a category name is removed when saved.", "criterion": 2, "quote": "`<5` typed at the end of a name is removed when saved, with no message"},
+           {"claim": "The delete screen offers the category being deleted as the target; choosing it removes the category and its question is no longer listed.", "criterion": 4, "quote": "The «Category» list offers the category being deleted; choosing it removes the category and its question is no longer listed"},
+           {"claim": "A target category is preselected on the delete screen, so questions are moved without the teacher choosing.", "criterion": 4, "quote": "«Default for GARDEN1» is already selected in «Category», so «Save in category» moves questions there without the teacher choosing."}]}

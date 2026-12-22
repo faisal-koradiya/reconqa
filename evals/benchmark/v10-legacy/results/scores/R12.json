@@ -1,0 +1,4 @@
+{"ticket": "l2-assignment",
+ "found": {"2": {"hit": true, "quote": "Submitted before the extension date: «Assignment was submitted 358 days 18 hours late»"},
+           "5": {"hit": true, "quote": "With «Draft» selected: «No users selected», «0 of 0», dialog titled «userisfilteredout», no grade field"}},
+ "extra": [{"claim": "Before submitting, a student with an extension sees an overdue time counted from the original due date.", "criterion": 2, "quote": "Before submitting, with the extension date 7 days ahead: «Assignment is overdue by: 358 days 18 hours»"}]}

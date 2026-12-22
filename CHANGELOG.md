@@ -22,6 +22,10 @@ All notable changes to ReconQA. Versions follow semver.
 - **CSV export: the rows of the "Mismatches / questions" table were added to the last test case as extra steps.** Reports and
   TestRail uploads were not affected. If you imported a CSV from 0.99.0 or earlier, check the last case of each file.
 
+### Tested
+- On Moodle 4.1.0, an old open-source app, with 9 bugs that real users reported later: 16 of 18 found in two runs, no false alarm, all 5 pass
+  marks met. Claude alone found the same share. [Results](evals/benchmark/v10-legacy/RESULTS.md).
+
 ## [0.99.0] - 2026-12-22
 
 The version before 1.0: it works with what your team already knows.

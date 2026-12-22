@@ -1,0 +1,4 @@
+{"ticket": "l5-completion",
+ "found": {"2": {"hit": false, "quote": ""},
+           "4": {"hit": true, "quote": "no completion marks, but the course page shows «Progress: 0 / 0» under «Topic 1»"}},
+ "extra": []}

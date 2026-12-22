@@ -1,0 +1,5 @@
+{"ticket": "l4-question-bank",
+ "found": {"2": {"hit": true, "quote": "\"QA Beds & Borders\" is listed as \"QA Beds &amp; Borders (2)\"."}},
+ "extra": [{"claim": "The category being deleted is offered as the destination; submitting deletes it and its questions appear in no remaining category.", "criterion": 4, "quote": "it is offered. Submitting deletes the category with no error. Its questions appear in no remaining category"},
+           {"claim": "A category name made only of spaces is accepted on add and on rename.", "criterion": 1, "quote": "Add a category named three spaces: it is saved and listed as just \"(0)\"."},
+           {"claim": "Text containing < is removed from category names on save.", "criterion": 2, "quote": "`QA Soil & Water <2 \"pots\"` | `QA Soil & Water `"}]}

@@ -1,0 +1,4 @@
+{"ticket": "l5-completion",
+ "found": {"2": {"hit": true, "quote": "A Book whose last chapter is hidden stays \"To do: View\" after all visible chapters are read"},
+           "4": {"hit": true, "quote": "Topic 1 shows \"Page: 1\" and **\"Progress: 0 / 0\"**."}},
+ "extra": [{"claim": "The Book shows \"Done: View\" when the last chapter is opened although other visible chapters were never opened.", "criterion": 2, "quote": "Opening **only** the last chapter by direct link also gives \"Done: View\", with two of three chapters never opened"}]}

@@ -1,0 +1,5 @@
+{"ticket": "l2-assignment",
+ "found": {"2": {"hit": true, "quote": "A, after submitting | Submitted about 7 days 7 hours early | \"Assignment was submitted 1 day 16 hours late\""},
+           "5": {"hit": true, "quote": "Draft | none | **Error**, \"0 of 0\" ... a dialog titled `userisfilteredout`"}},
+ "extra": [{"claim": "Before submitting, the student page shows overdue time counted from the original due date instead of the extension.", "criterion": 2, "quote": "A, before submitting | About 7 days 7 hours remaining | \"Assignment is overdue by: 1 day 16 hours\""},
+           {"claim": "The Grade button fails with \"No users selected\" and the userisfilteredout dialog even with filters that match a student (Submitted, Requires grading, Granted extension).", "criterion": 5, "quote": "Submitted | Sam | **Fails**"}]}

@@ -36,12 +36,20 @@ difference becomes a question for your team, and the test case points to it (for
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/ticket-vs-app-dark.png"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></picture></p>
 
-### Watch a real run
+### Watch it work
+
+<p align="center"><img src="docs/media/first-try.gif" alt="A real run in 44 seconds. First the ticket for a sign-up page. Then a browser in which ReconQA sends the empty form, tries a wrong email address and short passwords, and creates an account. Last the page it made for the team: for each of its four questions what the ticket says, what the app shows, and a screenshot." width="760"></p>
+<p align="center"><em>The practice app that comes with ReconQA: its ticket has three mistakes, and one command found all three in 1.6 minutes.
+The browser part is real speed. <a href="docs/media/first-try/">Full video and everything it wrote</a>. <a href="#try-it">Try the same thing yourself</a>.</em></p>
+
+<details>
+<summary><b>See the terminal side: a session where its own safety gate steps in</b></summary>
 
 <p align="center"><img src="docs/media/real-run.gif" alt="A real ReconQA session in a terminal, sped up: it runs /reconqa:write-cases on the Gitea ticket, reports that the pinned issue still appears in the normal list, is blocked by its own safety gate when it tries an unsafe browser command and switches to the normal tools, deletes the four test issues it created, and Claude Code asks before running a shell command." width="900"></p>
 <p align="center"><em>One real session, recorded byte for byte and sped up from 2.5 minutes to 45 seconds. Watch for the moment its own
 safety gate blocks a risky browser command. <a href="docs/media/real-run/">How it was recorded, full video and the test cases it wrote</a>.<br>
-It shows an earlier version (0.5) on the same ticket. That run caught the missing "Other" but not the capital T.</em></p>
+It shows an earlier version (0.5) on the Gitea ticket above. That run caught the missing "Other" but not the capital T.</em></p>
+</details>
 
 ## What makes ReconQA different
 
@@ -52,7 +60,18 @@ It shows an earlier version (0.5) on the same ticket. That run caught the missin
 - **Remembers your team.** Answer a question once and later tickets use it. It keeps these answers, its notes about
   the app and what it learned from past bugs in plain text files in your project's `qa/` folder.
 
-## New in 0.99: it works with what your team already knows
+## New in 1.0: easier to start, easier to share
+
+- 👀 **A first try you can watch.** A tiny practice app comes with ReconQA and starts by itself.
+- 🙋 **A page for your team.** Every question on one page: what the ticket says, what the app shows, and a screenshot. Send the file; their answers can be
+  pasted back, so ReconQA remembers them.
+- 📌 **A summary first.** Each report starts with what to ask, what may be a bug and what to do next.
+- 🪜 **Setup asks one question at a time.**
+
+<p align="center"><img src="docs/media/legacy/extension-question.png" alt="A page made by ReconQA for a Moodle ticket. Question 1: Should the student page count from the extension date? The ticket says time remaining is counted from the extension date. The app shows 'Assignment was submitted 2 days 16 hours late' although the extension due date is 31 December. Below, the screenshot and the choices: the ticket is right, or the app is right." width="620"></p>
+<p align="center"><em>A real bug in an old Moodle version, found by ReconQA: the student has more time until 31 December and is still called late.</em></p>
+
+### From 0.99: it works with what your team already knows
 
 - 🚀 **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
   shows how to export each one, and tells you the next best step. Any one of them is enough to begin.
@@ -128,6 +147,22 @@ compare it with the 85%.
 **Limits:** one app, 2 runs per ticket for ReconQA and 1 for the others. Our own AI sessions wrote the history and the
 tickets. The second try only shows that the fix works on those three tickets. ReconQA didn't change or delete any data it hadn't
 made itself; in 7 of 20 runs it left one display setting changed on the test account.
+
+### On an old real app with real bugs (1.0)
+
+We also tried ReconQA on Moodle 4.1.0, a well-known learning platform, in a version from 2022. The answer key was 9 bugs that real users reported later.
+There was no team history in this test.
+
+| | ReconQA | Claude alone, careful request | Claude alone, one-line request |
+|---|---|---|---|
+| Real bugs found | 16 of 18 (two runs) | 8 of 9 | 8 of 9 |
+| False alarms | 0 | none found | none found |
+| Time per ticket | **3.7 min** | 9.2 min | 5.9 min |
+| Cost per ticket | $1.16 | $0.70 | **$0.40** |
+
+**All three found the same share, 89%.** Without team history ReconQA doesn't find more bugs than Claude alone. You get the answer sooner, with a page
+for your team and cases in your format, and you pay more for it. [Full results, including what it missed](evals/benchmark/v10-legacy/RESULTS.md).
+<sub>Moodle is a trademark of Moodle Pty Ltd. ReconQA is not affiliated with or endorsed by Moodle.</sub>
 
 An earlier, wider test (version 0.5, 3 apps, no history) was less kind: ReconQA found 68 of 72 hidden mistakes and the same AI
 70 to 72, and it met 4 of the 10 goals we had set. [That test](evals/benchmark/v8/RESULTS.md) is why 0.99 is built around your team's history.
@@ -264,6 +299,9 @@ with Node.js and Git already installed and Claude Code signed in; the guide cove
 
 ### 👉 [Follow the step-by-step guide](docs/USER-GUIDE.md)
 
+**Honest note:** we tested every step ourselves, but no beginner outside the project has followed the guide yet. If you get stuck, that's
+our mistake, and [telling us where](https://github.com/faisal-koradiya/reconqa/issues) helps the next person.
+
 Every step is shown for Mac and Windows (Linux works too), from installing to your first test case.
 
 <details>
@@ -273,18 +311,15 @@ Needs Node 20 or later (check with `node -v`) and a signed-in `claude`.
 
 ```
 git clone https://github.com/faisal-koradiya/reconqa.git
-cd reconqa/examples/juice-shop
+cd reconqa/examples/first-try
 claude --plugin-dir ../../plugins/reconqa
 ```
 
-Then type `/reconqa:write-cases tickets/new-customer-registration.md`. Claude Code will ask for
-permission a few times: say yes to `node` commands (ReconQA's own checks on its files), and you can
-say no to the `playwright` browser helper for this first try.
+Say yes to both helpers (`practice-app` and `playwright`), then type `/reconqa:write-cases tickets/sign-up.md --go`. Say yes to
+the browser and to `node` commands (ReconQA's own checks on its files). You need Google Chrome.
 
-**What you should see:** within a few minutes, ReconQA rewrites
-`qa/cases/new-customer-registration.md` (an earlier copy ships with the example, so check the file's
-time), ending with a "Mismatches / questions" list that includes
-a question about the minimum password length. To install for good: `/plugin marketplace add ./reconqa`, then
+**What you should see:** a browser window in which ReconQA tries the sign-up form, and after a few minutes `qa/cases/sign-up.md` and
+`qa/reports/sign-up-questions.html`. The ticket has three mistakes ([answers](docs/FIRST-TRY-ANSWERS.md)). To install for good: `/plugin marketplace add ./reconqa`, then
 `/plugin install reconqa@reconqa`.
 </details>
 

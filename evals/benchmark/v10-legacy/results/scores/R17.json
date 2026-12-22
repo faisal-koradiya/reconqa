@@ -1,0 +1,5 @@
+{"ticket": "l4-question-bank",
+ "found": {"2": {"hit": true, "quote": "the categories list showed \"&amp;\" instead of \"&\""}},
+ "extra": [{"claim": "A category name of only spaces is accepted, both when adding and editing.", "criterion": 1, "quote": "A name of only spaces is accepted, both when adding and editing, and the category has no name"},
+           {"claim": "Text in angle brackets is removed from a category name on save.", "criterion": 2, "quote": "\"<Pots>\" is removed on save"},
+           {"claim": "The category being deleted is offered as the target; choosing it deletes the category and its question is no longer listed.", "criterion": 4, "quote": "The category itself is offered as the target; choosing it deletes the category, and its question is no longer listed anywhere"}]}

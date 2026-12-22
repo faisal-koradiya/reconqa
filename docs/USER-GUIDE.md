@@ -12,7 +12,7 @@ that comes with ReconQA, so you can't break anything at work while you learn.
 2. [Words you'll see](#2-words-youll-see)
 3. [What you need](#3-what-you-need)
 4. [Install, step by step](#4-install-step-by-step)
-5. [Your first try (10 minutes, no app needed)](#5-your-first-try-10-minutes-no-app-needed)
+5. [Your first try (10 minutes, practice app included)](#5-your-first-try-10-minutes-practice-app-included)
 6. [Using it on your own app](#6-using-it-on-your-own-app)
 7. [Reading what it gives you](#7-reading-what-it-gives-you)
 8. [Filing a bug](#8-filing-a-bug)
@@ -194,47 +194,48 @@ Each line should finish with a short success message. If you see an error instea
 Restart Claude Code (type `/exit`, then `claude` again). Type `/reconqa` and you should see the
 ReconQA commands in the list. Type `/exit` to leave.
 
-## 5. Your first try (10 minutes, no app needed)
+## 5. Your first try (10 minutes, practice app included)
 
-ReconQA comes with a finished example for a public demo shop called Juice Shop, so you can see
-results before setting anything up.
+ReconQA comes with a tiny practice app: the sign-up page of a made-up plant shop. It runs only on your computer.
+The ticket for it has **three mistakes** in it. Can ReconQA find them?
 
-1. Claude Code works on the folder you start it in, so first go into the example's folder:
+You need Google Chrome on your computer.
+
+1. Claude Code works on the folder you start it in, so first go into the practice folder:
    ```
-   cd Documents/reconqa/examples/juice-shop
+   cd Documents/reconqa/examples/first-try
    claude
    ```
-2. A question may appear about a new "MCP server" called `playwright` (the browser helper). Pick
-   the option that says to continue **without** it: this first try doesn't need a browser.
-   Nothing breaks.
+2. Claude Code asks about two new "MCP servers" (helpers). Say **yes** to both: `practice-app` is the plant shop, and
+   `playwright` lets ReconQA use a browser. The first time, it can take a minute to download the browser helper.
 3. Type:
    ```
-   /reconqa:write-cases tickets/new-customer-registration.md
+   /reconqa:write-cases tickets/sign-up.md --go
    ```
-4. Claude will ask permission to run a few commands that start with `node`, with a question like
-   "Do you want to proceed?" and numbered options. These are ReconQA's own checks. Pick **Yes**.
-   If something asks for anything else and you're not sure, pick **No**. Nothing breaks.
-   ReconQA may also list unclear points and ask "Go on with these assumptions, or wait for answers?".
-   For this practice ticket, answer **go on**.
-5. After a minute or two it tells you where it saved the cases. Open
-   `Documents/reconqa/examples/juice-shop/qa/cases/new-customer-registration.md`:
-   - **Mac:** in Finder, right-click the file, choose Open With, then TextEdit.
-   - **Windows:** right-click the file, choose Open with, then Notepad.
-   (If you have VS Code, it shows the tables nicely.)
+   `--go` means: don't stop to ask me about unclear points, list them at the end.
+4. A Chrome window opens and ReconQA tries the form. **Watch it, but don't click in that window.**
+   Claude may ask permission first, with a question like "Do you want to proceed?". Say **yes** to `playwright` (the browser)
+   and to commands that start with `node` (ReconQA's own checks). If it asks for anything else and you're not sure, pick **No**.
+   Nothing breaks.
+5. After a few minutes it tells you where it saved its work. Open these two files, in
+   `Documents/reconqa/examples/first-try/qa/`:
+   - `reports/sign-up-questions.html`: double-click it. It shows **what the ticket says next to what the app does**, with
+     pictures. In real work you would send this to your team.
+   - `cases/sign-up.md`: the test cases, with a short summary at the top. Mac: right-click, Open With, TextEdit. Windows:
+     right-click, Open with, Notepad.
 
-The ticket in this example has four mistakes on purpose. Look at the **Mismatches / questions**
-table at the end of the file: ReconQA should have found them, for example that the ticket asks for
-an 8-character password while the app accepts 5.
+Did it find all three mistakes? [Compare with the answers](FIRST-TRY-ANSWERS.md).
 
-**Try the existing-product path too.** The example also has 100 old test cases and a short manual
-with outdated parts hidden in them. Type:
+**Nothing opens, or it says the app can't be reached?** Type `/mcp` in Claude Code: both helpers should say "connected". If not,
+close Claude Code, start it again in the same folder and say yes to both.
+
+**Want to see old test cases checked too?** The bigger example (`examples/juice-shop`, no browser needed: say no to `playwright` there) has 100
+old test cases, some of them out of date. Start `claude` in that folder and type:
 ```
 /reconqa:kb compare samples/old-cases.csv --replace
 ```
-(`--replace` is only needed here because the example was imported once already. Leave it out for your own files.)
-
-After a minute, open `qa/reports/import-old-cases.md` and look at the
-**Conflicts** table: old cases that expect something the app no longer does.
+After a minute, open `qa/reports/import-old-cases.md` and look at the **Conflicts** table: old cases that expect something the
+app no longer does. (`--replace` is only needed here because the example was compared once already.)
 
 ## 6. Using it on your own app
 

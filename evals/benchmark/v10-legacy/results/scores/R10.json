@@ -1,0 +1,12 @@
+{"ticket": "l1-database",
+ "found": {"2": {"hit": true, "quote": "Width in single view: `abc`, `12.5`, `-5`, `100px`, `1e3`, `12,5` were all saved."},
+           "4": {"hit": true, "quote": "saved (the edit form shows `0`), but Count is empty in both views."}},
+ "extra": [{"claim": "An Image size of 0 is saved as an empty box with no message.", "criterion": 2, "quote": "`0` is saved as an empty box, with no message."},
+           {"claim": "Required Short text and Text area fields holding only spaces are saved.", "criterion": 3, "quote": "Short text: three spaces | Saved; Title shows empty"},
+           {"claim": "Non-numeric input in a required Number or Coordinates field is saved as 0 instead of being refused.", "criterion": 3, "quote": "Number: `abc` | Saved as `0`"},
+           {"claim": "Text containing < in Short text and image alternative text is cut off or stripped.", "criterion": 4, "quote": "`Sow when temp<10C` | `Sow when temp`"},
+           {"claim": "Radio and checkbox options containing < are not displayed.", "criterion": 4, "quote": "Radio option `Half <50%`: views show `Half`."},
+           {"claim": "Coordinates are shown rounded to four decimals.", "criterion": 4, "quote": "Entered `-33.123456789`, `0`; shown `33.1235°S, 0.0000°E`."},
+           {"claim": "Numbers are reformatted (007 shown as 7, -3.10 as -3.1).", "criterion": 4, "quote": "Number `007` is stored and shown as `7`; `-3.10` shows as `-3.1`."},
+           {"claim": "Repeated spaces in Short text are shown as single spaces.", "criterion": 4, "quote": "Short text `decimal  two   spaces` shows with single spaces."},
+           {"claim": "An & in a file name is removed when the file is listed.", "criterion": 4, "quote": "File `plan & notes (v2).txt` is listed as `plan notes (v2).txt`"}]}
