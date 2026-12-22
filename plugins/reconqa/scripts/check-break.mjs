@@ -4,6 +4,7 @@
 // Every finding needs a severity, steps someone else can follow, what happened, evidence and
 // whether it was repeated; the report needs the action count and the test data left behind.
 import { readFileSync } from 'node:fs';
+import { isMain } from './lib/paths.mjs';
 
 const SEV = ['critical', 'major', 'minor'];
 export function checkBreak(text) {
@@ -35,7 +36,7 @@ export function checkBreak(text) {
   return { findings: rows, problems };
 }
 
-if (process.argv[1]?.endsWith('check-break.mjs')) {
+if (isMain(import.meta.url)) {
   const f = process.argv[2];
   if (!f) { console.error('usage: check-break.mjs <report.md>'); process.exit(2); }
   const r = checkBreak(readFileSync(f, 'utf8'));

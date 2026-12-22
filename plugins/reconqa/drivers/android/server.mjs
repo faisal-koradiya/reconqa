@@ -5,8 +5,9 @@
 // The device and the app come from .reconqa/kit.yml (app.android); they are re-read on every call,
 // so a kit change takes effect without a restart. See adapters/app/android-adb.md.
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
-import { dirname, resolve, sep } from 'node:path';
+import { mkdirSync, writeFileSync, lstatSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { projectFile } from '../../scripts/lib/paths.mjs';
 import { readCompiled } from '../../scripts/lib/kit.mjs';
 import { serve, findProject } from '../lib/mcp-stdio.mjs';
 import { createDriver, TOOL_LIST, DriverError } from './core.mjs';
@@ -40,13 +41,11 @@ function run(args, { binary = false } = {}) {
 // Screenshots are saved only inside the project folder.
 function saveFile(rel, buf) {
   if (!project) throw new DriverError('No ReconQA project found.');
-  const root = realpathSync(resolve(project));
-  const out = resolve(root, rel);
-  if (!out.startsWith(root + sep) || rel.split(/[\\/]/).some((p) => p.startsWith('.'))) throw new DriverError('filename must stay inside the project, outside dot-folders such as .reconqa or .git.');
+  // Links are followed before anything is created, so no link can lead outside the project.
+  const out = projectFile(project, rel);
+  if (!out) throw new DriverError('filename must stay inside the project, outside dot-folders such as .reconqa or .git.');
+  if (lstatSync(out, { throwIfNoEntry: false })?.isSymbolicLink()) throw new DriverError('filename must not be a link.');
   mkdirSync(dirname(out), { recursive: true });
-  // No symlink may lead outside the project.
-  if (!realpathSync(dirname(out)).startsWith(root + sep) && realpathSync(dirname(out)) !== root) throw new DriverError('filename must stay inside the project.');
-  if (existsSync(out) && realpathSync(out) !== out) throw new DriverError('filename must not be a link.');
   writeFileSync(out, buf);
 }
 

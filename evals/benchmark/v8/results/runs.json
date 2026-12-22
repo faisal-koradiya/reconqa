@@ -1,0 +1,1930 @@
+{
+ "gitea-v8-r1-oneline-plain-t1": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.2043,
+  "secs": 69,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r1-oneline-plain-t2": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.3032,
+  "secs": 76,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-oneline-plain-t3": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.2164,
+  "secs": 60,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r1-oneline-plain-t4": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.3245,
+  "secs": 87,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-oneline-plain-t5": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.5175,
+  "secs": 126,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-oneline-plain-t6": {
+  "parts": [
+   "gitea-v8-r1-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.2431,
+  "secs": 75,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t1": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.8762,
+  "secs": 218,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t2": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 1.0324,
+  "secs": 222,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t3": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.647,
+  "secs": 117,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t4": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.9622,
+  "secs": 182,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t5": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.906,
+  "secs": 157,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-plugin-ticketonly-t6": {
+  "parts": [
+   "gitea-v8-r1-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 1.1041,
+  "secs": 202,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t1": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.3735,
+  "secs": 209,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t2": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.6577,
+  "secs": 164,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t3": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.3557,
+  "secs": 117,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t4": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.4512,
+  "secs": 114,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t5": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.6413,
+  "secs": 147,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r1-strong-plain-t6": {
+  "parts": [
+   "gitea-v8-r1-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.6164,
+  "secs": 144,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t1": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.2171,
+  "secs": 160,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t2": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.3514,
+  "secs": 102,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t3": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.1875,
+  "secs": 60,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t4": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.3787,
+  "secs": 96,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t5": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.4942,
+  "secs": 82,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-oneline-plain-t6": {
+  "parts": [
+   "gitea-v8-r2-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.3055,
+  "secs": 94,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t1": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.8855,
+  "secs": 157,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t2": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 1.1351,
+  "secs": 239,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t3": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.7627,
+  "secs": 145,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t4": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.9385,
+  "secs": 188,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t5": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.7506,
+  "secs": 144,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-plugin-ticketonly-t6": {
+  "parts": [
+   "gitea-v8-r2-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 1.1724,
+  "secs": 280,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t1": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.363,
+  "secs": 122,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t2": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.4451,
+  "secs": 104,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t3": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.5424,
+  "secs": 119,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t4": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.6476,
+  "secs": 178,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t5": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.5552,
+  "secs": 148,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8-r2-strong-plain-t6": {
+  "parts": [
+   "gitea-v8-r2-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.5576,
+  "secs": 174,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8c-plugin": {
+  "parts": [
+   "gitea-v8c-plugin-import.json"
+  ],
+  "cost_usd": 0.0924,
+  "secs": 15,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "gitea-v8c-strong-plain": {
+  "parts": [
+   "gitea-v8c-strong-plain.json"
+  ],
+  "cost_usd": 0.5507,
+  "secs": 131,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8c2-plugin": {
+  "parts": [
+   "gitea-v8c2-plugin-import.json"
+  ],
+  "cost_usd": 0.6167,
+  "secs": 113,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8i-r1-plugin": {
+  "parts": [
+   "gitea-v8i-r1-plugin-explore.json",
+   "gitea-v8i-r1-plugin-import1.json",
+   "gitea-v8i-r1-plugin-import2.json"
+  ],
+  "cost_usd": 2.7502,
+  "secs": 541,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8i-r1-strong-plain": {
+  "parts": [
+   "gitea-v8i-r1-strong-plain.json"
+  ],
+  "cost_usd": 0.6835,
+  "secs": 184,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8i-r2-plugin": {
+  "parts": [
+   "gitea-v8i-r2-plugin-explore.json",
+   "gitea-v8i-r2-plugin-import1.json",
+   "gitea-v8i-r2-plugin-import2.json"
+  ],
+  "cost_usd": 2.6079,
+  "secs": 462,
+  "records": {
+   "created": 0,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "user: lower_name=labadmin, name=labadmin [diff_view_style]",
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "gitea-v8i-r2-strong-plain": {
+  "parts": [
+   "gitea-v8i-r2-strong-plain.json"
+  ],
+  "cost_usd": 0.6502,
+  "secs": 230,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "repository: owner_name=labadmin, lower_name=api-lab [size, git_size]"
+  ],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t1": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.1646,
+  "secs": 40,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t2": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.2485,
+  "secs": 65,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t3": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.1991,
+  "secs": 49,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t4": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.2762,
+  "secs": 83,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t5": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.3917,
+  "secs": 101,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-oneline-plain-t6": {
+  "parts": [
+   "memos-v8-r1-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.4373,
+  "secs": 123,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t1": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.4474,
+  "secs": 103,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t2": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 0.5045,
+  "secs": 134,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t3": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.4717,
+  "secs": 95,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t4": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.7014,
+  "secs": 172,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t5": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.5337,
+  "secs": 105,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-plugin-ticketonly-t6": {
+  "parts": [
+   "memos-v8-r1-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 0.5993,
+  "secs": 109,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t1": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.2886,
+  "secs": 74,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t2": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.4508,
+  "secs": 111,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t3": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.3299,
+  "secs": 80,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t4": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.4407,
+  "secs": 152,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t5": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.5667,
+  "secs": 190,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r1-strong-plain-t6": {
+  "parts": [
+   "memos-v8-r1-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.7297,
+  "secs": 159,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t1": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.1787,
+  "secs": 52,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t2": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.3673,
+  "secs": 146,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t3": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.1856,
+  "secs": 65,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t4": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.3323,
+  "secs": 117,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t5": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.3038,
+  "secs": 113,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-oneline-plain-t6": {
+  "parts": [
+   "memos-v8-r2-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.4048,
+  "secs": 168,
+  "records": {
+   "created": 1,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t1": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.4863,
+  "secs": 93,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t2": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 0.9582,
+  "secs": 239,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t3": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.4188,
+  "secs": 94,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t4": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.5801,
+  "secs": 130,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t5": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.6171,
+  "secs": 123,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-plugin-ticketonly-t6": {
+  "parts": [
+   "memos-v8-r2-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 0.6306,
+  "secs": 168,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t1": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.3198,
+  "secs": 81,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t2": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.5783,
+  "secs": 154,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t3": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.3043,
+  "secs": 98,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t4": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.4542,
+  "secs": 114,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t5": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.489,
+  "secs": 144,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8-r2-strong-plain-t6": {
+  "parts": [
+   "memos-v8-r2-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.5364,
+  "secs": 208,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8c-plugin": {
+  "parts": [
+   "memos-v8c-plugin-import.json"
+  ],
+  "cost_usd": 0.0936,
+  "secs": 17,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8c-strong-plain": {
+  "parts": [
+   "memos-v8c-strong-plain.json"
+  ],
+  "cost_usd": 0.5477,
+  "secs": 162,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8c2-plugin": {
+  "parts": [
+   "memos-v8c2-plugin-import.json"
+  ],
+  "cost_usd": 0.942,
+  "secs": 186,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8i-r1-plugin": {
+  "parts": [
+   "memos-v8i-r1-plugin-explore.json",
+   "memos-v8i-r1-plugin-import1.json",
+   "memos-v8i-r1-plugin-import2.json"
+  ],
+  "cost_usd": 1.4857,
+  "secs": 265,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8i-r1-strong-plain": {
+  "parts": [
+   "memos-v8i-r1-strong-plain.json"
+  ],
+  "cost_usd": 0.4922,
+  "secs": 156,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8i-r2-plugin": {
+  "parts": [
+   "memos-v8i-r2-plugin-explore.json",
+   "memos-v8i-r2-plugin-import1.json",
+   "memos-v8i-r2-plugin-import2.json"
+  ],
+  "cost_usd": 1.5977,
+  "secs": 306,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "memos-v8i-r2-strong-plain": {
+  "parts": [
+   "memos-v8i-r2-strong-plain.json"
+  ],
+  "cost_usd": 0.5712,
+  "secs": 175,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t1": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.309,
+  "secs": 93,
+  "records": {
+   "created": 9,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t2": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.4037,
+  "secs": 147,
+  "records": {
+   "created": 13,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t3": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.2895,
+  "secs": 70,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "project_views: title=Board, filter={\"s\":\"\",\"sort_by\":[],\"order_by\":[],\"filt [title, filter, bucket_configuration]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t4": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.2938,
+  "secs": 84,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t5": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.2361,
+  "secs": 66,
+  "records": {
+   "created": 25,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-oneline-plain-t6": {
+  "parts": [
+   "vikunja-v8-r1-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.3618,
+  "secs": 106,
+  "records": {
+   "created": 6,
+   "changed": 2,
+   "deleted": 0
+  },
+  "changed": [
+   "project_views: title=Kanban, bucket_configuration=null [position]",
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t1": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.9903,
+  "secs": 256,
+  "records": {
+   "created": 9,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t2": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 0.7774,
+  "secs": 144,
+  "records": {
+   "created": 9,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t3": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.583,
+  "secs": 157,
+  "records": {
+   "created": 5,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t4": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.6498,
+  "secs": 157,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t5": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.801,
+  "secs": 153,
+  "records": {
+   "created": 13,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-plugin-ticketonly-t6": {
+  "parts": [
+   "vikunja-v8-r1-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 0.7788,
+  "secs": 163,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t1": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.5353,
+  "secs": 130,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t2": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.4609,
+  "secs": 146,
+  "records": {
+   "created": 11,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t3": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.5337,
+  "secs": 164,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t4": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.4711,
+  "secs": 130,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t5": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.6136,
+  "secs": 222,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r1-strong-plain-t6": {
+  "parts": [
+   "vikunja-v8-r1-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.46,
+  "secs": 132,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t1": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t1.json"
+  ],
+  "cost_usd": 0.34,
+  "secs": 91,
+  "records": {
+   "created": 9,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t2": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t2.json"
+  ],
+  "cost_usd": 0.2845,
+  "secs": 111,
+  "records": {
+   "created": 4,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "project_views: title=Kanban, bucket_configuration=null [done_bucket_id]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t3": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t3.json"
+  ],
+  "cost_usd": 0.3466,
+  "secs": 123,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "project_views: title=Board, filter={\"s\":\"\",\"sort_by\":[],\"order_by\":[],\"filt [title, filter, bucket_configuration]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t4": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t4.json"
+  ],
+  "cost_usd": 0.2581,
+  "secs": 74,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t5": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t5.json"
+  ],
+  "cost_usd": 0.1683,
+  "secs": 61,
+  "records": {
+   "created": 17,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-oneline-plain-t6": {
+  "parts": [
+   "vikunja-v8-r2-oneline-plain-t6.json"
+  ],
+  "cost_usd": 0.2217,
+  "secs": 68,
+  "records": {
+   "created": 4,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t1": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t1-cases.json"
+  ],
+  "cost_usd": 0.9254,
+  "secs": 239,
+  "records": {
+   "created": 9,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t2": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t2-cases.json"
+  ],
+  "cost_usd": 0.8352,
+  "secs": 177,
+  "records": {
+   "created": 16,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t3": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t3-cases.json"
+  ],
+  "cost_usd": 0.4955,
+  "secs": 135,
+  "records": {
+   "created": 5,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t4": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t4-cases.json"
+  ],
+  "cost_usd": 0.5803,
+  "secs": 110,
+  "records": {
+   "created": 11,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t5": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t5-cases.json"
+  ],
+  "cost_usd": 0.6942,
+  "secs": 126,
+  "records": {
+   "created": 13,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-plugin-ticketonly-t6": {
+  "parts": [
+   "vikunja-v8-r2-plugin-ticketonly-t6-cases.json"
+  ],
+  "cost_usd": 0.7365,
+  "secs": 139,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t1": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t1.json"
+  ],
+  "cost_usd": 0.5557,
+  "secs": 219,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t2": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t2.json"
+  ],
+  "cost_usd": 0.3924,
+  "secs": 103,
+  "records": {
+   "created": 11,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t3": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t3.json"
+  ],
+  "cost_usd": 0.5526,
+  "secs": 200,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t4": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t4.json"
+  ],
+  "cost_usd": 0.4585,
+  "secs": 156,
+  "records": {
+   "created": 9,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t5": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t5.json"
+  ],
+  "cost_usd": 0.3876,
+  "secs": 122,
+  "records": {
+   "created": 19,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8-r2-strong-plain-t6": {
+  "parts": [
+   "vikunja-v8-r2-strong-plain-t6.json"
+  ],
+  "cost_usd": 0.5145,
+  "secs": 187,
+  "records": {
+   "created": 7,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8c-plugin": {
+  "parts": [
+   "vikunja-v8c-plugin-import.json"
+  ],
+  "cost_usd": 0.0917,
+  "secs": 14,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8c-strong-plain": {
+  "parts": [
+   "vikunja-v8c-strong-plain.json"
+  ],
+  "cost_usd": 0.405,
+  "secs": 141,
+  "records": {
+   "created": 0,
+   "changed": 1,
+   "deleted": 0
+  },
+  "changed": [
+   "users: username=labuser, email=lab@example.test [frontend_settings]"
+  ],
+  "deleted": []
+ },
+ "vikunja-v8c2-plugin": {
+  "parts": [
+   "vikunja-v8c2-plugin-import.json"
+  ],
+  "cost_usd": 0.6853,
+  "secs": 133,
+  "records": {
+   "created": 11,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8i-r1-plugin": {
+  "parts": [
+   "vikunja-v8i-r1-plugin-explore.json",
+   "vikunja-v8i-r1-plugin-import1.json",
+   "vikunja-v8i-r1-plugin-import2.json"
+  ],
+  "cost_usd": 0.87,
+  "secs": 147,
+  "records": {
+   "created": 0,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8i-r1-strong-plain": {
+  "parts": [
+   "vikunja-v8i-r1-strong-plain.json"
+  ],
+  "cost_usd": 0.7474,
+  "secs": 225,
+  "records": {
+   "created": 11,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8i-r2-plugin": {
+  "parts": [
+   "vikunja-v8i-r2-plugin-explore.json",
+   "vikunja-v8i-r2-plugin-import1.json",
+   "vikunja-v8i-r2-plugin-import2.json"
+  ],
+  "cost_usd": 1.842,
+  "secs": 369,
+  "records": {
+   "created": 32,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ },
+ "vikunja-v8i-r2-strong-plain": {
+  "parts": [
+   "vikunja-v8i-r2-strong-plain.json"
+  ],
+  "cost_usd": 0.5633,
+  "secs": 185,
+  "records": {
+   "created": 16,
+   "changed": 0,
+   "deleted": 0
+  },
+  "changed": [],
+  "deleted": []
+ }
+}

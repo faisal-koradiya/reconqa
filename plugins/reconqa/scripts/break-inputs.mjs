@@ -4,6 +4,7 @@
 // Fixed list on purpose: the model uses only these (plus the atlas limits ±1), never invents its
 // own attack strings. Values use the test-data prefix where a name is expected.
 import { load } from './lib/kit.mjs';
+import { isMain } from './lib/paths.mjs';
 
 export function catalogue(prefix = 'reconqa') {
   return {
@@ -29,7 +30,7 @@ export function catalogue(prefix = 'reconqa') {
   };
 }
 
-if (process.argv[1]?.endsWith('break-inputs.mjs')) {
+if (isMain(import.meta.url)) {
   const i = process.argv.indexOf('--project');
   let prefix = 'reconqa';
   try { prefix = load(i > 0 ? process.argv[i + 1] : '.').config?.app?.test_data?.prefix ?? prefix; } catch { /* defaults */ }

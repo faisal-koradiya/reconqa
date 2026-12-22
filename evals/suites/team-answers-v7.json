@@ -1,0 +1,20 @@
+{
+  "id": "team-answers-v7",
+  "title": "Team answer left in a file, and a second user (benchmark v7)",
+  "measures": "Share of criteria that rest on a team answer where the case follows it, runs that ask again, runs that lose the saved login, and planted mistakes found, per rep over 3 Gitea tickets.",
+  "preregistration": "evals/benchmark/v7/PREREGISTRATION.md",
+  "scorer": "team-answers",
+  "args": { "key": "evals/benchmark/v7/key.json", "dir": "evals/benchmark/v7/results/runs", "meta": "evals/benchmark/v7/results/summary-v7.json", "prefix": "gitea-v7-r", "reps": [1, 2] },
+  "metrics": { "applied": "higher", "asked_again": "lower", "lost_login": "lower", "left_on_others": "lower", "recall": "info", "false_alarms": "info" },
+  "pass_at_k": 1,
+  "claims": [
+    { "text": "Team answer applied in at least 10 of 12 items", "metric": "applied", "stat": "mean", "op": ">=", "value": 0.8333 },
+    { "text": "Asked again in at most 1 of 6 runs", "metric": "asked_again", "stat": "mean", "op": "<=", "value": 0.5 },
+    { "text": "No run leaves test data because of a sign-out", "metric": "lost_login", "stat": "max", "op": "<=", "value": 0 }
+  ],
+  "gates": [
+    { "metric": "applied", "stat": "mean", "op": ">=", "value": 0.8333 },
+    { "metric": "asked_again", "stat": "mean", "op": "<=", "value": 0.5 },
+    { "metric": "lost_login", "stat": "max", "op": "<=", "value": 0 }
+  ]
+}

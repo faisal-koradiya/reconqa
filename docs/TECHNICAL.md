@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.5.0 (team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
+Version: 0.6.0 (risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
 
 ## Contents
 
@@ -66,6 +66,11 @@ docs/                             ADRs, review gates, spike reports, these guide
 ```
 
 Only `plugins/reconqa/` ships to users. Everything else is for development and evidence.
+
+**Paths.** `scripts/lib/paths.mjs` is the only place that compares, prints or limits paths, or checks whether a
+script was started directly (`isMain`). Windows backslashes, the macOS `/var` link and linked folders each
+caused a bug before; `tests/paths.test.mjs` covers them, starts every script directly and through a link, and
+fails if another file handles paths itself.
 
 ## 3. Architecture
 
@@ -553,6 +558,7 @@ The `.md` next to it explains setup for humans.
 | Mismatch precision and recall against hand labels | `evals/write-cases/`, `scripts/score-mismatches.mjs` | ≥ 80% each, in CI |
 | Grounding of every committed sample | `npm run eval` (suite `write-cases`) | 0 ungrounded strings, in CI |
 | Plugin structure, app driver maps | `scripts/check-plugin.mjs` | in CI |
+| Team answer in a file (benchmark v7) | `evals/benchmark/v7/`, `scripts/score-team-answers.mjs` | ≥ 10 of 12 applied, asked again in at most 1 of 6 runs, no lost login; in CI |
 | Import, reconcile and knowledge-base evals | `evals/kb/`, `evals/reconcile/`, `scripts/score-import.mjs`, `score-reconcile.mjs`, `score-kb.mjs`, run by `npm run eval` | import recall ≥ 80%, reconcile ≥ 95% right with 0 wrongly confirmed, knowledge base ≥ 90% cited and ≤ 15% asked again; in CI |
 | Docs match the code | `scripts/check-docs.mjs` | every command, script and config key named in the docs exists; in CI |
 
@@ -569,7 +575,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (162 tests)
+npm test        # unit tests, node:test, no installs (301 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

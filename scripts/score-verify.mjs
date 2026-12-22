@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { checkReport, VERDICTS } from '../plugins/reconqa/scripts/verify.mjs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 export function scoreVerify(text, keyForList) {
   const { rows } = checkReport(text, { project: '/', atlasDir: '/', casesDir: '/', sourcesDir: '/', reportsDir: '/', root: '/' });
@@ -21,7 +22,7 @@ export function scoreVerify(text, keyForList) {
   return s;
 }
 
-if (process.argv[1]?.endsWith('score-verify.mjs')) {
+if (isMain(import.meta.url)) {
   const [keyFile, ...reports] = process.argv.slice(2);
   if (!keyFile || !reports.length) { console.error('usage: score-verify.mjs <key.json> <report.md>...'); process.exit(2); }
   const key = JSON.parse(readFileSync(keyFile, 'utf8'));

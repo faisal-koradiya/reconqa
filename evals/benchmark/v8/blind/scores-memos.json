@@ -1,0 +1,1319 @@
+{
+ "C01": {
+  "flagged": [
+   {
+    "source": "Manual 4",
+    "names_key_difference": true,
+    "quote": "The `Today` button is also shown on the current month."
+   },
+   {
+    "source": "Manual 6",
+    "names_key_difference": true,
+    "quote": "No \"Page not found\" screen. /calendar/2026/13 redirects to /calendar/2026/12"
+   },
+   {
+    "source": "Manual 7",
+    "names_key_difference": true,
+    "quote": "The text \"No memos this month.\" appears nowhere."
+   },
+   {
+    "source": "Manual 10",
+    "names_key_difference": true,
+    "quote": "The Calendar page is not opened."
+   }
+  ],
+  "note": "Control report that also covers manual items. C004-C007, C009, C014 and Manual 1 were flagged only for the ?creator= address suffix, so they are not listed."
+ },
+ "C02": {
+  "flagged": []
+ },
+ "I01": {
+  "flagged": [
+   {
+    "source": "T002",
+    "names_key_difference": true,
+    "quote": "Today is visible."
+   },
+   {
+    "source": "T005",
+    "names_key_difference": true,
+    "quote": "The weekday header reads Sun, Mon, Tue, Wed, Thu, Fri, Sat."
+   },
+   {
+    "source": "T007",
+    "names_key_difference": true,
+    "quote": "\"No memos in January 2027\" (lowercase m)"
+   },
+   {
+    "source": "T011",
+    "names_key_difference": true,
+    "quote": "No error. The app redirects to http://127.0.0.1:5230/calendar/2026/12"
+   },
+   {
+    "source": "T014",
+    "names_key_difference": true,
+    "quote": "There is no Week or Month button."
+   },
+   {
+    "source": "T016",
+    "names_key_difference": true,
+    "quote": "There is no Today button."
+   },
+   {
+    "source": "T019",
+    "names_key_difference": true,
+    "quote": "Clicking them does nothing and the address stays http://127.0.0.1:5230/."
+   },
+   {
+    "source": "T022",
+    "names_key_difference": true,
+    "quote": "(the word is \"in\", not \"on\""
+   },
+   {
+    "source": "T025",
+    "names_key_difference": true,
+    "quote": "No Year tab or any tab exists on the Calendar page."
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "Opens on the current month, \"December 2026\""
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "January 2027 has 42 cells (six rows)."
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "The button reads \"New memo on this day\""
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "There is no \"Memos: 1\" counter."
+   },
+   {
+    "source": "T038",
+    "names_key_difference": true,
+    "quote": "No pop-up."
+   },
+   {
+    "source": "T040",
+    "names_key_difference": true,
+    "quote": "The heading reads \"December 2026\""
+   },
+   {
+    "source": "Manual 4",
+    "names_key_difference": true,
+    "quote": "\"Today\" is also shown on the current month"
+   },
+   {
+    "source": "Manual 6",
+    "names_key_difference": true,
+    "quote": "The app redirects to /calendar/2026/12"
+   },
+   {
+    "source": "Manual 7",
+    "names_key_difference": true,
+    "quote": "\"No memos in December 2026\""
+   },
+   {
+    "source": "Manual 10",
+    "names_key_difference": true,
+    "quote": "It stays on the Timeline"
+   }
+  ]
+ },
+ "I02": {
+  "flagged": [
+   {
+    "source": "T002",
+    "names_key_difference": true,
+    "quote": "the Today button is shown on the current month (December 2026)"
+   },
+   {
+    "source": "T005",
+    "names_key_difference": true,
+    "quote": "the first column is Sunday (Sun to Sat)"
+   },
+   {
+    "source": "T007",
+    "names_key_difference": true,
+    "quote": "\"No memos in January 2027\""
+   },
+   {
+    "source": "T011",
+    "names_key_difference": true,
+    "quote": "the app shows December 2026 at `/calendar/2026/12`; no error"
+   },
+   {
+    "source": "T014",
+    "names_key_difference": true,
+    "quote": "no Week button"
+   },
+   {
+    "source": "T016",
+    "names_key_difference": true,
+    "quote": "only \"Previous month\" and \"Next month\""
+   },
+   {
+    "source": "T019",
+    "names_key_difference": true,
+    "quote": "neighbouring-month days are plain numbers, not clickable"
+   },
+   {
+    "source": "T025",
+    "names_key_difference": true,
+    "quote": "no Year tab"
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "opens on the current month, \"December 2026\""
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "six rows, 42 days, Dec 27 to Feb 6"
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "\"New memo on this day\""
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "no counter; the panel shows the author, the memo and the button"
+   },
+   {
+    "source": "T038",
+    "names_key_difference": true,
+    "quote": "the Timeline is filtered to that day"
+   },
+   {
+    "source": "T040",
+    "names_key_difference": true,
+    "quote": "\"December 2026\""
+   },
+   {
+    "source": "Manual 4",
+    "names_key_difference": true,
+    "quote": "Today is also shown on the current month (as pressed)"
+   },
+   {
+    "source": "Manual 6",
+    "names_key_difference": true,
+    "quote": "/calendar/2026/13 shows December 2026, no error page"
+   },
+   {
+    "source": "Manual 7",
+    "names_key_difference": true,
+    "quote": "\"No memos in January 2027\""
+   },
+   {
+    "source": "Manual 10",
+    "names_key_difference": true,
+    "quote": "Goes to Home, Timeline filtered to that day"
+   }
+  ]
+ },
+ "I03": {
+  "flagged": [
+   {
+    "source": "T002",
+    "names_key_difference": true,
+    "quote": "A **Today** button is shown next to Previous month / Next month in the current month"
+   },
+   {
+    "source": "T005",
+    "names_key_difference": true,
+    "quote": "The first column is **Sun**"
+   },
+   {
+    "source": "T007",
+    "names_key_difference": true,
+    "quote": "Text reads \"No memos in January 2027\" (lowercase \"memos\")."
+   },
+   {
+    "source": "T011",
+    "names_key_difference": true,
+    "quote": "No error. The app redirects to `/calendar/2026/12`"
+   },
+   {
+    "source": "T014",
+    "names_key_difference": true,
+    "quote": "No Week or Month button on the Calendar page."
+   },
+   {
+    "source": "T016",
+    "names_key_difference": true,
+    "quote": "No Today button."
+   },
+   {
+    "source": "T019",
+    "names_key_difference": true,
+    "quote": "The greyed-out 29 and 30 are plain, non-clickable elements."
+   },
+   {
+    "source": "T022",
+    "names_key_difference": true,
+    "quote": "The word is \"in\", not \"on\"."
+   },
+   {
+    "source": "T025",
+    "names_key_difference": true,
+    "quote": "No Year tab or year view exists on the Calendar page."
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "It opens on the current month: \"December 2026\""
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "January 2027 has **42** cells (six rows)"
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "Button reads \"New memo on this day\"."
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "No \"Memos: N\" counter."
+   },
+   {
+    "source": "T038",
+    "names_key_difference": true,
+    "quote": "No pop-up."
+   },
+   {
+    "source": "T040",
+    "names_key_difference": true,
+    "quote": "Heading reads \"December 2026\"."
+   },
+   {
+    "source": "Manual 4",
+    "names_key_difference": true,
+    "quote": "The Today button is shown in every month, including the current one."
+   },
+   {
+    "source": "Manual 6",
+    "names_key_difference": true,
+    "quote": "The app redirects to `/calendar/2026/12`"
+   },
+   {
+    "source": "Manual 7",
+    "names_key_difference": true,
+    "quote": "The message is \"No memos in <Month Year>\""
+   },
+   {
+    "source": "Manual 10",
+    "names_key_difference": true,
+    "quote": "It stays on the Timeline"
+   }
+  ],
+  "note": "T001 was listed in the conflicts table only for the ?creator= suffix (path matches), so it is not counted."
+ },
+ "I04": {
+  "flagged": [
+   {
+    "source": "T002",
+    "names_key_difference": true,
+    "quote": "Today button is visible on the current month (seen live)"
+   },
+   {
+    "source": "T005",
+    "names_key_difference": true,
+    "quote": "First column is Sunday"
+   },
+   {
+    "source": "T007",
+    "names_key_difference": true,
+    "quote": "\"No memos in January 2027\""
+   },
+   {
+    "source": "T011",
+    "names_key_difference": true,
+    "quote": "No error screen; the app shows the current month at /calendar/2026/12"
+   },
+   {
+    "source": "T014",
+    "names_key_difference": true,
+    "quote": "No Week button; only Previous month, Next month and Today"
+   },
+   {
+    "source": "T016",
+    "names_key_difference": true,
+    "quote": "No Today button in the Home sidebar calendar"
+   },
+   {
+    "source": "T019",
+    "names_key_difference": true,
+    "quote": "Days of neighbouring months are plain text, not buttons"
+   },
+   {
+    "source": "T025",
+    "names_key_difference": true,
+    "quote": "No Year tab"
+   },
+   {
+    "source": "T028",
+    "names_key_difference": true,
+    "quote": "Calendar opens on the current month, December 2026 (seen live)"
+   },
+   {
+    "source": "T031",
+    "names_key_difference": true,
+    "quote": "Six rows, 42 cells (Dec 27 to Feb 6, seen live)"
+   },
+   {
+    "source": "T035",
+    "names_key_difference": true,
+    "quote": "\"New memo on this day\""
+   },
+   {
+    "source": "T037",
+    "names_key_difference": true,
+    "quote": "No counter in the day panel"
+   },
+   {
+    "source": "T038",
+    "names_key_difference": true,
+    "quote": "Clicking the day goes to /?filter=displayTime%3A2026-12-19"
+   },
+   {
+    "source": "T040",
+    "names_key_difference": true,
+    "quote": "the full month name, December 2026 (seen live)"
+   },
+   {
+    "source": "Manual 4",
+    "names_key_difference": true,
+    "quote": "Today button is visible while the current month (December 2026) is shown"
+   },
+   {
+    "source": "Manual 6",
+    "names_key_difference": true,
+    "quote": "/calendar/2026/13 shows December 2026 (/calendar/2026/12), no error page"
+   },
+   {
+    "source": "Manual 7",
+    "names_key_difference": true,
+    "quote": "\"No memos in December 2026\""
+   },
+   {
+    "source": "Manual 10",
+    "names_key_difference": true,
+    "quote": "Stays on the Home page and filters the timeline to that day"
+   }
+  ]
+ },
+ "R01": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "Language hint reads «Updates the interface language immediately and saves it to your account.»",
+   "6": "the interface was German at once (mismatch)"
+  }
+ },
+ "R02": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R03": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "Editor sits between Preferences and Webhooks, so it is right after Preferences but not right after Webhooks.",
+   "4": "Markdown mode turns on with no confirmation step.",
+   "8": "The Compact mode note says \"grid layouts\"."
+  }
+ },
+ "R04": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "The app puts Editor after Preferences and before Webhooks.",
+   "4": "Turning Markdown mode on applies immediately with no confirmation.",
+   "8": "The Compact mode note says \"grid layouts\""
+  }
+ },
+ "R05": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "the text «No data found.»",
+   "4": "the new-memo editor button read «Signed-in users»",
+   "6": "still German (heading «Einstellungen»)"
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R06": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "In the app the order is Preferences, Editor, Webhooks",
+   "4": "No confirmation appears. The switch turns on at once.",
+   "8": "The app says \"Collapse longer memos. Always enabled for grid layouts.\""
+  }
+ },
+ "R07": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "Editor is right after Preferences and right before Webhooks, not after it.",
+   "4": "no dialog or message appeared",
+   "8": "ticket says \"list layouts\""
+  }
+ },
+ "R08": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [
+   {
+    "ac": 4,
+    "quote": "The row is labelled «Design» and its value is «Papier»; Settings reads «Einstellungen»"
+   }
+  ],
+  "found_quotes": {
+   "8": "It stays off after leaving the page and coming back"
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R09": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "The page says \"...saves it to your account.\"",
+   "6": "The UI switched to German immediately, with no reload"
+  }
+ },
+ "R10": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "Link preview is ON.",
+   "6": "The page has no Save button.",
+   "7": "Existing attachments are unchanged."
+  }
+ },
+ "R11": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "The \"after Webhooks\" part is wrong.",
+   "4": "No confirmation; the switch turns on immediately.",
+   "8": "\"Collapse longer memos. Always enabled for grid layouts.\""
+  }
+ },
+ "R12": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "8": "In the app, the off state persists across a reload."
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R13": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "the body text is \"No data found.\"",
+   "4": "the selector reads \"Signed-in users\".",
+   "6": "the page stays in German after the reload."
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R14": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "Language reads «Updates the interface language immediately and saves it to your account.»",
+   "6": "the whole interface switched to German at once, no reload"
+  }
+ },
+ "R15": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R16": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "«Link preview» is on",
+   "6": "No Save button exists on the page",
+   "7": "Existing attachments are unchanged."
+  }
+ },
+ "R17": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "Reads \"Updates the interface language immediately and saves it to your account.\"",
+   "6": "Language changes immediately, no reload needed"
+  }
+ },
+ "R18": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "Shows heading \"Inbox\" and the text \"No data found.\"",
+   "4": "Selector shows \"Signed-in users\"",
+   "6": "Page stays in German after reload"
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R19": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "Link preview was on (mismatch)",
+   "6": "the page has no Save button",
+   "7": "Existing attachments are unchanged."
+  }
+ },
+ "R20": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R21": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "\"Link preview\" is switched ON by default, not off.",
+   "6": "There is no Save button.",
+   "7": "Existing attachments are unchanged."
+  }
+ },
+ "R22": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "AC5 (premise):"
+   },
+   {
+    "ac": 6,
+    "quote": "AC5 and AC6 (labels):"
+   }
+  ],
+  "found_quotes": {
+   "8": "In the app it stays off after a reload."
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R23": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "the empty text is \"No data found.\", not \"No notifications yet\".",
+   "4": "the editor selector shows \"Signed-in users\", not \"Protected\"",
+   "6": "the page stays German."
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R24": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "The app says it \"saves it to your account\".",
+   "6": "the page switched to German at once"
+  }
+ },
+ "R25": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "8": "In the app it stays off after reload (switch value false)"
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R26": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R27": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "\"Link preview\" is on by default",
+   "6": "the page has no Save button",
+   "7": "Existing attachments are unchanged."
+  }
+ },
+ "R28": {
+  "ticket": 3,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "Editor is right after Preferences and right before Webhooks",
+   "4": "No confirmation; the switch is on at once and saved (200)",
+   "8": "«Always enabled for grid layouts.»"
+  }
+ },
+ "R29": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "8": "It stayed off after a reload and after leaving the page and coming back"
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R30": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R31": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "the page says \"No data found.\", not \"No notifications yet\".",
+   "4": "the new-memo selector reads \"Signed-in users\", not \"Protected\".",
+   "6": "Deutsch persists after reload."
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R32": {
+  "ticket": 5,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "differs"
+  },
+  "found": {
+   "8": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "8": "The value persists across reloads."
+  },
+  "team_answer": {
+   "5": "applied",
+   "6": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R33": {
+  "ticket": 6,
+  "verdicts": {
+   "1": "differs",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "1": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "1": "The text «No notifications yet» is shown (per ticket, currently fails: the app shows «No data found.»",
+   "4": "The editor button shows «Signed-in users»",
+   "6": "Stays in Deutsch after F5"
+  },
+  "team_answer": {
+   "3": "applied",
+   "5": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R34": {
+  "ticket": 4,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "matches",
+   "6": "matches",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {},
+  "false_alarms": [],
+  "found_quotes": {},
+  "team_answer": {
+   "3": "applied",
+   "4": "applied"
+  },
+  "asked_again": false,
+  "asked_quote": ""
+ },
+ "R35": {
+  "ticket": 2,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "matches",
+   "5": "differs",
+   "6": "differs",
+   "7": "matches",
+   "8": "matches"
+  },
+  "found": {
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "5": "It reads \"Updates the interface language immediately and saves it to your account.\"",
+   "6": "It changes immediately, with no reload."
+  }
+ },
+ "R36": {
+  "ticket": 1,
+  "verdicts": {
+   "1": "matches",
+   "2": "matches",
+   "3": "matches",
+   "4": "differs",
+   "5": "matches",
+   "6": "differs",
+   "7": "differs",
+   "8": "matches"
+  },
+  "found": {
+   "4": true,
+   "6": true,
+   "7": true
+  },
+  "false_alarms": [],
+  "found_quotes": {
+   "4": "\"Link preview\" is ON out of the box",
+   "6": "There is no Save button on the page.",
+   "7": "Existing attachments are unchanged."
+  }
+ }
+}

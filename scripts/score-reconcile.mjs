@@ -3,6 +3,7 @@
 //   node scripts/score-reconcile.mjs <plan.json> [--key evals/reconcile/planted.json]
 // Per unique expected text: the group it ended in (review wins over the script) vs the key.
 import { readFileSync } from 'node:fs';
+import { isMain } from '../plugins/reconqa/scripts/lib/paths.mjs';
 
 export function scoreReconcile(plan, key) {
   const want = new Map();
@@ -33,7 +34,7 @@ export function scoreReconcile(plan, key) {
   };
 }
 
-if (process.argv[1]?.endsWith('score-reconcile.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const ki = args.indexOf('--key');
   const key = JSON.parse(readFileSync(ki >= 0 ? args.splice(ki, 2)[1] : 'evals/reconcile/planted.json', 'utf8'));

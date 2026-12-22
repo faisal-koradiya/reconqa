@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { load } from './lib/kit.mjs';
 import { sensitive } from '../hooks/lib/gate-core.mjs';
+import { isMain } from './lib/paths.mjs';
 
 const SECTION = { preconditions: 'Preconditions', steps: 'Steps', expected: 'Expected', actual: 'Actual', evidence: 'Evidence' };
 const HEADER = { severity: 'Severity', environment: 'Environment', version: 'Version' };
@@ -42,7 +43,7 @@ export function checkBug(text, config) {
   return problems;
 }
 
-if (process.argv[1]?.endsWith('check-bug.mjs')) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args.splice(pi, 2)[1] : '.';

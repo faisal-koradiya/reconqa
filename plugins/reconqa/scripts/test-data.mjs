@@ -4,12 +4,16 @@
 //   node test-data.mjs [--project <dir>] [--env <name>] [--count 5] [--like "<example>"]
 //   --like adds names shaped like a source's example: "<prefix>-<8 hex> <example>" (spaces and
 //   punctuation kept), so a rule about such names is tested with one; they still go on the created list.
+//   "cased" in the output: each name with its first letter in capitals (Reconqa-1a2b3c4d), for criteria about
+//   letter case ("Main" next to "main"); it is the same test name, so it can go on the created list too.
 // Prints JSON: { prefix, emails: [...], names: [...] } (+ password only where sign-up is allowed). Exit 1 if the
 // app isn't ready; when creating isn't allowed it warns and the values may be typed but never submitted.
 //
 // The created list (.reconqa/created.json): every record ReconQA creates in the app, so clean-up
 // deletes only those, and what stays is listed.
 //   node test-data.mjs created add <kind> <name> [--where <screen or url>] [--env <name>]   (name must start with the prefix)
+//   node test-data.mjs created add comment <name> --on <record>           (a comment or reply: its text starts with the name, and
+//                                                                          <record> must be an open record of this run)
 //   node test-data.mjs created app-named <kind> <name> --why <criterion>   (app-named record, logged as left)
 //   node test-data.mjs created list                                         (records not yet deleted)
 //   node test-data.mjs created deleted <name>
@@ -17,9 +21,9 @@
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { load } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
+import { isMain } from './lib/paths.mjs';
 
 export function freshData(prefix = 'reconqa', domain = 'example.test', count = 5, rand = () => randomBytes(4).toString('hex')) {
   const ids = Array.from({ length: count }, rand);
@@ -35,15 +39,25 @@ export function shapedNames(names, like) {
   return ex ? names.map((n) => `${n} ${ex}`) : [];
 }
 
+// The same names with a capital first letter: for criteria about letter case. Still test names: the list check accepts exactly this form.
+export const casedNames = (names) => names.map((n) => n.charAt(0).toUpperCase() + n.slice(1));
+
 // Pure helpers for the created list (state = { records: [...] }).
-export function addCreated(state, { kind, name, where }, prefix, now = new Date().toISOString()) {
+// Written on another record. Only allowed on a record this run made, so nothing is left on real ones.
+const ON_A_RECORD = new Set(['comment', 'reply']);
+export function addCreated(state, { kind, name, where, on }, prefix, now = new Date().toISOString()) {
   if (!kind || !name) throw new Error('usage: created add <kind> <name> [--where <screen or url>]');
   // Only names made by freshData (<prefix>-<8 hex>), so a real record that merely starts with the
   // prefix ("ReconQA demo") or a name a page suggested can't get on the list.
   const esc = String(prefix).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  if (!new RegExp(`^${esc}-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
+  const cap = esc.charAt(0).toUpperCase() + esc.slice(1);   // the casedNames form only, not any capitals
+  if (!new RegExp(`^(?:${esc}|${cap})-[0-9a-f]{8}(?![0-9a-z])`).test(String(name))) throw new Error(`"${name}" is not test data made by this script (${prefix}-<8 hex characters>, from \`test-data.mjs\`). Only those are recorded, and so cleaned up.`);
+  if (ON_A_RECORD.has(String(kind).toLowerCase())) {
+    if (!on) throw new Error(`say which record the ${kind} is on: --on <name of a record this run created>`);
+    if (!state.records.some((r) => r.name === on && r.status === 'open')) throw new Error(`"${on}" is not an open record on the created list. Comment only on records this run created. If the ${kind} is already there, delete it in the app now; if you can't, report it as left behind.`);
+  }
   if (state.records.some((r) => r.name === name && r.status === 'open')) return state;
-  state.records.push({ kind, name, where: where ?? null, at: now, status: 'open' });
+  state.records.push({ kind, name, where: where ?? null, ...(on ? { on } : {}), at: now, status: 'open' });
   return state;
 }
 // Sign-ups stay: deleting an account can take other data with it and often needs its password.
@@ -67,10 +81,12 @@ export function markCreated(state, name, status, why = null) {
   if (status === 'left' && !why) throw new Error('say why it is left: --why <reason>');
   if (status === 'deleted' && isAccount(r)) throw new Error(`"${name}" is an account. Accounts are never deleted: mark it left with --why "accounts are not deleted".`);
   r.status = status; if (why) r.why = why;
+  // Comments go with the record they are on.
+  if (status === 'deleted') for (const c of state.records) if (c.on === name && c.status === 'open') c.status = 'deleted';
   return state;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.argv[2] === 'created') {
+if (isMain(import.meta.url) && process.argv[2] === 'created') {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const project = arg('--project') ?? '.';
   const { config, errors } = load(project);
@@ -100,7 +116,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
     }
   }
   try {
-    if (cmd === 'add') addCreated(state, { kind: a, name: b, where: arg('--where') }, prefix);
+    if (cmd === 'add') addCreated(state, { kind: a, name: b, where: arg('--where'), on: arg('--on') }, prefix);
     else if (cmd === 'app-named') addAppNamed(state, { kind: a, name: b, why: arg('--why') });
     else if (cmd === 'deleted') markCreated(state, a, 'deleted');
     else if (cmd === 'left') markCreated(state, a, 'left', arg('--why'));
@@ -112,7 +128,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href && process.arg
   process.exit(0);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
   const project = arg('--project') ?? '.';
   const count = Math.min(Math.max(Number(arg('--count') ?? 5), 1), 50);
@@ -124,6 +140,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const data = freshData(pre.prefix, pre.email_domain, count);
   const like = arg('--like');
   if (like) data.shaped = shapedNames(data.names, like);
+  data.cased = casedNames(data.names);
   if (!pre.allow_signup) delete data.password;   // keep it out of the transcript where it can't be used
   console.log(JSON.stringify(data));
 }

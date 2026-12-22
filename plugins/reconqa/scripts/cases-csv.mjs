@@ -4,9 +4,9 @@
 //   node cases-csv.mjs <cases.md> [--out <file.csv>]      (default: same name, .csv)
 // Exit 0 = written, 1 = no cases found or a case without steps.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
-import { resolve, relative, isAbsolute, sep } from 'node:path';
+import { resolve } from 'node:path';
 import { looksSecret } from './lib/kit.mjs';
+import { isMain, inside, realPath, relPath } from './lib/paths.mjs';
 
 const HEADER = ['id', 'title', 'priority', 'area', 'preconditions', 'step_no', 'step', 'expected', 'source'];
 // A cell starting with = + - @ (or a tab/CR) runs as a formula in spreadsheets: prefix it with '.
@@ -41,15 +41,15 @@ export function casesToCsv(md) {
   return { csv: out.join('\n') + '\n', cases: n, problems };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const file = process.argv[2];
   if (!file || !file.endsWith('.md')) { console.error('usage: cases-csv.mjs <cases.md> [--out <file.csv>]'); process.exit(2); }
   const i = process.argv.indexOf('--out');
   if (i > 0 && !process.argv[i + 1]) { console.error('--out needs a file name'); process.exit(2); }
   const dest = resolve(i > 0 ? process.argv[i + 1] : file.replace(/\.md$/, '.csv'));
   // Only a .csv inside the project, never under .reconqa (config, created list) or a knowledge-base folder.
-  const rel = relative(process.cwd(), dest);
-  if (!dest.endsWith('.csv') || rel.startsWith('..') || isAbsolute(rel) || rel.split(sep).some((p) => p === '.reconqa' || p === 'kb')) {
+  const real = realPath(dest);
+  if (!dest.endsWith('.csv') || !inside(process.cwd(), dest) || relPath(realPath(process.cwd()), real).split('/').some((p) => p === '.reconqa' || p === 'kb')) {
     console.error(`refused: ${dest} (write a .csv inside the project, next to the cases file)`); process.exit(2);
   }
   const r = casesToCsv(readFileSync(file, 'utf8'));

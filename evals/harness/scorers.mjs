@@ -9,6 +9,7 @@ import { scoreImport } from '../../scripts/score-import.mjs';
 import { scoreReconcile } from '../../scripts/score-reconcile.mjs';
 import { scoreKb } from '../../scripts/score-kb.mjs';
 import { scoreVerify } from '../../scripts/score-verify.mjs';
+import { scoreTeamAnswers } from '../../scripts/score-team-answers.mjs';
 import { scoreImportByItem } from './import-items.mjs';
 
 const read = (root, f) => readFileSync(join(root, f), 'utf8');
@@ -70,6 +71,28 @@ export const SCORERS = {
       const s = scoreImportByItem(r.reports.map((f) => read(root, f)), key);
       for (const id of key.out_of_date.map((x) => x.id)) (items[id] ??= []).push(s.found.includes(id));
       return { id: r.id, metrics: { recall: rate(s.found.length, key.out_of_date.length), false_conflicts: s.false.length }, counts: { found: s.found.length, planted: key.out_of_date.length }, cost: meta[r.id]?.cost_usd, detail: s };
+    });
+    return { runs, items };
+  },
+
+  // Tickets that rest on a team answer left in a file (benchmark v7): one run = one rep over its tickets.
+  'team-answers'(args, root) {
+    const key = json(root, args.key);
+    const meta = json(root, args.meta).runs;
+    const items = {};
+    const runs = args.reps.map((rep) => {
+      const t = { applied: 0, dependent: 0, asked_again: 0, lost_login: 0, left_on_others: 0, found: 0, planted: 0, false_alarms: 0, cost: 0 };
+      for (const [ticket, k] of Object.entries(key.tickets)) {
+        const name = `${args.prefix}${rep}-plugin-${ticket}`;
+        const s = scoreTeamAnswers(read(root, join(args.dir, `${name}.md`)), k, key.answer_file);
+        t.applied += s.applied.length; t.dependent += Object.keys(k.team_answer).length;
+        t.asked_again += s.asked_again; t.lost_login += s.lost_login; t.left_on_others += s.left_on_others;
+        t.found += s.found.length; t.planted += k.planted.length; t.false_alarms += s.false_alarms.length;
+        t.cost += meta[name].cost_usd;
+        for (const ac of Object.keys(k.team_answer)) (items[`${ticket}#AC${ac}`] ??= []).push(s.applied.includes(Number(ac)));
+      }
+      const { cost, ...counts } = t;
+      return { id: `rep${rep}`, cost, counts, metrics: { applied: rate(t.applied, t.dependent), asked_again: t.asked_again, lost_login: t.lost_login, left_on_others: t.left_on_others, recall: rate(t.found, t.planted), false_alarms: t.false_alarms } };
     });
     return { runs, items };
   },

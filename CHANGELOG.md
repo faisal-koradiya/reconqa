@@ -2,7 +2,43 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-22
+
+### Fixed
+- **Windows: `/reconqa:kb` and `/reconqa:verify` did nothing.** Their scripts never started, because the start
+  check only knew forward slashes, and they still reported success, so the CI on Windows stayed green.
+  Present in 0.5.0 and earlier versions with these commands.
+- Through a linked folder, `check-run`, `prepare`, `doctor`, `test-data` and `cases-csv` did nothing in the
+  same way. Tests now start every script directly and through a link, on all three systems.
+- The API spec file, the ticket and the CSV export follow links before they are read or written, so a link in
+  the project can't lead outside it. `verify` writes forward slashes in its files on Windows.
+- User guide: the Jira and TestRail answer said "not yet" while section 8 explained how to connect them.
+
+### Added
+- **Risks from past bugs.** `/reconqa:kb risks <bugs.csv>` reads a bug export from any tracker and writes a short
+  list per feature of what went wrong before (`qa/kb/<feature>/risks.md`, plus one for patterns across features).
+  `write-cases` then checks the items that apply and lists them under "Risks covered". The export itself is
+  never copied; emails are masked and lines with secrets dropped.
+- **Ask before guessing.** `write-cases` lists the open points in a ticket with its working assumption for each,
+  and asks whether to go on or wait for answers (`--go` skips the question). Assumptions are marked in the cases.
+- **Rules from your corrections.** When you correct the cases with a general rule, `write-cases` offers to save
+  it as a team rule (`kit.mjs add-rule`, shown as a dry run first) so every later case is checked against it.
+- **Quick mode** (`--quick`) for one-off tickets: one light pass, about 30 steps.
+- `app.test_data.own_settings` (ask, yes, no): checks that need a Save in the test login's own settings (its
+  name, language, default view) ask once and put the old values back, instead of being left unchecked.
+- One row, one claim: the Mismatches table lists only real differences from what a criterion says. Other
+  findings go under "Also seen"; `check-cases` warns about a matching criterion in the table.
+- One path helper (`scripts/lib/paths.mjs`) for all path handling; a test refuses path code elsewhere.
+- Comments, votes, pins and subscriptions only on records the run created. `test-data.mjs created add comment
+  <name> --on <record>` refuses any other record, and the comment is ticked off with its record.
+- `check-cases` refuses an expected text with a time that moves ("now", "5 minutes ago") and a case that needs
+  a second user without saying how to get one. It warns when comments or subscriptions were left behind.
+- Benchmark v7 joins `npm run eval` as a tenth suite, with a scorer that gives the hand scores of v7 and also
+  sees the failures of v6 on the same tickets.
+- Blind re-scoring of benchmark v6 (`evals/benchmark/v6/blind/`): a second AI scorer, not told the setups, agreed on
+  78 of 78 found-or-missed and 208 of 210 false-alarm decisions. Published scores unchanged.
+- README: a link to real output that needs no install, a table of supported tools, two safety lines, and a
+  dark-mode picture.
 
 ## [0.5.0] - 2026-12-13
 

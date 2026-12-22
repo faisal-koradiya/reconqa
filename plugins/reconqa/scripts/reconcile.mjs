@@ -6,10 +6,11 @@
 //   node reconcile.mjs apply <plan.json> [--skip 3,5] [--dry-run] [--project <dir>]
 //        converts confirmed items to «atlas text», updates the header, writes <output.reports>/reconcile-<name>.md
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, relative, basename, resolve } from 'node:path';
+import { join, basename, resolve } from 'node:path';
 import { load } from './lib/kit.mjs';
 import { plan, checkPlan, apply, count } from './lib/reconcile.mjs';
 import { inside } from './lib/kb.mjs';
+import { isMain, relPath } from './lib/paths.mjs';
 
 export function run(argv, { out = console.log, err = console.error } = {}) {
   const args = [...argv];
@@ -23,7 +24,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   if (errors.length) { err('Config has errors; run kit.mjs validate first.'); return 2; }
   const atlasDir = join(project, config.output?.atlas ?? 'qa/atlas');
   const reportsDir = join(project, config.output?.reports ?? 'qa/reports');
-  const rel = (p) => relative(project, p).split('\\').join('/');
+  const rel = (p) => relPath(project, p);
   if (!file || !existsSync(resolve(project, file)) && !existsSync(file)) { err('usage: reconcile.mjs <plan|check-plan|apply> <file> ... (see the top of reconcile.mjs)'); return 2; }
   const path = existsSync(file) ? resolve(file) : resolve(project, file);
 
@@ -73,4 +74,4 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   return 2;
 }
 
-if (/[\\/]reconcile\.mjs$/.test(process.argv[1] ?? '')) process.exit(run(process.argv.slice(2)));
+if (isMain(import.meta.url)) process.exit(run(process.argv.slice(2)));

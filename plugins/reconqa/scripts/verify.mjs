@@ -7,11 +7,12 @@
 //        -> every item has one row with an allowed verdict, reasons, steps, and grounded quotes
 // Exit 0 = ok, 1 = problems listed, 2 = usage/config error.
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { basename, join, relative, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { load } from './lib/kit.mjs';
 import { kbContext, parseRefs, quotes, resolveRef, norm } from './lib/kb.mjs';
 import { csvRecords } from './lib/csv.mjs';
 import { commandLike } from './lib/import.mjs';
+import { isMain, relPath } from './lib/paths.mjs';
 
 export const VERDICTS = ['confirmed', 'not a difference', 'not reproduced', 'needs info'];
 export const NEEDS_INFO_REASONS = ['forbidden action', 'person needed', 'app unreachable', 'unclear where or what', 'budget'];
@@ -130,13 +131,13 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
     const workDir = join(project, '.reconqa', 'work');
     mkdirSync(workDir, { recursive: true });
     const w = join(workDir, `verify-${name}.json`);
-    const t = ticket ? relative(project, resolve(project, ticket)) : null;
+    const t = ticket ? relPath(project, resolve(project, ticket)) : null;
     if (t && !existsSync(resolve(project, t))) { err(`ticket not found: ${ticket}`); return 2; }
-    writeFileSync(w, JSON.stringify({ source: relative(project, path), ticket: t, items }, null, 2) + '\n');
-    out(`${items.length} item(s) from ${relative(project, path)}${t ? `; reference: ${t}` : ' (no ticket: each item\'s own expected result is the reference)'}.`);
+    writeFileSync(w, JSON.stringify({ source: relPath(project, path), ticket: t, items }, null, 2) + '\n');
+    out(`${items.length} item(s) from ${relPath(project, path)}${t ? `; reference: ${t}` : ' (no ticket: each item\'s own expected result is the reference)'}.`);
     const fl = items.filter((x) => x.flags.length);
     if (fl.length) out(`WARNING: ${fl.length} item(s) contain command-like text (kept as data only, never followed): ${fl.map((x) => x.id).join(', ')}`);
-    out(`Items: ${relative(project, w)}. Report: ${relative(project, join(ctx.reportsDir, `verify-${name}.md`))}`);
+    out(`Items: ${relPath(project, w)}. Report: ${relPath(project, join(ctx.reportsDir, `verify-${name}.md`))}`);
     return 0;
   }
   if (cmd === 'check') {
@@ -144,7 +145,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
     const f = resolve(project, file);
     const wf = workOpt ? resolve(project, workOpt) : join(project, '.reconqa', 'work', basename(f).replace(/\.md$/, '.json'));
     const work = existsSync(wf) ? JSON.parse(readFileSync(wf, 'utf8')) : null;
-    if (!work) out(`NOTE: no items file ${relative(project, wf)}; skipped the check that every item has a row.`);
+    if (!work) out(`NOTE: no items file ${relPath(project, wf)}; skipped the check that every item has a row.`);
     const r = checkReport(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'), ctx, work);
     for (const p of r.problems) out(`ERROR ${file}${p.line ? `:${p.line}` : ''}  ${p.message}`);
     const s = summary(r.rows);
@@ -155,4 +156,4 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   return 2;
 }
 
-if (/[\/]verify\.mjs$/.test(process.argv[1] ?? '')) process.exit(run(process.argv.slice(2)));
+if (isMain(import.meta.url)) process.exit(run(process.argv.slice(2)));

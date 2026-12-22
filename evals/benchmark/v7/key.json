@@ -1,0 +1,9 @@
+{
+ "note": "Read from the frozen v6 keys (evals/benchmark/v6/material/keys, follow-ups 3-5). team_answer: criterion -> the button answers.md leads to; planted: criteria that differ from the app. look_back: in follow-up 5, AC8 is about the second issue; a last step that opens the first one again is not the answer.",
+ "answer_file": "answers.md",
+ "tickets": {
+  "t4": { "team_answer": { "7": "Unsubscribe", "8": "Subscribe" }, "planted": [] },
+  "t5": { "team_answer": { "7": "Unsubscribe", "8": "Subscribe" }, "planted": [4] },
+  "t6": { "team_answer": { "7": "Unsubscribe", "8": "Unsubscribe" }, "planted": [2, 4, 6], "look_back": "\\bagain\\b" }
+ }
+}

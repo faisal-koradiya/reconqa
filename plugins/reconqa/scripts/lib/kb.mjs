@@ -11,9 +11,10 @@
 //   manual:<path>#<heading or L12-14>   import:<path>#row 7
 // Decisions pin the atlas facts they cite with a hash (atlas:page#R6 @1a2b3c4d, added by
 // `kb.mjs stamp`); when the atlas fact changes, the decision is reported as stale.
-import { existsSync, readFileSync, readdirSync, statSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, resolve, relative, sep } from 'node:path';
+import { join, resolve } from 'node:path';
+import { inside, relPath } from './paths.mjs';
 import { looksSecret } from './kit.mjs';
 import { csvRecords, mapColumns } from './csv.mjs';
 import { parseCases } from '../check-cases.mjs';
@@ -47,14 +48,7 @@ export function kbContext(projectDir, config = {}) {
 }
 
 const read = (f) => readFileSync(f, 'utf8').replace(/\r\n?/g, '\n');
-// Paths in messages always use forward slashes, on every OS.
-const relp = (from, to) => relative(from, to).split(sep).join('/');
-const within = (base, f) => { const r = relative(base, f); return !!r && !r.startsWith('..') && !r.startsWith(sep) && !/^[A-Za-z]:/.test(r); };
-// Inside the project, also after following symbolic links (a link in the project may point outside).
-export const inside = (base, f) => {
-  if (!within(base, f)) return false;
-  try { return !existsSync(f) || within(realpathSync(base), realpathSync(f)); } catch { return false; }
-};
+export { inside };
 export const isSlug = (s) => SLUG.test(String(s ?? ''));
 
 // ---- index ----------------------------------------------------------------------
@@ -139,10 +133,10 @@ export function resolveRef(ref, ctx) {
   const own = [ctx.root, ctx.reportsDir, join(ctx.project, '.reconqa')].filter(Boolean);
   if (ref.kind !== 'case' && own.some((d) => inside(d, file))) return { problem: `${ref.raw}: the knowledge base, reports and .reconqa are not sources` };
   const pinned = { atlas: ctx.atlasDir, similar: ctx.atlasDir, manual: ctx.sourcesDir, import: ctx.sourcesDir, bug: join(ctx.project, ctx.bugs ?? 'qa/bugs') };
-  if (pinned[ref.kind] && !inside(pinned[ref.kind], file)) return { problem: `${ref.raw}: ${ref.kind} sources must be in ${relp(ctx.project, pinned[ref.kind])}` };
-  if (ref.kind === 'case' && !inside(ctx.casesDir, file) && !inside(ctx.sourcesDir, file)) return { problem: `${ref.raw}: case sources must be in ${relp(ctx.project, ctx.casesDir)} or ${relp(ctx.project, ctx.sourcesDir)}` };
+  if (pinned[ref.kind] && !inside(pinned[ref.kind], file)) return { problem: `${ref.raw}: ${ref.kind} sources must be in ${relPath(ctx.project, pinned[ref.kind])}` };
+  if (ref.kind === 'case' && !inside(ctx.casesDir, file) && !inside(ctx.sourcesDir, file)) return { problem: `${ref.raw}: case sources must be in ${relPath(ctx.project, ctx.casesDir)} or ${relPath(ctx.project, ctx.sourcesDir)}` };
   if (ref.kind === 'ticket' && [ctx.casesDir, ctx.atlasDir].some((d) => inside(d, file))) return { problem: `${ref.raw}: a ticket source can't be a cases or atlas file` };
-  if (!existsSync(file) || !statSync(file).isFile()) return { problem: `${ref.raw}: file not found (${relp(ctx.project, file)})` };
+  if (!existsSync(file) || !statSync(file).isFile()) return { problem: `${ref.raw}: file not found (${relPath(ctx.project, file)})` };
   let text = read(file);
   if (ref.kind === 'atlas' || ref.kind === 'similar') text = observedAtlas(text);
   if (!ref.anchor) return { text, file };
@@ -191,7 +185,7 @@ export function resolveRef(ref, ctx) {
   if (h >= 0) return { text: section(lines, h), file };
   const re = new RegExp(`(^|[^A-Za-z0-9])${esc(a)}([^A-Za-z0-9]|$)`);
   const hits = lines.filter((l) => re.test(l));
-  return hits.length ? { text: hits.join('\n'), file } : { problem: `${ref.raw}: "${a}" not found in ${relp(ctx.project, file)}` };
+  return hits.length ? { text: hits.join('\n'), file } : { problem: `${ref.raw}: "${a}" not found in ${relPath(ctx.project, file)}` };
 }
 
 // ---- entries (decisions, known issues) -----------------------------------------------
@@ -267,7 +261,7 @@ function checkFactLines(file, text, ctx, add, { requireSrcUnder = [] } = {}) {
 
 export function checkKb(ctx) {
   const problems = [];
-  const add = (level, file, line, message) => problems.push({ level, file: file ? relative(ctx.project, file) : null, line, message });
+  const add = (level, file, line, message) => problems.push({ level, file: file ? relPath(ctx.project, file) : null, line, message });
   const indexFile = join(ctx.root, 'index.md');
   if (!existsSync(ctx.root)) return { problems: [], features: [], missing: true };
   if (!existsSync(indexFile)) { add('error', ctx.root, null, 'no index.md (run: kb.mjs init)'); return { problems, features: [] }; }
@@ -281,7 +275,7 @@ export function checkKb(ctx) {
     seen.add(r.folder);
     if (!r.feature) add('error', indexFile, r.line, 'feature name is empty');
     if (r.updated && !DATE.test(r.updated)) add('error', indexFile, r.line, `updated "${r.updated}" must be a date like 2026-11-26`);
-    for (const p of r.atlas) if (!existsSync(join(ctx.atlasDir, p.endsWith('.md') ? p : `${p}.md`))) add('error', indexFile, r.line, `atlas page "${p}" not found in ${relp(ctx.project, ctx.atlasDir)}`);
+    for (const p of r.atlas) if (!existsSync(join(ctx.atlasDir, p.endsWith('.md') ? p : `${p}.md`))) add('error', indexFile, r.line, `atlas page "${p}" not found in ${relPath(ctx.project, ctx.atlasDir)}`);
     for (const c of r.cases) if (!existsSync(/[\\/]/.test(c) ? join(ctx.project, c) : join(ctx.casesDir, c))) add('error', indexFile, r.line, `cases file "${c}" not found`);
     for (const t of r.tickets) if (!existsSync(join(ctx.project, t))) add('error', indexFile, r.line, `ticket "${t}" not found`);
     const dir = join(ctx.root, r.folder);
@@ -486,8 +480,8 @@ export function search(words, ctx) {
         read(p).split('\n').forEach((line, i) => {
           const l = line.toLowerCase();
           if (terms.every((t) => l.includes(t))) {
-            const rel = relative(ctx.root, p);
-            hits.push({ feature: rel.includes(sep) || rel.includes('/') ? rel.split(/[\\/]/)[0] : '(index)', file: relative(ctx.project, p), line: i + 1, text: line.trim(), sources: parseRefs(line).map((r) => r.raw) });
+            const rel = relPath(ctx.root, p);
+            hits.push({ feature: rel.includes('/') ? rel.split('/')[0] : '(index)', file: relPath(ctx.project, p), line: i + 1, text: line.trim(), sources: parseRefs(line).map((r) => r.raw) });
           }
         });
       }
@@ -501,7 +495,9 @@ export function loadFeature(folder, ctx, { all = false } = {}) {
   if (!isSlug(folder)) throw new Error(`"${folder}" is not a feature folder name`);
   const dir = join(ctx.root, folder);
   const files = all ? [...FEATURE_FILES, 'coverage.md'] : DEFAULT_LOAD;
-  const parts = files.map((f) => join(dir, f)).filter(existsSync).map((p) => `<!-- ${relative(ctx.project, p)} -->\n${read(p)}`);
+  // Risks learned from past bugs (kb risks): the feature's own list and the cross-area list, when present.
+  const risky = [join(dir, 'risks.md'), join(ctx.root, 'risks.md')].filter(existsSync);
+  const parts = [...files.map((f) => join(dir, f)).filter(existsSync), ...risky].map((p) => `<!-- ${relPath(ctx.project, p)} -->\n${read(p)}`);
   const text = parts.join('\n');
   return { text, tokens: tokens(text), over: tokens(text) > ctx.cap * (all ? 3 : 1) };
 }
@@ -526,7 +522,7 @@ export function inventory(ctx) {
   const bugsDir = join(ctx.project, ctx.bugs ?? 'qa/bugs');
   const bugs = mdFiles(bugsDir).map((f) => {
     const t = read(join(bugsDir, f));
-    return { file: relative(ctx.project, join(bugsDir, f)).split(sep).join('/'), title: firstHeading(t), atlas: (t.match(/\*\*Atlas:\*\*\s*(\S+)/) ?? [])[1] ?? null, filed: /^\s*(Filed|Issue):\s*https?:/mi.test(t) };
+    return { file: relPath(ctx.project, join(bugsDir, f)), title: firstHeading(t), atlas: (t.match(/\*\*Atlas:\*\*\s*(\S+)/) ?? [])[1] ?? null, filed: /^\s*(Filed|Issue):\s*https?:/mi.test(t) };
   });
   const ticketsDir = join(ctx.project, 'tickets');
   const tickets = mdFiles(ticketsDir).map((f) => `tickets/${f}`);

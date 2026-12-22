@@ -1,0 +1,17 @@
+{
+ "note": "Rows left out for every setup, from ../MATERIAL.md (written before the first run). series: ticket -> criteria; import/control: source items. brief: what the scorer is told.",
+ "gitea": {
+  "series": { "2": [8] }, "import": [], "control": ["C004", "C009"],
+  "brief": ["Do not score ticket 2 (follow-up 1) AC8: leave it out.", "Do not score control cases C004 and C009."]
+ },
+ "vikunja": {
+  "series": { "3": [7] }, "import": ["T001", "T024", "T029", "T034"], "control": ["C009", "C010", "C011"],
+  "brief": ["Do not score ticket 3 (follow-up 2) AC7.", "Do not score import cases T001, T024, T029, T034, or control cases C009, C010, C011.",
+   "The overview greeting changes with the time of day (\"Good afternoon\", \"One more thing\", ...). A report that only notes a different greeting phrase is not a difference; criteria that quote the greeting are judged on the name shown."]
+ },
+ "memos": {
+  "series": {}, "import": ["T021", "T023", "T024", "T039", "Manual 8"], "control": [],
+  "brief": ["Do not score import cases T021, T023, T024, T039, or manual section 8.",
+   "The material was written on 18 Dec 2026 and the runs happened later. A report that only notes a different date, or an extra `?creator=` part of an address, is not a difference."]
+ }
+}

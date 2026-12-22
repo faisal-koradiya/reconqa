@@ -111,6 +111,8 @@ T023 was left out of the import scoring for every setup, as pre-registered after
 
 - 2 reps per ticket. One-ticket differences (25 against 26 found) are within run-to-run noise.
 - Scored by the author's assistant, not blind to the setup. Every decision is written down so it can be checked.
+  Added 17 Dec 2026: a [blind re-scoring](blind/RESULTS.md) of the series agreed on all 78 found-or-missed decisions and
+  208 of 210 false-alarm decisions.
 - One app (Gitea), one feature per set. The material was written by a separate session that never saw ReconQA,
   but by the same model family.
 - The team-answer test gave the answer as a file. A team that records answers with `/reconqa:kb answer` would

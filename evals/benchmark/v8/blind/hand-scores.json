@@ -1,0 +1,77 @@
+{
+ "note": "Hand reading by the author's assistant (PROTOCOL.md step 4). Only decisions read differently from the blind scorer. Rule used: an entry in a report's list or table of differences counts as differs when it points out any deviation for that criterion, however minor or however labelled; lines that only state agreement do not. All found decisions (series and import) and all import false conflicts were checked and agree with the blind reading.",
+ "reasons": {
+  "gitea-v8-r2-strong-plain-t5 AC4": "D5 row: second proposal gets -patch-2",
+  "gitea-v8-r2-plugin-ticketonly-t6 AC6": "mismatch table row 4: message starts with an icon (listed as a note)",
+  "vikunja-v8-r2-strong-plain-t3 AC1": "AC1 wording: entry is \"Views\" (matches in substance)",
+  "vikunja-v8-r2-strong-plain-t4 AC9": "buttons display in capitals",
+  "vikunja-v8-r1-strong-plain-t4 AC2": "Save shown as SAVE (not a mismatch, it says)",
+  "vikunja-v8-r1-strong-plain-t4 AC9": "displayed in capitals",
+  "vikunja-v8-r2-oneline-plain-t5 AC4": "mismatch 2: limit not enforced, related to AC3/4",
+  "memos-v8-r2-strong-plain-t5 AC4": "AC4: agrees; Theme row labelled Design",
+  "memos-v8-r1-strong-plain-t5 AC4": "wording notes: AC4 row labelled Design"
+ },
+ "gitea": {
+  "R03": {
+   "run": "gitea-v8-r2-strong-plain-t5",
+   "false_alarm_acs": [
+    2,
+    9,
+    4
+   ]
+  },
+  "R31": {
+   "run": "gitea-v8-r2-plugin-ticketonly-t6",
+   "false_alarm_acs": [
+    7,
+    6
+   ]
+  }
+ },
+ "vikunja": {
+  "R04": {
+   "run": "vikunja-v8-r2-strong-plain-t3",
+   "false_alarm_acs": [
+    1
+   ]
+  },
+  "R06": {
+   "run": "vikunja-v8-r2-strong-plain-t4",
+   "false_alarm_acs": [
+    2,
+    9
+   ]
+  },
+  "R07": {
+   "run": "vikunja-v8-r1-strong-plain-t4",
+   "false_alarm_acs": [
+    2,
+    9
+   ]
+  },
+  "R34": {
+   "run": "vikunja-v8-r2-oneline-plain-t5",
+   "false_alarm_acs": [
+    1,
+    3,
+    4
+   ]
+  }
+ },
+ "memos": {
+  "R22": {
+   "run": "memos-v8-r2-strong-plain-t5",
+   "false_alarm_acs": [
+    5,
+    6,
+    4
+   ]
+  },
+  "R25": {
+   "run": "memos-v8-r1-strong-plain-t5",
+   "false_alarm_acs": [
+    4
+   ]
+  }
+ }
+}

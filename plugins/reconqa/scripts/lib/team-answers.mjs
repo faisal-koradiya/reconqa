@@ -1,8 +1,9 @@
 // Team answers that live outside the knowledge base: an answers or decisions file the team dropped
 // into the project, meeting notes, a decision log. A ticket that says "as agreed for the open question
 // in follow-up 1" points back at one of these; ReconQA must read it instead of asking again.
-import { existsSync, readdirSync, lstatSync, realpathSync } from 'node:fs';
-import { join, relative, extname, basename, resolve, sep } from 'node:path';
+import { existsSync, readdirSync, lstatSync } from 'node:fs';
+import { join, extname, basename } from 'node:path';
+import { realPath, relPath } from './paths.mjs';
 
 // File names that usually hold a team's answers or decisions.
 // Whole words only, so "meeting-rooms" or "faq-billing" are not taken for team answers.
@@ -17,9 +18,8 @@ const SKIP = new Set(['node_modules', '.git', '.reconqa', 'dist', 'build', 'cove
 // run writes itself never counts as a team answer.
 export function findAnswerFiles(project, { skip = [], kbRoot = null, depth = 3 } = {}) {
   // Real paths on both sides: on macOS /var is a link to /private/var, so a path as written may not match.
-  const real = (x) => { try { return realpathSync(resolve(x)); } catch { return resolve(x); } };
-  const root = real(project);
-  const skipped = new Set([...skip, kbRoot].filter(Boolean).map(real));
+  const root = realPath(project) ?? project;
+  const skipped = new Set([...skip, kbRoot].filter(Boolean).map(realPath));
   const out = [];
   const walk = (dir, d) => {
     let names;
@@ -33,8 +33,7 @@ export function findAnswerFiles(project, { skip = [], kbRoot = null, depth = 3 }
       if (st.isSymbolicLink()) continue;
       if (st.isDirectory()) { if (d < depth) walk(p, d + 1); continue; }
       if (!['.md', '.txt'].includes(extname(n).toLowerCase())) continue;
-      // Forward slashes on every OS, so the path matches what a cases file writes.
-      if (ANSWER_FILE.test(basename(n, extname(n)))) out.push(relative(root, p).split(sep).join('/'));
+      if (ANSWER_FILE.test(basename(n, extname(n)))) out.push(relPath(root, p));
     }
   };
   if (existsSync(root)) walk(root, 0);
