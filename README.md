@@ -62,7 +62,7 @@ It shows an earlier version (0.5) on the Gitea ticket above. That run caught the
 
 ## New in 1.0: easier to start, easier to share
 
-- 👀 **A first try you can watch.** A tiny practice app comes with ReconQA and starts by itself.
+- 👀 **A first try you can watch.** A tiny practice app comes with ReconQA. It starts when you start Claude in its folder.
 - 🙋 **A page for your team.** Every question on one page: what the ticket says, what the app shows, and a screenshot. Send the file; their answers can be
   pasted back, so ReconQA remembers them.
 - 📌 **A summary first.** Each report starts with what to ask, what may be a bug and what to do next.
@@ -128,7 +128,7 @@ or one line.
 
 | | ReconQA | Claude alone, careful request | Claude alone, one-line request |
 |---|---|---|---|
-| Reused the old test case instead of writing it again | **85%** (98% on a second try, after a fix) | 70% | 0% |
+| Reused the old test case instead of writing it again | **85%** | 70% | 0% |
 | False alarms in 10 tickets (says the app differs, but it doesn't) | **1** | 7 | 4 |
 | Followed the team's latest decision | **100%** | 90% | **100%** |
 | Checked the kinds of bug that happened before | 98% | **100%** | 85% |
@@ -141,8 +141,8 @@ writing duplicate test cases, from one short command, and it costs a little more
 requests for Claude, you will gain less.
 
 **We set 8 goals before the test. ReconQA met 7.** It missed the first row: in 40 places where an old test case should be
-reused, it reused 34. After a fix we ran those three tickets again, and it became 39 of 40. Claude alone got no second try, so
-compare it with the 85%.
+reused, it reused 34. We fixed the cause later and ran those
+three tickets again: 39 of 40. Claude alone got no second try, so the table shows the first result.
 
 **Limits:** one app, 2 runs per ticket for ReconQA and 1 for the others. Our own AI sessions wrote the history and the
 tickets. The second try only shows that the fix works on those three tickets. ReconQA didn't change or delete any data it hadn't
@@ -155,12 +155,12 @@ There was no team history in this test.
 
 | | ReconQA | Claude alone, careful request | Claude alone, one-line request |
 |---|---|---|---|
-| Real bugs found | 16 of 18 (two runs) | 8 of 9 | 8 of 9 |
-| False alarms | 0 | none found | none found |
+| Real bugs found, of 9 | 7 in the first run, 9 in the second | 8 (one run) | 8 (one run) |
+| False alarms | 0 | 0 in what we checked | 0 in what we checked |
 | Time per ticket | **3.7 min** | 9.2 min | 5.9 min |
 | Cost per ticket | $1.16 | $0.70 | **$0.40** |
 
-**All three found the same share, 89%.** Without team history ReconQA doesn't find more bugs than Claude alone. You get the answer sooner, with a page
+**That is a tie: 89% for all three.** Without team history ReconQA doesn't find more bugs than Claude alone. You get the answer sooner, with a page
 for your team and cases in your format, and you pay more for it. [Full results, including what it missed](evals/benchmark/v10-legacy/RESULTS.md).
 <sub>Moodle is a trademark of Moodle Pty Ltd. ReconQA is not affiliated with or endorsed by Moodle.</sub>
 
@@ -316,10 +316,10 @@ claude --plugin-dir ../../plugins/reconqa
 ```
 
 Say yes to both helpers (`practice-app` and `playwright`), then type `/reconqa:write-cases tickets/sign-up.md --go`. Say yes to
-the browser and to `node` commands (ReconQA's own checks on its files). You need Google Chrome.
+the browser, to saving files in this folder, and to `node` commands (ReconQA's own checks on its files). You need Google Chrome.
 
 **What you should see:** a browser window in which ReconQA tries the sign-up form, and after a few minutes `qa/cases/sign-up.md` and
-`qa/reports/sign-up-questions.html`. The ticket has three mistakes ([answers](docs/FIRST-TRY-ANSWERS.md)). To install for good: `/plugin marketplace add ./reconqa`, then
+`qa/reports/sign-up-questions.html`. The ticket has three mistakes ([answers](docs/FIRST-TRY-ANSWERS.md)). To install for good, start `claude` in the folder that contains `reconqa`: `/plugin marketplace add ./reconqa`, then
 `/plugin install reconqa@reconqa`.
 </details>
 
