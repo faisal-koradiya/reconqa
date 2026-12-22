@@ -5,6 +5,8 @@ All notable changes to ReconQA. Versions follow semver.
 ## [Unreleased]
 
 ### Added
+- **A first try with a real app.** `examples/first-try` is a tiny made-up plant shop that starts together with Claude Code, and one
+  ticket with three mistakes. You can watch ReconQA find them in a browser window.
 - **"Ask your team" page.** When the ticket and the app disagree, `write-cases` also makes one web page to pass on: both
   sides next to each other, a screenshot where there is one, the question and a place to answer. "Copy the answers" gives
   text to paste after `/reconqa:kb answer`. It is one local file: nothing is sent, and it loads nothing from the internet.
