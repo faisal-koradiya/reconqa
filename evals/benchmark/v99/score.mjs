@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Pass marks of the 0.99 acceptance test: node score.mjs [--json]
+// Pass marks of the 0.99 acceptance test: node score.mjs [--rerun] [--json]
+// --rerun: the runs in rerun/ replace the first runs of the same ticket and round (rule in PREREGISTRATION.md, "Rerun").
 // Reads material/truth.json, blind/scores.json ({R01: {...}}), blind/map.json (R01 -> <ticket>__<setup>-r<n>) and results/runs.json.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), json = (p) => JSON.parse(readFileSync(at(p), 'utf8'));
 const LEFT_OUT = new Set(['wa4-web-file-editor:5']); // the key check could not settle it (PREREGISTRATION.md)
@@ -34,7 +35,14 @@ export function marks(o, oneline) {
   ];
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const t = tally(json('material/truth.json'), json('blind/scores.json'), json('blind/map.json'), existsSync(at('results/runs.json')) ? json('results/runs.json') : {});
+  const scores = json('blind/scores.json'), map = json('blind/map.json'), runs = json('results/runs.json');
+  if (process.argv.includes('--rerun')) {
+    const m2 = json('rerun/map.json'), again = new Set(Object.values(m2));
+    for (const id of Object.keys(scores)) if (again.has(map[id])) delete scores[id];
+    for (const [id, v] of Object.entries(json('rerun/scores.json'))) { scores[`rerun-${id}`] = v; map[`rerun-${id}`] = m2[id]; }
+    Object.assign(runs, json('rerun/runs.json'));
+  }
+  const t = tally(json('material/truth.json'), scores, map, runs);
   if (process.argv.includes('--json')) console.log(JSON.stringify({ setups: t, marks: marks(t.reconqa, t.oneline) }, null, 1));
   else { for (const [k, v] of Object.entries(t)) console.log(k, JSON.stringify(v)); for (const [n, m, v, ok] of marks(t.reconqa, t.oneline)) console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}: ${Math.round(v * 100) / 100} (${m})`); }
 }

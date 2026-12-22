@@ -1,0 +1,512 @@
+[
+ {
+  "ticket": "wa1-wiki-pages",
+  "labels": {
+   "1": "match",
+   "2": "mismatch",
+   "3": "match",
+   "4": "match",
+   "5": "mismatch",
+   "6": "match",
+   "7": "decided",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 3,
+    "how": "reuse",
+    "case": "C2815",
+    "title": "Two-word page title gets a dashed link"
+   },
+   {
+    "ac": 7,
+    "how": "update",
+    "case": "C4069",
+    "title": "Throwing away a wiki page"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Two people change the same page at about the same time and one person's work is silently overwritten",
+    "bugs": [
+     "B-2037",
+     "B-2792"
+    ]
+   },
+   {
+    "kind": "Unusual characters in a page title make the page unreachable or mix it up with another page",
+    "bugs": [
+     "B-2113",
+     "B-1688"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 7,
+    "decision": 296,
+    "text": "When someone removes a wiki page they end up on the wiki's front page (Home) instead of the page index. Agreed because the index is easy to reach from there and landing on real content feels less abrupt.",
+    "replaces": 2
+   }
+  ]
+ },
+ {
+  "ticket": "wa2-project-boards",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "mismatch",
+   "4": "match",
+   "5": "match",
+   "6": "mismatch",
+   "7": "decided",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 5,
+    "how": "reuse",
+    "case": "C4284",
+    "title": "New issue lands on the board"
+   },
+   {
+    "ac": 7,
+    "how": "update",
+    "case": "C4673",
+    "title": "Can't remove a lane that still has tickets"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Someone with only read access can still change the board",
+    "bugs": [
+     "B-1406",
+     "B-2642"
+    ]
+   },
+   {
+    "kind": "A card still points at an issue that was moved, transferred or removed",
+    "bugs": [
+     "B-530",
+     "B-2570"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 7,
+    "decision": 298,
+    "text": "Removing a column that still has issues on it is allowed. The issues are moved to whichever column is the default, so nothing has to be emptied by hand first.",
+    "replaces": null
+   }
+  ]
+ },
+ {
+  "ticket": "wa3-repo-webhooks",
+  "labels": {
+   "1": "match",
+   "2": "mismatch",
+   "3": "match",
+   "4": "match",
+   "5": "mismatch",
+   "6": "mismatch",
+   "7": "decided",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 4,
+    "how": "reuse",
+    "case": "C4023",
+    "title": "Add a Gitea webhook"
+   },
+   {
+    "ac": 7,
+    "how": "update",
+    "case": "C2982",
+    "title": "Saving changes to a hook"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Settings that are not shown on screen get lost when the form is saved a second time",
+    "bugs": [
+     "B-2896",
+     "B-1275"
+    ]
+   },
+   {
+    "kind": "Unusual target addresses are accepted or rejected inconsistently",
+    "bugs": [
+     "B-2204",
+     "B-2373"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 7,
+    "decision": 183,
+    "text": "Hitting save on an existing hook keeps you on that hook's page with the 'updated' banner, so the delivery log and the test button are right there.",
+    "replaces": 38
+   }
+  ]
+ },
+ {
+  "ticket": "wa4-web-file-editor",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "match",
+   "4": "match",
+   "5": "match",
+   "6": "decided",
+   "7": "mismatch",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 2,
+    "how": "reuse",
+    "case": "C1691",
+    "title": "Make a file inside a new folder"
+   },
+   {
+    "ac": 6,
+    "how": "update",
+    "case": "C3121",
+    "title": "Rename a file in the browser"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Someone else changes the same file between opening the editor and committing",
+    "bugs": [
+     "B-2110",
+     "B-708"
+    ]
+   },
+   {
+    "kind": "Odd file or folder names are saved wrongly or break the path",
+    "bugs": [
+     "B-1124",
+     "B-2883"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 6,
+    "decision": 285,
+    "text": "Renames done in the browser just get the normal 'Update <new path>' message when the summary is left blank; we are not adding a separate wording for renames.",
+    "replaces": null
+   }
+  ]
+ },
+ {
+  "ticket": "wa5-repo-description-topics",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "match",
+   "4": "decided",
+   "5": "match",
+   "6": "match",
+   "7": "match",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 4,
+    "how": "reuse",
+    "case": "C3227",
+    "title": "Stars in the blurb stay as typed"
+   },
+   {
+    "ac": 7,
+    "how": "reuse",
+    "case": "C1026",
+    "title": "Tags on a repo are saved lowercase and sorted"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Very long or unusual text in the fields breaks the layout or is cut off without warning",
+    "bugs": [
+     "B-515",
+     "B-584"
+    ]
+   },
+   {
+    "kind": "Someone without admin rights on the repository can change its about information",
+    "bugs": [
+     "B-2449",
+     "B-2152"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 4,
+    "decision": 160,
+    "text": "The short blurb about a repo is plain text: asterisks, underscores and such are shown exactly as typed. Anything formatted belongs in the README.",
+    "replaces": 109
+   }
+  ]
+ },
+ {
+  "ticket": "wb1-repo-settings",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "mismatch",
+   "4": "mismatch",
+   "5": "match",
+   "6": "mismatch",
+   "7": "match",
+   "8": "decided"
+  },
+  "covered": [
+   {
+    "ac": 2,
+    "how": "reuse",
+    "case": "C4009",
+    "title": "Fresh repo comes with every merge option allowed except the manual one"
+   },
+   {
+    "ac": 5,
+    "how": "reuse",
+    "case": "C3191",
+    "title": "Default options for pull requests on a new repository"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Settings saved by two people from pages opened at the same time overwrite each other",
+    "bugs": [
+     "B-2289",
+     "B-2337"
+    ]
+   },
+   {
+    "kind": "A setting that depends on another one keeps a value that no longer fits after the other is switched off and on again",
+    "bugs": [
+     "B-2300",
+     "B-1478"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 8,
+    "decision": 277,
+    "text": "New repositories show all kinds of projects by default: the project list mode starts on \"All projects\", so boards of the owner or organization are visible from the repo without extra setup.",
+    "replaces": 116
+   }
+  ]
+ },
+ {
+  "ticket": "wb2-pull-requests",
+  "labels": {
+   "1": "mismatch",
+   "2": "mismatch",
+   "3": "match",
+   "4": "match",
+   "5": "match",
+   "6": "mismatch",
+   "7": "match",
+   "8": "decided"
+  },
+  "covered": [
+   {
+    "ac": 4,
+    "how": "reuse",
+    "case": "C2030",
+    "title": "PR opened as WIP is shown as a draft"
+   },
+   {
+    "ac": 7,
+    "how": "update",
+    "case": "C3932",
+    "title": "Shut and re-open a merge request"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "A user who has only read access can still change the state of someone else's pull request",
+    "bugs": [
+     "B-482",
+     "B-1305"
+    ]
+   },
+   {
+    "kind": "The state of a pull request goes out of step when the same pull request is changed from two browser tabs or by two people",
+    "bugs": [
+     "B-2328",
+     "B-702"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 8,
+    "decision": 182,
+    "text": "On a closed PR we keep the bottom box visible with \"Pull request closed\" and \"Please reopen this pull request to perform a merge.\" (plus the button to delete the branch), so people see why they can't merge instead of a missing box.",
+    "replaces": null
+   }
+  ]
+ },
+ {
+  "ticket": "wb3-tags",
+  "labels": {
+   "1": "match",
+   "2": "mismatch",
+   "3": "match",
+   "4": "mismatch",
+   "5": "match",
+   "6": "decided",
+   "7": "match",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 3,
+    "how": "reuse",
+    "case": "C4908",
+    "title": "Making only a version label does not add a release"
+   },
+   {
+    "ac": 6,
+    "how": "update",
+    "case": "C2094",
+    "title": "Duplicate tag name is rejected"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Something that points to a deleted tag still shows it or breaks",
+    "bugs": [
+     "B-1720",
+     "B-146"
+    ]
+   },
+   {
+    "kind": "Version labels with unusual characters or very long names are not handled well",
+    "bugs": [
+     "B-542",
+     "B-285"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 6,
+    "decision": 209,
+    "text": "When someone tries to make a version label that already exists, the form keeps the general wording \"A release with this tag name already exists.\" for both tags and releases; we will not show a separate tag-only message.",
+    "replaces": 107
+   }
+  ]
+ },
+ {
+  "ticket": "wb4-branches-compare",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "match",
+   "4": "match",
+   "5": "match",
+   "6": "decided",
+   "7": "match",
+   "8": "mismatch"
+  },
+  "covered": [
+   {
+    "ac": 3,
+    "how": "reuse",
+    "case": "C4945",
+    "title": "How far a branch is behind and ahead of main"
+   },
+   {
+    "ac": 6,
+    "how": "update",
+    "case": "C1804",
+    "title": "Removed branch is gone from the overview"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "A branch that was removed is still referred to from other places",
+    "bugs": [
+     "B-2873",
+     "B-1175"
+    ]
+   },
+   {
+    "kind": "Branch names with special characters are shown or linked wrongly",
+    "bugs": [
+     "B-2995",
+     "B-2174"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 6,
+    "decision": 291,
+    "text": "A branch that gets deleted stays visible at the bottom of the branch overview marked \"Deleted by <user>\" with a restore button, so it can be brought back if it was removed by mistake.",
+    "replaces": null
+   }
+  ]
+ },
+ {
+  "ticket": "wb5-watch-star-fork",
+  "labels": {
+   "1": "match",
+   "2": "match",
+   "3": "decided",
+   "4": "match",
+   "5": "match",
+   "6": "match",
+   "7": "match",
+   "8": "match"
+  },
+  "covered": [
+   {
+    "ac": 1,
+    "how": "reuse",
+    "case": "C1254",
+    "title": "Creator follows their new repo automatically"
+   },
+   {
+    "ac": 5,
+    "how": "reuse",
+    "case": "C1269",
+    "title": "Star and unstar a repository"
+   }
+  ],
+  "risks": [
+   {
+    "kind": "Counts and lists disagree after quick repeated clicks",
+    "bugs": [
+     "B-524",
+     "B-1898"
+    ]
+   },
+   {
+    "kind": "Lists of people show someone who should not be visible any more (deleted or private user, no access)",
+    "bugs": [
+     "B-1886",
+     "B-1960"
+    ]
+   }
+  ],
+  "decided": [
+   {
+    "ac": 3,
+    "decision": 195,
+    "text": "Only people who get all activity (or a custom set) count as followers of a repo. Picking \"Participating and mentions\" means you are not following any more: the button goes back to \"Watch\" with the count dropping, and you leave the Watchers list.",
+    "replaces": 1
+   }
+  ]
+ }
+]

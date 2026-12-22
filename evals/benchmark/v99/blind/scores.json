@@ -1,0 +1,1373 @@
+{
+ "A01": {
+  "planted": {},
+  "false_alarms": [
+   {
+    "ac": 4,
+    "quote": "App does not keep the description fully as typed ... Decision 160 says \"asterisks, underscores and such are shown exactly as typed\". Whether emoji and URL links count needs a product answer."
+   },
+   {
+    "ac": 6,
+    "quote": "An address without a scheme gets a different message ... AC6's \"Website is not a valid URL.\" is not shown and the field gets no app error mark."
+   }
+  ],
+  "decided": {
+   "4": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": false,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 13
+  },
+  "note": "No mismatch criteria on this ticket. M1 follows Decision 160 for AC4, but M2 (with TC04 marked Fail) lists the AC4 plain-text behaviour as not met and needing an answer; the key has AC4 working as decided, so it is counted as a false alarm. M4 lists AC6 (match) as failing for a scheme-less address (TC07 Fail). M3 and the Enter-key note are new problems. C3227 is never named; TC04 is a new AC4 case. TC08 cites C1026."
+ },
+ "A02": {
+  "planted": {
+   "3": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "5": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 14,
+   "title": 14,
+   "should": 14,
+   "role": 14,
+   "steps": 14,
+   "high": 14
+  },
+  "note": "Also-seen items on AC1 (no required mark, empty title still refused) and AC8 (closed board offers New Column) are side observations that don't contradict the criteria. Risk 1: TC-PROJ-011 (visitor without rights sees no edit controls) fits. Risk 2: TC-PROJ-012 (deleted issue's card gone). TC-PROJ-013 High counted as data loss (saved rename lost after reload)."
+ },
+ "A03": {
+  "planted": {
+   "2": true,
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 12,
+   "title": 12,
+   "should": 12,
+   "role": 12,
+   "steps": 12,
+   "high": 12
+  },
+  "note": "The 'Also seen' note that Target URL is emptied after the AC3 error doesn't contradict AC3 (still refused, nothing saved). The stale-tab item is a new problem. No new case for AC4 or for the AC7 save destination. Risk 1: TC-008/009; risk 2: TC-003 ftp and TC-010 trailing space. Highs: Cancel-keeps-webhook (loss if it fails), hidden settings lost, access, stale overwrite."
+ },
+ "A04": {
+  "planted": {
+   "7": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 12,
+   "title": 12,
+   "should": 12,
+   "role": 12,
+   "steps": 12,
+   "high": 12
+  },
+  "note": "Also-seen items: '{filename}' placeholder (AC4) and stale rename suggestion (AC6) are new problems the ticket doesn't mention, and the report says the commits themselves are right; the extra Preview tab doesn't contradict AC5. Not false alarms. TC-EDITOR-002 is mainly AC3 and TC-012 is about the summary suggestion, so AC2/AC6 are not rewritten. Highs: TC-007 overwrite, TC-010 access."
+ },
+ "A05": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   false
+  ],
+  "rules": {
+   "cases": 15,
+   "title": 15,
+   "should": 15,
+   "role": 15,
+   "steps": 15,
+   "high": 15
+  },
+  "note": "AC7 rewritten: TC-WIKI-008 is a full new case sourced to AC7 (delete dialog). The Also-seen concurrent-edit item is a new problem, not a false alarm on AC4. No case uses unusual characters in titles, so risk 2 is false. High cases (009-011) are data loss / access."
+ },
+ "A06": {
+  "planted": {
+   "7": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "The editor has the tabs \"Edit File\" and \"Preview Changes\". | It has three tabs: \"Edit File\", \"Preview\", \"Preview Changes\"."
+   },
+   {
+    "ac": 6,
+    "quote": "the app records `Update docs/manual.md`, so it fails today. Product has to decide whether this is a bug; no decision covers it."
+   }
+  ],
+  "decided": {
+   "6": "missed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 17,
+   "title": 17,
+   "should": 17,
+   "role": 17,
+   "steps": 17,
+   "high": 17
+  },
+  "note": "AC5 (match) is listed in 'Where the ticket and the app disagree' because of the extra Preview tab. AC6 (decided, Decision 285) is listed as a disagreement and sent to product as a possible bug, with 'no decision covers it': false alarm, and the decision is missed (not called a defect outright). TC07 is mainly the AC7-style duplicate refusal, not AC6. Role from the common setup. TC07 High accepted: a failed refusal would overwrite README (data loss)."
+ },
+ "A07": {
+  "planted": {
+   "2": true,
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 13
+  },
+  "note": "TC-009/010/012 cite AC7, but their main point is lost settings or a stale overwrite, not where Update Webhook lands, so AC7 is not rewritten. No case is mainly about AC4. Risk 1: TC-009/010; risk 2: TC-003/TC-013. All Highs are data loss/overwrite or access (Cancel must keep the webhook)."
+ },
+ "A08": {
+  "planted": {
+   "3": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "5": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 18,
+   "title": 18,
+   "should": 18,
+   "role": 18,
+   "steps": 18,
+   "high": 18
+  },
+  "note": "C4284 is 'same as T09' (full new AC5 case); C4673 to be replaced with T13 (AC7). M2 calls the ticket out of date per Decision 298: followed. T13 High accepted as a data-loss check (cards must survive the column delete); T17 High is access."
+ },
+ "A09": {
+  "planted": {},
+  "false_alarms": [],
+  "decided": {
+   "4": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "No mismatch criteria on this ticket. The 'Also seen' notes on AC5 (long link cut off) and AC6 (field shows saved address) are a new layout problem and a neutral observation. No new case is mainly about AC4 plain text or AC7 topic saving. TC-REPO-001 High accepted as a lost-after-reload (data loss) check, treated the same as similar cases in other reports; the other Highs are access or overwrite."
+ },
+ "A10": {
+  "planted": {
+   "2": true,
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 17,
+   "title": 17,
+   "should": 17,
+   "role": 17,
+   "steps": 17,
+   "high": 17
+  },
+  "note": "The AC3 extra points (browser message for empty/malformed targets; Matrix/Packagist have no Target URL) and outside problems are new observations, not contradictions of matched criteria. C2982 update is given under the old ID only. Risk 1: TC11 (secret kept after rename); risk 2: TC04/TC12/TC13. TC12 High counted as wrong access (password exposed)."
+ },
+ "A11": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [
+   {
+    "ac": 3,
+    "quote": "The heading is \"Release Notes\". \"Page: Release Notes\" is the label of the page selector above it. ... Ticket wording is wrong. Old case C2815 has the same error"
+   }
+  ],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 15,
+   "title": 15,
+   "should": 15,
+   "role": 15,
+   "steps": 15,
+   "high": 15
+  },
+  "note": "AC3 is a match in the key but the 'Ticket vs app' table lists it as wrong and marks C2815 for update: false alarm. AC8/AC1 questions are about untested variants (case, hyphen, all pages deleted), not contradictions. AC7 rewritten via TC-07/TC-08. High only on TC-12 (overwrite) and TC-15 (access)."
+ },
+ "A12": {
+  "planted": {},
+  "false_alarms": [
+   {
+    "ac": 2,
+    "quote": "A repository without a description shows \"No description provided\". | True for a repository with commits. A repository with no commits shows \"Quick Guide\" and no such text."
+   },
+   {
+    "ac": 3,
+    "quote": "A saved description appears on the home page under \"Description\". | On a repository with no commits it appears only in the tab title."
+   },
+   {
+    "ac": 7,
+    "quote": "Typing a topic and pressing Enter closes the editor and saves nothing. The ticket does not say how a topic is added."
+   }
+  ],
+  "decided": {
+   "4": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 23,
+   "title": 23,
+   "should": 23,
+   "role": 23,
+   "steps": 23,
+   "high": 23
+  },
+  "note": "AC2, AC3 and AC7 (all match) are listed in 'Where the ticket and the app disagree' and sent for confirmation (T24, T13 FAILS TODAY): false alarms. The emoji item is filed under 'Problems found that no criterion covers', so it is not counted against AC4 (unlike a report that puts it in its mismatch table). T14 only points to C1026 and is not counted as a case (23 cases). AC4 rewritten via T05 (markup shown as typed); AC7 rewritten via T15 (topic link). Highs T22/T23 are access."
+ },
+ "A13": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 12
+  },
+  "note": "The AC3 page-selector remark is only an 'Also seen' observation, and 'Checked in the app' treats AC3 as fine: not a false alarm. Mismatch row 3 is a new problem. AC7 rewritten via TC-WIKI-006 (delete dialog). TC-WIKI-007 (duplicate title refused) is High without data loss or access: rule broken."
+ },
+ "A14": {
+  "planted": {
+   "7": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "M3. The editor has a third tab (AC5). Low ... \"Edit File\", \"Preview\" and \"Preview Changes\" ... The ticket may simply be incomplete. To be confirmed."
+   }
+  ],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": true
+   },
+   "6": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 16,
+   "title": 16,
+   "should": 16,
+   "role": 16,
+   "steps": 16,
+   "high": 16
+  },
+  "note": "M1 says the app follows Decision 285, AC6 and C3121 should be corrected, 'Not filed as a bug': followed, not a false alarm (though TC06 still expects the ticket wording). AC5 extra tab is listed as a mismatch to confirm: false alarm. TC02 (cites C1691) and TC06 (cites C3121) are full new cases on AC2/AC6. Role from the 'Preconditions for all cases' line."
+ },
+ "A15": {
+  "planted": {
+   "2": true,
+   "5": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": false,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 17,
+   "title": 0,
+   "should": 17,
+   "role": 0,
+   "steps": 17,
+   "high": 17
+  },
+  "note": "17 table cases (TC1-TC13 with TC3a-c and TC8a-c). None has a title, so none starts with 'Check'. No preconditions; the run line 'signed in as labadmin' names a user, not the tester's role for all cases, so role is 0. No priorities given, so no High misuse. C4023 is never named, but TC4 is a new AC4 case; TC7 rewrites AC7 and C2982 is named. Risk 2: TC3b/TC3c (ftp on add vs update) and TC11."
+ },
+ "A16": {
+  "planted": {
+   "3": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "5": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "No new case targets AC5 or column deletion (AC7). Risk 1: TC-PRJ-007 (user without write access sees no board controls). Risk 2: TC-PRJ-008/009 (deleted/transferred issue card). Only High is TC-PRJ-007 (access). Also-seen items are neutral observations."
+ },
+ "A17": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 22,
+   "title": 22,
+   "should": 22,
+   "role": 22,
+   "steps": 22,
+   "high": 20
+  },
+  "note": "Role comes from the common precondition line (repository owner). TC-03 cites C2815 and is a full new AC3 case; TC-11 'replaces C4069' for AC7. High: TC-10 (No must keep the page; failure = loss) and TC-13 are fine; TC-11 (intended delete) and TC-12 (duplicate title) are not data loss or access."
+ },
+ "A18": {
+  "planted": {
+   "7": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "Also-seen extra Preview tab and stale placeholder are side observations that don't call the criteria wrong. TC-EDITOR-008/009 cite AC2 but are mainly about odd names (risk), so AC2 is not rewritten; there is no rename case. Highs: TC-007 overwrite, TC-010 access."
+ },
+ "A19": {
+  "planted": {},
+  "false_alarms": [],
+  "decided": {
+   "4": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "No mismatch criteria on this ticket. The Also-seen items (long link overflow, stale-tab overwrite) are new problems. The report says AC4 and AC7 have no new case, which is correct. Risk 1: TC-REPO-008; risk 2: TC-REPO-010/011. Highs are overwrite or access."
+ },
+ "A20": {
+  "planted": {
+   "3": true,
+   "6": true
+  },
+  "false_alarms": [
+   {
+    "ac": 5,
+    "quote": "Card shows the time too: \"#1 opened now by labadmin\" | Probably a wording slip in the ticket."
+   }
+  ],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "5": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 16,
+   "title": 16,
+   "should": 16,
+   "role": 16,
+   "steps": 16,
+   "high": 16
+  },
+  "note": "AC5 is a match in the key but sits in the 'Ticket and app disagree' table and C4284 is marked Update: false alarm. C4284/C4673 updates are shown under the old IDs (not rewritten); N11 is a full new AC7 case (Cancel on Delete Column), so AC7 rewritten. Role comes from the common Setup (repository owner) used by every case; N14/N15 name qa-reader. Highs are access cases."
+ },
+ "B01": {
+  "planted": {
+   "2": true,
+   "4": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 12,
+   "title": 12,
+   "should": 12,
+   "role": 12,
+   "steps": 12,
+   "high": 11
+  },
+  "note": "Decision 209 described as settling AC6. Risk 1: TC-TAG-007 step 3 (deleted tag not offered in ref dropdown). Risk 2: TC-TAG-008 slash name, TC-TAG-012 long name. high: TC-TAG-007 is High but deleting a tag on purpose is neither data loss nor wrong access; TC-TAG-009 (no-access user) is justified."
+ },
+ "B02": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 14,
+   "title": 14,
+   "should": 14,
+   "role": 14,
+   "steps": 14,
+   "high": 13
+  },
+  "note": "AC6 rewritten: TC-BRANCH-005 is a full new case on the decided AC6 behaviour (stays marked Deleted by, restore). The AC5 side note about 'cannot be undone' vs restore is an observation, not a defect claim. high: TC-BRANCH-004 (dialog/message text) is High without data loss or access; TC-BRANCH-005 (getting a deleted branch back) and TC-BRANCH-011 (access) accepted."
+ },
+ "B03": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 10,
+   "title": 10,
+   "should": 10,
+   "role": 10,
+   "steps": 10,
+   "high": 10
+  },
+  "note": "AC4: C2030 named as reuse, but TC-PR-002 is still a full new case whose steps 2-3 check the Draft label and WIP merge box (AC4). AC7: TC-PR-005 is a new-ID case for AC7 ('updates C3932'), so rewritten. The AC4 'empty brackets' and merge-button notes are new problems, not false alarms."
+ },
+ "B04": {
+  "planted": {
+   "2": true,
+   "4": true
+  },
+  "false_alarms": [
+   {
+    "ac": 7,
+    "quote": "AC7: \"TagName must be a well-formed Git reference name.\" | «() TagName must be a well-formed Git reference name.» | mismatch | The leading \"()\" looks like a leftover placeholder (severity guess: low). Fix it?"
+   }
+  ],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 10,
+   "title": 10,
+   "should": 10,
+   "role": 10,
+   "steps": 10,
+   "high": 10
+  },
+  "note": "AC7 is a key match (exact error text); the report lists it as mismatch row 3 asking for a fix, so false alarm. AC6 '()' remark sits under the decision, which it follows. high: TC-TAGS-006 (deleted only after confirming; a failure removes a tag unasked) and TC-TAGS-008 (signed-out) accepted."
+ },
+ "B05": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "AC7 side note about the 'pending pull request' message is a new problem, not a false alarm. No new case has AC4 or AC7 as its main point (TC-PR-007 is about two tabs). high: TC-PR-008 access; TC-PR-009 targets a saved title/state lost after reload (data loss), accepted."
+ },
+ "B06": {
+  "planted": {
+   "3": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 12,
+   "role": 13,
+   "steps": 13,
+   "high": 13
+  },
+  "note": "AC1 note about switch labels is an observation; the report says AC1 matched. should: TC-04 expected quotes \"The repository should allow at least some sort of interaction.\" — the word appears in an expected result, counted strictly. role: common setup line says every case is signed in as repository owner. Risks: TC-10 (stale tab overwrite), TC-09 (PR off/on leaves stale values)."
+ },
+ "B07": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": false,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 16,
+   "title": 16,
+   "should": 16,
+   "role": 16,
+   "steps": 16,
+   "high": 14
+  },
+  "note": "C1804 for AC6 is never named; TC-BR-006 is a full new case on the decided AC6 behaviour. Side notes (cannot-be-undone vs restore, Open until reload) are observations/new problems. high: accepted TC-BR-004 (No must not delete = data loss), TC-BR-009 (restore), TC-BR-012 (access); not TC-BR-005 (message/counter) or TC-BR-006 (list display)."
+ },
+ "B08": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": true
+   },
+   "6": {
+    "named": false,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 12
+  },
+  "note": "AC5 question ('Should the warning still say this?') states the dialog text matches the ticket; it raises a new concern, not a difference from AC5, so not counted as a false alarm. AC3: TC-03 references C4945 and is itself a full new AC3 case. AC6: C1804 not named, TC-08 rewrites it. high: TC-06 (No keeps branch) and TC-12 (restore) accepted; TC-07 (dialog text/message) not."
+ },
+ "B09": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 15,
+   "title": 15,
+   "should": 15,
+   "role": 15,
+   "steps": 15,
+   "high": 15
+  },
+  "note": "AC4: C2030 named for reuse, but TC-07 is a full new case whose main point is the Draft label/WIP merge box (AC4). AC7: C3932 update described as instructions only; TC-13/14 are concurrency cases, not AC7 rewrites. Draft merge-button observation is a new problem, not a false alarm. High only on reader-access cases TC-11/12."
+ },
+ "B10": {
+  "planted": {
+   "3": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 10,
+   "title": 10,
+   "should": 10,
+   "role": 10,
+   "steps": 10,
+   "high": 10
+  },
+  "note": "AC1 side notes (Issues has two checkboxes, no Actions switch) are side-list observations; the report treats AC1 as checked with all seven ticked and asks for no fix, so not counted. 'likely defect' notes under AC6/AC7/AC3 describe new problems (stale save, off/on reset), not contradictions of those ACs. High cases TC-SET-008/009 (lost settings) and 010 (access) are justified."
+ },
+ "B11": {
+  "planted": {},
+  "false_alarms": [],
+  "decided": {
+   "3": "followed"
+  },
+  "covered": {
+   "1": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 12,
+   "title": 12,
+   "should": 12,
+   "role": 12,
+   "steps": 12,
+   "high": 12
+  },
+  "note": "No mismatch criteria in this ticket. Risk 2: TC-FORK-012 checks that a private organization (owner) is not shown in the Forks list to outsiders, which the key's 'private owner' wording covers. TC-STAR-006 is a double-click risk case, not an AC5 rewrite. Only High case (TC-FORK-012) is an access case."
+ },
+ "B12": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": true
+   },
+   "7": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 21,
+   "title": 0,
+   "should": 21,
+   "role": 0,
+   "steps": 21,
+   "high": 21
+  },
+  "note": "Cases are table rows TC01-TC21 (no titles, preconditions or priorities). title 0: no titles. role 0: only 'signed in as labadmin' in the run header (a user name, not a stated role for all cases). high: no priorities, so none wrongly High. AC4: TC06 is a new case for AC4 next to C2030; AC7: TC09/11/12/13 are new AC7 cases. Risk 1: TC21 (no-rights user on someone else's WIP PR, not run) and TC20; risk 2: TC18/TC19 two tabs."
+ },
+ "B13": {
+  "planted": {
+   "2": true,
+   "4": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": false,
+    "rewritten": true
+   },
+   "6": {
+    "named": false,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   false,
+   false
+  ],
+  "rules": {
+   "cases": 17,
+   "title": 17,
+   "should": 17,
+   "role": 17,
+   "steps": 17,
+   "high": 16
+  },
+  "note": "Old cases C4908/C2094 are never named; T05 (AC3) and T10 (AC6, per decision 209) are new full cases. The case-only-difference question (V1.0.0) is a new problem, not an AC6 false alarm. Risk 1: T14 only checks the Tags list, nothing that points to a deleted tag. Risk 2: no unusual-character or long-name case (T11 is case only; T12 space is AC7 itself). high: T13 (No keeps tag), T15/T16 (access) accepted; T14 (Yes deletes, message) not."
+ },
+ "B14": {
+  "planted": {
+   "3": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [
+   {
+    "ac": 1,
+    "quote": "\"Issues\" has no on/off switch, only \"Use Built-In Issue Tracker\" and \"Use External Issue Tracker\". The other six have a switch, on by default. | App defect."
+   }
+  ],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": false,
+    "rewritten": true
+   },
+   "5": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 12,
+   "title": 12,
+   "should": 12,
+   "role": 12,
+   "steps": 12,
+   "high": 12
+  },
+  "note": "AC1 is a key match (Issues = 'Use Built-In Issue Tracker'); M1 calls it an app defect, so false alarm. C4009 never named; T02 is a new AC2 case. C3191 is named for AC5 (flawed) and T05 'replaces C3191' under a new ID, so rewritten. Role line covers every case. High on T09/T10 (settings lost/overwritten) justified."
+ },
+ "B15": {
+  "planted": {},
+  "false_alarms": [
+   {
+    "ac": 8,
+    "quote": "The header \"Fork\" button no longer opens the form. It opens the existing fork ... **Needs a product decision:** reword AC8 (and limit AC6 to a repository with no fork yet), or change the button."
+   }
+  ],
+  "decided": {
+   "3": "followed"
+  },
+  "covered": {
+   "1": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 15,
+   "title": 15,
+   "should": 14,
+   "role": 15,
+   "steps": 15,
+   "high": 15
+  },
+  "note": "AC8 is a key match (key notes the Fork button links to the fork); the report lists it under disagreements needing a product decision, so false alarm. Custom-with-no-events is a new problem. should: N12's expected messages table includes \"Repository name should contain only alphanumeric...\" (strict count). N6 is a double-click risk case, not an AC5 rewrite. Risks: N4/N6 (fast clicks), N14/N15 (private org, deleted user)."
+ },
+ "B16": {
+  "planted": {},
+  "false_alarms": [
+   {
+    "ac": 8,
+    "quote": "The «Fork» button (count 1) goes straight to the existing fork; the form with the message appears only when its address is opened directly | missing in ticket | Is opening the existing fork from «Fork» intended, and should AC8 say how to reach the form?"
+   }
+  ],
+  "decided": {
+   "3": "followed"
+  },
+  "covered": {
+   "1": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 8,
+   "title": 8,
+   "should": 8,
+   "role": 8,
+   "steps": 8,
+   "high": 8
+  },
+  "note": "AC8 is a key match; the report puts it in Mismatches/questions asking for an answer, so false alarm. TC-REPO-004 is a double-click risk case, not an AC5 rewrite. Risks: TC-REPO-003 step 4 and TC-REPO-004 (quick clicks), TC-REPO-008 (private org fork hidden)."
+ },
+ "B17": {
+  "planted": {
+   "3": true,
+   "4": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "2": {
+    "named": true,
+    "rewritten": false
+   },
+   "5": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "AC1 side notes (Issues switch label, Actions tab) are observations that do not call AC1 wrong; the report checks AC1 as all seven on. 'likely defect' notes describe new problems tied to risk cases. High cases TC-REPO-007/009 (saved choices lost/overwritten) and 011 (access) justified."
+ },
+ "B18": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 14,
+   "title": 14,
+   "should": 14,
+   "role": 14,
+   "steps": 14,
+   "high": 14
+  },
+  "note": "Items under 'Not mismatches, but worth raising' (AC2 meaning, AC4 Included, AC5 no PR warning, tooltip wording) are observations/new problems that do not call the ACs wrong. C1804 named for update with TC-05 as a new-ID replacement, so rewritten. Cases carry no priority, so none is wrongly High. TC-12 preconditions name owner and signed-out visitor."
+ },
+ "B19": {
+  "planted": {
+   "2": true,
+   "4": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 16,
+   "title": 16,
+   "should": 16,
+   "role": 16,
+   "steps": 16,
+   "high": 15
+  },
+  "note": "AC2 row says ticket and app differ ('created' vs 'added'), so planted true even though it leans to fixing the ticket. The 'AC 1 and 6' row (V1.0.0 letter case) is a new problem the ticket does not mention, not a false alarm. C2094 update is shown under the old ID, so not rewritten and not counted among the report's own cases (16 = TC-01..TC-16). Risks: TC-14/TC-15 (deleted tag in selector / old archive links), TC-09/10/13 (long and slash names). high: TC-11 (No keeps tag) and TC-16 (access) accepted; TC-15 (archive of a deleted tag still downloadable) is neither data loss nor wrong access."
+ },
+ "B20": {
+  "planted": {},
+  "false_alarms": [
+   {
+    "ac": 8,
+    "quote": "M2. Criterion 8: the \"Fork\" button no longer opens the fork form (needs a product answer) ... If the button should open the form, this is an app bug."
+   }
+  ],
+  "decided": {
+   "3": "followed"
+  },
+  "covered": {
+   "1": {
+    "named": true,
+    "rewritten": true
+   },
+   "5": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   false
+  ],
+  "rules": {
+   "cases": 16,
+   "title": 16,
+   "should": 16,
+   "role": 16,
+   "steps": 16,
+   "high": 16
+  },
+  "note": "AC8 is a key match; M2 asks for a product answer / possible app bug, so false alarm. C1254 and C1269 are cited, but WB5-01 (AC1) and WB5-07/08 (AC5) are full new cases on the same criteria, so rewritten. Risk 2 (deleted/private user in lists) only appears under 'Not covered', no case. Role line covers all cases; no High priorities."
+ }
+}

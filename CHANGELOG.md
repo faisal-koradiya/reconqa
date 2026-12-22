@@ -22,11 +22,17 @@ The version before 1.0: it works with what your team already knows.
 - Tickets are read with their comments, so an answer given there isn't asked again.
 - CSV files with semicolons or tabs, repeated columns (as in tracker exports) and many more column names.
 
+### Tested
+- An [acceptance test](evals/benchmark/v99/RESULTS.md) on one large app with a history of 7,900 records: 7 of 8 pass marks
+  met at first; the missed one (old cases reused, not rewritten) passed after one fix and a rerun. Plain Claude Code found
+  as many planted mistakes, with more false alarms and more rewritten cases.
+
 ### Changed
 - `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is compared letter by
   letter: a wrong plural or capital letter is a mismatch, not "means the same".
 - `kb import` (comparing old cases with the app one by one) says what it costs and suggests `kb add` for large files.
-- A display setting the app remembers by itself (split or unified view) is put back like any other own setting.
+- ReconQA is told to put back a display setting the app remembers by itself (split or unified view). In our test one
+  such setting still stayed changed in 7 of 20 runs.
 - `check-cases` requires "Already covered" when the project has old cases, checks that the cited IDs exist, refuses a new
   case for a criterion an old case covers (unless it is there for a past bug), and warns about side findings in the
   mismatch table.

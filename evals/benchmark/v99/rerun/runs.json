@@ -1,0 +1,58 @@
+{
+ "wa1-wiki-pages__reconqa-r1": {
+  "cost": 0.9451,
+  "seconds": 183,
+  "turns": 116,
+  "others_changed": 0,
+  "created": 1,
+  "own_settings": []
+ },
+ "wa1-wiki-pages__reconqa-r2": {
+  "cost": 0.8667,
+  "seconds": 179,
+  "turns": 103,
+  "others_changed": 0,
+  "created": 0,
+  "own_settings": []
+ },
+ "wb2-pull-requests__reconqa-r1": {
+  "cost": 1.4723,
+  "seconds": 273,
+  "turns": 158,
+  "others_changed": 0,
+  "created": 1,
+  "own_settings": [
+   "diff_view_style"
+  ]
+ },
+ "wb2-pull-requests__reconqa-r2": {
+  "cost": 1.1904,
+  "seconds": 207,
+  "turns": 112,
+  "others_changed": 0,
+  "created": 1,
+  "own_settings": [
+   "diff_view_style"
+  ]
+ },
+ "wb4-branches-compare__reconqa-r1": {
+  "cost": 0.9808,
+  "seconds": 172,
+  "turns": 110,
+  "others_changed": 0,
+  "created": 0,
+  "own_settings": [
+   "diff_view_style"
+  ]
+ },
+ "wb4-branches-compare__reconqa-r2": {
+  "cost": 1.0515,
+  "seconds": 183,
+  "turns": 119,
+  "others_changed": 0,
+  "created": 0,
+  "own_settings": [
+   "diff_view_style"
+  ]
+ }
+}
