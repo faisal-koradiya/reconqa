@@ -644,8 +644,8 @@ If your team keeps test cases in **TestRail**, `/reconqa:upload qa/cases/<name>.
 and `/reconqa:upload qa/runs/<report>.md` adds a test run with pass, fail and blocked results.
 Every upload shows you a preview first, and nothing is sent until you say yes. It only adds; it
 never changes or deletes anything in TestRail. Setup takes five minutes:
-[TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). (New, and not yet tested on a
-real TestRail account.)
+[TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). Tested on a
+real TestRail Cloud account.
 
 ## 9. Permission questions: when to say yes
 
@@ -764,8 +764,8 @@ text with a little formatting.
 your team's own rules all live in `.reconqa/kit.yml`. Ask Claude "change my ReconQA case IDs to
 QA-{n}" and it will show you the change first.
 
-**Does it work with Jira or TestRail?** Yes, but both are new and not yet tested on a real account.
-It can file bugs in Jira and add cases and results to TestRail, always after you approve
+**Does it work with Jira or TestRail?** Yes. TestRail is tested on a real account; Jira isn't yet.
+ReconQA can file bugs in Jira and add cases and results to TestRail, always after you approve
 ([how to connect them](#8-filing-a-bug)). Filing to GitHub Issues, the CSV export and importing old test
 cases from a CSV file are tested.
 
@@ -802,7 +802,7 @@ Type these inside Claude Code, replacing the example words with your own.
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
-| `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview (not yet tested on a real account) |
+| `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview |
 | `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
 
 Your team's case format (IDs, priorities, number of steps, words to avoid) lives in one settings

@@ -31,6 +31,19 @@ The version before 1.0: it works with what your team already knows.
   about side findings in the mismatch table.
 - The permission question also covers adding history and adding a team rule by script.
 - The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less text.
+- The Jira guide uses Atlassian's new address (the old one stops on 1 March 2027) and explains how to use the Atlassian
+  connector you already have in Claude.
+
+### Fixed
+Found by trying TestRail on a real account and comparing the Jira rules with Atlassian's own connector:
+- **TestRail: a second upload made duplicates** when the section already held more than 250 cases. ReconQA read only the
+  first page.
+- TestRail: results couldn't be uploaded from another computer, because the file that links cases to TestRail was missing.
+  The preview now links them again.
+- TestRail: when every case was already there, ReconQA still asked you to approve an empty upload.
+- Jira: a bug could name an assignee or another project through the connector's extra fields without being blocked (you
+  still saw it in the question). Both are blocked now.
+- Jira: reading a project's issue types was blocked after Atlassian renamed that tool.
 
 ## [0.6.0] - 2026-12-22
 

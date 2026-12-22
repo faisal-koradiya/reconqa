@@ -18,11 +18,13 @@
     "assigneeAccountId",
     "assignee"
   ],
+  "extra_fields": ["fields", "additional_fields"],
   "reads": [
     "getJiraIssue",
     "searchJiraIssuesUsingJql",
     "getVisibleJiraProjects",
     "getJiraProjectIssueTypesMetadata",
+    "listJiraProjectIssueTypesMetadata",
     "getJiraIssueTypeMetaWithFields",
     "getTransitionsForJiraIssue",
     "getJiraIssueRemoteIssueLinks",
@@ -47,5 +49,5 @@
     "executeWrite",
     "executeDestructive"
   ],
-  "tested_with": "public tool list of Atlassian's remote MCP server (2026-11); not yet live-tested"
+  "tested_with": "tool names and inputs of Atlassian's own connector (2026-12), checked against the gate without a Jira account; not yet tried on a real Jira site"
 }

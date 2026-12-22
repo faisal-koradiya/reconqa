@@ -97,13 +97,23 @@ export function createDriver({ config, fetchImpl = fetch, env = process.env, rea
     return json;
   }
   const list = (j, k) => (Array.isArray(j) ? j : j?.[k] ?? []);
+  // TestRail answers at most 250 records at a time (older servers: a plain list with everything).
+  async function all(st, path, k) {
+    const out = [];
+    for (let page = 0; page < 400; page++) {
+      const j = await api(st, 'GET', page ? `${path}&offset=${out.length}` : path), got = list(j, k);
+      out.push(...got);
+      if (Array.isArray(j) || !j?._links?.next || !got.length) return out;
+    }
+    throw new DriverError('This TestRail section or project is too large to read (over 100,000 records).');
+  }
   const suiteQ = (st) => (st.suite ? `&suite_id=${st.suite}` : '');
 
   return {
     async testrail_info() {
       const st = s();
       const p = await api(st, 'GET', `get_project/${st.project}`);
-      const sections = list(await api(st, 'GET', `get_sections/${st.project}${suiteQ(st)}`), 'sections');
+      const sections = await all(st, `get_sections/${st.project}${suiteQ(st)}`, 'sections');
       const sec = sections.find((x) => x.id === st.section);
       if (!sec) throw new DriverError(`Section ${st.section} is not in project ${st.project}${st.suite ? ` suite ${st.suite}` : ''}. Sections: ${sections.slice(0, 15).map((x) => `${x.id} ${x.name}`).join('; ')}`);
       const pr = await api(st, 'GET', 'get_priorities');
@@ -117,17 +127,25 @@ export function createDriver({ config, fetchImpl = fetch, env = process.env, rea
       const pr = priorityMap(await api(st, 'GET', 'get_priorities'), config()?.cases?.priority_scale);
       const ticket = (text.match(/Ticket:\s*([^\s·]+)/) ?? [])[1];
       const refs = args.refs ? String(args.refs).slice(0, 250) : null;
-      const all = casePayloads(text, { priorities: pr, refs });
-      if (!all.length) throw new DriverError(`No cases found in ${file}.`);
-      const existing = list(await api(st, 'GET', `get_cases/${st.project}${suiteQ(st)}&section_id=${st.section}`), 'cases').map((c) => c.title);
-      const skip = all.filter((c) => existing.some((t) => t.startsWith(`${c.reconqa_id} `)));
-      const items = all.filter((c) => !skip.includes(c));
+      const built = casePayloads(text, { priorities: pr, refs });
+      if (!built.length) throw new DriverError(`No cases found in ${file}.`);
+      const there = new Map();
+      for (const c of await all(st, `get_cases/${st.project}${suiteQ(st)}&section_id=${st.section}`, 'cases')) {
+        const rid = String(c.title ?? '').split(' ')[0]; if (!there.has(rid)) there.set(rid, c.id);
+      }
+      const skip = built.filter((c) => there.has(c.reconqa_id));
+      const items = built.filter((c) => !there.has(c.reconqa_id));
+      // A new computer or a lost mapping file: link the cases already in TestRail again, so results can be sent.
+      const map = await readMap(file), relink = skip.filter((c) => there.get(c.reconqa_id) && !map[c.reconqa_id]);
+      if (relink.length) await writeMap(file, { ...map, ...Object.fromEntries(relink.map((c) => [c.reconqa_id, there.get(c.reconqa_id)])) });
+      const linked = relink.length ? ` Linked ${relink.length} of them to this file again, so results can be uploaded.` : '';
+      if (!items.length) return `Nothing to send: all ${built.length} case(s) in ${file} are already in TestRail section ${st.section}.${linked}`;
       leakCheck(items.map((c) => c.payload));
       const id = newId('cases');
       await keep(id, { kind: 'cases', file, items, section: st.section },
         { what: `add ${items.length} case(s) to TestRail section ${st.section}`, file, titles: items.slice(0, 12).map((c) => c.payload.title) });
       return [
-        `Preview ${id}: ${items.length} case(s) to add to section ${st.section}${skip.length ? `; ${skip.length} already in TestRail, skipped (${skip.map((c) => c.reconqa_id).join(', ')})` : ''}. Source: ${file}${ticket ? ` (ticket ${ticket})` : ''}.`,
+        `Preview ${id}: ${items.length} case(s) to add to section ${st.section}${skip.length ? `; ${skip.length} already in TestRail, skipped (${skip.map((c) => c.reconqa_id).join(', ')})` : ''}. Source: ${file}${ticket ? ` (ticket ${ticket})` : ''}.${linked}`,
         ...items.map((c) => `- ${c.payload.title} · ${c.payload.custom_steps_separated.length} step(s)${c.payload.priority_id ? ` · priority_id ${c.payload.priority_id}` : ''}`),
         '', 'First case, exactly as it will be sent:', JSON.stringify(items[0]?.payload ?? {}, null, 2),
         '', `Show this to the user. If they agree, call testrail_upload with batch "${id}" (the gate asks them again).`,

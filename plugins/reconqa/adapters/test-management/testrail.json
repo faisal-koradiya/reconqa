@@ -6,5 +6,5 @@
   "ask": ["testrail_upload"],
   "ask_reasons": { "testrail_upload": "sends the previewed batch to TestRail (adds cases, or a test run with results). Check the batch id matches the preview you agreed to" },
   "deny": [],
-  "tested_with": "reconqa-testrail 0.1.0 (built in); TestRail API v2 from the public docs, not yet live-tested"
+  "tested_with": "reconqa-testrail 0.1.0 (built in); TestRail Cloud trial, API v2, 2026-12-22"
 }

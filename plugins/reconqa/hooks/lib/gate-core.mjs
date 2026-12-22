@@ -282,6 +282,12 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   const targetKey = adapter.target_fields ? `capabilities.tracker.project${adapter.target_fields.site ? ' and capabilities.tracker.site' : ''}` : 'capabilities.tracker.repo';
   if (!target) return deny(`${targetKey} is not set, so writes have no allowed target.`);
   if (!onRepo) return deny(`writes are only allowed to ${target}; this call targets ${targetLabel}.`);
+  // Extra fields (a list of {name|id|key|query, value}, or an object) can also set the project or the assignee.
+  const extra = (adapter.extra_fields ?? []).flatMap((f) => { const v = args[f]; return Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).map((name) => ({ name })) : []; });
+  const extraNames = extra.flatMap((e) => [e?.name, e?.id, e?.key]).map((x) => String(x ?? '').trim().toLowerCase());
+  if (extra.some((e) => e?.query)) return deny('an extra field is described in free words ("query"), so it cannot be checked. Name the field instead.');
+  if (extraNames.includes('project')) return deny('an extra field sets the project. Use the project setting only.');
+  if (policy.assignee !== 'allowed' && extraNames.includes('assignee')) return deny('assigning people is off (tracker_policy.assignee: never). Remove "assignee" from the extra fields.');
   if (policy.assignee !== 'allowed') {
     for (const f of adapter.assignee_fields ?? []) {
       const v = args[f];

@@ -152,8 +152,8 @@ ReconQA is a great fit if you:
 - have old test cases or a manual you don't fully trust
 - are new to QA or to AI tools
 
-Not supported yet: iPhone apps, desktop apps and hardware devices. Jira and TestRail work but haven't been tried
-on a real account yet.
+Not supported yet: iPhone apps, desktop apps and hardware devices. Filing to Jira is built in
+but hasn't been tried on a real Jira site yet.
 
 **Before you start, check three things:**
 1. A paid Claude plan that includes Claude Code. Ask your lead: "Can I use Claude Code for testing?"
@@ -245,9 +245,9 @@ show whatever is on your test server, so keep fake data there. [Safety details a
 | **Any tool** | Text files to copy from, plus a CSV of your test cases to import | no account needed |
 | **GitHub Issues** | Files the bug after you approve it | yes |
 | **Jira** | Files the bug after you approve it | not yet |
-| **TestRail** | Adds cases and run results after a preview | not yet |
+| **TestRail** | Adds cases and run results after a preview | yes |
 
-[How to connect them](docs/USER-GUIDE.md#8-filing-a-bug). If you try Jira or TestRail, [tell us how it went](https://github.com/faisal-koradiya/reconqa/issues).
+[How to connect them](docs/USER-GUIDE.md#8-filing-a-bug). If you try Jira, [tell us how it went](https://github.com/faisal-koradiya/reconqa/issues).
 
 ## Cost
 

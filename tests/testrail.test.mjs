@@ -15,7 +15,7 @@ const TM = { tool: 'testrail', base_url: 'https://testrail.example.test', projec
 const cfg = (tm = {}, filing = 'file-after-approval') => ({ capabilities: { test_management: { ...TM, ...tm } }, cases: { priority_scale: ['P1', 'P2', 'P3'] }, tracker_policy: { filing }, app: { test_data: { email_domain: 'example.test' } } });
 const PRI = [{ id: 1, name: 'Low', priority: 1 }, { id: 2, name: 'Medium', priority: 2 }, { id: 3, name: 'High', priority: 3 }, { id: 4, name: 'Critical', priority: 4 }];
 
-function fakeTestRail({ existing = [] } = {}) {
+function fakeTestRail({ existing = [], pageSize = 250 } = {}) {
   const calls = [];
   let nextCase = 100;
   const fetchImpl = async (url, init) => {
@@ -26,7 +26,10 @@ function fakeTestRail({ existing = [] } = {}) {
     if (path.startsWith('get_priorities')) return json(PRI);
     if (path.startsWith('get_project/')) return json({ id: 3, name: 'Shop' });
     if (path.startsWith('get_sections/')) return json({ sections: [{ id: 7, name: 'Registration' }] });
-    if (path.startsWith('get_cases/')) return json({ cases: existing.map((t) => ({ title: t })) });
+    if (path.startsWith('get_cases/')) { // paged, as the real server does
+      const off = +(path.match(/offset=(\d+)/)?.[1] ?? 0), page = existing.slice(off, off + pageSize);
+      return json({ offset: off, limit: pageSize, size: page.length, _links: { next: off + pageSize < existing.length ? '/api/v2/next' : null, prev: null }, cases: page.map((t, i) => ({ id: 900 + off + i, title: t })) });
+    }
     if (path.startsWith('add_case/7')) return json({ id: nextCase++ });
     if (path.startsWith('add_run/3')) return json({ id: 55, url: 'https://testrail.example.test/index.php?/runs/view/55' });
     if (path.startsWith('add_results_for_cases/55')) return json([]);
@@ -78,6 +81,22 @@ test('preview then upload: nothing sent before upload; existing cases skipped; m
   assert.equal(pending[id], undefined, 'saved preview removed after upload');
   assert.equal(fake.calls[0].auth, `Basic ${Buffer.from('qa@example.test:k3y-secret').toString('base64')}`);
   await assert.rejects(t.testrail_upload({ batch: id }), /Unknown batch/);
+});
+
+test('existing cases are found on later pages too', async () => { // found on a real account: the second upload made duplicates
+  const existing = [...Array.from({ length: 5 }, (_, i) => `Other ${i}`), 'TC-REG-001 Open the registration page from the login page'];
+  const pv = await driver(fakeTestRail({ existing, pageSize: 2 })).testrail_preview_cases({ file: 'qa/cases/new-customer-registration.md' });
+  assert.match(pv, /1 already in TestRail, skipped \(TC-REG-001\)/);
+});
+
+test('all cases there already: nothing to send, and a lost mapping is linked again so results can be sent', async () => {
+  const existing = casePayloads(CASES).map((c) => c.payload.title), maps = {}, pending = {};
+  const t = driver(fakeTestRail({ existing }), { maps, pending });
+  const pv = await t.testrail_preview_cases({ file: 'qa/cases/new-customer-registration.md' });
+  assert.match(pv, /^Nothing to send: all 14 case\(s\).*Linked 14 of them/);
+  assert.equal(Object.keys(pending).length, 0, 'no empty batch to approve');
+  assert.equal(maps['qa/cases/new-customer-registration.md']['TC-REG-001'], 900);
+  assert.match(await t.testrail_preview_results({ file: 'qa/runs/new-customer-registration-2026-11-26.md', cases: 'qa/cases/new-customer-registration.md' }), /with 14 result\(s\)/);
 });
 
 test('upload refused when the saved preview changed or is missing, or filing is draft-only', async () => {

@@ -631,7 +631,7 @@ Results of the evals are in `evals/` (each folder has a README).
 - Screenshots can't be attached through the tracker tool; the issue names the file path.
 - `max_steps` and `token_budget` are best effort, not enforced.
 - The numbers come from a few runs on two demo apps.
-- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (not yet live-tested). App drivers: Playwright or Claude in Chrome (web), built-in Android
+- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
   (adb; typing is ASCII only; cannot hear TalkBack) and built-in REST/JSON API (no GraphQL).
 - The login helper can't tell whether the user really logged in; it reports what was saved.
 - Import reads CSV, Markdown and text only (PDF, Word, HTML and tracker tickets come later). Column
