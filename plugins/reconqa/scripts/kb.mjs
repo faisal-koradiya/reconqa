@@ -21,6 +21,7 @@
 //                                     masked, no app, no model; write-cases searches it for every ticket
 //   history [--ticket <file>] [--words "…"] [--kind case|bug|decision]   what the history says about a ticket or some words
 //   style [--words "C12 C15 …"]        how this team writes: facts measured in the old cases (or the chosen ones) and the review notes
+//   level                             what ReconQA knows about this product, counted from files, and the next best step
 //   check-risks                       check <kb>/risks.md and <kb>/<feature>/risks.md (format, cited bugs exist, no people)
 //   check                             same as check-kb.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ import { kbContext, parseIndex, coverage, stamp, search, loadFeature, checkKb, F
 import { inside, isMain, relPath } from './lib/paths.mjs';
 import { parseBugs, areaCounts, checkRisks, workName } from './lib/bugs.mjs';
 import { suggestFeature, atlasIndex } from './lib/import.mjs';
-import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir, styleFacts } from './lib/history.mjs';
+import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir, styleFacts, knowledge, knowledgeLines } from './lib/history.mjs';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TEMPLATES = join(PLUGIN_ROOT, 'templates', 'kb');
@@ -210,6 +211,11 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       if (r.problems.length > 5) out(`NOTE: … ${r.problems.length - 5} more like these`);
       if (!dry) writeHistory(ctx, kind, from, r.records);
       out(`${dry ? 'Dry run, nothing written: would add' : 'Added'} ${r.records.length} ${kind} from ${basename(from)} to ${relPath(ctx.project, to)} (emails masked, lines with secrets dropped, reporter and assignee left out). Names inside the texts are not masked.`);
+      return 0;
+    }
+    case 'level': {
+      const inv = inventory(ctx), dec = inv.features.reduce((s, f) => { const p = join(ctx.root, f.folder, 'decisions.md'); return s + (existsSync(p) ? (readFileSync(p, 'utf8').match(/^##+\s+D\d+/gm) ?? []).length : 0); }, 0);
+      for (const l of knowledgeLines(knowledge(loadHistory(ctx), { pages: inv.atlas.map((a) => ({ file: `${a.page}.md`, title: a.title })), rules: (config.rules ?? []).length, decisionsInKb: dec }))) out(l);
       return 0;
     }
     case 'style': {

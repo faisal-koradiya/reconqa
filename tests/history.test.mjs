@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readHistory, searchHistory, historyLines, checkAlreadyCovered, loadHistory } from '../plugins/reconqa/scripts/lib/history.mjs';
+import { readHistory, searchHistory, historyLines, checkAlreadyCovered, loadHistory, knowledge } from '../plugins/reconqa/scripts/lib/history.mjs';
 import { delimiterOf, csvRecords } from '../plugins/reconqa/scripts/lib/csv.mjs';
 import { run } from '../plugins/reconqa/scripts/kb.mjs';
 
@@ -67,6 +67,18 @@ test('style: habits measured in old cases, notes counted once with their label r
   const r = kb(d, 'style', '--words', 'C1 C99').text;
   assert.match(kb(d, 'style').text, /Titles start with: Check 100%/); assert.match(kb(d, 'style').text, /"should": 50%/);
   assert.match(r, /longest 3/); assert.match(r, /Name the role\. \(2×/); assert.match(r, /not found: C99/); assert.match(r, /== the chosen cases\n- C1/);
+});
+
+test('level: counted from files, says the next best step, warns about an old bug export', () => {
+  const d = dir();
+  assert.match(kb(d, 'level').text, /knows 0 of 5[\s\S]*Next best step: add your old test cases/);
+  kb(d, 'add', 'cases', put(d, 'c.csv', EXPORTS['xray.csv']));
+  assert.match(kb(d, 'level').text, /knows 1 of 5[\s\S]*\| \/Notes \| 2 \| 0 \| no \|[\s\S]*last 6-12 months/);
+  const recs = [{ kind: 'case' }, { kind: 'bug', date: '2026-01-01', area: 'Notes' }, { kind: 'decision' }], k = (o) => knowledge(recs, { rules: 2, today: new Date('2026-02-01'), ...o });
+  assert.equal(k({}).next, 'explore the area with the most past bugs: /reconqa:explore Notes');
+  const m = k({ pages: [{ file: 'notes.md', title: 'Notes list' }] });
+  assert.equal(m.score, 5); assert.ok(m.areas.find((a) => a.area === 'Notes').explored); assert.match(m.next, /write-cases/);
+  assert.match(k({ today: new Date('2026-09-01') }).next, /fresh export/);
 });
 
 test('already covered: section required with old cases, IDs must exist, reuse or update', () => {

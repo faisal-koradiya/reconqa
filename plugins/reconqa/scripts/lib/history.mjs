@@ -208,6 +208,45 @@ export function styleFacts(records, ids = []) {
   return lines;
 }
 
+// ---- what ReconQA knows (kb level, onboard) ----------------------------------------------------
+
+// Counted from files, never judged by a model. `pages` = atlas pages [{ file, title }]; `rules` = team rules in the kit.
+export function knowledge(records, { pages = [], rules = 0, decisionsInKb = 0, today = new Date() } = {}) {
+  const n = historyCounts(records), areas = new Map();
+  const pageWords = pages.map((p) => new Set(terms(`${p.title} ${p.file.replace(/\.md$/, '')}`)));
+  const explored = (name) => { const t = terms(name); return t.length > 0 && pageWords.some((w) => t.every((x) => w.has(x))); };
+  for (const r of records) if (r.kind === 'case' || r.kind === 'bug') for (const a of (r.area || '(no area)').split(/,\s*/)) {
+    const x = areas.get(a) ?? { area: a, case: 0, bug: 0, explored: explored(a) }; x[r.kind]++; areas.set(a, x);
+  }
+  const dates = records.filter((r) => r.kind === 'bug' && r.date).map((r) => Date.parse(r.date)).filter(Number.isFinite);
+  const age = dates.length ? Math.round((today - Math.max(...dates)) / 864e5) : null;
+  const have = { cases: n.case ?? 0, bugs: n.bug ?? 0, decisions: (n.decision ?? 0) + decisionsInKb, style: rules, app: pages.length };
+  const list = [...areas.values()].sort((a, b) => b.bug - a.bug || b.case - a.case);
+  let next;
+  if (!have.cases) next = 'add your old test cases (/reconqa:onboard explains how to export them)';
+  else if (!have.bugs) next = 'add the bugs of the last 6-12 months (/reconqa:onboard explains how)';
+  else if (!have.style) next = 'learn how your team writes cases: /reconqa:kb style';
+  else if (!have.decisions) next = 'add the team\'s decisions, or record one with /reconqa:kb answer';
+  else if (age !== null && age > 90) next = `the newest bug is ${age} days old: add a fresh export with --replace`;
+  else { const a = list.find((x) => !x.explored && x.area !== '(no area)'); next = a && !have.app ? `explore the area with the most past bugs: /reconqa:explore ${a.area}` : 'write cases for a real ticket: /reconqa:write-cases <ticket>'; }
+  return { have, areas: list, age, next, score: Object.values(have).filter(Boolean).length };
+}
+
+export function knowledgeLines(k) {
+  const row = (ok, what, gain) => `${ok ? '[x]' : '[ ]'} ${what}${ok ? '' : ` → ${gain}`}`;
+  const h = k.have;
+  return [
+    `ReconQA knows ${k.score} of 5 things about this product:`,
+    row(h.cases, `Old test cases: ${h.cases}`, 'new cases would skip what you already have'),
+    row(h.bugs, `Past bugs: ${h.bugs}${k.age !== null ? ` (newest ${k.age} days old)` : ''}`, 'new cases would check what went wrong before'),
+    row(h.decisions, `Team decisions: ${h.decisions}`, 'it would know when a ticket is out of date'),
+    row(h.style, `Team writing rules: ${h.style}`, 'new cases would follow your team\'s habits'),
+    row(h.app, `App screens mapped: ${h.app} page(s)`, 'this fills by itself as you write cases, or with /reconqa:explore'),
+    ...(k.areas.length ? ['', '| Area (from your exports) | Old cases | Past bugs | Mapped |', '|---|---|---|---|', ...k.areas.slice(0, 12).map((a) => `| ${a.area.replace(/\|/g, '/')} | ${a.case} | ${a.bug} | ${a.explored ? 'yes' : 'no'} |`), ...(k.areas.length > 12 ? [`… ${k.areas.length - 12} more areas`] : [])] : []),
+    '', `Next best step: ${k.next}`,
+  ];
+}
+
 // ---- checks on a cases file ----------------------------------------------------------------
 
 const sectionLines = (text, name) => {

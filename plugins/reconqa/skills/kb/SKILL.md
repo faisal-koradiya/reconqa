@@ -1,7 +1,7 @@
 ---
 name: kb
-description: Work with the feature knowledge base (qa/kb) - build it from what the project already has, import existing test cases (CSV) or a user manual (Markdown or text) and list where they no longer match the app, turn past bugs (a CSV export from any tracker) into short risk checklists per feature that write-cases covers, record the team's answers to open questions, search it, check it. Use when the user runs /reconqa:kb <build|import|risks|answer|search|check> ..., or asks to set up the knowledge base, bring in old test cases, a manual or past bugs, find conflicts between old material and the app, learn from past bugs, record a decision, or look something up.
-argument-hint: build | import <file.csv|file.md|file.txt> | risks <bugs.csv> | answer <question> | search <words> | check
+description: The team's knowledge base (qa/kb) - add old test cases, past bugs, decisions and review comments from exports (free, searched for every ticket), learn the team's writing style, show what ReconQA knows, search it, record the team's answers, build a feature map, compare old cases or a manual with the app one by one (import), and turn past bugs into risk lists. Use when the user runs /reconqa:kb <command>, or asks to bring in old cases, bugs, decisions or a manual, find conflicts with the app, learn from past bugs, record a decision, or look something up.
+argument-hint: add <cases|bugs|decisions|notes> <file> | style [case IDs] | level | history <words> | build | import <file> | risks <bugs.csv> | answer <question> | search <words> | check
 allowed-tools: Bash(node:*), Read, Write, Edit, Glob, Grep
 ---
 
@@ -91,6 +91,10 @@ Learns how this team writes cases, so new ones look the same. Needs old cases or
    when a pattern can catch it, so the case checker enforces it. Settings: show the kit.yml edit, then write it.
 4. `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .` and say which rules a script checks and which
    only the writing follows.
+
+## level
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" level --project .` and show it as it is: what ReconQA knows, counted from
+files, and the next best step.
 
 ## history <words>
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" history --words "<words and synonyms>" --project .` and show the hits
