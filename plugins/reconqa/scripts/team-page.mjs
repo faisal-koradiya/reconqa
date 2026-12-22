@@ -18,12 +18,12 @@ import { isMain, inside, realPath } from './lib/paths.mjs';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const MAX_SHOT = 3_000_000;
 
-export function pageData(md) {
+export function pageData(md, ticketTitle = '') {
   const text = stripSummary(md.replace(/\r\n?/g, '\n'));
   const { questions, bugs } = findings(text);
   const head = text.split('\n').slice(0, 6).join('\n');
   return {
-    title: (text.match(/^#\s+(?:Test cases:\s*)?(.+)$/m)?.[1] ?? 'Questions').trim(),
+    title: (text.match(/^#\s+(?:Test cases:\s*)?(.+)$/m)?.[1] || ticketTitle || head.match(/\bTicket:\s*(?:[^·\n]*\/)?([^·\n\/]+?)(?:\.md)?\s*(?:·|$)/m)?.[1] || 'This ticket').trim(),
     ticket: head.match(/\bTicket:\s*([^·\n]+)/)?.[1].trim() ?? '',
     date: head.match(/Checked live:\s*([\d-]+)/)?.[1] ?? '',
     questions: questions.map((r, i) => ({ n: /^\d+$/.test(r.cells[0]) ? Number(r.cells[0]) : i + 1, ticket: r.ticket, app: r.app, question: r.cells.at(-1) || '' })),
@@ -109,7 +109,10 @@ if (isMain(import.meta.url)) {
   if (errors.length) { console.error('Config has errors; run the validator first.'); process.exit(2); }
   if (!inside(project, resolve(file))) { console.error(`refused: ${file} is outside the project`); process.exit(2); }
   const ctx = kbContext(project, config);
-  const d = pageData(readFileSync(file, 'utf8'));
+  const md = readFileSync(file, 'utf8');
+  // A cases file without its own title takes the ticket's.
+  const ref = md.match(/\bTicket:\s*([^\s·(]+\.md)/)?.[1]; const tf = ref && resolve(project, ref);
+  const d = pageData(md, tf && inside(project, tf) && existsSync(tf) ? readFileSync(tf, 'utf8').match(/^#\s+(.+)$/m)?.[1] : '');
   if (!d.questions.length) { console.log('No questions for the team: no page needed.'); process.exit(0); }
   // This page is meant to be passed on, so it is checked like anything that leaves the computer.
   const all = [d.title, d.ticket, ...d.questions.flatMap((q) => [q.ticket, q.app, q.question]), ...d.bugs];

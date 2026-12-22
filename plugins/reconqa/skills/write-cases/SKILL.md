@@ -252,7 +252,8 @@ Template: the case template read in section 0.
    counted from the file. Never write or edit it by hand; run it again after any later edit.
    With at least one question in the table, also make the team page:
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/team-page.mjs" --project . <cases file>`. While the screen is still open during the
-   live check, take one screenshot of the element for each difference you will ask about (at most 5, none for a missing
+   live check, take one screenshot for each difference you will ask about (close any
+   tour or pop-up first; show the place and enough around it to recognise the screen; at most 5, none for a missing
    sound, speed or API answer): `<output.atlas>/shots/<area-slug>/ask-<ticket-slug>-<row number>.png`. A page without
    pictures is fine; never reopen a screen only for a picture.
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never

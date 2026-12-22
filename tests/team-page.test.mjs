@@ -51,6 +51,13 @@ test('team page: text from the app or ticket can never run as code', () => {
   assert.match(h, /&quot;a&quot; &amp; b\?/);
 });
 
+test('team page: a cases file without a title takes the title of the ticket', () => {
+  const p = project('| 1 | AC2: ten | five | mismatch | Right? |');
+  mkdirSync(join(p.dir, 'tickets')); writeFileSync(join(p.dir, 'tickets/n.md'), '# Notes: limits\n');
+  writeFileSync(join(p.dir, 'qa/cases/n.md'), CASES('| 1 | AC2: ten | five | mismatch | Right? |').replace(/^# .*\n/, ''));
+  assert.equal(p.run().status, 0); assert.match(readFileSync(p.out, 'utf8'), /<h1>Notes: limits: 1 question for the team/);
+});
+
 test('team page: refused with a secret or real email in it, and not made without questions', () => {
   const bad = project('| 1 | AC2: mail goes to jane@company.io | none | mismatch | Right? |');
   assert.equal(bad.run().status, 1); assert.equal(existsSync(bad.out), false);

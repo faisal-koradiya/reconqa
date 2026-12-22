@@ -29,3 +29,6 @@ that can be seen on screen, so this says nothing about bugs that can't.
 1 false alarm, at least 9 of 10 old cases reused.
 
 **Money:** at most $35 for everything, rehearsal included.
+
+**Added after the rehearsal, before the first scored run.** One rehearsal (l5-completion, ReconQA) checked the test setup and is not scored. It led to two
+small changes: the team page takes its title from the ticket, and pop-ups are closed before a screenshot. The tested version is the commit that adds this line.
