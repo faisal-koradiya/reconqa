@@ -2,6 +2,14 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
+## [Unreleased]
+
+### Changed
+- `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is now
+  compared letter by letter: a wrong plural or capital letter is a mismatch, not "means the same". Not yet
+  measured in a live run.
+- The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less than half the text.
+
 ## [0.6.0] - 2026-12-22
 
 ### Fixed

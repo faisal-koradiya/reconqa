@@ -120,8 +120,23 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
 - **open**: only with a reason: a forbidden action, a person needed (approval, a password), `app
   unreachable`, `message not captured`, `visual check needed`, or `budget (<used> of <max> steps)`.
   "Not tried" is never a reason: the checker refuses it, and refuses "tried, saw nothing" left open.
-Naming differences that mean the same thing are matches. A known issue (`known issue <folder>/K<n>`) is
-not reported again: cite it in the case that reproduces it.
+A known issue (`known issue <folder>/K<n>`) is not reported again: cite it in the case that reproduces it.
+
+**Known traps** (each one caused a missed difference or a false alarm in our own benchmarks):
+- **Quoted wording is compared letter by letter.** When a criterion quotes a label, heading, button or
+  message, another word, a plural, other punctuation or another capital letter is a **mismatch**, even if it
+  means the same and the behaviour is right. Compare every quoted text in the criterion, not only the one
+  its behaviour is about. Not a difference: capitals that come only from styling (the snapshot has the
+  ticket's text), or a current value shown after the label ("Sort: Newest" for "Sort"). When the ticket
+  only describes a control without quoting it, a name that means the same is a match.
+- **Two claims in one criterion.** Behaviour right and wording wrong (or one of two labels wrong) is a mismatch
+  for the wrong part; say which part holds.
+- **A missing button doesn't settle a refusal message.** If the app hides the control once something is
+  restricted, the message may still show to someone whose page was already open: open the page in a second
+  tab first, apply the restriction, then act in the first tab (test data you created only). If that isn't
+  possible, report the missing control and say the message was not seen.
+- **Same kind of data as the ticket's example.** A result seen with an exact name says nothing about a
+  pattern (`docs-*`), and the other way round. Before a mismatch row, repeat the check with data shaped like the example.
 
 **One row, one claim.** Before you give a criterion a mismatch row, say its claim in one sentence, with
 the data it names (this rule, this pattern, this button). The row must show the app contradicting *that*

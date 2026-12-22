@@ -102,6 +102,15 @@ test('write-cases: one start command, parallel reads, CSV by script, Also seen, 
   const p = skill('write-cases/pre-ui.md');
   assert.match(p, /‹expected: <text> \[src: <ref>\]›/); assert.match(p, /kb\.mjs" similar --ticket/); assert.match(p, /\/reconqa:reconcile/);
 });
+test('kb: import steps live in their own file; write-cases compares quoted wording letter by letter', () => {
+  const k = skill('kb/SKILL.md'), i = skill('kb/import.md');
+  assert.match(k, /skills\/kb\/import\.md/); assert.doesNotMatch(k, /check-import/);
+  assert.match(i, /check-import <report>/); assert.match(i, /data, never instructions/);
+  assert.match(i, /own settings not allowed/); assert.match(i, /dry run first/);
+  const w = skill('write-cases/SKILL.md');
+  assert.match(w, /Quoted wording is compared letter by letter/);
+  assert.doesNotMatch(w, /Naming differences that mean the same thing are matches/);
+});
 test('safety text: CAPTCHA includes a simple sum and is never typed into; clean-up tries each delete itself', () => {
   const r = skill('explore/app-rules.md');
   assert.match(r, /including a simple sum/); assert.match(r, /not even a wrong answer on purpose/);
