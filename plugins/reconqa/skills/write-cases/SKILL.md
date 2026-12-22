@@ -248,9 +248,11 @@ Template: the case template read in section 0.
    (Pre-UI cases have no atlas: skip this step; the next one checks every ‹expected› against its source.)
 4. Kit rules: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-cases.mjs" --project . <cases file>`. Fix every
    listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (`match-row`: a matching criterion sits in the Mismatches table: remove that row; `side-finding`: move the row to `## Also seen`; `decided-case`: search the old cases again).
+   Then add the summary: `node "${CLAUDE_PLUGIN_ROOT}/scripts/summary.mjs" <cases file>` puts `## Summary` at the top,
+   counted from the file. Never write or edit it by hand; run it again after any later edit.
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never
    write the CSV by hand; re-run it after any later edit).
-5. Report: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),
+5. Report: start with the summary the script printed, as it is. Then: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),
    questions answered by the knowledge base, test data, the atlas pages written, grounding result, file
    paths, and the tool calls used. Suggest `/reconqa:kb answer` for open questions once the team has replied.
    For each answer followed from a team file, offer to record it in the knowledge base so later

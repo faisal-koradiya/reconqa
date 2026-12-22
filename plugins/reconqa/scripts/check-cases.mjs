@@ -17,6 +17,7 @@ import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
 import { isMain, inside } from './lib/paths.mjs';
+import { blankSummary } from './lib/summary-block.mjs';
 import { loadHistory, checkAlreadyCovered, checkDecidedCases } from './lib/history.mjs';
 
 export function parseCases(text) {
@@ -287,7 +288,8 @@ if (isMain(import.meta.url)) {
   if (!file) { console.error('usage: check-cases.mjs --project <dir> <cases.md>'); process.exit(2); }
   const { config, errors } = load(project);
   if (errors.length) { console.error('Config has errors; run the validator first.'); process.exit(2); }
-  const text = readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+  // The generated summary only repeats lines from below: check each line once.
+  const text = blankSummary(readFileSync(file, 'utf8').replace(/\r\n?/g, '\n'));
   const r = checkCases(text, config);
   // Decisions and known issues the cases rely on must exist and still be active.
   const ctx = kbContext(project, config);
