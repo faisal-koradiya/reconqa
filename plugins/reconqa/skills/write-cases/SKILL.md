@@ -250,11 +250,16 @@ Template: the case template read in section 0.
    listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (`match-row`: a matching criterion sits in the Mismatches table: remove that row; `side-finding`: move the row to `## Also seen`; `decided-case`: search the old cases again).
    Then add the summary: `node "${CLAUDE_PLUGIN_ROOT}/scripts/summary.mjs" <cases file>` puts `## Summary` at the top,
    counted from the file. Never write or edit it by hand; run it again after any later edit.
+   With at least one question in the table, also make the team page:
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/team-page.mjs" --project . <cases file>`. While the screen is still open during the
+   live check, take one screenshot of the element for each difference you will ask about (at most 5, none for a missing
+   sound, speed or API answer): `<output.atlas>/shots/<area-slug>/ask-<ticket-slug>-<row number>.png`. A page without
+   pictures is fine; never reopen a screen only for a picture.
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never
    write the CSV by hand; re-run it after any later edit).
 5. Report: start with the summary the script printed, as it is. Then: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),
    questions answered by the knowledge base, test data, the atlas pages written, grounding result, file
-   paths, and the tool calls used. Suggest `/reconqa:kb answer` for open questions once the team has replied.
+   paths, and the tool calls used. Name the team page and say: open it, or send the file to your team; their "Copy the answers" text can be pasted after `/reconqa:kb answer`.
    For each answer followed from a team file, offer to record it in the knowledge base so later
    tickets find it: show the `kb.mjs add-decision … --dry-run` entry (the decision in the file's
    words, `--src` the ticket item and atlas fact, `--who` the role the file names, or ask) and write it

@@ -16,14 +16,21 @@ const items = (s) => s.split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l
 // Whole sentences where they fit, else a cut at a word with "…".
 const short = (s, max = 220) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')} …`);
 
+const isBug = (s) => /likely defect/i.test(s) && !/\b(?:not|no) (?:a )?likely defect/i.test(s);
+// What the team has to look at: rows with a question, and likely bugs from the table and "Also seen".
+export function findings(text) {
+  const rows = mismatchRows(text);
+  return {
+    questions: rows.filter((r) => !isBug(r.label)),
+    bugs: [...rows.filter((r) => isBug(r.label)).map((r) => r.app || r.ticket), ...items(section(text, 'Also seen')).filter(isBug)],
+  };
+}
+
 export function buildSummary(md) {
   const text = stripSummary(md.replace(/\r\n?/g, '\n'));
   const cases = parseCases(text);
   if (!cases.length) return null;
-  const rows = mismatchRows(text);
-  const isBug = (s) => /likely defect/i.test(s) && !/\b(?:not|no) (?:a )?likely defect/i.test(s);
-  const questions = rows.filter((r) => !isBug(r.label));
-  const bugs = [...rows.filter((r) => isBug(r.label)).map((r) => r.app || r.ticket), ...items(section(text, 'Also seen')).filter(isBug)];
+  const { questions, bugs } = findings(text);
   const failing = cases.filter((k) => k.rows.some((r) => /currently fails/i.test(r.expected))).length;
   const covered = items(section(text, 'Already covered'));
   const update = covered.filter((l) => /:\s*update\b/i.test(l)).length;

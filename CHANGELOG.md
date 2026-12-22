@@ -5,6 +5,9 @@ All notable changes to ReconQA. Versions follow semver.
 ## [Unreleased]
 
 ### Added
+- **"Ask your team" page.** When the ticket and the app disagree, `write-cases` also makes one web page to pass on: both
+  sides next to each other, a screenshot where there is one, the question and a place to answer. "Copy the answers" gives
+  text to paste after `/reconqa:kb answer`. It is one local file: nothing is sent, and it loads nothing from the internet.
 - **Every test case file starts with a summary:** questions for the team with both sides, likely bugs, old cases to update, and
   what to do next. A script counts it from the file, so it costs nothing and can't invent anything.
 
