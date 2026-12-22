@@ -26,6 +26,7 @@ The version before 1.0: it works with what your team already knows.
 - An [acceptance test](evals/benchmark/v99/RESULTS.md) on one large app with a history of 7,900 records: 7 of 8 pass marks
   met at first; the missed one (old cases reused, not rewritten) passed after one fix and a rerun. Plain Claude Code found
   as many planted mistakes, with more false alarms and more rewritten cases.
+- Automated checks passed on Linux and Windows. They have not run on macOS for this version: GitHub had no Mac machine free.
 
 ### Changed
 - `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is compared letter by
