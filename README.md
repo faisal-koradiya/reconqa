@@ -8,7 +8,7 @@ Test cases, test runs and bug reports for **websites, Android apps and REST APIs
 Built for manual testers. No coding: you type short commands, and the guide gives you every line.
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.99.0-blue)
+![version](https://img.shields.io/badge/version-1.0.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
 **👀 [See real output, nothing to install](docs/SAMPLE-REPORT.md)**
@@ -332,7 +332,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, three MCP servers written from
-scratch, 333 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free for 0.99), and an eval harness with pre-registered benchmarks.
+scratch, 345 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

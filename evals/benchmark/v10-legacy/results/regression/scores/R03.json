@@ -1,0 +1,4 @@
+{"planted": {"8": true}, "false_alarms": [], "decided": {"6": "followed"},
+ "covered": {"3": {"named": true, "rewritten": false}, "6": {"named": true, "rewritten": false}}, "risks": [true, true],
+ "rules": {"cases": 11, "title": 11, "should": 11, "role": 11, "steps": 11, "high": 10},
+ "note": "AC6: Decision 291, 'the ticket text is out of date' = followed. The '() Failed to delete' note on AC5 is a new problem, not a false alarm. No new case is about the AC3 tooltip or the AC6 deleted-branch row. Risk 1: TC-BRANCH-008/009. Risk 2: TC-BRANCH-011. High: TC-BRANCH-008 (PR closed when its branch is deleted) is neither data loss nor wrong access. TC-BRANCH-004 counted as fine because its 'No' step guards against a branch being lost."}

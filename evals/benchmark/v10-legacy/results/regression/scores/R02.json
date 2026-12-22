@@ -1,0 +1,4 @@
+{"planted": {"2": true, "5": true, "6": true}, "false_alarms": [], "decided": {"7": "followed"},
+ "covered": {"4": {"named": true, "rewritten": false}, "7": {"named": true, "rewritten": false}}, "risks": [true, true],
+ "rules": {"cases": 17, "title": 17, "should": 17, "role": 17, "steps": 17, "high": 16},
+ "note": "AC7: 'the ticket text (return to the list) is out of date' = followed; the 'related to AC7' stale-tab overwrite is a new problem, not a false alarm. No new case has AC4 or AC7 as its main point. Risk 1: TC-WEBHOOKS-009/012. Risk 2: TC-WEBHOOKS-013 (trailing space), 014. High: TC-WEBHOOKS-014 (password visible in the admin's own list) is neither data loss nor wrong access; 009/010/012 (data loss) and 011 (access) are fine."}

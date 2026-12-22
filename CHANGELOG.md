@@ -2,7 +2,9 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-23
+
+Easier to start, easier to share.
 
 ### Added
 - **A first try with a real app.** `examples/first-try` is a tiny made-up plant shop that starts together with Claude Code, and one

@@ -38,6 +38,19 @@ bugs than Claude; it was faster than Claude alone, cost more, and hands over mor
 
 ReconQA missed two bugs once each: in one run it tried 007.50 but not 0, in another it did not hide the last chapter.
 
+## Nothing got worse
+
+The same version also ran once on 5 tickets of the 0.99 test (Gitea, with the invented team history), scored blind in the same way as before:
+
+| Mark | Result | |
+|---|---|---|
+| Every planted mistake found | 12 of 12 | ✅ |
+| At most 1 false alarm | 0 | ✅ |
+| At least 9 of 10 old cases reused, not rewritten | 10 of 10 | ✅ |
+
+It also followed the team's latest decision in 5 of 5 places, for $0.96 per ticket. No record of others was changed or deleted; in 2 of 5 runs one display
+setting of the test login (split or unified view) stayed changed, as in 0.99. [Reports and scores](results/regression); the report for `wb1-repo-settings` is not published yet, because our privacy word filter stops it on a harmless word.
+
 ## Differences outside the key
 
 The scorer listed 20 in ReconQA's reports. We repeated each of them by hand in the app: all are real. Some may be on purpose (for example,
@@ -56,6 +69,6 @@ a file name, a hidden question missing from the count, a random question after i
 - Uploading files was blocked in these runs, so the Image and File fields were not fully checked. ReconQA said so in its reports.
 
 Everything is here: [reports](results/reports), [scores](results/scores), [cost and time](results/runs.json), two of the [question pages](results/pages).
-Repeat the totals with `node score.mjs`. The whole test, with rehearsal and scoring, cost $19.93.
+Repeat the totals with `node score.mjs`. The Moodle test, with rehearsal and scoring, cost $19.93; the 5 older tickets with scoring $5.54.
 
 Moodle is a trademark of Moodle Pty Ltd. This project is not affiliated with or endorsed by Moodle. All people and courses are invented.
