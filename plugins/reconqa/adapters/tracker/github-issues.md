@@ -18,3 +18,11 @@ What the write gate does with this server (tool map: `github-issues.json`):
 - Closing an issue counts as a delete. Deletes are always denied.
 - Any other tool on this server is denied.
 - Shell routes (`gh issue create`, `gh api … -X POST`, `curl -X POST …`) are denied; use the MCP tool.
+
+## Reading a ticket
+
+`issue_read` with `method: get`, then `method: get_comments` (older servers: `get_issue`, `get_issue_comments`),
+and `method: get_sub_issues` for linked items (titles only). To export past bugs as a file for
+`/reconqa:kb add bugs`: `gh issue list --label bug --state all --limit 1000 --json number,title,body,labels,createdAt`
+gives JSON; add `--jq '(["id","title","description","labels","created"],(.[]|[.number,.title,.body,([.labels[].name]|join(" ")),.createdAt]))|@csv'`
+and save the output as `bugs.csv`.

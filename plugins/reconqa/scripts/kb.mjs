@@ -20,6 +20,7 @@
 //   add <cases|bugs|decisions|notes> <file> [--replace] [--dry-run]   add an export to the team's history (<kb>/_history):
 //                                     masked, no app, no model; write-cases searches it for every ticket
 //   history [--ticket <file>] [--words "…"] [--kind case|bug|decision]   what the history says about a ticket or some words
+//   style [--words "C12 C15 …"]        how this team writes: facts measured in the old cases (or the chosen ones) and the review notes
 //   check-risks                       check <kb>/risks.md and <kb>/<feature>/risks.md (format, cited bugs exist, no people)
 //   check                             same as check-kb.mjs
 import { existsSync, readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
@@ -30,7 +31,7 @@ import { kbContext, parseIndex, coverage, stamp, search, loadFeature, checkKb, F
 import { inside, isMain, relPath } from './lib/paths.mjs';
 import { parseBugs, areaCounts, checkRisks, workName } from './lib/bugs.mjs';
 import { suggestFeature, atlasIndex } from './lib/import.mjs';
-import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir } from './lib/history.mjs';
+import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir, styleFacts } from './lib/history.mjs';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TEMPLATES = join(PLUGIN_ROOT, 'templates', 'kb');
@@ -209,6 +210,12 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       if (r.problems.length > 5) out(`NOTE: … ${r.problems.length - 5} more like these`);
       if (!dry) writeHistory(ctx, kind, from, r.records);
       out(`${dry ? 'Dry run, nothing written: would add' : 'Added'} ${r.records.length} ${kind} from ${basename(from)} to ${relPath(ctx.project, to)} (emails masked, lines with secrets dropped, reporter and assignee left out). Names inside the texts are not masked.`);
+      return 0;
+    }
+    case 'style': {
+      const lines = styleFacts(loadHistory(ctx), (named.words ?? '').split(/[\s,]+/).filter(Boolean));
+      if (!lines.length) { out('No old cases or review notes in the history yet. Add them with: kb.mjs add <cases|notes> <file>'); return 0; }
+      for (const l of lines) out(l);
       return 0;
     }
     case 'history': {

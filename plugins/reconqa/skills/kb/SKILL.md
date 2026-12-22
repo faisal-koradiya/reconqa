@@ -76,6 +76,22 @@ existing product; `import` (below) is for comparing a small set with the app, on
 3. After a yes, the same command without `--dry-run` (`--replace` for a newer export with the same file name).
 4. For `notes`, or 5-10 cases the team likes: offer `style` next.
 
+## style [case IDs]
+Learns how this team writes cases, so new ones look the same. Needs old cases or review notes in the history (`add`).
+1. `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" style --project .` (with `--words "<ID> <ID> …"` when the user names
+   5-10 cases they like: those are printed in full).
+2. Propose at most 10 rules, as a table: the rule in one sentence, what it comes from (the note's ID, or the
+   measured share), and how it is checked. Only habits that hold for every later case: a remark seen once about one
+   case, chat, and typos are not rules. When notes and old cases disagree, the notes win (they are corrections); two
+   notes that disagree are a question for the user. Prefer a setting to a rule when one exists in the kit:
+   `cases.max_steps`, `cases.max_expected`, `cases.priority_scale`, `cases.id_pattern`, `words.banned`.
+   Everyday names the old cases use for things on screen can go to `words.glossary` (at most 10).
+3. After the user agrees (all, some, or changed): one `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" add-rule --project . --id <short-id> --text "<rule>"`
+   per rule, with `--field <title|preconditions|steps|expected> --must-match|--must-not-match "<regex>" [--ignore-case]`
+   when a pattern can catch it, so the case checker enforces it. Settings: show the kit.yml edit, then write it.
+4. `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .` and say which rules a script checks and which
+   only the writing follows.
+
 ## history <words>
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" history --words "<words and synonyms>" --project .` and show the hits
 that fit, with their IDs. Add `--ticket <file>` for a ticket, `--kind case|bug|decision` for one kind.

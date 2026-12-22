@@ -60,6 +60,15 @@ test('search finds reworded cases among many others', () => {
   assert.equal(searchHistory([...noise, hit], 'rename a note: title heading caption lost reload').case[0].id, 'C900');
 });
 
+test('style: habits measured in old cases, notes counted once with their label removed', () => {
+  const d = dir();
+  kb(d, 'add', 'cases', put(d, 'c.csv', 'ID,Title,Steps,Expected,Priority\nC1,Check a name,"1. Open it. 2. Change it. 3. Save it.",It should be saved,High\nC2,Check a colour,Open it,It is shown,Low\n'));
+  kb(d, 'add', 'notes', put(d, 'n.md', '# Notes\n- C1, review 1: Name the role.\n- C2, review 9: Name the role.\n- C2, review 10: Thanks.\n'));
+  const r = kb(d, 'style', '--words', 'C1 C99').text;
+  assert.match(kb(d, 'style').text, /Titles start with: Check 100%/); assert.match(kb(d, 'style').text, /"should": 50%/);
+  assert.match(r, /longest 3/); assert.match(r, /Name the role\. \(2×/); assert.match(r, /not found: C99/); assert.match(r, /== the chosen cases\n- C1/);
+});
+
 test('already covered: section required with old cases, IDs must exist, reuse or update', () => {
   const recs = [{ id: 'C1', kind: 'case' }, { id: 'QA-2', kind: 'case' }];
   const f = (s) => checkAlreadyCovered(`Ticket: t.md\n\n${s}`, recs).map((p) => p.msg).join(' | ');

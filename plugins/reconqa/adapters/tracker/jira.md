@@ -46,3 +46,14 @@ question. The issue key goes back into the draft as `Filed: <link>`.
 
 Screenshots are not uploaded (the MCP server has no attachment tool); the description names the
 file in `qa/bugs/shots/`.
+
+## Reading a ticket
+
+`getJiraIssue` for the text and the linked issues (their titles only), and `listJiraIssueComments` for the comments
+(when the server has no such tool, ask for the `comment` field in `getJiraIssue`).
+
+## Exporting past bugs and old cases
+
+In Jira, search for the bugs (for example `project = QA AND type = Bug AND created >= -52w`), then use the search
+page's **Export** menu and choose **CSV**. Keep at least key, summary, description, component, priority, status, created
+and labels. Then `/reconqa:kb add bugs <file>`. Cases kept in a Jira test add-on are exported from that add-on, as CSV.
