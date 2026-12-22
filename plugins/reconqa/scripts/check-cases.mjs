@@ -17,6 +17,7 @@ import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
 import { isMain, inside } from './lib/paths.mjs';
+import { loadHistory, checkAlreadyCovered } from './lib/history.mjs';
 
 export function parseCases(text) {
   const lines = text.split('\n');
@@ -290,6 +291,8 @@ if (isMain(import.meta.url)) {
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
   r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
+  try { if (/^\s*(?:Ticket:|.*·\s*Ticket:)/m.test(text.split('\n').slice(0, 6).join('\n'))) r.problems.push(...checkAlreadyCovered(text, loadHistory(ctx))); }
+  catch (e) { r.problems.push({ line: 1, rule: 'already-covered', msg: e.message }); }
   const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text), ...checkNoMatchRows(text)];
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));

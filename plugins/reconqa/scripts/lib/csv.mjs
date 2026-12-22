@@ -1,6 +1,19 @@
 // Small RFC 4180 CSV reader: quoted fields, doubled quotes, newlines inside quotes, CRLF.
+// Commas, semicolons (spreadsheets in many countries) or tabs: read from the header row.
 // parseCsv(text) -> array of rows (arrays of strings). Each row also has .line (1-based start line).
+export function delimiterOf(text) {
+  const n = { ',': 0, ';': 0, '\t': 0 };
+  let quoted = false;
+  for (const c of text.replace(/^\uFEFF/, '')) {
+    if (c === '"') quoted = !quoted;
+    else if (!quoted && c === '\n') break;
+    else if (!quoted && c in n) n[c]++;
+  }
+  return n[';'] > n[','] && n[';'] >= n['\t'] ? ';' : n['\t'] > n[','] ? '\t' : ',';
+}
+
 export function parseCsv(text) {
+  const sep = delimiterOf(text);
   const rows = [];
   let row = [], field = '', quoted = false, line = 1, rowLine = 1, i = 0;
   const s = text.replace(/^﻿/, '');
@@ -17,7 +30,7 @@ export function parseCsv(text) {
       field += c; i++; continue;
     }
     if (c === '"' && field === '') { quoted = true; i++; continue; }
-    if (c === ',') { endField(); i++; continue; }
+    if (c === sep) { endField(); i++; continue; }
     if (c === '\r' && s[i + 1] === '\n') { i++; continue; }
     if (c === '\n') { endRow(); line++; rowLine = line; i++; continue; }
     field += c; i++;
@@ -32,17 +45,22 @@ export function csvRecords(text) {
   const [head, ...rows] = parseCsv(text);
   if (!head) return { header: [], records: [] };
   const header = head.map((h) => h.trim().toLowerCase());
-  return { header, records: rows.map((r, n) => ({ row: n + 1, line: r.line, values: Object.fromEntries(header.map((h, k) => [h, r[k] ?? ''])) })) };
+  return { header, records: rows.map((r, n) => {
+    // Some trackers repeat a column (one "Labels" or "Component/s" column per value): keep every value.
+    const values = {};
+    header.forEach((h, k) => { const v = r[k] ?? ''; values[h] = Object.hasOwn(values, h) ? [values[h], v].filter(Boolean).join(', ') : v; });
+    return { row: n + 1, line: r.line, values };
+  }) };
 }
 
 // Column names test-management exports use (CSV from spreadsheets, TestRail, Xray, Zephyr and others).
 export const COLUMN_NAMES = {
-  id: ['id', 'case id', 'test id', 'test case id', 'tc id', 'key', 'case', 'issue key', 'test key'],
-  title: ['title', 'summary', 'name', 'test case', 'test name', 'case title'],
-  step: ['step', 'steps', 'action', 'step action', 'test step', 'step description', 'steps (step)'],
-  expected: ['expected', 'expected result', 'expected results', 'step expected result', 'expected outcome', 'steps (expected result)'],
+  id: ['id', 'case id', 'test id', 'test case id', 'tc id', 'key', 'case', 'issue key', 'test key', 'work item id', 'external id'],
+  title: ['title', 'summary', 'name', 'test case', 'test name', 'case title', 'test case name', 'scenario'],
+  step: ['step', 'steps', 'action', 'step action', 'test step', 'step description', 'steps (step)', 'step (action)', 'test script (step-by-step) - step', 'test steps'],
+  expected: ['expected', 'expected result', 'expected results', 'step expected result', 'expected outcome', 'steps (expected result)', 'step expected', 'result', 'test script (step-by-step) - expected result'],
   preconditions: ['preconditions', 'precondition', 'pre-conditions', 'prerequisites'],
-  area: ['area', 'section', 'component', 'components', 'module', 'feature', 'folder'],
+  area: ['area', 'section', 'component', 'components', 'module', 'feature', 'folder', 'section hierarchy', 'suite', 'area path', 'test repository path'],
   priority: ['priority'],
 };
 

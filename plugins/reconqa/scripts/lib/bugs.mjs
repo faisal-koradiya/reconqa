@@ -32,7 +32,7 @@ export function bugColumns(header) {
 
 // Bug text often has pasted credentials ("api_key=…", "password: …"): drop those lines as well.
 const ASSIGNED_SECRET = /\b(?:api[_-]?key|secret|token|passw(?:or)?d|pwd|auth)\s*[:=]\s*\S{6,}/i;
-const clean = (s) => String(s ?? '').split('\n').filter((l) => !looksSecret(l) && !ASSIGNED_SECRET.test(l)).join('\n').replace(EMAIL, '[email]').replace(/\s+/g, ' ').trim();
+export const cleanText = (s) => String(s ?? '').split('\n').filter((l) => !looksSecret(l) && !ASSIGNED_SECRET.test(l)).join('\n').replace(EMAIL, '[email]').replace(/\s+/g, ' ').trim();
 
 // { columns, bugs: [{ id, title, text, area, severity, status, created, prod }], problems }
 export function parseBugs(text) {
@@ -42,13 +42,13 @@ export function parseBugs(text) {
   const seen = new Set(), bugs = [];
   for (const r of records) {
     const v = (k) => (columns[k] ? r.values[columns[k]] : '');
-    const title = clean(v('title'));
+    const title = cleanText(v('title'));
     if (!title) continue;
-    let id = clean(v('id')) || `row-${r.row}`;
+    let id = cleanText(v('id')) || `row-${r.row}`;
     if (seen.has(id)) { problems.push(`id ${id} appears twice; the second is ${id}-${r.row}`); id = `${id}-${r.row}`; }
     seen.add(id);
-    const where = columns.where ? clean(v('where')) : '';
-    bugs.push({ id, title, text: clean(v('text')).slice(0, MAX_TEXT), area: clean(v('area')), severity: clean(v('severity')), status: clean(v('status')), created: clean(v('created')), prod: PROD_WORDS.test(where) });
+    const where = columns.where ? cleanText(v('where')) : '';
+    bugs.push({ id, title, text: cleanText(v('text')).slice(0, MAX_TEXT), area: cleanText(v('area')), severity: cleanText(v('severity')), status: cleanText(v('status')), created: cleanText(v('created')), prod: PROD_WORDS.test(where) });
   }
   if (!columns.id) problems.push('no id column: bugs are numbered by row (row-<n>); add an id column to cite them');
   if (!columns.area) problems.push('no component or area column: features are guessed from the words only');

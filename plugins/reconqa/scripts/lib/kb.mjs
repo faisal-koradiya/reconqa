@@ -283,7 +283,7 @@ export function checkKb(ctx) {
     for (const f of FEATURE_FILES) if (!existsSync(join(dir, f))) add('error', join(dir, f), null, 'missing (copy it from the plugin templates/kb)');
   }
   for (const d of readdirSync(ctx.root)) {
-    if (statSync(join(ctx.root, d)).isDirectory() && !seen.has(d)) add('error', join(ctx.root, d), null, `folder is not in index.md; add a row for it or remove it`);
+    if (statSync(join(ctx.root, d)).isDirectory() && !seen.has(d) && d !== '_history') add('error', join(ctx.root, d), null, `folder is not in index.md; add a row for it or remove it`);
   }
   checkFactLines(indexFile, read(indexFile), ctx, add);
 
