@@ -2,7 +2,7 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [0.99.0] - unreleased
+## [0.99.0] - 2026-12-22
 
 The version before 1.0: it works with what your team already knows.
 
