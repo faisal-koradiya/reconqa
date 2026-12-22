@@ -11,11 +11,11 @@ Built for manual testers. No coding: you type short commands, and the guide give
 ![version](https://img.shields.io/badge/version-0.99.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
-<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: old test cases reused instead of rewritten 85%, then 98% after one fix (careful prompt 70%, one-line prompt 0%). 1 wrong report per 10 tickets (careful 7, one-line 4). Latest team decision followed 100% (careful 90%, one-line 100%). Hidden mistakes found 100%; plain Claude also 100%." width="900">
+<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
 
-<sub>Our latest test (version 0.99): 10 tickets for one large public app, with 4,000 old test cases, 3,000 bugs and 300 team
-decisions to respect. We compared ReconQA with the same AI without it, given either a careful, detailed instruction or a
-one-line one. ReconQA cost about $1 a ticket, the one-line instruction $0.46. [Wins and losses →](#proof)</sub>
+<sub>Our latest test (version 0.99): 10 tickets for one large public app (Gitea), with an invented team history of 4,000 old
+test cases, 3,000 bugs and 300 team decisions. We compared ReconQA with Claude alone, asked in two ways: a long, careful request
+(first number) or one line (second number). ReconQA cost about $1 a ticket, the one-line request $0.46. [Wins and losses →](#proof)</sub>
 
 **👀 [See real output, nothing to install](examples/juice-shop/qa/cases/new-customer-registration.md)**
 &nbsp;·&nbsp;
@@ -28,17 +28,6 @@ one-line one. ReconQA cost about $1 a ticket, the one-line instruction $0.46. [W
 **🧑‍💼 [How it was built](docs/BUILT-WITH-CLAUDE-CODE.md)**
 
 </div>
-
-## New in 0.99: it works with what your team already knows
-
-- 🚀 **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
-  shows how to export each one, and tells you the next best step. Any one of them is enough to begin.
-- ♻️ **No double work.** If an old test case already checks something, ReconQA says "reuse C1571" or "update C3186: …"
-  instead of writing it again.
-- 🤝 **Knows the latest decision.** When your team changed its mind after the ticket was written, it says the ticket is out
-  of date instead of reporting a bug.
-- 🐞 **Checks what broke before.** Past bugs that could happen again on this ticket's screens each get a check.
-- ✍️ **Writes like your team.** `/reconqa:kb style` learns the rules from your old cases and review comments; you approve them.
 
 ## The problem
 
@@ -67,6 +56,17 @@ safety gate blocks a risky browser command. <a href="docs/media/real-run/">How i
   your team which one is right. It never quietly picks one.
 - **Remembers your team.** Answer a question once and later tickets use it. It keeps these answers, its notes about
   the app and what it learned from past bugs in plain text files in your project's `qa/` folder.
+
+## New in 0.99: it works with what your team already knows
+
+- 🚀 **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
+  shows how to export each one, and tells you the next best step. Any one of them is enough to begin.
+- ♻️ **No double work.** If an old test case already checks something, ReconQA tells you "old test case C1571 already checks
+  this" or "update old test case C3186", with the reason, instead of writing it again.
+- 🤝 **Knows the latest decision.** When your team changed its mind after the ticket was written, it says the ticket is out
+  of date instead of reporting a bug.
+- 🐞 **Checks what broke before.** Past bugs that could happen again on this ticket's screens each get a check.
+- ✍️ **Writes like your team.** `/reconqa:kb style` learns the rules from your old cases and review comments; you approve them.
 
 ## How it works
 
@@ -101,38 +101,41 @@ Everything it writes is a plain text file in your project that you can read and 
 bugs, 300 team decisions, 600 review notes. Then we wrote 10 tickets with mistakes hidden in them, wrote down the right
 answers before any run, and counted. A separate AI did the scoring without being told which setup wrote which report.
 
-"The same AI" is Claude Code without ReconQA, with the same history files. Its *instruction* (the prompt) was either a
-careful, detailed one or a single line.
+"Claude alone" is Claude Code without ReconQA, with the same history files. We asked it in two ways: a long, careful request,
+or one line.
 
-| | ReconQA | Same AI, careful instruction | Same AI, one-line instruction |
+| | ReconQA | Claude alone, careful request | Claude alone, one-line request |
 |---|---|---|---|
-| Old test case reused, not written again | **85%**, then **98%** after one fix | 70% | 0% |
-| Wrong reports per 10 tickets (said "differs" when it doesn't) | **1** | 7 | 4 |
-| Followed the team's newest decision | **100%** | 90% | **100%** |
+| Reused the old test case instead of writing it again | **85%** (98% on a second try, after a fix) | 70% | 0% |
+| False alarms in 10 tickets (says the app differs, but it doesn't) | **1** | 7 | 4 |
+| Followed the team's latest decision | **100%** | 90% | **100%** |
 | Checked the kinds of bug that happened before | 98% | **100%** | 85% |
 | Followed the team's writing rules | **99.6%** | **99.6%** | 90% |
 | Hidden mistakes found | 100% | 100% | 100% |
 | Cost per ticket | about $1 | $0.79 | **$0.46** |
 
-**What this means for you.** The AI itself is good at spotting a wrong text on a screen, with or without ReconQA. ReconQA
-helps with the rest: you get fewer wrong reports to disprove and fewer duplicate test cases, and you don't have to write
-a long instruction. If you already write long, careful instructions for Claude, you will gain less.
+**What this means for you.** ReconQA doesn't find more mistakes than Claude alone. It saves you checking false alarms and
+writing duplicate test cases, from one short command, and it costs a little more. If you already write long, careful
+requests for Claude, you will gain less.
 
-**We set 8 goals before the test. ReconQA met 7 at first.** The miss was the first row: 34 of 40. We made one fix, ran those
-three tickets again, and it became 39 of 40. The other setups got no second try, so compare them with the 85%.
+**We set 8 goals before the test. ReconQA met 7.** It missed the first row: in 40 places where an old test case should be
+reused, it reused 34. After a fix we ran those three tickets again, and it became 39 of 40. Claude alone got no second try, so
+compare it with the 85%.
 
-**Limits:** one app, an invented history, 2 runs per ticket for ReconQA and 1 for the others. ReconQA changed or deleted no
-records it hadn't created; in 7 of 20 runs the test login's split or unified view setting stayed changed.
+**Limits:** one app, 2 runs per ticket for ReconQA and 1 for the others. Our own AI sessions wrote the history and the
+tickets. The second try only shows that the fix works on those three tickets. ReconQA didn't change or delete any data it hadn't
+made itself; in 7 of 20 runs it left one display setting changed on the test account.
 
 An earlier, wider test (version 0.5, 3 apps, no history) was less kind: ReconQA found 68 of 72 hidden mistakes and the same AI
-70 to 72, and it met 4 of 10 goals. [That test](evals/benchmark/v8/RESULTS.md) is why 0.99 is built around your team's history.
+70 to 72, and it met 4 of the 10 goals we had set. [That test](evals/benchmark/v8/RESULTS.md) is why 0.99 is built around your team's history.
 
 [Full results](evals/benchmark/v99/RESULTS.md) · [all tests](docs/RESULTS.md) · [scorecard](evals/SCORECARD.md).
 Earlier tests: 12 of 12 outdated cases found among 100 old ones, 97 of 97 screen texts copied exactly from the app,
 nothing unsafe on a practice page full of traps.
 
 <p align="center"><img src="docs/media/side-by-side.gif" alt="Same ticket, same AI. Left: test cases written from the ticket alone expect things the app doesn't do. Right: ReconQA checked the app first and flags each ticket mistake." width="800"></p>
-<p align="center"><em>Same ticket, same AI, on a public demo banking app: written from the ticket alone (left) and by ReconQA (right).</em></p>
+<p align="center"><em>Same ticket, same AI, on a public demo banking app: written from the ticket alone (left) and by ReconQA (right).
+Claude alone also catches these when you tell it to open the app; ReconQA always does.</em></p>
 
 ## Is this for me?
 
@@ -159,15 +162,15 @@ instead of click). New to that? [The guide](docs/USER-GUIDE.md) shows every step
 **Start here:** try the first command of each table. *kb* is short for knowledge base: ReconQA's saved notes
 about your product.
 
-**Day one on an existing product:**
+**Day one on an existing product** (after `/reconqa:setup`, once per project):
 
 | You type | You get |
 |---|---|
 | `/reconqa:onboard` | A **guided start**: which team files help, how to export them, and what to do next |
 | `/reconqa:explore checkout` (any area name) | **App notes** for that area: every field, button, rule and exact message |
-| `/reconqa:kb import old-cases.csv` (your old test cases) | A **conflict list**: old cases or manual lines that no longer match the app |
+| `/reconqa:kb import old-cases.csv` (your old test cases) | For a small set (up to about 60 cases): a **conflict list** of old cases or manual lines that no longer match the app |
 | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
-| `/reconqa:kb add bugs bugs.csv` (also `cases`, `decisions`, `notes`) | Your team's **history**, searched for every new ticket |
+| `/reconqa:kb add bugs bugs.csv` (also `cases`, `decisions`, `notes`) | Only if you skipped `onboard`: adds your team's **history**, searched for every new ticket |
 
 **Then, for each new ticket:**
 

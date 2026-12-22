@@ -11,12 +11,12 @@ import { tmpdir } from 'node:os';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CHROME = process.env.CHROME || 'google-chrome';
-const W = 1400, H = 205;
+const W = 1400, H = 232;
 const tiles = [
-  ['♻️', '85→98%', 'old test cases reused', 'after one fix · careful: 70% · one-line: 0%'],
-  ['🔕', '1', 'wrong report per 10 tickets', 'careful prompt: 7 · one-line: 4'],
-  ['🤝', '100%', 'latest decision followed', 'careful prompt: 90% · one-line: 100%'],
-  ['🎯', '100%', 'hidden mistakes found', 'plain Claude: 100% too'],
+  ['♻️', '85%', 'old test cases reused', '98% on a second try, after a fix', 'Claude alone: 70% / 0%'],
+  ['🔕', '1', 'false alarm in 10 tickets', 'says “differs” when it doesn’t', 'Claude alone: 7 / 4'],
+  ['🤝', '100%', 'latest decision followed', 'even when the ticket is out of date', 'Claude alone: 90% / 100%'],
+  ['🎯', '100%', 'hidden mistakes found', 'no difference here', 'Claude alone: 100% / 100%'],
 ];
 const html = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
@@ -30,8 +30,8 @@ body{width:${W}px;height:${H}px;font-family:-apple-system,"Segoe UI",Roboto,"Not
 .n{font-size:50px;font-weight:800;line-height:1.1}
 .n span{font-size:30px;margin-right:8px}
 .l{font-size:20px;font-weight:600;margin-top:6px}
-.s{font-size:14px;opacity:.92;margin-top:8px}
-</style>${tiles.map(([e, n, l, s]) => `<div class="t"><div class="n"><span>${e}</span>${n}</div><div class="l">${l}</div><div class="s">${s}</div></div>`).join('')}`;
+.s{font-size:16px;opacity:.95;margin-top:6px}
+</style>${tiles.map(([e, n, l, s, c]) => `<div class="t"><div class="n"><span>${e}</span>${n}</div><div class="l">${l}</div><div class="s">${s}</div><div class="s"><b>${c}</b></div></div>`).join('')}`;
 const page = join(tmpdir(), 'reconqa-stats.html'), out = join(HERE, 'stats.png');
 writeFileSync(page, html);
 execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--default-background-color=00000000',

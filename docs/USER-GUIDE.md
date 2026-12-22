@@ -241,7 +241,14 @@ After a minute, open `qa/reports/import-old-cases.md` and look at the
 ## 6. Using it on your own app
 
 Always start Claude Code **in your own project folder** (any folder where you want the QA files to
-live), not inside the `reconqa` folder.
+live), not inside the `reconqa` folder. No folder yet? In a terminal, make one and start Claude Code in it:
+
+```
+cd Documents
+mkdir my-qa
+cd my-qa
+claude
+```
 
 ### 6.1 Set up (once per project)
 
@@ -326,19 +333,25 @@ skip anything, stop at any time and run it again later. In our own try-out it to
 
 | What you bring | Where it usually is | What you gain |
 |---|---|---|
-| Old test cases (CSV) | a spreadsheet or test tool | New cases skip what you already have: "AC3 is already checked by C1571" |
+| Old test cases (CSV) | a spreadsheet or test tool | New cases skip what you already have: "Acceptance criterion 3 is already checked by your old test case C1571" |
 | Past bugs, last 6-12 months (CSV) | your bug tracker | New cases check what went wrong before |
 | Team decisions (text) | meeting notes, answers from the product owner | ReconQA knows when a ticket is out of date |
 | Review comments on test cases (text) | what your lead keeps correcting | New cases follow your team's habits |
 
 **Ask your lead first.** These are company documents, and Claude (Anthropic's AI) reads the parts it needs, like
-anything you paste into a chat. Emails are hidden, lines that look like passwords are dropped, and reporter names are
-left out. **Names written inside a text are not hidden**, so look for those yourself, and never add files with
-customer data.
+anything you paste into a chat. Before you add a file, remove passwords, customer data and
+people's names. As a safety net, a script on your computer also hides email addresses, drops lines that look like passwords
+and leaves out reporter names when it adds the file, but it can miss things.
 
-**Without the guide,** the same steps are `/reconqa:kb add cases <file>`, `kb add bugs <file>`, `kb add decisions <file>`,
-`kb add notes <file>` and `kb style`. Each shows what it would add before it adds it. `/reconqa:kb level` shows what
-ReconQA knows. Your exported file isn't needed afterwards: delete it, and don't put it in Git.
+**Without the guide,** put the file in your project folder and type the line that fits (with your own file name):
+```
+/reconqa:kb add cases old-cases.csv
+/reconqa:kb add bugs bugs.csv
+/reconqa:kb add decisions decisions.md
+/reconqa:kb add notes review-notes.md
+/reconqa:kb style
+```
+Each one first shows what it would add. Read it, then answer yes or no. `/reconqa:kb level` shows what ReconQA knows. Your exported file isn't needed afterwards: delete it, and don't put it in Git.
 
 **What you'll see in the test cases:** three extra parts. *Already covered* names the old case for a criterion, and says
 whether to reuse or update it. *Answered by the team* shows which decision settled a point. *Risks covered* lists the
@@ -776,8 +789,8 @@ cases from a CSV file are tested.
 notes, cases, reports, knowledge base) and `.reconqa/` (settings). Delete them to start over. If
 your project folder is a shared Git repository, check with your team before committing them.
 
-**Does it test mobile apps or APIs?** Not yet: web apps in a browser only. Android, APIs and
-devices are planned.
+**Does it test mobile apps or APIs?** Yes: websites, Android apps and REST APIs. Not iPhone apps, desktop
+apps or hardware devices.
 
 Found a problem or have an idea? Open an issue on the ReconQA GitHub page.
 
