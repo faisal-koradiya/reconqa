@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.6.0 (risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
+Version: 0.99.0 (guided start, team history searched per ticket, team style; before: risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
 
 ## Contents
 
@@ -50,7 +50,7 @@ server (pinned to `@playwright/mcp@0.0.85` in `scripts/lib/versions.mjs`). Filin
 .claude-plugin/marketplace.json   lets `/plugin marketplace add` find the plugin
 plugins/reconqa/                  the plugin itself (this is what users install)
   .claude-plugin/plugin.json      name, version, description
-  skills/<name>/SKILL.md          setup, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile
+  skills/<name>/SKILL.md          setup, onboard, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile
   scripts/                        kit.mjs, preflight.mjs, doctor.mjs, kb.mjs, reconcile.mjs, check-*.mjs (+ lib/)
   hooks/                          hooks.json, gate.mjs, record.mjs (+ lib/)
   adapters/app/                   app drivers: tool maps the gate reads (*.json), guides (*.md), login helper
@@ -218,7 +218,7 @@ Before reproducing, draft-bug reads the feature's known issues and stops if an o
 
 ### kb
 
-`/reconqa:kb build | import <file> | answer <question> | search <words> | check`: builds the
+`/reconqa:kb add <kind> <file> | style | level | history <words> | build | import <file> | risks <file> | answer <question> | search <words> | check`: builds the
 feature map, imports old cases and manuals into a conflict list, records team decisions, searches
 and checks the knowledge base. Details in section 7.
 
@@ -359,6 +359,20 @@ replaces only confirmed items with `«atlas text»`, changes the header to
 `Atlas: <page> (reconciled <date>; N expected texts still open)` and writes
 `<output.reports>/reconcile-<name>.md` (different, not found, converted, skipped).
 
+### History (`/reconqa:kb add`, `lib/history.mjs`)
+
+`kb.mjs add <cases|bugs|decisions|notes> <file>` parses an export (CSV with commas, semicolons or tabs; Markdown or text for
+decisions and notes) into `<kb>/_history/<kind>-<name>.jsonl`: one record per line with ID, area, title and text (max 600
+characters), meant to be committed. Only known columns are kept; emails are masked, lines with secrets dropped,
+command-like records flagged and their text hidden in searches. No model call, no app access.
+
+`kb.mjs history --ticket <file> --words "…"` ranks records with BM25 over light word stems, then searches a second time
+with up to five terms the best first hits share (so "guard" in old texts is found for the ticket's "protection rule").
+It prints at most 25 decisions, 20 cases and 50 bugs; decisions come with the ones they replace or are replaced by,
+oldest first. Measured on 7,300 invented records: about 0.2 seconds. The model supplies the `--words` (synonyms, roles,
+kinds of failure). `kb.mjs style` measures the old cases and counts repeated review notes once; `kb.mjs level` counts
+what is there. `check-cases.mjs` requires `## Already covered` when the history has old cases and refuses unknown IDs.
+
 ### Import (`/reconqa:kb import`)
 
 `kb.mjs import <file>` copies a CSV of old cases or a Markdown/text manual into `output.sources`
@@ -415,7 +429,7 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | Model writing to `.reconqa/pending/` | deny |
 | Edits to `.reconqa/kit.yml` or `kit.local.yml` | ask |
 | Model write under `output.kb` (file tools, shell writes, interpreter one-liners such as `node -e`) | ask |
-| `kb.mjs add-decision`, `add-issue`, `new-feature`, `init` or `reconcile.mjs apply` without `--dry-run` | ask |
+| `kb.mjs add`, `add-decision`, `add-issue`, `new-feature`, `init`, `kit.mjs add-rule` or `reconcile.mjs apply` without `--dry-run` | ask |
 | Edit that adds `«»` to a pre-UI cases file (`Atlas: none yet`), or removes that header | ask |
 
 The fingerprint is a SHA-256 hash of the canonicalised tool input (keys sorted, the method field

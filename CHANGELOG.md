@@ -2,13 +2,35 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [Unreleased]
+## [0.99.0] - unreleased
+
+The version before 1.0: it works with what your team already knows.
+
+### Added
+- **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
+  explains how to export each from common tools, adds it, and shows what ReconQA knows and the next best step.
+- **Your team's history.** `/reconqa:kb add cases|bugs|decisions|notes <file>` turns an export into a small searchable
+  list (thousands of records, no AI cost). Emails are masked, lines with secrets dropped, reporter and assignee left
+  out. `write-cases` searches it for every ticket:
+  - a criterion an old case already checks gets no new case, only "reuse C1571" or "update C3186: …";
+  - the newest team decision wins over the ticket and old cases, so an outdated ticket isn't reported as a bug;
+  - past bugs that could happen again on this ticket's screens each get a check.
+- **Your team's style.** `/reconqa:kb style` measures how your old cases are written, sorts habits from chat in the
+  review comments, and proposes rules. A script checks the ones it can.
+- `/reconqa:kb level` (what ReconQA knows, counted from files) and `/reconqa:kb history <words>`.
+- `draft-bug` looks for an earlier report of the same problem before it reproduces anything.
+- Tickets are read with their comments, so an answer given there isn't asked again.
+- CSV files with semicolons or tabs, repeated columns (as in tracker exports) and many more column names.
 
 ### Changed
-- `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is now
-  compared letter by letter: a wrong plural or capital letter is a mismatch, not "means the same". Not yet
-  measured in a live run.
-- The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less than half the text.
+- `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is compared letter by
+  letter: a wrong plural or capital letter is a mismatch, not "means the same".
+- `kb import` (comparing old cases with the app one by one) says what it costs and suggests `kb add` for large files.
+- A display setting the app remembers by itself (split or unified view) is put back like any other own setting.
+- `check-cases` requires "Already covered" when the project has old cases, checks that the cited IDs exist, and warns
+  about side findings in the mismatch table.
+- The permission question also covers adding history and adding a team rule by script.
+- The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less text.
 
 ## [0.6.0] - 2026-12-22
 

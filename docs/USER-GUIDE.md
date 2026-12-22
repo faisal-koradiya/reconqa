@@ -36,7 +36,7 @@ writing.
 cases written over the years and a user manual. ReconQA explores the app, then reads your old cases
 and manual and gives you a **conflict list**: every place where they no longer match the app. The
 team's answers go into a **knowledge base**, so the same question isn't asked twice. See
-[6.5](#65-bring-in-old-test-cases-and-the-manual).
+[6.5](#65-bring-in-what-your-team-already-knows).
 
 **For each ticket:**
 
@@ -315,9 +315,41 @@ report lists anything it left behind and why. To keep everything instead, set
 Read the atlas once. If something is wrong, fix it in the file: it's your notes, and the next steps
 trust it.
 
-### 6.5 Bring in old test cases and the manual
+### 6.5 Bring in what your team already knows
 
-Skip this if your team has none. Otherwise this is usually the most useful first result.
+**The easy way:** type
+```
+/reconqa:onboard
+```
+ReconQA asks what your team has, explains how to get each thing out of your tool, and adds it step by step. You can
+skip anything, stop at any time and run it again later. In our own try-out it took seven short messages.
+
+| What you bring | Where it usually is | What you gain |
+|---|---|---|
+| Old test cases (CSV) | a spreadsheet or test tool | New cases skip what you already have: "AC3 is already checked by C1571" |
+| Past bugs, last 6-12 months (CSV) | your bug tracker | New cases check what went wrong before |
+| Team decisions (text) | meeting notes, answers from the product owner | ReconQA knows when a ticket is out of date |
+| Review comments on test cases (text) | what your lead keeps correcting | New cases follow your team's habits |
+
+**Ask your lead first.** These are company documents, and Claude (Anthropic's AI) reads the parts it needs, like
+anything you paste into a chat. Emails are hidden, lines that look like passwords are dropped, and reporter names are
+left out. **Names written inside a text are not hidden**, so look for those yourself, and never add files with
+customer data.
+
+**Without the guide,** the same steps are `/reconqa:kb add cases <file>`, `kb add bugs <file>`, `kb add decisions <file>`,
+`kb add notes <file>` and `kb style`. Each shows what it would add before it adds it. `/reconqa:kb level` shows what
+ReconQA knows. Your exported file isn't needed afterwards: delete it, and don't put it in Git.
+
+**What you'll see in the test cases:** three extra parts. *Already covered* names the old case for a criterion, and says
+whether to reuse or update it. *Answered by the team* shows which decision settled a point. *Risks covered* lists the
+past bugs that a case now checks. Look at these first: they are ReconQA's reading of your team's material, and you can
+correct it.
+
+### 6.5b Compare old cases or a manual with the app, one by one
+
+This is the thorough check for **a small set** (up to about 60 cases): ReconQA tries each old case in the app. It costs
+about $2 of usage for 40 cases. For hundreds of cases, use 6.5 instead.
+
 
 1. **Ask your lead first.** Old test cases and manuals are company documents. When you import them,
    Claude (Anthropic's AI) reads them, like anything you paste into a Claude chat. Never import
@@ -378,13 +410,14 @@ answer instead of asking again. A decision is about what the team **wants**; the
 still comes from the atlas. If the app changes later, `/reconqa:kb check` marks the decision as
 "stale" (may be out of date) so you know to ask again.
 
-**Which `kb` commands do I need?** After an import, only `kb answer`, whenever your team decides
+**Which `kb` commands do I need?** After `/reconqa:onboard`, only `kb answer`, whenever your team decides
 something. `kb build`, `kb search` and `kb check` are optional helpers.
 
 To sort everything into features the first time: `/reconqa:kb build` (it proposes a list; you
 confirm it). To look something up: `/reconqa:kb search duplicate email`.
 
-**Learn from past bugs.** Export your bugs from your tracker as a CSV file (most trackers have an
+**A risk list you can read.** `kb add bugs` (6.5) is enough for new cases to use past bugs. If you also want a
+short list per feature to read or discuss, export your bugs from your tracker as a CSV file (most trackers have an
 "Export CSV" button; a title column is enough, a component or area column helps), then:
 ```
 /reconqa:kb risks bugs.csv
@@ -758,6 +791,11 @@ Type these inside Claude Code, replacing the example words with your own.
 | `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Asks about unclear points, then writes test cases and a list of differences between the ticket and the app. Add `--go` (don't ask), `--quick` (one light pass) or `--pre-ui` (screen not built yet) |
 | `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step |
 | `/reconqa:draft-bug` | `/reconqa:draft-bug TC-004 step 2` | Writes a full bug report for a failed step |
+| `/reconqa:onboard` | `/reconqa:onboard` | Guided start: brings in your old cases, past bugs, decisions and review comments, and shows what ReconQA knows |
+| `/reconqa:kb add` | `/reconqa:kb add cases old-cases.csv` | Adds an export (`cases`, `bugs`, `decisions` or `notes`) that every ticket is checked against |
+| `/reconqa:kb style` | `/reconqa:kb style` | Learns how your team writes cases and proposes rules |
+| `/reconqa:kb level` | `/reconqa:kb level` | Shows what ReconQA knows about your product and the next best step |
+| `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions |
 | `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |

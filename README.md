@@ -8,7 +8,7 @@ Test cases, test runs and bug reports for **websites, Android apps and REST APIs
 Built for manual testers. No coding: you type short commands, and the guide gives you every line.
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-0.6.0-blue)
+![version](https://img.shields.io/badge/version-0.99.0-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
 <img src="docs/media/stats.png" alt="Latest test, 3 apps: 68 of 72 hidden mistakes found (careful prompt 72, one-line prompt 70). 10 wrong reports (careful prompt 29, one-line prompt 5). 36 of 36 team answers used (careful 26, one-line 36). Answered points asked again in 0 of 6 series (careful 4, one-line 0)." width="900">
