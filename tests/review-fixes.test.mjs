@@ -31,6 +31,11 @@ test('gate asks before ReconQA scripts write the KB or convert pre-UI text (not 
   assert.equal(d('node /p/scripts/kb.mjs add-decision --feature registration --title t --project .'), 'ask');
   assert.equal(d('node /p/scripts/kb.mjs add-decision --feature registration --dry-run --project .'), 'none');
   assert.equal(d('node /p/scripts/kb.mjs add-issue --feature registration --title t --bug x --project .'), 'ask');
+  assert.equal(d('node /p/scripts/kb.mjs add decisions notes/decisions.md --project .'), 'ask');
+  assert.notEqual(d('node /p/scripts/kb.mjs add bugs bugs.csv --dry-run --project .'), 'ask');
+  assert.notEqual(d('node /p/scripts/kb.mjs history --words "add cases" --project .'), 'deny');
+  assert.equal(d('node /p/scripts/kit.mjs add-rule --project . --id x --text y'), 'ask');
+  assert.notEqual(d('node /p/scripts/kit.mjs add-rule --project . --id x --text y --dry-run'), 'ask');
   assert.equal(d('node /p/scripts/reconcile.mjs apply .reconqa/work/x.json --project .'), 'ask');
   assert.equal(d('node /p/scripts/reconcile.mjs apply .reconqa/work/x.json --dry-run --project .'), 'none');
   assert.equal(d('node /p/scripts/kb.mjs search password --project .'), 'none');

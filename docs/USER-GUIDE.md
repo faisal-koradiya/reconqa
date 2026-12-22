@@ -36,7 +36,7 @@ writing.
 cases written over the years and a user manual. ReconQA explores the app, then reads your old cases
 and manual and gives you a **conflict list**: every place where they no longer match the app. The
 team's answers go into a **knowledge base**, so the same question isn't asked twice. See
-[6.5](#65-bring-in-old-test-cases-and-the-manual).
+[6.5](#65-bring-in-what-your-team-already-knows).
 
 **For each ticket:**
 
@@ -51,9 +51,9 @@ team's answers go into a **knowledge base**, so the same question isn't asked tw
 Everything it writes is a normal text file on your computer. You read it, change it and decide
 what to do with it.
 
-**Bug trackers.** ReconQA can send bug reports to GitHub Issues (after you approve each one). If
-your team uses Jira, TestRail or something else, you still get the test cases (also as a CSV file
-for import) and the bug reports as files, and you copy them in yourself.
+**Your team's tools.** After you approve each one, ReconQA can send bug reports to GitHub Issues or
+Jira (Jira isn't tried on a real site yet), and test cases and results to TestRail. With any other
+tool you get the same things as files, test cases also as a CSV file for import, and copy them in yourself.
 
 ## 2. Words you'll see
 
@@ -214,6 +214,8 @@ results before setting anything up.
 4. Claude will ask permission to run a few commands that start with `node`, with a question like
    "Do you want to proceed?" and numbered options. These are ReconQA's own checks. Pick **Yes**.
    If something asks for anything else and you're not sure, pick **No**. Nothing breaks.
+   ReconQA may also list unclear points and ask "Go on with these assumptions, or wait for answers?".
+   For this practice ticket, answer **go on**.
 5. After a minute or two it tells you where it saved the cases. Open
    `Documents/reconqa/examples/juice-shop/qa/cases/new-customer-registration.md`:
    - **Mac:** in Finder, right-click the file, choose Open With, then TextEdit.
@@ -227,13 +229,9 @@ an 8-character password while the app accepts 5.
 **Try the existing-product path too.** The example also has 100 old test cases and a short manual
 with outdated parts hidden in them. Type:
 ```
-/reconqa:kb import samples/old-cases.csv
-```
-It will say the file "already exists". That's normal: the example was imported once already. Type
-this instead (`--replace` only redoes the example's own report):
-```
 /reconqa:kb import samples/old-cases.csv --replace
 ```
+(`--replace` is only needed here because the example was imported once already. Leave it out for your own files.)
 
 After a minute, open `qa/reports/import-old-cases.md` and look at the
 **Conflicts** table: old cases that expect something the app no longer does.
@@ -241,7 +239,14 @@ After a minute, open `qa/reports/import-old-cases.md` and look at the
 ## 6. Using it on your own app
 
 Always start Claude Code **in your own project folder** (any folder where you want the QA files to
-live), not inside the `reconqa` folder.
+live), not inside the `reconqa` folder. No folder yet? In a terminal, make one and start Claude Code in it:
+
+```
+cd Documents
+mkdir my-qa
+cd my-qa
+claude
+```
 
 ### 6.1 Set up (once per project)
 
@@ -315,9 +320,47 @@ report lists anything it left behind and why. To keep everything instead, set
 Read the atlas once. If something is wrong, fix it in the file: it's your notes, and the next steps
 trust it.
 
-### 6.5 Bring in old test cases and the manual
+### 6.5 Bring in what your team already knows
 
-Skip this if your team has none. Otherwise this is usually the most useful first result.
+**The easy way:** type
+```
+/reconqa:onboard
+```
+ReconQA asks what your team has, explains how to get each thing out of your tool, and adds it step by step. You can
+skip anything, stop at any time and run it again later. In our own try-out it took seven short messages.
+
+| What you bring | Where it usually is | What you gain |
+|---|---|---|
+| Old test cases (CSV) | a spreadsheet or test tool | New cases skip what you already have: "Acceptance criterion 3 is already checked by your old test case C1571" |
+| Past bugs, last 6-12 months (CSV) | your bug tracker | New cases check what went wrong before |
+| Team decisions (text) | meeting notes, answers from the product owner | ReconQA knows when a ticket is out of date |
+| Review comments on test cases (text) | what your lead keeps correcting | New cases follow your team's habits |
+
+**Ask your lead first.** These are company documents, and Claude (Anthropic's AI) reads the parts it needs, like
+anything you paste into a chat. Before you add a file, remove passwords, customer data and
+people's names. As a safety net, a script on your computer also hides email addresses, drops lines that look like passwords
+and leaves out reporter names when it adds the file, but it can miss things.
+
+**Without the guide,** put the file in your project folder and type the line that fits (with your own file name):
+```
+/reconqa:kb add cases old-cases.csv
+/reconqa:kb add bugs bugs.csv
+/reconqa:kb add decisions decisions.md
+/reconqa:kb add notes review-notes.md
+/reconqa:kb style
+```
+Each one first shows what it would add. Read it, then answer yes or no. `/reconqa:kb level` shows what ReconQA knows. Your exported file isn't needed afterwards: delete it, and don't put it in Git.
+
+**What you'll see in the test cases:** three extra parts. *Already covered* names the old case for a criterion, and says
+whether to reuse or update it. *Answered by the team* shows which decision settled a point. *Risks covered* lists the
+past bugs that a case now checks. Look at these first: they are ReconQA's reading of your team's material, and you can
+correct it.
+
+### 6.5b Compare old cases or a manual with the app, one by one
+
+This is the thorough check for **a small set** (up to about 60 cases): ReconQA tries each old case in the app. It costs
+about $2 of usage for 40 cases. For hundreds of cases, use 6.5 instead.
+
 
 1. **Ask your lead first.** Old test cases and manuals are company documents. When you import them,
    Claude (Anthropic's AI) reads them, like anything you paste into a Claude chat. Never import
@@ -378,13 +421,14 @@ answer instead of asking again. A decision is about what the team **wants**; the
 still comes from the atlas. If the app changes later, `/reconqa:kb check` marks the decision as
 "stale" (may be out of date) so you know to ask again.
 
-**Which `kb` commands do I need?** After an import, only `kb answer`, whenever your team decides
+**Which `kb` commands do I need?** After `/reconqa:onboard`, only `kb answer`, whenever your team decides
 something. `kb build`, `kb search` and `kb check` are optional helpers.
 
 To sort everything into features the first time: `/reconqa:kb build` (it proposes a list; you
 confirm it). To look something up: `/reconqa:kb search duplicate email`.
 
-**Learn from past bugs.** Export your bugs from your tracker as a CSV file (most trackers have an
+**A risk list you can read.** `kb add bugs` (6.5) is enough for new cases to use past bugs. If you also want a
+short list per feature to read or discuss, export your bugs from your tracker as a CSV file (most trackers have an
 "Export CSV" button; a title column is enough, a component or area column helps), then:
 ```
 /reconqa:kb risks bugs.csv
@@ -599,8 +643,9 @@ no keys to copy). Details: [Jira](../plugins/reconqa/adapters/tracker/jira.md),
 [GitHub](../plugins/reconqa/adapters/tracker/github-issues.md). (Jira filing is new and not yet
 tested on a real Jira site; GitHub filing is.)
 When ReconQA wants to file, Claude Code shows a question with the full bug text and the line
-"ReconQA write, check before approving". Read it. Say yes only if it's right. Say no and nothing is
-sent.
+"ReconQA write, check before approving". That line only shows the start of a long text: **scroll up in
+the question to read the whole report**. Say yes only if it's right. Say no and nothing is sent. The
+same report is also saved in `qa/bugs/`, if a file is easier to read.
 
 ReconQA will never delete or close issues, assign people, file in a different project, or file the
 same bug twice. Attach the screenshot yourself; the issue tells you where the file is.
@@ -611,8 +656,8 @@ If your team keeps test cases in **TestRail**, `/reconqa:upload qa/cases/<name>.
 and `/reconqa:upload qa/runs/<report>.md` adds a test run with pass, fail and blocked results.
 Every upload shows you a preview first, and nothing is sent until you say yes. It only adds; it
 never changes or deletes anything in TestRail. Setup takes five minutes:
-[TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). (New, and not yet tested on a
-real TestRail account.)
+[TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). Tested on a
+real TestRail Cloud account.
 
 ## 9. Permission questions: when to say yes
 
@@ -627,7 +672,7 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |
 | "adds «…» screen text to cases written before the screen existed" | Something is trying to mark ticket text as confirmed screen text without checking the real screen | No. Then run `/reconqa:reconcile`, which checks it first. |
 | "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. |
-| "ReconQA write, check before approving" | Sending something to your bug tracker | Read the whole text. Yes only if it's right. |
+| "ReconQA write, check before approving" | Sending something to your bug tracker | Scroll up and read the whole text. Yes only if it's right. |
 | Anything you don't understand | | No. Then ask Claude "what was that for?" |
 
 A real question looks like this: a box with the tool name, the details, and numbered options such
@@ -674,6 +719,9 @@ Measured runs (from the examples in this project):
 | Doctor | 2 | 44,828 | 22,804 | 549 | $0.10 | $0.050 |
 | Import 100 old cases | 14 | 585,554 | 73,798 | 7,962 | $0.43 | $0.031 |
 | Import a short manual | 12 | 327,758 | 33,576 | 4,755 | $0.21 | $0.018 |
+
+With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 in our latest test:
+ReconQA searches the history and writes a check for each past bug that fits.
 
 Example: the 14-case run cost 4,123,397 × $0.0000001 + 89,625 × $0.000004 + 19,643 × $0.00001 =
 $0.41 + $0.36 + $0.20 = $0.97. Input that wasn't cached was a few hundred tokens, under a cent.
@@ -731,8 +779,8 @@ text with a little formatting.
 your team's own rules all live in `.reconqa/kit.yml`. Ask Claude "change my ReconQA case IDs to
 QA-{n}" and it will show you the change first.
 
-**Does it work with Jira or TestRail?** Yes, but both are new and not yet tested on a real account.
-It can file bugs in Jira and add cases and results to TestRail, always after you approve
+**Does it work with Jira or TestRail?** Yes. TestRail is tested on a real account; Jira isn't yet.
+ReconQA can file bugs in Jira and add cases and results to TestRail, always after you approve
 ([how to connect them](#8-filing-a-bug)). Filing to GitHub Issues, the CSV export and importing old test
 cases from a CSV file are tested.
 
@@ -740,14 +788,23 @@ cases from a CSV file are tested.
 notes, cases, reports, knowledge base) and `.reconqa/` (settings). Delete them to start over. If
 your project folder is a shared Git repository, check with your team before committing them.
 
-**Does it test mobile apps or APIs?** Not yet: web apps in a browser only. Android, APIs and
-devices are planned.
+**Does it test mobile apps or APIs?** Yes: websites, Android apps and REST APIs. Not iPhone apps, desktop
+apps or hardware devices.
 
 Found a problem or have an idea? Open an issue on the ReconQA GitHub page.
 
 ## 13. All commands
 
 Type these inside Claude Code, replacing the example words with your own.
+
+**Start with these four** (after `/reconqa:setup`, once per project). You can do most of your work with them:
+
+1. `/reconqa:onboard` brings in what your team already has.
+2. `/reconqa:write-cases` turns a ticket into checked test cases and questions.
+3. `/reconqa:run-cases` runs them.
+4. `/reconqa:draft-bug` writes up what failed.
+
+The full list, for when you need more:
 
 | Command | Example | What it does |
 |---|---|---|
@@ -758,13 +815,18 @@ Type these inside Claude Code, replacing the example words with your own.
 | `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Asks about unclear points, then writes test cases and a list of differences between the ticket and the app. Add `--go` (don't ask), `--quick` (one light pass) or `--pre-ui` (screen not built yet) |
 | `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step |
 | `/reconqa:draft-bug` | `/reconqa:draft-bug TC-004 step 2` | Writes a full bug report for a failed step |
+| `/reconqa:onboard` | `/reconqa:onboard` | Guided start: brings in your old cases, past bugs, decisions and review comments, and shows what ReconQA knows |
+| `/reconqa:kb add` | `/reconqa:kb add cases old-cases.csv` | Adds an export (`cases`, `bugs`, `decisions` or `notes`) that every ticket is checked against |
+| `/reconqa:kb style` | `/reconqa:kb style` | Learns how your team writes cases and proposes rules |
+| `/reconqa:kb level` | `/reconqa:kb level` | Shows what ReconQA knows about your product and the next best step |
+| `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions |
 | `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
-| `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview (not yet tested on a real account) |
+| `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview |
 | `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
 
 Your team's case format (IDs, priorities, number of steps, words to avoid) lives in one settings

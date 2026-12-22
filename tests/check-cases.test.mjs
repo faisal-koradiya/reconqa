@@ -71,3 +71,12 @@ test('a matching criterion in the Mismatches table is refused', async () => {
   assert.equal(p.length, 1);
   assert.equal(p[0].line, 7);
 });
+
+test('a side finding in the Mismatches table is refused; a rule the ticket misses is allowed', async () => {
+  const { checkSideRows } = await import('../plugins/reconqa/scripts/check-cases.mjs');
+  const t = (c) => `## Mismatches / questions\n| # | Ticket says | App shows | Kind | Question |\n|---|---|---|---|---|\n| 1 | ${c} | x | likely defect | y |\n\n## Also seen\n| 1 | Related to AC1 | z |\n`;
+  assert.equal(checkSideRows(t('Related to AC8: rules protect')).length, 1);
+  assert.equal(checkSideRows(t('Not covered (related to AC5)')).length, 1);
+  assert.equal(checkSideRows(t('AC4: shows "saved"')).length, 0);
+  assert.equal(checkSideRows(t('AC2 does not name a limit')).length, 0);
+});

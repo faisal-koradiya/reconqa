@@ -11,8 +11,8 @@ For what the plugin does, see the [README](../README.md); for the design, the
 [![MIT licence](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
 
 ReconQA is a Claude Code plugin, built with Claude Code itself. It has **skills** for the commands,
-a **hook** that acts as a safety gate on every tool call, two **MCP servers** for Android and APIs
-written from scratch, **persona subagents** used as review gates, and **headless eval runs** with
+a **hook** that acts as a safety gate on every tool call, three **MCP servers** for Android, APIs
+and TestRail written from scratch, **persona subagents** used as review gates, and **headless eval runs** with
 cost caps.
 
 ```mermaid
@@ -32,7 +32,7 @@ flowchart TB
 |---|---|
 | AI test cases invent screen text that sounds right | Every quoted UI string must exist in app notes written from the live app, and a script checks this in CI |
 | An AI agent with trackers, phones and APIs can do damage | The hook denies unknown tools by default, asks with the exact payload before any write, blocks the known shell routes (`curl`, `gh`, `adb shell`) and keeps file tools away from its approval state. It stops mistakes, not a determined attacker ([limits](../SECURITY.md)) |
-| Android and APIs need their own drivers | Two small MCP servers in plain Node with no dependencies. Credentials never reach the model |
+| Android and APIs need their own drivers | Small MCP servers in plain Node with no dependencies. Credentials never reach the model |
 | "It works on my demo" | Evals with hidden mistakes and answer keys written before any run, scored on what it found and what it wrongly claimed. Four rounds of benchmarks against plain Claude Code, reported as run, including the claims that failed |
 
 ## The idea
@@ -46,9 +46,9 @@ the app first, write down exactly what it shows, and only then read the ticket**
 
 | Claude Code feature | Used for |
 |---|---|
-| **Plugin with skills** | 11 commands (`setup`, `explore`, `write-cases`, `run-cases`, `draft-bug`, `kb`, `reconcile`, `break`, `upload`, `login`, `doctor`), each a `SKILL.md` that tells Claude what to do and which checking scripts to run |
+| **Plugin with skills** | 13 commands (`setup`, `onboard`, `explore`, `write-cases`, `run-cases`, `draft-bug`, `kb`, `reconcile`, `break`, `verify`, `upload`, `login`, `doctor`), each a `SKILL.md` that tells Claude what to do and which checking scripts to run |
 | **Hooks** | A `PreToolUse` write gate (`hooks/gate.mjs`) that sees every tool call: tool maps per driver with deny by default, asks with the exact payload before tracker writes, blocks the known shell routes (curl to a tracker, `adb shell`, printing environment variables), and keeps file tools and recognised shell writes away from its approval state. It is pattern based, so it stops mistakes, not a determined attacker: a script written to disk and then run is not inspected (see `SECURITY.md`). A `PostToolUse` hook records approved writes |
-| **MCP servers** | Uses Playwright MCP or Claude in Chrome for web apps, GitHub MCP for issues, and two servers written from scratch for **Android** (adb) and **REST APIs**, each 300 to 400 lines of Node with no dependencies |
+| **MCP servers** | Uses Playwright MCP or Claude in Chrome for web apps, GitHub MCP for issues, and three servers written from scratch for **Android** (adb), **REST APIs** and **TestRail**, each about 250 to 500 lines of Node with no dependencies |
 | **Subagents** | Eight reviewer personas in `.claude/agents/`: AI lead, security and privacy, QA practitioner, product manager, first-time installer, clean-room auditor, and two beginner testers. They review at every milestone, given file paths only |
 | **Headless mode** | `claude -p` runs the real skills against local practice apps with `--max-budget-usd` caps, for evals and repeat runs |
 | **Project memory** | `CLAUDE.md` holds the working rules (clean room, every external write goes through an approved dry run) |
@@ -59,7 +59,8 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
 
 ## How it was tested
 
-- **255 automated tests**, run in CI on Windows, macOS and Linux with Node 20 and 22. The drivers
+- **333 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
+  passed on Windows and Linux; no macOS machine was free). The drivers
   are tested with a fake adb and a fake HTTP server, so CI needs no phone and no network.
 - **Evals with hidden mistakes.** For each test I wrote an answer key before any AI run: outdated
   cases hidden among 100 old ones, wrong lines in a manual, mistakes in tickets and an API spec,

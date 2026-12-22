@@ -11,6 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { compile, formatError } from './lib/kit.mjs';
 import { kbContext, featuresFor } from './lib/kb.mjs';
+import { loadHistory, historyCounts } from './lib/history.mjs';
 import { preflight, driverGuide } from './preflight.mjs';
 import { freshData } from './test-data.mjs';
 import { isMain, inside } from './lib/paths.mjs';
@@ -89,6 +90,10 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
     const fs = featuresFor(ctx, { pages: top });
     lines.push('== knowledge base', ...(fs.length ? fs.map((f) => `${f.folder} (${f.feature}; atlas: ${f.atlas.join(', ') || 'none'}) → node kb.mjs load ${f.folder}`) : ['no feature covers the matching atlas pages']));
   } else lines.push('== knowledge base', 'none');
+  let hist = [];
+  try { hist = loadHistory(ctx); } catch (e) { lines.push(`== history: ${e.message}`); }
+  const searchable = hist.filter((h) => h.kind !== 'note');
+  if (searchable.length) lines.push('== history (the team\'s old cases, past bugs, decisions)', `${Object.entries(historyCounts(searchable)).map(([k, n]) => `${n} ${k}s`).join(', ')} → search it once for this ticket (write-cases section 0, step 7)`);
   // A ticket that points back to an earlier agreement: list the team's answer files so they are read, not asked again.
   const back = tText ? pointsBack(tText) : [];
   if (back.length) {

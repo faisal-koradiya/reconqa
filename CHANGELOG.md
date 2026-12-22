@@ -2,6 +2,62 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
+## [0.99.0] - 2026-12-22
+
+The version before 1.0: it works with what your team already knows.
+
+### Added
+- **Guided start.** `/reconqa:onboard` asks what your team has (old test cases, past bugs, decisions, review comments),
+  explains how to export each from common tools, adds it, and shows what ReconQA knows and the next best step.
+- **Your team's history.** `/reconqa:kb add cases|bugs|decisions|notes <file>` turns an export into a small searchable
+  list (thousands of records, no AI cost). Emails are masked, lines with secrets dropped, reporter and assignee left
+  out. `write-cases` searches it for every ticket:
+  - a criterion an old case already checks gets no new case, only "reuse C1571" or "update C3186: …";
+  - the newest team decision wins over the ticket and old cases, so an outdated ticket isn't reported as a bug;
+  - past bugs that could happen again on this ticket's screens each get a check.
+- **Your team's style.** `/reconqa:kb style` measures how your old cases are written, sorts habits from chat in the
+  review comments, and proposes rules. A script checks the ones it can.
+- `/reconqa:kb level` (what ReconQA knows, counted from files) and `/reconqa:kb history <words>`.
+- `draft-bug` looks for an earlier report of the same problem before it reproduces anything.
+- Tickets are read with their comments, so an answer given there isn't asked again.
+- CSV files with semicolons or tabs, repeated columns (as in tracker exports) and many more column names.
+
+### Tested
+- An [acceptance test](evals/benchmark/v99/RESULTS.md) on one large app with a history of 7,900 records: 7 of 8 pass marks
+  met at first; the missed one (old cases reused, not rewritten) passed after one fix and a rerun. Plain Claude Code found
+  as many planted mistakes, with more false alarms and more rewritten cases.
+- Automated checks passed on Linux and Windows. They have not run on macOS for this version: GitHub had no Mac machine free.
+
+### Changed
+- `write-cases` has a short list of known traps from our own benchmarks. Wording the ticket quotes is compared letter by
+  letter: a wrong plural or capital letter is a mismatch, not "means the same".
+- `kb import` (comparing old cases with the app one by one) says what it costs and suggests `kb add` for large files.
+- ReconQA is told to put back a display setting the app remembers by itself (split or unified view). In our test one
+  such setting still stayed changed in 7 of 20 runs.
+- `check-cases` requires "Already covered" when the project has old cases, checks that the cited IDs exist, refuses a new
+  case for a criterion an old case covers (unless it is there for a past bug), and warns about side findings in the
+  mismatch table.
+- The permission question also covers adding history and adding a team rule by script.
+- The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less text.
+- The Jira guide uses Atlassian's new address (the old one stops on 1 March 2027) and explains how to use the Atlassian
+  connector you already have in Claude.
+
+- The question before a bug is filed says when its summary line shows only the start of a long text, and to scroll up for
+  the rest. Before, a long Jira description was cut after 200 characters in that line (the full text was always above it).
+- README: the product comes before the numbers, a [real 0.99 report](docs/SAMPLE-REPORT.md) is explained, and four commands
+  are named as the ones to start with.
+
+### Fixed
+Found by trying TestRail on a real account and comparing the Jira rules with Atlassian's own connector:
+- **TestRail: a second upload made duplicates** when the section already held more than 250 cases. ReconQA read only the
+  first page.
+- TestRail: results couldn't be uploaded from another computer, because the file that links cases to TestRail was missing.
+  The preview now links them again.
+- TestRail: when every case was already there, ReconQA still asked you to approve an empty upload.
+- Jira: a bug could name an assignee or another project through the connector's extra fields without being blocked (you
+  still saw it in the question). Both are blocked now.
+- Jira: reading a project's issue types was blocked after Atlassian renamed that tool.
+
 ## [0.6.0] - 2026-12-22
 
 ### Fixed

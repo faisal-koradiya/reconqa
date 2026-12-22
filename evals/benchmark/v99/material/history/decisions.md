@@ -1,0 +1,302 @@
+# Decisions of the product team, oldest first
+
+- Decision 1 (Notifications): Every notification choice except Ignore counts as watching; a user on "Participating and mentions" stays in the Watchers list and in the count.
+- Decision 2 (Wiki): After a wiki page is deleted the user is sent to the Pages list so they can see that it is gone.
+- Decision 3 (Registration): A reader sees the sign-up form but cannot change it.
+- Decision 4 (Milestones): No extra question before the closed list is removed.
+- Decision 5 (Issues): No extra question before the pinned issue is removed.
+- Decision 6 (Issues): The pinned issue is limited to 255 characters.
+- Decision 7 (User profile): No extra question before the follower list is removed.
+- Decision 8 (Milestones): The closed list may stay empty.
+- Decision 9 (Releases): The attachment may stay empty.
+- Decision 10 (Search): The search field keeps its old value on Cancel.
+- Decision 11 (Import): The progress page keeps its old value on Cancel.
+- Decision 12 (User profile): A reader sees the activity list but cannot change it.
+- Decision 13 (Build jobs): The job status may stay empty.
+- Decision 14 (Organisations): A reader sees the organisation name but cannot change it.
+- Decision 15 (Issues): No extra question before the checklist is removed.
+- Decision 16 (Registration): The terms box keeps its old value on Cancel.
+- Decision 17 (User profile): The follower list may stay empty.
+- Decision 18 (Labels): The label set is limited to 255 characters.
+- Decision 19 (User profile): The activity list may stay empty.
+- Decision 20 (User profile): The full name is limited to 255 characters.
+- Decision 21 (Search): The result list keeps its old value on Cancel.
+- Decision 22 (Webhooks): The Webhooks page links to the webhooks guide in the documentation.
+- Decision 23 (Issues): The checklist may stay empty.
+- Decision 24 (Import): The import log keeps its old value on Cancel.
+- Decision 25 (Notifications): The "Custom" watch choice opens a "Notifications" dialog where the user picks events in addition to participating and mentions.
+- Decision 26 (Organisations): The organisation name is limited to 255 characters.
+- Decision 27 (Issues): The assignee is limited to 255 characters.
+- Decision 28 (Milestones): The progress bar keeps its old value on Cancel.
+- Decision 29 (Issues): The reaction keeps its old value on Cancel.
+- Decision 30 (Import): A reader sees the progress page but cannot change it.
+- Decision 31 (User profile): The full name may stay empty.
+- Decision 32 (Labels): No extra question before the label name is removed.
+- Decision 33 (Issues): No extra question before the comment is removed.
+- Decision 34 (Milestones): No extra question before the progress bar is removed.
+- Decision 35 (Build jobs): The job status is limited to 255 characters.
+- Decision 36 (Milestones): The closed list keeps its old value on Cancel.
+- Decision 37 (Releases): The release notes keeps its old value on Cancel.
+- Decision 38 (Integrations): After a webhook is updated the user is sent back to the Webhooks list.
+- Decision 39 (Milestones): The closing date keeps its old value on Cancel.
+- Decision 40 (Organisations): No extra question before the organisation name is removed.
+- Decision 41 (User profile): The activity list is limited to 255 characters.
+- Decision 42 (Issues): No extra question before the time tracker is removed.
+- Decision 43 (Wiki): Every wiki page header shows who last edited the page ('labadmin edited this page').
+- Decision 44 (Search): The sort menu is limited to 255 characters.
+- Decision 45 (Releases): The draft release may stay empty.
+- Decision 46 (Releases): A reader sees the attachment but cannot change it.
+- Decision 47 (Import): The progress page is limited to 255 characters.
+- Decision 48 (Notifications): A reader sees the mail setting but cannot change it.
+- Decision 49 (Repository creation): The object format (sha1) is chosen when the repository is created and cannot be changed later.
+- Decision 50 (Milestones): The closing date may stay empty.
+- Decision 51 (Time tracking): When time tracking is on, the side bar of an issue or pull request offers "Start timer" under "Time Tracker".
+- Decision 52 (Issues): The due date is limited to 255 characters.
+- Decision 53 (Labels): A reader sees the label description but cannot change it.
+- Decision 54 (Import): No extra question before the import log is removed.
+- Decision 55 (User profile): The location keeps its old value on Cancel.
+- Decision 56 (Releases): A reader sees the release title but cannot change it.
+- Decision 57 (Milestones): The closing date is limited to 255 characters.
+- Decision 58 (Notifications): The digest may stay empty.
+- Decision 59 (Notifications): The unread mark may stay empty.
+- Decision 60 (Labels): The label colour keeps its old value on Cancel.
+- Decision 61 (Organisations): No extra question before the team access is removed.
+- Decision 62 (Releases): The release notes may stay empty.
+- Decision 63 (Issues): The comment is limited to 255 characters.
+- Decision 64 (Packages): The package version keeps its old value on Cancel.
+- Decision 65 (Milestones): No extra question before the milestone title is removed.
+- Decision 66 (Milestones): A reader sees the closing date but cannot change it.
+- Decision 67 (Issues): A reader sees the due date but cannot change it.
+- Decision 68 (Issues): The assignee keeps its old value on Cancel.
+- Decision 69 (Issues): No extra question before the due date is removed.
+- Decision 70 (User profile): The full name keeps its old value on Cancel.
+- Decision 71 (Organisations): No extra question before the member list is removed.
+- Decision 72 (Packages): The package name may stay empty.
+- Decision 73 (Branches): Each branch row offers download and rename actions, and the default branch can be changed with "Switch Default Branch" on the Branches page.
+- Decision 74 (Organisations): A reader sees the team member but cannot change it.
+- Decision 75 (Search): A reader sees the filter but cannot change it.
+- Decision 76 (Issues): The assignee may stay empty.
+- Decision 77 (Build jobs): No extra question before the job list is removed.
+- Decision 78 (User profile): The biography may stay empty.
+- Decision 79 (Organisations): The member list is limited to 255 characters.
+- Decision 80 (Notifications): The digest is limited to 255 characters.
+- Decision 81 (Labels): The label description is limited to 255 characters.
+- Decision 82 (Packages): A reader sees the package owner but cannot change it.
+- Decision 83 (Issues): The comment keeps its old value on Cancel.
+- Decision 84 (Labels): The label description may stay empty.
+- Decision 85 (Packages): No extra question before the download count is removed.
+- Decision 86 (Releases): The attachment is limited to 255 characters.
+- Decision 87 (Search): The result list may stay empty.
+- Decision 88 (Search): The filter may stay empty.
+- Decision 89 (Organisations): The avatar is limited to 255 characters.
+- Decision 90 (Packages): The package owner may stay empty.
+- Decision 91 (Releases): No extra question before the release title is removed.
+- Decision 92 (User profile): A reader sees the follower list but cannot change it.
+- Decision 93 (Notifications): The notification list keeps its old value on Cancel.
+- Decision 94 (Build jobs): The artifact may stay empty.
+- Decision 95 (Build jobs): The artifact keeps its old value on Cancel.
+- Decision 96 (Import): The source address keeps its old value on Cancel.
+- Decision 97 (Registration): The sign-up form is limited to 255 characters.
+- Decision 98 (Releases): A reader sees the pre-release mark but cannot change it.
+- Decision 99 (Labels): A reader sees the label name but cannot change it.
+- Decision 100 (Labels): The label colour may stay empty.
+- Decision 101 (Import): The import log is limited to 255 characters.
+- Decision 102 (Projects): Cards on a board can be filtered by Label, Assignee and Milestone.
+- Decision 103 (Import): The progress page may stay empty.
+- Decision 104 (Commits): The commit list shows Author, SHA1, Message and Date columns.
+- Decision 105 (Packages): The package name is limited to 255 characters.
+- Decision 106 (Issues): A reader sees the comment but cannot change it.
+- Decision 107 (Release form): A duplicate tag name on the New Release form must show its own message "A tag with this name already exists."
+- Decision 108 (Milestones): The progress bar is limited to 255 characters.
+- Decision 109 (Repo about box): Repository descriptions support Markdown formatting such as bold, italics and links.
+- Decision 110 (Import): A reader sees the import log but cannot change it.
+- Decision 111 (Organisations): The organisation name keeps its old value on Cancel.
+- Decision 112 (Import): A reader sees the source address but cannot change it.
+- Decision 113 (Issues): The time tracker may stay empty.
+- Decision 114 (User profile): A reader sees the location but cannot change it.
+- Decision 115 (Labels): A reader sees the label colour but cannot change it.
+- Decision 116 (Projects): New repositories only show their own projects by default (project mode "Repo projects only"); owner or organization boards must be switched on per repository.
+- Decision 117 (Search): The filter is limited to 255 characters.
+- Decision 118 (Issues): A reader sees the issue title but cannot change it.
+- Decision 119 (Issues): The issue title is limited to 255 characters.
+- Decision 120 (Issues): The checklist keeps its old value on Cancel.
+- Decision 121 (Registration): The user name may stay empty.
+- Decision 122 (Releases): The New Release form keeps the "Generate release notes" button next to the release notes.
+- Decision 123 (Build jobs): A reader sees the job list but cannot change it.
+- Decision 124 (Packages): The package owner keeps its old value on Cancel.
+- Decision 125 (Releases): No extra question before the pre-release mark is removed.
+- Decision 126 (Build jobs): The job list is limited to 255 characters.
+- Decision 127 (Releases): The pre-release mark is limited to 255 characters.
+- Decision 128 (Milestones): The closed list is limited to 255 characters.
+- Decision 129 (Releases): The draft release keeps its old value on Cancel.
+- Decision 130 (Organisations): A reader sees the member list but cannot change it.
+- Decision 131 (Repository home): The repository home sidebar shows the numbers of Stars, Watchers and Forks.
+- Decision 132 (Registration): The user name is limited to 255 characters.
+- Decision 133 (Import): No extra question before the progress page is removed.
+- Decision 134 (Organisations): A reader sees the team access but cannot change it.
+- Decision 135 (Search): The sort menu keeps its old value on Cancel.
+- Decision 136 (User profile): The activity list keeps its old value on Cancel.
+- Decision 137 (Labels): The label set keeps its old value on Cancel.
+- Decision 138 (Issues): A reader sees the checklist but cannot change it.
+- Decision 139 (Build jobs): The job list keeps its old value on Cancel.
+- Decision 140 (Notifications): The unread mark keeps its old value on Cancel.
+- Decision 141 (Labels): The label description keeps its old value on Cancel.
+- Decision 142 (Notifications): No extra question before the digest is removed.
+- Decision 143 (Web editor): Indentation in the browser editor can be set to Spaces or Tabs with width 2, 4 or 8, and wrapping to Wrap or No wrap.
+- Decision 144 (Search): The result list is limited to 255 characters.
+- Decision 145 (Mirroring): The periodic mirror sync cannot run more often than every 10 minutes (minimum interval 10m0s); 0 turns periodic sync off.
+- Decision 146 (Branches): Creating a branch from the Branches page goes through a "Create new branch" dialog that names the source ("Create branch from branch: main") and then opens the new branch's code view.
+- Decision 147 (Notifications): The digest keeps its old value on Cancel.
+- Decision 148 (Labels): A reader sees the label set but cannot change it.
+- Decision 149 (Search): The filter keeps its old value on Cancel.
+- Decision 150 (Issues): No extra question before the issue title is removed.
+- Decision 151 (Search): The search field is limited to 255 characters.
+- Decision 152 (Repo header): Every repository header keeps an "RSS Feed" button next to the watch, star and fork buttons.
+- Decision 153 (Projects): The Projects list offers a Sort menu for ordering boards.
+- Decision 154 (Milestones): The milestone title may stay empty.
+- Decision 155 (Issues): The reaction may stay empty.
+- Decision 156 (Milestones): The milestone title keeps its old value on Cancel.
+- Decision 157 (User profile): The biography keeps its old value on Cancel.
+- Decision 158 (Registration): A reader sees the terms box but cannot change it.
+- Decision 159 (Search): No extra question before the search field is removed.
+- Decision 160 (Repo about box): The short blurb about a repo is plain text: asterisks, underscores and such are shown exactly as typed. Anything formatted belongs in the README. Replaces decision 109.
+- Decision 161 (Issues): A reader sees the time tracker but cannot change it.
+- Decision 162 (Build jobs): A reader sees the artifact but cannot change it.
+- Decision 163 (User profile): The follower list keeps its old value on Cancel.
+- Decision 164 (Organisations): The organisation name may stay empty.
+- Decision 165 (Releases): The release notes is limited to 255 characters.
+- Decision 166 (Search): No extra question before the sort menu is removed.
+- Decision 167 (Releases): A reader sees the draft release but cannot change it.
+- Decision 168 (Repository visibility): Making a repository private warns that it "may remove the relationship between it and existing forks, watchers, and stars."
+- Decision 169 (Releases): "Mark as Pre-Release" stays a manual choice; its help text is "Mark this release unsuitable for production use."
+- Decision 170 (Notifications): The notification list is limited to 255 characters.
+- Decision 171 (Build jobs): No extra question before the job log is removed.
+- Decision 172 (Registration): No extra question before the sign-up form is removed.
+- Decision 173 (Labels): The label colour is limited to 255 characters.
+- Decision 174 (Releases): The draft release is limited to 255 characters.
+- Decision 175 (Repository settings): The repository settings page shows the current 'Repository Size'.
+- Decision 176 (Registration): No extra question before the user name is removed.
+- Decision 177 (Build jobs): The job log keeps its old value on Cancel.
+- Decision 178 (Wiki): When an external wiki is used, clicking the Wiki tab sends visitors to the external wiki URL instead of the built-in wiki.
+- Decision 179 (Packages): No extra question before the package name is removed.
+- Decision 180 (Import): The import log may stay empty.
+- Decision 181 (Notifications): The mail setting is limited to 255 characters.
+- Decision 182 (Merge box): On a closed PR we keep the bottom box visible with "Pull request closed" and "Please reopen this pull request to perform a merge." (plus the button to delete the branch), so people see why they can't merge instead of a missing box.
+- Decision 183 (Integrations): Hitting save on an existing hook keeps you on that hook's page with the 'updated' banner, so the delivery log and the test button are right there. Replaces decision 38.
+- Decision 184 (Packages): The download count keeps its old value on Cancel.
+- Decision 185 (Build jobs): The job log may stay empty.
+- Decision 186 (Organisations): The team access may stay empty.
+- Decision 187 (Build jobs): The job list may stay empty.
+- Decision 188 (Registration): The user name keeps its old value on Cancel.
+- Decision 189 (User profile): The location may stay empty.
+- Decision 190 (Notifications): A reader sees the notification list but cannot change it.
+- Decision 191 (Releases): The pre-release mark keeps its old value on Cancel.
+- Decision 192 (Organisations): The avatar may stay empty.
+- Decision 193 (Build jobs): No extra question before the job status is removed.
+- Decision 194 (Organisations): The team member keeps its old value on Cancel.
+- Decision 195 (Notifications): Only people who get all activity (or a custom set) count as followers of a repo. Picking "Participating and mentions" means you are not following any more: the button goes back to "Watch" with the count dropping, and you leave the Watchers list. Replaces decision 1.
+- Decision 196 (User profile): No extra question before the location is removed.
+- Decision 197 (Organisations): No extra question before the avatar is removed.
+- Decision 198 (Packages): No extra question before the package owner is removed.
+- Decision 199 (Notifications): The notification list may stay empty.
+- Decision 200 (Milestones): A reader sees the milestone title but cannot change it.
+- Decision 201 (Code view): A file's page offers Raw, Permalink, Blame and History.
+- Decision 202 (User profile): The biography is limited to 255 characters.
+- Decision 203 (Import): The source address may stay empty.
+- Decision 204 (Issues): The reaction is limited to 255 characters.
+- Decision 205 (Import): No extra question before the source address is removed.
+- Decision 206 (Webhooks): An existing webhook's page offers 'Test Push Event' and shows 'Recent Deliveries'.
+- Decision 207 (Notifications): A reader sees the unread mark but cannot change it.
+- Decision 208 (Milestones): A reader sees the progress bar but cannot change it.
+- Decision 209 (Release form): When someone tries to make a version label that already exists, the form keeps the general wording "A release with this tag name already exists." for both tags and releases; we will not show a separate tag-only message. Replaces decision 107.
+- Decision 210 (Import): The source address is limited to 255 characters.
+- Decision 211 (Issues): The issue and pull request side bar shows the reference in the form "Reference: <owner>/<repo>#<number>" for copying.
+- Decision 212 (Notifications): No extra question before the mail setting is removed.
+- Decision 213 (Milestones): The progress bar may stay empty.
+- Decision 214 (Releases): No extra question before the attachment is removed.
+- Decision 215 (Packages): The download count may stay empty.
+- Decision 216 (Wiki): The wiki page index shows which branch the wiki is kept on ('Default Branch: main').
+- Decision 217 (Registration): The terms box may stay empty.
+- Decision 218 (Notifications): The mail setting keeps its old value on Cancel.
+- Decision 219 (Notifications): The unread mark is limited to 255 characters.
+- Decision 220 (Labels): The label name may stay empty.
+- Decision 221 (Build jobs): No extra question before the artifact is removed.
+- Decision 222 (Organisations): The member list may stay empty.
+- Decision 223 (Organisations): The team access keeps its old value on Cancel.
+- Decision 224 (Registration): The sign-up form keeps its old value on Cancel.
+- Decision 225 (Tags): The Tags page offers an "RSS Feed" link for tags, next to the release and tag counters.
+- Decision 226 (Packages): A reader sees the download count but cannot change it.
+- Decision 227 (Compare): When a tag is the base of a comparison, the page is titled "Compare commits" with "base:" and "compare:" and offers no pull request button.
+- Decision 228 (Packages): A reader sees the package version but cannot change it.
+- Decision 229 (Search): No extra question before the filter is removed.
+- Decision 230 (User profile): No extra question before the biography is removed.
+- Decision 231 (Repository settings): A repository can be marked as a template with 'Make repository a template'.
+- Decision 232 (Labels): No extra question before the label set is removed.
+- Decision 233 (Build jobs): No extra question before the runner is removed.
+- Decision 234 (Organisations): The team member may stay empty.
+- Decision 235 (Issues): The issue title keeps its old value on Cancel.
+- Decision 236 (Build jobs): The runner keeps its old value on Cancel.
+- Decision 237 (Issues): The time tracker keeps its old value on Cancel.
+- Decision 238 (Packages): No extra question before the package version is removed.
+- Decision 239 (Issues): The due date keeps its old value on Cancel.
+- Decision 240 (Releases): No extra question before the draft release is removed.
+- Decision 241 (Issues): The issue title may stay empty.
+- Decision 242 (Issues): The time tracker is limited to 255 characters.
+- Decision 243 (Organisations): The avatar keeps its old value on Cancel.
+- Decision 244 (Releases): The release title keeps its old value on Cancel.
+- Decision 245 (Releases): A reader sees the release notes but cannot change it.
+- Decision 246 (Registration): The terms box is limited to 255 characters.
+- Decision 247 (Build jobs): A reader sees the job log but cannot change it.
+- Decision 248 (Milestones): No extra question before the closing date is removed.
+- Decision 249 (Registration): A reader sees the welcome mail but cannot change it.
+- Decision 250 (User profile): The follower list is limited to 255 characters.
+- Decision 251 (Organisations): The member list keeps its old value on Cancel.
+- Decision 252 (Milestones): The milestone title is limited to 255 characters.
+- Decision 253 (Build jobs): A reader sees the runner but cannot change it.
+- Decision 254 (Releases): No extra question before the release notes is removed.
+- Decision 255 (User profile): A reader sees the full name but cannot change it.
+- Decision 256 (Build jobs): The job status keeps its old value on Cancel.
+- Decision 257 (Repository settings): The repository settings menu lists Deploy Keys and Audit Log next to Webhooks.
+- Decision 258 (Releases): The attachment keeps its old value on Cancel.
+- Decision 259 (Packages): The download count is limited to 255 characters.
+- Decision 260 (Issues): The pinned issue may stay empty.
+- Decision 261 (Registration): A reader sees the user name but cannot change it.
+- Decision 262 (Repository creation): A repository created with 'Initialize Repository' starts with a README.md and one commit called 'Initial commit'.
+- Decision 263 (Search): The sort menu may stay empty.
+- Decision 264 (Milestones): A reader sees the closed list but cannot change it.
+- Decision 265 (Web editor): Committing a file in the web editor with "Create a new branch for this commit and start a pull request." takes the user straight to the comparison page of the new branch against the base branch.
+- Decision 266 (Packages): The package name keeps its old value on Cancel.
+- Decision 267 (Issues): The pinned issue keeps its old value on Cancel.
+- Decision 268 (Registration): No extra question before the welcome mail is removed.
+- Decision 269 (Build jobs): The job log is limited to 255 characters.
+- Decision 270 (Issues): A reader sees the pinned issue but cannot change it.
+- Decision 271 (Packages): The package owner is limited to 255 characters.
+- Decision 272 (Labels): The label name keeps its old value on Cancel.
+- Decision 273 (Search): A reader sees the search field but cannot change it.
+- Decision 274 (Labels): The label set may stay empty.
+- Decision 275 (Issues): The comment may stay empty.
+- Decision 276 (User profile): No extra question before the full name is removed.
+- Decision 277 (Projects): New repositories show all kinds of projects by default: the project list mode starts on "All projects", so boards of the owner or organization are visible from the repo without extra setup. Replaces decision 116.
+- Decision 278 (User profile): No extra question before the activity list is removed.
+- Decision 279 (Organisations): A reader sees the avatar but cannot change it.
+- Decision 280 (Build jobs): The artifact is limited to 255 characters.
+- Decision 281 (Organisations): No extra question before the team member is removed.
+- Decision 282 (Search): A reader sees the sort menu but cannot change it.
+- Decision 283 (Releases): The release title may stay empty.
+- Decision 284 (Labels): No extra question before the label description is removed.
+- Decision 285 (Code): Renames done in the browser just get the normal 'Update <new path>' message when the summary is left blank; we are not adding a separate wording for renames.
+- Decision 286 (Packages): A reader sees the package name but cannot change it.
+- Decision 287 (Projects): A board can be shown in Fullscreen from the board page.
+- Decision 288 (Build jobs): The runner is limited to 255 characters.
+- Decision 289 (Organisations): The team member is limited to 255 characters.
+- Decision 290 (Registration): The welcome mail may stay empty.
+- Decision 291 (Branch list): A branch that gets deleted stays visible at the bottom of the branch overview marked "Deleted by <user>" with a restore button, so it can be brought back if it was removed by mistake.
+- Decision 292 (Notifications): The mail setting may stay empty.
+- Decision 293 (Releases): The pre-release mark may stay empty.
+- Decision 294 (Registration): The welcome mail is limited to 255 characters.
+- Decision 295 (Issues): A reader sees the reaction but cannot change it.
+- Decision 296 (Wiki): When someone removes a wiki page they end up on the wiki's front page (Home) instead of the page index. Agreed because the index is easy to reach from there and landing on real content feels less abrupt. Replaces decision 2.
+- Decision 297 (Labels): No extra question before the label colour is removed.
+- Decision 298 (Boards): Removing a column that still has issues on it is allowed. The issues are moved to whichever column is the default, so nothing has to be emptied by hand first.
+- Decision 299 (User profile): A reader sees the biography but cannot change it.
+- Decision 300 (Registration): No extra question before the terms box is removed.

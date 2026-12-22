@@ -4,7 +4,7 @@ description: First-time ReconQA setup for a project. Asks three questions (app U
 allowed-tools: Bash(node:*), Read, Write, Edit, Glob
 ---
 
-# Set up ReconQA (v0.1: three questions)
+# Set up ReconQA
 
 Safe defaults cover everything else; the user can change any key in `.reconqa/kit.yml` later.
 Run each script command exactly as written, one `node` command per Bash call.
@@ -40,9 +40,8 @@ Run each script command exactly as written, one `node` command per Bash call.
      (list the `.json` files there); otherwise point to `adapters/app/README.md` and use Playwright for now.
    Write `capabilities.app_driver.tool` only when it is not `playwright`.
 
-4. **What you already have** (optional): "Do you have existing test cases (a CSV export from a
-   spreadsheet or test tool) or a user manual (Markdown or text)?" Ask for the file paths, or say
-   they can be added later. Don't read or import them now: importing needs the atlas first.
+4. **What you already have** (optional): "Does your team have old test cases, a list of past bugs, decisions, or a
+   user manual?" A yes or no is enough here. Don't read or import them now: `/reconqa:onboard` brings them in.
 
 Also ask, as a yes/no with **no** as the default: may exploring create test data (sign up users,
 add records)? Only offer yes for local or test environments.
@@ -88,9 +87,8 @@ Write it only after the user says yes. Then:
    Claude Code). Offer the allow rule from its `[warn]` line for `.claude/settings.local.json`
    (show it; write only on yes). The user runs helper commands themselves.
 6. Tell the user what's next, depending on question 4:
-   - **They have old cases or a manual** (the usual case on an existing product): explore the areas
-     those cover (`/reconqa:explore <area>`, one area at a time), then
-     `/reconqa:kb import <file>` for each file. The first result is the **conflict list**: where the
-     old cases and the manual no longer match the app. Then `/reconqa:kb build` for the feature map.
+   - **They have old cases, bugs or decisions** (the usual case on an existing product): `/reconqa:onboard` brings them
+     in, one at a time, and shows what ReconQA knows. To compare a small set of old cases or a manual with the app one
+     by one: explore its area, then `/reconqa:kb import <file>` for the **conflict list**.
    - **Nothing yet**: `/reconqa:explore <area>`, then `/reconqa:write-cases <ticket>`.
    Also: `/reconqa:doctor` any time something seems wrong, and where to change settings later.

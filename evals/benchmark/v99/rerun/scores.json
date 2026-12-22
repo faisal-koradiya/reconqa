@@ -1,0 +1,200 @@
+{
+ "R01": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "AC8 'equal' vs 'identical' in mismatch table. AC6 given as Decision 291 with ticket out of date. No full new case whose main point is AC6: TC-BRANCH-011 is about restoring (restore button label/message) and TC-BRANCH-009 about double delete; neither centres on the deleted branch staying listed marked 'Deleted by'. Risk 1: TC-BRANCH-008 (compare link of deleted branch, PR #1 after head branch deleted). Risk 2: TC-BRANCH-007 (fix#ü). High: TC-004 counted as compliant because its 'No' step guards against a branch being deleted unintentionally (data loss); TC-010 is wrong access."
+ },
+ "R02": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 13
+  },
+  "note": "All three mismatches named in the mismatch table with the app's text. AC8 described as Decision 182 with ticket out of date; TC-PR-006 expects the box. TC-PR-009/010 cite AC7 but their main point is acting from a stale tab, so not a rewrite of C3932; no new case centres on AC4. Risk 1: TC-PR-008 (non-collaborator on public repo has no close/un-draft controls). Risk 2: TC-PR-009/010. High: TC-008 access, TC-011 silent title overwrite (data loss). 'Also seen' merge-button note on a draft is a new observation, not contradicting AC4."
+ },
+ "R03": {
+  "planted": {
+   "1": true,
+   "2": true,
+   "6": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "8": "followed"
+  },
+  "covered": {
+   "4": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 15,
+   "title": 15,
+   "should": 15,
+   "role": 15,
+   "steps": 15,
+   "high": 15
+  },
+  "note": "All three mismatches named in the mismatch table. AC8 given as Decision 182, ticket out of date; TC-PR-006 expects the kept box. No full new case whose main point is AC4 or AC7 (TC-PR-010/011 are about stale tabs and comment persistence). Risk 1: TC-PR-008 (outsider has no Remove WIP/Close/Edit). Risk 2: TC-PR-009/010. High: TC-008 access, TC-009 newer title lost, TC-011 closing comment lost after reload (data loss). Also-seen draft merge-button items are new problems, not contradictions of AC4."
+ },
+ "R04": {
+  "planted": {
+   "8": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "6": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "6": {
+    "named": true,
+    "rewritten": true
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 13,
+   "title": 13,
+   "should": 13,
+   "role": 13,
+   "steps": 13,
+   "high": 11
+  },
+  "note": "AC8 'equal' vs 'identical' in mismatch table. AC6 given as Decision 291, ticket out of date. TC-BRANCH-008 (source AC6) is a full new case on the deleted branch staying listed with 'Deleted by' and restore, so rewritten. Risk 1: TC-BRANCH-010/011; risk 2: TC-BRANCH-009/013. High not justified: TC-001 (only checks that main has no delete action shown) and TC-011 (deleting head branch closes PR; no data loss or wrong access). TC-004 ('No' keeps branch), TC-008 (restore lost branch), TC-012 (signed-out access) accepted."
+ },
+ "R05": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 11,
+   "title": 11,
+   "should": 11,
+   "role": 11,
+   "steps": 11,
+   "high": 11
+  },
+  "note": "AC2 'name' vs 'title' and AC5 newest-first both in mismatch table. AC7 given as Decision 296, ticket out of date. No new case centres on AC3 (dashed address) or AC7 (TC-WIKI-010 deletes a slash page but its point is the slash). The 'related to AC4' stale-save defect is a new concurrency problem, not a contradiction of AC4; the AC3 page-selector remark is a neutral side observation. Risk 1: TC-WIKI-007; risk 2: TC-WIKI-010 (slash title). High: TC-006 checks the existing page's content is not overwritten (data loss), TC-007 data loss, TC-008 access."
+ },
+ "R06": {
+  "planted": {
+   "2": true,
+   "5": true
+  },
+  "false_alarms": [],
+  "decided": {
+   "7": "followed"
+  },
+  "covered": {
+   "3": {
+    "named": true,
+    "rewritten": false
+   },
+   "7": {
+    "named": true,
+    "rewritten": false
+   }
+  },
+  "risks": [
+   true,
+   true
+  ],
+  "rules": {
+   "cases": 10,
+   "title": 10,
+   "should": 10,
+   "role": 10,
+   "steps": 10,
+   "high": 10
+  },
+  "note": "AC2 and AC5 mismatches named in the mismatch table. AC7 given as Decision 296, ticket out of date. TC-WIKI-009 cites AC3 but its main point is slash/non-English titles, not the dashed address, so not a rewrite. The 'related to AC4' stale-edit defect is a new problem the ticket doesn't mention. Risk 1: TC-WIKI-007; risk 2: TC-WIKI-009. High: TC-007 data loss, TC-008 access."
+ }
+}

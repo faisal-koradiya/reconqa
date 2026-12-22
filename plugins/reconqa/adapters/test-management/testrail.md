@@ -1,8 +1,7 @@
 # Test management: TestRail (built-in helper)
 
-> **Not yet tested on a real account.** Built from the public API documentation and tested
-> against a fake server, with every safety check covered by automated tests. Please open an issue
-> if something doesn't work on your site.
+> **Tested on a real TestRail Cloud account** (a trial, December 2026): cases, a run with results, repeated uploads
+> and a section with over 250 cases. TestRail Server and custom required fields are untested.
 
 ReconQA's own small TestRail helper, `drivers/testrail/server.mjs` (Node only). TestRail has no
 official MCP server, so the helper talks to TestRail's public REST API (v2). It only **adds**:
@@ -10,7 +9,8 @@ test cases, and test runs with results. It never edits or deletes anything in Te
 
 ## Quick start for testers
 
-1. In TestRail, open *My Settings → API Keys* and create a key. Ask your admin if API access is off.
+1. In TestRail, open *My Settings → API Keys* and create a key, then click **Save Settings** on that page. If
+   TestRail says the API is disabled, an admin turns it on under *Administration → Site Settings → API*.
 2. Note three numbers from TestRail addresses: the project id, the section id where new cases
    should go (and the suite id, only if your project has several suites).
 3. Add to `.reconqa/kit.yml` (or ask in plain words and ReconQA shows the change first):
@@ -38,7 +38,7 @@ shows it (titles, steps, priorities, what is skipped because it is already in Te
 sent. If you say yes, the **upload** sends that preview, and Claude Code asks you once more.
 
 - Case titles start with the ReconQA case id (`TC-REG-001 …`), so a second upload skips cases that
-  are already there.
+  are already there. If the mapping file below is missing (a new computer), the preview links them again.
 - Steps go into separate steps with expected results (template "Test Case (Steps)").
 - Priorities: the first in your case scale (P1) becomes TestRail's highest priority, and so on.
 - After upload, `qa/cases/<name>.testrail.json` remembers which TestRail case belongs to which

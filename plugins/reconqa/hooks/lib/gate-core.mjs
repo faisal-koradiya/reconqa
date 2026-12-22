@@ -27,7 +27,8 @@ const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
 const SCRIPT_WRITES = [
-  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|new-feature|init)\b/, 'kb'],
+  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|new-feature|init|add\s+(?:cases|bugs|decisions|notes))\b/, 'kb'],
+  [/\bkit\.mjs\b[^|;&]*\sadd-rule\b/, 'rule'],
   [/\breconcile\.mjs\b[^|;&]*\sapply\b/, 'reconcile'],
 ];
 // Shell routes that write to a tracker or repo host. Pattern checks stop mistakes, not attackers.
@@ -91,13 +92,16 @@ function adapters() {
 }
 const opName = (tool) => tool.slice(tool.lastIndexOf('__') + 2);
 
+// Claude Code shows the call's whole input in the same question, but folds this reason text after
+// about 11 lines. So long fields get their start and size here, never a silent cut.
+const LONG = 200;
 function summarise(op, input, repo) {
   const parts = [`${op} on ${repo}`];
   for (const [k, v] of Object.entries(input)) {
     if (k === 'owner' || k === 'repo' || k === 'cloudId') continue;
     const s = typeof v === 'string' ? v : JSON.stringify(v);
-    const max = k === 'body' ? 1500 : 200;
-    parts.push(`${k}: ${s.length > max ? s.slice(0, max).replace(/\s+/g, ' ') + ` … (${s.length} chars)` : s.replace(/\s+/g, ' ')}`);
+    const flat = s.replace(/\s+/g, ' ');
+    parts.push(`${k}: ${s.length > LONG ? `${flat.slice(0, 120)} … [only the start: the full text is ${s.length} characters; scroll up in this question to read it all]` : flat}`);
   }
   return parts.join(' · ');
 }
@@ -168,7 +172,7 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
     if (!f || !existsSync(f)) return deny('this upload has no saved preview. Run the preview first.');
     let s; try { s = JSON.parse(readFileSync(f, 'utf8')); } catch { return deny('the saved preview for this upload cannot be read.'); }
     const list = (s.titles ?? s.results ?? []).join('; ');
-    return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${(s.titles ?? s.results ?? []).length >= 12 ? ' …' : ''}` };
+    return { decision: 'ask', reason: `ReconQA upload to TestRail, check before approving: ${s.what} from ${s.file}${list ? `: ${list.slice(0, 900)}` : ''}${list.length > 900 || (s.titles ?? s.results ?? []).length >= 12 ? ' … [list may go on: check the preview above for all of it]' : ''}` };
   }
   if (map.deny.includes(op)) return deny(`${op} is blocked for the ${name} driver: ${map.deny_reasons?.[op] ?? 'it is on the deny list'}.`);
   // Clean-up of the run's own test data: the driver itself limits these to records the run created.
@@ -210,7 +214,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
       if (hit) return deny(`${hit} holds the API test account's login (app.api in kit.yml); only the API driver may read it.`);
     }
     for (const [re, what] of SCRIPT_WRITES) {
-      if (re.test(cmd) && !/\s--dry-run\b/.test(cmd)) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
+      if (re.test(cmd) && !/\s--dry-run\b/.test(cmd)) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : what === 'rule' ? 'ReconQA: this adds a team rule to .reconqa/kit.yml that every later case must follow. Approve only if you agreed with the rule.' : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
     }
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };
@@ -281,6 +285,12 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   const targetKey = adapter.target_fields ? `capabilities.tracker.project${adapter.target_fields.site ? ' and capabilities.tracker.site' : ''}` : 'capabilities.tracker.repo';
   if (!target) return deny(`${targetKey} is not set, so writes have no allowed target.`);
   if (!onRepo) return deny(`writes are only allowed to ${target}; this call targets ${targetLabel}.`);
+  // Extra fields (a list of {name|id|key|query, value}, or an object) can also set the project or the assignee.
+  const extra = (adapter.extra_fields ?? []).flatMap((f) => { const v = args[f]; return Array.isArray(v) ? v : v && typeof v === 'object' ? Object.keys(v).map((name) => ({ name })) : []; });
+  const extraNames = extra.flatMap((e) => [e?.name, e?.id, e?.key]).map((x) => String(x ?? '').trim().toLowerCase());
+  if (extra.some((e) => e?.query)) return deny('an extra field is described in free words ("query"), so it cannot be checked. Name the field instead.');
+  if (extraNames.includes('project')) return deny('an extra field sets the project. Use the project setting only.');
+  if (policy.assignee !== 'allowed' && extraNames.includes('assignee')) return deny('assigning people is off (tracker_policy.assignee: never). Remove "assignee" from the extra fields.');
   if (policy.assignee !== 'allowed') {
     for (const f of adapter.assignee_fields ?? []) {
       const v = args[f];

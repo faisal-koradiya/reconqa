@@ -23,6 +23,8 @@ test('jira: create and comment in the configured project are asked with the payl
   assert.equal(c.decision, 'ask');
   assert.match(c.reason, /createJiraIssue on QA · .*summary: Repeat password error missing/);
   assert.doesNotMatch(c.reason, /cloudId/);
+  const long = d(dir, 'createJiraIssue', { projectKey: 'QA', issueTypeName: 'Bug', summary: 'S', description: 'Open the page. '.repeat(100) });
+  assert.match(long.reason, /description: Open the page\..*full text is 1500 characters; scroll up/);
   assert.equal(d(dir, 'addCommentToJiraIssue', { issueIdOrKey: 'QA-12', commentBody: 'Seen again on 2.3' }).decision, 'ask');
 });
 
@@ -53,6 +55,20 @@ test('jira: assigning people stays off by default; draft-only blocks filing; sec
   writeFileSync(join(dir2, '.reconqa', 'kit.yml'), 'version: 1\ncapabilities:\n  tracker:\n    tool: jira\n    project: QA\n    site: abc\n');
   compile(dir2);
   assert.match(d(dir2, 'createJiraIssue', { projectKey: 'QA', summary: 'x' }).reason, /draft-only/);
+});
+
+test('jira: the extra fields cannot set the project or assign people; the connector from claude.ai works by its prefix', () => {
+  const dir = project(), base = { projectKey: 'QA', summary: 'x', issueType: 'Bug' };
+  assert.match(d(dir, 'createJiraIssue', { ...base, fields: [{ name: 'Assignee', value: { name: 'Someone' } }] }).reason, /assigning people is off/);
+  assert.match(d(dir, 'createJiraIssue', { ...base, additional_fields: { assignee: { id: '5b10' } } }).reason, /assigning people is off/);
+  assert.match(d(dir, 'editJiraIssue', { issueIdOrKey: 'QA-1', fields: [{ id: 'project', value: { key: 'PROD' } }] }).reason, /sets the project/);
+  assert.match(d(dir, 'createJiraIssue', { ...base, fields: [{ query: 'who works on it', value: 'x' }] }).reason, /cannot be checked/);
+  assert.equal(d(dir, 'createJiraIssue', { ...base, fields: [{ name: 'Severity', value: 'High' }] }).decision, 'ask');
+  assert.notEqual(d(dir, 'listJiraProjectIssueTypesMetadata', { projectIdOrKey: 'QA' }).decision, 'deny');
+  const dir2 = mkdtempSync(join(tmpdir(), 'reconqa-jira-')); mkdirSync(join(dir2, '.reconqa'));
+  writeFileSync(join(dir2, '.reconqa', 'kit.yml'), 'version: 1\ncapabilities:\n  tracker:\n    tool: jira\n    project: QA\n    site: abc\n    server_prefix: mcp__claude_ai_Atlassian_MCP__\ntracker_policy:\n  filing: file-after-approval\n');
+  assert.deepEqual(load(dir2).errors, []); compile(dir2);
+  assert.equal(decide({ tool_name: 'mcp__claude_ai_Atlassian_MCP__createJiraIssue', tool_input: { cloudId: 'abc', ...base } }, { projectDir: dir2 }).decision, 'ask');
 });
 
 test('jira: project key format is validated', () => {

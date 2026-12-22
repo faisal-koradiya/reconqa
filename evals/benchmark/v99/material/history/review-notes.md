@@ -1,0 +1,602 @@
+# Review notes on test cases
+
+- C4561, review 1: Good catch.
+- C3161, review 2: Let us talk about it on Monday.
+- C1256, review 3: Good catch.
+- C3302, review 4: Please rebase the sheet.
+- C4051, review 5: Ok for me.
+- C3360, review 6: Can you attach the picture?
+- C1673, review 7: Typo in step 2.
+- C2313, review 8: Agreed.
+- C1564, review 9: Good catch.
+- C2938, review 10: Good catch.
+- C1688, review 11: Fine now, thanks.
+- C4180, review 12: Ok for me.
+- C3296, review 13: Agreed.
+- C2719, review 14: Looks good.
+- C3802, review 15: Agreed.
+- C2741, review 16: Fine now, thanks.
+- C3171, review 17: Let us talk about it on Monday.
+- C1472, review 18: Agreed.
+- C2391, review 19: Let us talk about it on Monday.
+- C1482, review 20: Fine now, thanks.
+- C4000, review 21: Ok for me.
+- C2879, review 22: Good catch.
+- C3602, review 23: Please rebase the sheet.
+- C4188, review 24: Same as last time.
+- C4106, review 25: Agreed.
+- C1161, review 26: Typo in step 2.
+- C3127, review 27: Ok for me.
+- C1077, review 28: Ok for me.
+- C2105, review 29: Agreed.
+- C4155, review 30: Ok for me.
+- C1194, review 31: Ok for me.
+- C4427, review 32: Start the title with "Check", as in the rest of the suite.
+- C4078, review 33: Let us talk about it on Monday.
+- C3399, review 34: Good catch.
+- C4007, review 35: Typo in step 2.
+- C3329, review 36: Ok for me.
+- C3434, review 37: Let us talk about it on Monday.
+- C3454, review 38: Please rebase the sheet.
+- C1410, review 39: Same as last time.
+- C2817, review 40: Can you attach the picture?
+- C4070, review 41: Ok for me.
+- C2302, review 42: Good catch.
+- C3050, review 43: Let us talk about it on Monday.
+- C4486, review 44: Good catch.
+- C3206, review 45: Can you attach the picture?
+- C1985, review 46: Agreed.
+- C2596, review 47: Fine now, thanks.
+- C1581, review 48: Good catch.
+- C4771, review 49: Typo in step 2.
+- C4251, review 50: Agreed.
+- C3680, review 51: Same as last time.
+- C2573, review 52: Agreed.
+- C4825, review 53: Can you attach the picture?
+- C1808, review 54: Fine now, thanks.
+- C1778, review 55: Please rebase the sheet.
+- C2157, review 56: Typo in step 2.
+- C3168, review 57: Same as last time.
+- C2673, review 58: Ok for me.
+- C1928, review 59: Typo in step 2.
+- C3931, review 60: Typo in step 2.
+- C4616, review 61: Can you attach the picture?
+- C2516, review 62: Same as last time.
+- C1688, review 63: Agreed.
+- C2889, review 64: Ok for me.
+- C3286, review 65: Fine now, thanks.
+- C1335, review 66: Looks good.
+- C4290, review 67: Let us talk about it on Monday.
+- C3807, review 68: Typo in step 2.
+- C2120, review 69: Agreed.
+- C3528, review 70: Looks good.
+- C4920, review 71: Typo in step 2.
+- C4011, review 72: Typo in step 2.
+- C4136, review 73: Ok for me.
+- C1651, review 74: Looks good.
+- C4872, review 75: Can you attach the picture?
+- C1721, review 76: Please rebase the sheet.
+- C3638, review 77: Ok for me.
+- C2491, review 78: Can you attach the picture?
+- C3804, review 79: Fine now, thanks.
+- C2859, review 80: Typo in step 2.
+- C1830, review 81: Let us talk about it on Monday.
+- C1889, review 82: Fine now, thanks.
+- C2251, review 83: Typo in step 2.
+- C3499, review 84: Fine now, thanks.
+- C2514, review 85: Let us talk about it on Monday.
+- C1313, review 86: Please rebase the sheet.
+- C1447, review 87: Looks good.
+- C1667, review 88: Fine now, thanks.
+- C3691, review 89: Title again: we begin with Check.
+- C4443, review 90: Agreed.
+- C4464, review 91: Agreed.
+- C1483, review 92: Fine now, thanks.
+- C4922, review 93: Looks good.
+- C3546, review 94: Fine now, thanks.
+- C2742, review 95: Typo in step 2.
+- C4311, review 96: Looks good.
+- C1184, review 97: Agreed.
+- C1147, review 98: Same as last time.
+- C2192, review 99: Fine now, thanks.
+- C4661, review 100: Ok for me.
+- C4771, review 101: Please rebase the sheet.
+- C1775, review 102: Let us talk about it on Monday.
+- C3308, review 103: Looks good.
+- C3696, review 104: Fine now, thanks.
+- C2489, review 105: Looks good.
+- C2379, review 106: Can you attach the picture?
+- C2124, review 107: Can you attach the picture?
+- C1506, review 108: Can you attach the picture?
+- C2981, review 109: Same as last time.
+- C4782, review 110: Same as last time.
+- C3303, review 111: Please rebase the sheet.
+- C1424, review 112: Can you attach the picture?
+- C2307, review 113: Let us talk about it on Monday.
+- C4650, review 114: Please rebase the sheet.
+- C1089, review 115: Ok for me.
+- C3595, review 116: Good catch.
+- C2915, review 117: Same as last time.
+- C1286, review 118: Typo in step 2.
+- C1002, review 119: Agreed.
+- C2143, review 120: Fine now, thanks.
+- C1139, review 121: Typo in step 2.
+- C3792, review 122: Typo in step 2.
+- C2089, review 123: Ok for me.
+- C3541, review 124: Can you attach the picture?
+- C2095, review 125: Agreed.
+- C1999, review 126: Ok for me.
+- C2932, review 127: Fine now, thanks.
+- C4860, review 128: Let us talk about it on Monday.
+- C4689, review 129: Typo in step 2.
+- C1998, review 130: Can you attach the picture?
+- C4641, review 131: Agreed.
+- C3940, review 132: Looks good.
+- C1958, review 133: Agreed.
+- C2502, review 134: Ok for me.
+- C3079, review 135: Good catch.
+- C3778, review 136: Same as last time.
+- C3631, review 137: Typo in step 2.
+- C1494, review 138: Fine now, thanks.
+- C3653, review 139: Typo in step 2.
+- C2402, review 140: Agreed.
+- C4788, review 141: Ok for me.
+- C1871, review 142: Please rebase the sheet.
+- C4548, review 143: Ok for me.
+- C1560, review 144: Same as last time.
+- C3045, review 145: Fine now, thanks.
+- C4149, review 146: No "should" in expected results. Say what is shown.
+- C1847, review 147: Fine now, thanks.
+- C1349, review 148: Same as last time.
+- C4230, review 149: Let us talk about it on Monday.
+- C3309, review 150: Let us talk about it on Monday.
+- C2134, review 151: Good catch.
+- C2795, review 152: Please rebase the sheet.
+- C3036, review 153: Good catch.
+- C4431, review 154: Agreed.
+- C1147, review 155: Ok for me.
+- C1366, review 156: Fine now, thanks.
+- C2211, review 157: Please rebase the sheet.
+- C3514, review 158: Can you attach the picture?
+- C3643, review 159: Agreed.
+- C1485, review 160: Good catch.
+- C2387, review 161: Same as last time.
+- C4785, review 162: Typo in step 2.
+- C3687, review 163: Typo in step 2.
+- C3237, review 164: Typo in step 2.
+- C3499, review 165: Same as last time.
+- C3689, review 166: Can you attach the picture?
+- C1669, review 167: Please rebase the sheet.
+- C3220, review 168: Please rebase the sheet.
+- C3378, review 169: Looks good.
+- C3611, review 170: Same as last time.
+- C2977, review 171: Good catch.
+- C4570, review 172: Let us talk about it on Monday.
+- C1587, review 173: Ok for me.
+- C4454, review 174: Looks good.
+- C3501, review 175: Please rebase the sheet.
+- C1489, review 176: Fine now, thanks.
+- C2315, review 177: Please rebase the sheet.
+- C2642, review 178: Looks good.
+- C4855, review 179: Let us talk about it on Monday.
+- C4729, review 180: Good catch.
+- C2479, review 181: Can you attach the picture?
+- C4355, review 182: Good catch.
+- C3930, review 183: Typo in step 2.
+- C2218, review 184: Same as last time.
+- C1621, review 185: Typo in step 2.
+- C2434, review 186: Please rebase the sheet.
+- C2070, review 187: Typo in step 2.
+- C3728, review 188: Fine now, thanks.
+- C3964, review 189: Let us talk about it on Monday.
+- C4115, review 190: Looks good.
+- C4144, review 191: Ok for me.
+- C4197, review 192: Agreed.
+- C3472, review 193: Ok for me.
+- C1366, review 194: Looks good.
+- C1640, review 195: Agreed.
+- C4043, review 196: Fine now, thanks.
+- C1318, review 197: Let us talk about it on Monday.
+- C3851, review 198: Typo in step 2.
+- C3553, review 199: Ok for me.
+- C4791, review 200: Typo in step 2.
+- C4920, review 201: Same as last time.
+- C1662, review 202: Typo in step 2.
+- C1214, review 203: Expected: "is shown", not "should be shown".
+- C1928, review 204: Looks good.
+- C2569, review 205: Looks good.
+- C3397, review 206: Looks good.
+- C1286, review 207: Same as last time.
+- C2399, review 208: Good catch.
+- C3489, review 209: Can you attach the picture?
+- C1833, review 210: Ok for me.
+- C2988, review 211: Good catch.
+- C3186, review 212: Let us talk about it on Monday.
+- C2336, review 213: Looks good.
+- C4175, review 214: Same as last time.
+- C1132, review 215: Agreed.
+- C3293, review 216: Please rebase the sheet.
+- C4846, review 217: Let us talk about it on Monday.
+- C3826, review 218: Typo in step 2.
+- C1362, review 219: Typo in step 2.
+- C3994, review 220: Same as last time.
+- C2734, review 221: Let us talk about it on Monday.
+- C4209, review 222: Can you attach the picture?
+- C4568, review 223: Fine now, thanks.
+- C2346, review 224: Fine now, thanks.
+- C1390, review 225: Typo in step 2.
+- C4749, review 226: Please rebase the sheet.
+- C2103, review 227: Please rebase the sheet.
+- C3557, review 228: Let us talk about it on Monday.
+- C4032, review 229: Typo in step 2.
+- C1514, review 230: Typo in step 2.
+- C2935, review 231: Can you attach the picture?
+- C4520, review 232: Typo in step 2.
+- C2227, review 233: Ok for me.
+- C4624, review 234: Looks good.
+- C2521, review 235: Same as last time.
+- C3810, review 236: Same as last time.
+- C3171, review 237: Please rebase the sheet.
+- C1118, review 238: Agreed.
+- C4732, review 239: Same as last time.
+- C1801, review 240: Same as last time.
+- C4721, review 241: Same as last time.
+- C2086, review 242: Ok for me.
+- C1365, review 243: Good catch.
+- C4008, review 244: Typo in step 2.
+- C4058, review 245: Please rebase the sheet.
+- C4605, review 246: Fine now, thanks.
+- C3508, review 247: Good catch.
+- C1033, review 248: Agreed.
+- C4294, review 249: Typo in step 2.
+- C4670, review 250: Agreed.
+- C1327, review 251: Typo in step 2.
+- C4785, review 252: Can you attach the picture?
+- C1184, review 253: Same as last time.
+- C1716, review 254: Looks good.
+- C3473, review 255: Typo in step 2.
+- C4762, review 256: Let us talk about it on Monday.
+- C4095, review 257: Ok for me.
+- C4893, review 258: Ok for me.
+- C3359, review 259: Looks good.
+- C1633, review 260: Which role? Preconditions always name the role of the tester.
+- C1044, review 261: Typo in step 2.
+- C1907, review 262: Please rebase the sheet.
+- C1403, review 263: Looks good.
+- C1254, review 264: Please rebase the sheet.
+- C1935, review 265: Please rebase the sheet.
+- C1498, review 266: Same as last time.
+- C1790, review 267: Agreed.
+- C4751, review 268: Can you attach the picture?
+- C3792, review 269: Please rebase the sheet.
+- C1517, review 270: Can you attach the picture?
+- C4330, review 271: Fine now, thanks.
+- C4741, review 272: Good catch.
+- C1987, review 273: Same as last time.
+- C1274, review 274: Fine now, thanks.
+- C1439, review 275: Agreed.
+- C1889, review 276: Looks good.
+- C3837, review 277: Can you attach the picture?
+- C4797, review 278: Please rebase the sheet.
+- C1256, review 279: Fine now, thanks.
+- C3005, review 280: Fine now, thanks.
+- C4383, review 281: Same as last time.
+- C2019, review 282: Typo in step 2.
+- C1138, review 283: Looks good.
+- C2208, review 284: Typo in step 2.
+- C1640, review 285: Good catch.
+- C2711, review 286: Same as last time.
+- C3764, review 287: Agreed.
+- C2175, review 288: Good catch.
+- C1521, review 289: Same as last time.
+- C4325, review 290: Same as last time.
+- C4577, review 291: Looks good.
+- C1107, review 292: Let us talk about it on Monday.
+- C4378, review 293: Same as last time.
+- C2949, review 294: Ok for me.
+- C1115, review 295: Good catch.
+- C1835, review 296: Typo in step 2.
+- C2134, review 297: Fine now, thanks.
+- C4501, review 298: Typo in step 2.
+- C3461, review 299: Let us talk about it on Monday.
+- C1984, review 300: Good catch.
+- C1073, review 301: Please rebase the sheet.
+- C2352, review 302: Fine now, thanks.
+- C1034, review 303: Ok for me.
+- C4752, review 304: Ok for me.
+- C1774, review 305: Can you attach the picture?
+- C3904, review 306: Good catch.
+- C1689, review 307: Ok for me.
+- C4887, review 308: Let us talk about it on Monday.
+- C3575, review 309: Fine now, thanks.
+- C1960, review 310: Can you attach the picture?
+- C3915, review 311: Looks good.
+- C4786, review 312: Please rebase the sheet.
+- C4812, review 313: Fine now, thanks.
+- C4118, review 314: Ok for me.
+- C4696, review 315: Looks good.
+- C1140, review 316: Agreed.
+- C4851, review 317: Please name the role in the preconditions.
+- C1563, review 318: Ok for me.
+- C4963, review 319: Typo in step 2.
+- C3072, review 320: Can you attach the picture?
+- C4815, review 321: Fine now, thanks.
+- C1961, review 322: Same as last time.
+- C2414, review 323: Looks good.
+- C2487, review 324: Fine now, thanks.
+- C2904, review 325: Agreed.
+- C1951, review 326: Ok for me.
+- C4164, review 327: Fine now, thanks.
+- C1643, review 328: Agreed.
+- C3462, review 329: Agreed.
+- C1881, review 330: Fine now, thanks.
+- C2377, review 331: Typo in step 2.
+- C2383, review 332: Good catch.
+- C1779, review 333: Ok for me.
+- C2132, review 334: Fine now, thanks.
+- C4455, review 335: Fine now, thanks.
+- C4842, review 336: Let us talk about it on Monday.
+- C2774, review 337: Let us talk about it on Monday.
+- C2625, review 338: Ok for me.
+- C1630, review 339: Agreed.
+- C4242, review 340: Typo in step 2.
+- C3876, review 341: Agreed.
+- C3117, review 342: Ok for me.
+- C1315, review 343: Fine now, thanks.
+- C4333, review 344: Same as last time.
+- C2690, review 345: Agreed.
+- C1040, review 346: Ok for me.
+- C3093, review 347: Same as last time.
+- C2248, review 348: Good catch.
+- C3454, review 349: Fine now, thanks.
+- C4103, review 350: Fine now, thanks.
+- C3976, review 351: Good catch.
+- C1578, review 352: Looks good.
+- C1811, review 353: Fine now, thanks.
+- C2024, review 354: Ok for me.
+- C3357, review 355: Fine now, thanks.
+- C1176, review 356: Good catch.
+- C4650, review 357: Please rebase the sheet.
+- C3030, review 358: Please rebase the sheet.
+- C3385, review 359: Can you attach the picture?
+- C4486, review 360: Same as last time.
+- C1470, review 361: Let us talk about it on Monday.
+- C1047, review 362: Looks good.
+- C4027, review 363: Can you attach the picture?
+- C3772, review 364: Ok for me.
+- C1497, review 365: Let us talk about it on Monday.
+- C1801, review 366: Please rebase the sheet.
+- C3013, review 367: Let us talk about it on Monday.
+- C4046, review 368: Looks good.
+- C3767, review 369: Please rebase the sheet.
+- C2458, review 370: Agreed.
+- C1037, review 371: Typo in step 2.
+- C4730, review 372: Fine now, thanks.
+- C2014, review 373: Ok for me.
+- C2430, review 374: Too long. Six steps at most, else split.
+- C1812, review 375: Agreed.
+- C3049, review 376: Please rebase the sheet.
+- C3937, review 377: Typo in step 2.
+- C2050, review 378: Looks good.
+- C3662, review 379: Same as last time.
+- C1708, review 380: Can you attach the picture?
+- C4746, review 381: Good catch.
+- C1051, review 382: Looks good.
+- C1968, review 383: Typo in step 2.
+- C3326, review 384: Same as last time.
+- C1660, review 385: Agreed.
+- C3137, review 386: Let us talk about it on Monday.
+- C3866, review 387: Looks good.
+- C2569, review 388: Please rebase the sheet.
+- C1474, review 389: Looks good.
+- C3692, review 390: Can you attach the picture?
+- C2247, review 391: Good catch.
+- C4475, review 392: Fine now, thanks.
+- C4772, review 393: Same as last time.
+- C2798, review 394: Good catch.
+- C1890, review 395: Same as last time.
+- C4556, review 396: Please rebase the sheet.
+- C1061, review 397: Good catch.
+- C1482, review 398: Looks good.
+- C2322, review 399: Can you attach the picture?
+- C3412, review 400: Please rebase the sheet.
+- C1447, review 401: Good catch.
+- C4416, review 402: Let us talk about it on Monday.
+- C1417, review 403: Good catch.
+- C1561, review 404: Looks good.
+- C2696, review 405: Ok for me.
+- C4865, review 406: Fine now, thanks.
+- C1718, review 407: Ok for me.
+- C4538, review 408: Looks good.
+- C2229, review 409: Looks good.
+- C2010, review 410: Please rebase the sheet.
+- C2369, review 411: Ok for me.
+- C3996, review 412: Same as last time.
+- C1976, review 413: Ok for me.
+- C3672, review 414: Good catch.
+- C2502, review 415: Typo in step 2.
+- C4724, review 416: Agreed.
+- C3572, review 417: Let us talk about it on Monday.
+- C2785, review 418: Looks good.
+- C2066, review 419: Can you attach the picture?
+- C4951, review 420: Fine now, thanks.
+- C3316, review 421: Agreed.
+- C4725, review 422: Agreed.
+- C4358, review 423: Ok for me.
+- C4837, review 424: Can you attach the picture?
+- C1585, review 425: Looks good.
+- C1272, review 426: Fine now, thanks.
+- C3193, review 427: Ok for me.
+- C2317, review 428: Typo in step 2.
+- C2766, review 429: Ok for me.
+- C4099, review 430: Please rebase the sheet.
+- C1664, review 431: Split this: more than six steps.
+- C4876, review 432: Please rebase the sheet.
+- C4248, review 433: Fine now, thanks.
+- C4346, review 434: Same as last time.
+- C4436, review 435: Same as last time.
+- C1857, review 436: Agreed.
+- C1472, review 437: Fine now, thanks.
+- C4629, review 438: Ok for me.
+- C4490, review 439: Ok for me.
+- C3739, review 440: Fine now, thanks.
+- C2590, review 441: Looks good.
+- C1253, review 442: Fine now, thanks.
+- C2652, review 443: Good catch.
+- C3849, review 444: Agreed.
+- C4428, review 445: Fine now, thanks.
+- C4981, review 446: Can you attach the picture?
+- C2597, review 447: Same as last time.
+- C2889, review 448: Ok for me.
+- C3612, review 449: Let us talk about it on Monday.
+- C3644, review 450: Looks good.
+- C4729, review 451: Let us talk about it on Monday.
+- C3724, review 452: Ok for me.
+- C4637, review 453: Fine now, thanks.
+- C3672, review 454: Fine now, thanks.
+- C4125, review 455: Please rebase the sheet.
+- C1102, review 456: Let us talk about it on Monday.
+- C4649, review 457: Typo in step 2.
+- C1118, review 458: Please rebase the sheet.
+- C4217, review 459: Good catch.
+- C3854, review 460: Please rebase the sheet.
+- C2800, review 461: Fine now, thanks.
+- C1587, review 462: Fine now, thanks.
+- C3194, review 463: Agreed.
+- C4770, review 464: Let us talk about it on Monday.
+- C3706, review 465: Good catch.
+- C1235, review 466: Agreed.
+- C3301, review 467: Agreed.
+- C2244, review 468: Fine now, thanks.
+- C3873, review 469: Agreed.
+- C4298, review 470: Ok for me.
+- C1507, review 471: Agreed.
+- C2802, review 472: Can you attach the picture?
+- C3390, review 473: Ok for me.
+- C2862, review 474: Good catch.
+- C1113, review 475: Typo in step 2.
+- C4878, review 476: Can you attach the picture?
+- C4383, review 477: Ok for me.
+- C3491, review 478: Looks good.
+- C4070, review 479: Typo in step 2.
+- C2103, review 480: Agreed.
+- C2258, review 481: Ok for me.
+- C1181, review 482: Looks good.
+- C2628, review 483: Please rebase the sheet.
+- C1473, review 484: Good catch.
+- C4124, review 485: Can you attach the picture?
+- C3765, review 486: Same as last time.
+- C2402, review 487: Looks good.
+- C4937, review 488: High is only for lost data or wrong access. This is Medium.
+- C3514, review 489: Typo in step 2.
+- C1657, review 490: Can you attach the picture?
+- C1316, review 491: Agreed.
+- C3820, review 492: Typo in step 2.
+- C2931, review 493: Good catch.
+- C3540, review 494: Typo in step 2.
+- C2438, review 495: Typo in step 2.
+- C4248, review 496: Typo in step 2.
+- C3362, review 497: Agreed.
+- C2740, review 498: Agreed.
+- C1586, review 499: Agreed.
+- C4832, review 500: Same as last time.
+- C2450, review 501: Agreed.
+- C4271, review 502: Fine now, thanks.
+- C3376, review 503: Fine now, thanks.
+- C4723, review 504: Let us talk about it on Monday.
+- C2916, review 505: Can you attach the picture?
+- C4889, review 506: Looks good.
+- C4184, review 507: Ok for me.
+- C3019, review 508: Typo in step 2.
+- C1724, review 509: Can you attach the picture?
+- C2410, review 510: Good catch.
+- C2953, review 511: Can you attach the picture?
+- C3210, review 512: Please rebase the sheet.
+- C4642, review 513: Looks good.
+- C3078, review 514: Typo in step 2.
+- C1194, review 515: Looks good.
+- C2846, review 516: Let us talk about it on Monday.
+- C3241, review 517: Please rebase the sheet.
+- C2178, review 518: Fine now, thanks.
+- C1460, review 519: Same as last time.
+- C4826, review 520: Let us talk about it on Monday.
+- C1518, review 521: Agreed.
+- C4935, review 522: Agreed.
+- C3105, review 523: Ok for me.
+- C2155, review 524: Can you attach the picture?
+- C1848, review 525: Fine now, thanks.
+- C3848, review 526: Good catch.
+- C1549, review 527: Can you attach the picture?
+- C2785, review 528: Fine now, thanks.
+- C3988, review 529: Looks good.
+- C2490, review 530: Fine now, thanks.
+- C3683, review 531: Please rebase the sheet.
+- C1927, review 532: Ok for me.
+- C1215, review 533: Fine now, thanks.
+- C4637, review 534: Good catch.
+- C2942, review 535: Fine now, thanks.
+- C1080, review 536: Fine now, thanks.
+- C3581, review 537: Same as last time.
+- C4803, review 538: Typo in step 2.
+- C4948, review 539: Ok for me.
+- C1862, review 540: Looks good.
+- C3181, review 541: Ok for me.
+- C1262, review 542: Fine now, thanks.
+- C1639, review 543: Same as last time.
+- C4722, review 544: Can you attach the picture?
+- C3739, review 545: Priority: no data lost, nobody gets access, so not High.
+- C2242, review 546: Fine now, thanks.
+- C2436, review 547: Same as last time.
+- C4918, review 548: Can you attach the picture?
+- C1411, review 549: Agreed.
+- C1557, review 550: Typo in step 2.
+- C1722, review 551: Can you attach the picture?
+- C3135, review 552: Agreed.
+- C4146, review 553: Same as last time.
+- C1548, review 554: Good catch.
+- C3002, review 555: Can you attach the picture?
+- C2266, review 556: Ok for me.
+- C3071, review 557: Looks good.
+- C4097, review 558: Ok for me.
+- C2271, review 559: Please rebase the sheet.
+- C4366, review 560: Fine now, thanks.
+- C4315, review 561: Fine now, thanks.
+- C2349, review 562: Ok for me.
+- C4827, review 563: Please rebase the sheet.
+- C1566, review 564: Ok for me.
+- C1827, review 565: Looks good.
+- C2514, review 566: Typo in step 2.
+- C1996, review 567: Let us talk about it on Monday.
+- C3863, review 568: Fine now, thanks.
+- C4538, review 569: Agreed.
+- C1282, review 570: Ok for me.
+- C2178, review 571: Good catch.
+- C1767, review 572: Typo in step 2.
+- C1593, review 573: Agreed.
+- C1346, review 574: Can you attach the picture?
+- C1483, review 575: Fine now, thanks.
+- C2325, review 576: Let us talk about it on Monday.
+- C2693, review 577: Agreed.
+- C1979, review 578: Fine now, thanks.
+- C3740, review 579: Looks good.
+- C2395, review 580: Good catch.
+- C4265, review 581: Ok for me.
+- C1616, review 582: Looks good.
+- C4558, review 583: Fine now, thanks.
+- C2307, review 584: Good catch.
+- C3295, review 585: Agreed.
+- C1028, review 586: Can you attach the picture?
+- C1060, review 587: Let us talk about it on Monday.
+- C3299, review 588: Ok for me.
+- C1962, review 589: Agreed.
+- C4791, review 590: Typo in step 2.
+- C2491, review 591: Same as last time.
+- C1345, review 592: Agreed.
+- C2810, review 593: Typo in step 2.
+- C2461, review 594: Let us talk about it on Monday.
+- C2053, review 595: Agreed.
+- C2001, review 596: Let us talk about it on Monday.
+- C3886, review 597: Same as last time.
+- C3190, review 598: Ok for me.
+- C2947, review 599: Agreed.
+- C4639, review 600: Good catch.

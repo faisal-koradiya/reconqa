@@ -25,7 +25,10 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   `no` → never (the check is not checked, reason `own settings not allowed`); `yes` → allowed; `ask` (default) →
   ask the user once per session: "May I change the test login's own settings (<which>) to check this, and put
   them back afterwards?" With no answer possible, treat it as `no`. Before each change, note the old value;
-  put every one back in clean-up (E) and check it shows the old value again. Never a password, email, security
+  put every one back in clean-up (E) and check it shows the old value again. A **display toggle** the app remembers
+  without a Save (split or unified view, list or board, sort order, a collapsed panel) is an own setting too: leave it
+  as it is unless a criterion is about it; if you must switch it, note what it was and switch it back before you
+  leave that screen (no question needed). Never a password, email, security
   setting, another user's settings or anything in `app.deny_actions`.
 - Comments, replies, votes, reactions, pins and subscriptions: only on records this run created, whoever does
   it (you or a second user), never on items that were already there. If a criterion needs an item in some state
