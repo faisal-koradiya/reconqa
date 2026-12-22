@@ -231,6 +231,12 @@ export function checkNoMatchRows(text) {
     .map((r) => ({ line: r.line, rule: 'match-row', msg: 'a matching criterion is listed in the Mismatches table: remove the row; put a small display point in the header notes or "## Also seen"' }));
 }
 
+// A side finding is not a criterion's mismatch: a row that says so itself belongs under "## Also seen".
+export function checkSideRows(text) {
+  return mismatchRows(text).filter((r) => !/missing in ticket/.test(r.label) && /^\W*(?:related to|not covered|not (?:stated|mentioned|in the ticket)|nothing about|the ticket (?:is silent|says nothing))/i.test(r.ticket))
+    .map((r) => ({ line: r.line, rule: 'side-finding', msg: 'this row says the ticket makes no such claim: move it to "## Also seen" (as "related to AC<n>: …") and point its case there' }));
+}
+
 // Distinctive bits of a text: quoted strings and numbers with a unit (16px, 10 characters, 30 days).
 const bits = (s) => new Set([...s.matchAll(/«([^»]{2,})»|"([^"]{2,})"|“([^”]{2,})”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim().toLowerCase())
   .concat([...s.matchAll(/\b(\d+(?:\.\d+)?)\s?(px|%|kb|mb|b|characters?|chars|digits|days?|hours?|minutes?|seconds?|items?|labels?)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`)));
@@ -293,7 +299,7 @@ if (isMain(import.meta.url)) {
   r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
   try { if (/^\s*(?:Ticket:|.*·\s*Ticket:)/m.test(text.split('\n').slice(0, 6).join('\n'))) r.problems.push(...checkAlreadyCovered(text, loadHistory(ctx))); }
   catch (e) { r.problems.push({ line: 1, rule: 'already-covered', msg: e.message }); }
-  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text), ...checkNoMatchRows(text)];
+  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text), ...checkNoMatchRows(text), ...checkSideRows(text)];
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
   const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];

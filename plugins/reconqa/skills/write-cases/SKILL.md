@@ -246,7 +246,7 @@ Template: the case template read in section 0.
    Fix every listed string (copy the real text from the atlas or unquote it) and run it again until it passes.
    (Pre-UI cases have no atlas: skip this step; the next one checks every ‹expected› against its source.)
 4. Kit rules: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-cases.mjs" --project . <cases file>`. Fix every
-   listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (a `match-row` warning means a matching criterion sits in the Mismatches table: remove that row).
+   listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (`match-row`: a matching criterion sits in the Mismatches table: remove that row; `side-finding`: move the row to `## Also seen`).
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never
    write the CSV by hand; re-run it after any later edit).
 5. Report: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),
