@@ -7,4 +7,4 @@ A tiny practice app (a made-up plant shop) and one ticket with three mistakes in
 3. Type `/reconqa:write-cases tickets/sign-up.md --go`
 
 A browser window opens and you can watch ReconQA try the sign-up form. After a few minutes you get test cases and a page with
-its questions. Did it find all three mistakes? [The answers]((../../docs/FIRST-TRY-ANSWERS.md).
+its questions. Did it find all three mistakes? [The answers](../../docs/FIRST-TRY-ANSWERS.md).
