@@ -2,6 +2,12 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
+## [Unreleased]
+
+### Fixed
+- **CSV export: the rows of the "Mismatches / questions" table were added to the last test case as extra steps.** Reports and
+  TestRail uploads were not affected. If you imported a CSV from 0.99.0 or earlier, check the last case of each file.
+
 ## [0.99.0] - 2026-12-22
 
 The version before 1.0: it works with what your team already knows.
