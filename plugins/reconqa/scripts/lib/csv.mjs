@@ -55,7 +55,7 @@ export function csvRecords(text) {
 
 // Column names test-management exports use (CSV from spreadsheets, TestRail, Xray, Zephyr and others).
 export const COLUMN_NAMES = {
-  id: ['id', 'case id', 'test id', 'test case id', 'tc id', 'key', 'case', 'issue key', 'test key', 'work item id', 'external id'],
+  id: ['id', 'case id', 'test id', 'test case id', 'tc id', 'key', 'case', 'issue key', 'test key', 'work item id', 'external id', 'nr', 'nr.', 'no', 'no.', 'number', '#', 'sr no', 'sr. no.', 'sr.no', 's.no', 's. no.', 'sl no', 'sl. no.', 'tc no', 'tc no.', 'tc#', 'tc', 'test no', 'test no.', 'case no', 'case no.', 'testcase id', 'test_id', 'case_id', 'tc_id', 'ref', 'reference'],
   title: ['title', 'summary', 'name', 'test case', 'test name', 'case title', 'test case name', 'scenario'],
   step: ['step', 'steps', 'action', 'step action', 'test step', 'step description', 'steps (step)', 'step (action)', 'test script (step-by-step) - step', 'test steps'],
   expected: ['expected', 'expected result', 'expected results', 'step expected result', 'expected outcome', 'steps (expected result)', 'step expected', 'result', 'test script (step-by-step) - expected result'],

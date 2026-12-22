@@ -11,7 +11,7 @@ import { relPath } from './paths.mjs';
 
 // Column names bug trackers use in CSV exports (first match wins, in this order).
 export const BUG_COLUMNS = {
-  id: ['issue key', 'key', 'bug id', 'issue id', 'id', 'number', 'ticket', 'ticket id', '#'],
+  id: ['issue key', 'key', 'bug id', 'defect id', 'issue id', 'id', 'work item id', 'issue iid', 'number', 'ticket', 'ticket id', '#', 'nr', 'nr.', 'no', 'no.', 'bug no', 'bug no.', 'sr no', 's.no', 'sl no'],
   title: ['summary', 'title', 'subject', 'name'],
   text: ['description', 'details', 'steps to reproduce', 'body', 'comment'],
   area: ['component', 'components', 'component/s', 'area', 'module', 'feature', 'category', 'epic', 'section'],

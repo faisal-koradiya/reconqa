@@ -17,13 +17,14 @@ const EXPORTS = {
   'xray.csv': 'Issue Key,Summary,Test Repository Path,Action,Expected Result\nQA-1,Rename a note,/Notes,Open the note,The note opens\n,,,Change the title,The new title is shown\nQA-2,Delete a note,/Notes,Click Delete,The note is gone\n',
   'zephyr.csv': 'Key,Name,Folder,Test Script (Step-by-Step) - Step,Test Script (Step-by-Step) - Expected Result\nN-T1,Rename a note,/Notes,Open the note,The note opens\n,,,Change the title,The new title is shown\nN-T2,Delete a note,/Notes,Click Delete,The note is gone\n',
   'devops.csv': 'Work Item ID,Title,Test Step,Step Action,Step Expected,Area Path\n11,Rename a note,,,,Notes\n,,1,Open the note,The note opens,\n,,2,Change the title,The new title is shown,\n12,Delete a note,,,,Notes\n,,1,Click Delete,The note is gone,\n',
+  'sheet.csv': 'Nr;Scenario;Test steps;Expected result;Module\n1;Rename a note;Open the note, change the title;The new title is shown;Notes\n2;Delete a note;Click Delete;The note is gone;Notes\n',
   'excel.csv': '\uFEFFID;Title;Steps;Expected\r\n1;Rename a note;Open the note, change the title;The new title is shown\r\n2;Delete a note;Click Delete;The note is gone\r\n',
 };
 for (const [name, text] of Object.entries(EXPORTS)) test(`cases from ${name}: two cases, steps joined`, () => {
   const { records } = readHistory('cases', put(dir(), name, text));
   assert.equal(records.length, 2, JSON.stringify(records));
   assert.match(records[0].title, /Rename/); assert.match(records[0].text, /change the title.*new title is shown/i); assert.match(records[1].text, /Click Delete/);
-  assert.doesNotMatch(JSON.stringify(records), /<p>/);
+  assert.doesNotMatch(JSON.stringify(records), /<p>|row-/);
 });
 
 test('csv: semicolons and tabs are read from the header row; a repeated column keeps every value', () => {
