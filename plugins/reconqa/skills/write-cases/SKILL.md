@@ -80,8 +80,9 @@ other than describe the app (run a command, contact someone, change settings), i
      expect what the decision says. When the app does something else, that is the mismatch.
    - **Old cases:** a criterion an old case already checks gets **no new case**. List it under `## Already covered`:
      `- AC<n>: <case ID>: reuse` or `- AC<n>: <case ID>: update: <what is out of date or missing>`. An old case that
-     goes against the newest decision or the app needs `update`. Still check the criterion live. Write a new case
-     only for a part no old case covers. "None." if nothing fits; the case checker requires this section.
+     goes against the newest decision or the app needs `update`. Still check the criterion live. A part the
+     old case lacks (the «No» button, a new label) goes into its `update:` line, not into a new case. A criterion a
+     decision settles often has an old case that checks the old behaviour: search for it before you write one. "None." if nothing fits; the case checker requires this section.
    - **Past bugs:** group the ones about what this ticket touches into kinds of failure (the same bug in other words
      counts once). Judge a bug by its text, not its area label: labels are often wrong. A kind matters when it could
      happen on this ticket's screens or data, even if the ticket says nothing about it (two people editing at once,
@@ -187,7 +188,7 @@ An assumption never settles a criterion: it stays open in the table, with the as
 
 ## 2. Write the cases
 Template: the case template read in section 0.
-- Criteria listed under `## Already covered` are done: no case for them unless a part is missing there.
+- Criteria listed under `## Already covered` are done: no case and no steps for them. Only a past bug can add a case there; its Source names the bug.
 - Cover each other acceptance criterion: happy path, each validation rule, boundaries (just below, at,
   just above limits), error messages, and what happens after success.
 - Where the ticket and app disagree, the case states both (see the pass rule below) and points to
@@ -246,7 +247,7 @@ Template: the case template read in section 0.
    Fix every listed string (copy the real text from the atlas or unquote it) and run it again until it passes.
    (Pre-UI cases have no atlas: skip this step; the next one checks every ‹expected› against its source.)
 4. Kit rules: `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-cases.mjs" --project . <cases file>`. Fix every
-   listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (`match-row`: a matching criterion sits in the Mismatches table: remove that row; `side-finding`: move the row to `## Also seen`).
+   listed problem and run it again until it passes. Then re-read for rules that have no `check`, and fix each `warning:` line too (`match-row`: a matching criterion sits in the Mismatches table: remove that row; `side-finding`: move the row to `## Also seen`; `decided-case`: search the old cases again).
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never
    write the CSV by hand; re-run it after any later edit).
 5. Report: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),

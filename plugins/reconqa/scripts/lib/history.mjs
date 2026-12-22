@@ -269,14 +269,35 @@ export function checkAlreadyCovered(text, records) {
   if (!cases.length) return [];
   const rule = 'already-covered', sec = sectionLines(text, 'Already covered');
   if (!sec) return [{ line: 1, rule, msg: 'the project has old test cases (kb _history): add "## Already covered" with "- AC<n>: <case ID>: reuse" or "update: <what>", or "None."' }];
-  const known = new Set(cases.map((c) => c.id)), out = [];
+  const known = new Set(cases.map((c) => c.id)), out = [], covered = new Map();
   for (const { l, line } of sec) {
     if (!/^\s*[-*]\s/.test(l) || /^\s*[-*]\s+none\b/i.test(l)) continue;
     const m = l.match(/^\s*[-*]\s+\**AC\s?\d+(?:\s*(?:,|and|\+)\s*(?:AC\s?)?\d+)*\**\s*:\s*(.+)$/i);
     if (!m) { out.push({ line, rule, msg: 'write "- AC<n>: <case ID>: reuse" or "- AC<n>: <case ID>: update: <what is out of date or missing>"' }); continue; }
     const ids = (m[1].match(/[^\s,;:()]+/g) ?? []).map((x) => x.replace(/[.*`]+$|^[*`]+/g, ''));
-    if (!ids.some((x) => known.has(x))) out.push({ line, rule, msg: `no case with this ID in the team's history: "${m[1].slice(0, 60)}"` });
+    const id = ids.find((x) => known.has(x));
+    if (id) for (const ac of acNumbers(l.slice(0, l.indexOf(':')))) covered.set(ac, id);
+    else out.push({ line, rule, msg: `no case with this ID in the team's history: "${m[1].slice(0, 60)}"` });
     if (!/\b(reuse|update)\b/i.test(m[1])) out.push({ line, rule, msg: 'say "reuse", or "update: <what>"' });
   }
+  // A new case for a covered criterion is double work, unless it is there for a past bug.
+  const bugs = records.filter((r) => r.kind === 'bug').map((r) => r.id);
+  text.split('\n').forEach((l, i) => {
+    if (!/\*\*Source:?\*\*/i.test(l)) return;
+    const src = l.slice(l.search(/\*\*Source/i)), words = new Set(src.match(/[\w-]+/g));
+    if (bugs.some((b) => words.has(b))) return;
+    for (const ac of new Set(acNumbers(src))) if (covered.has(ac)) out.push({ line: i + 1, rule, msg: `AC${ac} is already covered by ${covered.get(ac)}: remove this case or its steps for AC${ac}, and add what the old case lacks to its "update:" line. A case that is there for a past bug names the bug in its Source` });
+  });
   return out;
+}
+
+// "AC3, AC4", "AC 3 and 4" -> [3, 4]
+const acNumbers = (s) => [...s.matchAll(/\bAC\s?(\d+(?:\s*(?:,|and|\+)\s*\d+\b)*)/gi)].flatMap((m) => m[1].match(/\d+/g).map(Number));
+
+// A decision that makes the ticket out of date usually makes an old case out of date too.
+export function checkDecidedCases(text, records) {
+  if (!records.some((r) => r.kind === 'case')) return [];
+  const listed = new Set((sectionLines(text, 'Already covered') ?? []).flatMap(({ l }) => acNumbers(l.split(':')[0])));
+  return (sectionLines(text, 'Answered by the team') ?? []).flatMap(({ l, line }) => acNumbers(l.split(':')[0]).filter((ac) => !listed.has(ac))
+    .map((ac) => ({ line, rule: 'decided-case', msg: `AC${ac} is settled by a decision, but "## Already covered" names no old case for it: search the old cases once more in other words (kb.mjs history); if one checks the old behaviour, list it as "update:" and drop the new case. If there is none, leave this as it is` })));
 }

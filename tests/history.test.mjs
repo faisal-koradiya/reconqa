@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readHistory, searchHistory, historyLines, checkAlreadyCovered, loadHistory, knowledge } from '../plugins/reconqa/scripts/lib/history.mjs';
+import { readHistory, searchHistory, historyLines, checkAlreadyCovered, checkDecidedCases, loadHistory, knowledge } from '../plugins/reconqa/scripts/lib/history.mjs';
 import { delimiterOf, csvRecords } from '../plugins/reconqa/scripts/lib/csv.mjs';
 import { run } from '../plugins/reconqa/scripts/kb.mjs';
 
@@ -97,6 +97,22 @@ test('already covered: section required with old cases, IDs must exist, reuse or
   assert.equal(f('## Already covered\nNone.\n'), '');
   assert.match(f('## Already covered\n- AC1: C77: reuse\n'), /no case with this ID/); assert.match(f('## Already covered\n- AC1: C1\n'), /say "reuse"/);
   assert.deepEqual(checkAlreadyCovered('Ticket: t.md\n', [{ id: 'B-1', kind: 'bug' }]), []);
+});
+
+test('already covered: no new case for a covered criterion, unless its Source names a past bug', () => {
+  const recs = [{ id: 'C1', kind: 'case' }, { id: 'B-12', kind: 'bug' }];
+  const f = (src, sec = '- AC3: C1: reuse') => checkAlreadyCovered(`Ticket: t.md\n\n### TC-1 Check x\n**Priority:** High · **Source:** ${src}\n\n## Already covered\n${sec}\n`, recs);
+  assert.match(f('T-1 AC3 + atlas a.md')[0].msg, /AC3 is already covered by C1/); assert.equal(f('T-1 AC3 + atlas a.md')[0].line, 4);
+  assert.equal(f('T-1 AC2, AC3 + atlas a.md').length, 1); assert.equal(f('T-1 AC 1 and 3').length, 1);
+  for (const ok of ['T-1 AC3 + atlas a.md, bug B-12', 'T-1 AC2 + atlas a.md', 'T-1 AC30', 'AC4, decision 3']) assert.deepEqual(f(ok), []);
+  assert.equal(f('T-1 AC3, bug B-1').length, 1); assert.deepEqual(f('T-1 AC3', 'None.'), []);
+});
+
+test('a decided criterion without an old case is a warning to search again', () => {
+  const recs = [{ id: 'C1', kind: 'case' }], f = (sec) => checkDecidedCases(`Ticket: t.md\n\n## Answered by the team\n- AC6: Decision 9: stays\n\n## Already covered\n${sec}\n`, recs);
+  assert.match(f('- AC3: C1: reuse')[0].msg, /AC6 is settled by a decision/); assert.equal(f('None.').length, 1);
+  assert.deepEqual(f('- AC6: C1: update: it stays'), []);
+  assert.deepEqual(checkDecidedCases('## Answered by the team\n- AC6: Decision 9\n', []), []);
 });
 
 test('the history folder is not taken for a feature by check-kb', () => {

@@ -27,8 +27,9 @@ The version before 1.0: it works with what your team already knows.
   letter: a wrong plural or capital letter is a mismatch, not "means the same".
 - `kb import` (comparing old cases with the app one by one) says what it costs and suggests `kb add` for large files.
 - A display setting the app remembers by itself (split or unified view) is put back like any other own setting.
-- `check-cases` requires "Already covered" when the project has old cases, checks that the cited IDs exist, and warns
-  about side findings in the mismatch table.
+- `check-cases` requires "Already covered" when the project has old cases, checks that the cited IDs exist, refuses a new
+  case for a criterion an old case covers (unless it is there for a past bug), and warns about side findings in the
+  mismatch table.
 - The permission question also covers adding history and adding a team rule by script.
 - The import steps of `/reconqa:kb` moved to their own file, so the other kb commands load less text.
 - The Jira guide uses Atlassian's new address (the old one stops on 1 March 2027) and explains how to use the Atlassian

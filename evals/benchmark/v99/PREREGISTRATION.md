@@ -49,3 +49,12 @@ Section titles can still give a setup away; the brief asks to judge content, not
 ## Afterwards
 Every result is published. If marks fail: one fix, one rerun of ReconQA on the tickets concerned, both results published. No
 further benchmark before 1.0.
+
+## Rerun, written on 22 Dec after the blind score and before the rerun
+Seven of eight marks passed. "Case named, not rewritten" was 34 of 40 (85%, mark 90%): `wa1-wiki-pages` and
+`wb4-branches-compare` once in each round, `wb2-pull-requests` twice in round 2. **The one fix:** the case checker now refuses a new
+case for a criterion listed as covered (unless it names a past bug) and warns when a decided criterion has no old case; the skill
+text says the same. The rerun uses the current code, which also has the TestRail and Jira fixes made after the frozen version.
+
+**Rerun:** those three tickets, two runs each, same method, scored blind by a fresh session. All eight marks are then
+computed again with the six new runs in place of the six old ones. Both results are published; there is no further fix or rerun.
