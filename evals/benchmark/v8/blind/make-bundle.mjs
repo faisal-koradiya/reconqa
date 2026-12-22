@@ -4,9 +4,10 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const [app, out, map] = process.argv.slice(2);
 if (!map) { console.error('usage: make-bundle.mjs <app> <out folder> <private map file>'); process.exit(2); }
-const V8 = new URL('..', import.meta.url).pathname, M = join(V8, 'material', app), RUNS = join(V8, 'results', 'runs');
+const V8 = fileURLToPath(new URL('..', import.meta.url)), M = join(V8, 'material', app), RUNS = join(V8, 'results', 'runs');
 const runs = readdirSync(RUNS).filter((f) => f.startsWith(`${app}-v8`)).map((f) => f.replace(/\.md$/, ''));
 const series = runs.filter((r) => /-v8-r[12]-.*-t[1-6]$/.test(r)), imports = runs.filter((r) => /-v8i-r[12]-/.test(r)), controls = runs.filter((r) => /-v8c2?-/.test(r));
 if (series.length !== 36 || imports.length !== 4 || controls.length !== 2) throw new Error(`${app}: ${series.length} series, ${imports.length} import, ${controls.length} control reports`);

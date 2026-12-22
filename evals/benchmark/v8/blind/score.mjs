@@ -4,9 +4,10 @@
 // Inputs in this folder: scores-<app>.json (blind scorer), map-<app>.json, hand-scores.json (only the decisions the
 // hand check reads differently), left-out.json; ../material/<app>/keys; ../results/runs.json (cost, database check).
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cohenKappa } from '../../../harness/stats.mjs';
-const H = new URL('.', import.meta.url).pathname, V8 = join(H, '..');
+const H = fileURLToPath(new URL('.', import.meta.url)), V8 = join(H, '..');
 const json = (f) => JSON.parse(readFileSync(join(H, f), 'utf8'));
 const APPS = ['gitea', 'vikunja', 'memos'], ARMS = ['plugin-ticketonly', 'strong-plain', 'oneline-plain'];
 const LEFT = json('left-out.json'), HAND = existsSync(join(H, 'hand-scores.json')) ? json('hand-scores.json') : {};
@@ -71,7 +72,7 @@ export function score(useHand) {
   return { res, items };
 }
 
-if (process.argv[1] === new URL(import.meta.url).pathname) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const blind = score(false), hand = score(true);
   const agree = Object.fromEntries(Object.keys(blind.items).map((k) => [k, hand.items[k].length ? cohenKappa(hand.items[k].map((x) => x[0]), hand.items[k].map((x) => x[1])) : null]));
   const out = { blind: blind.res, hand: hand.res, agreement: agree };

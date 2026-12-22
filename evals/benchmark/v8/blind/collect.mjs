@@ -3,9 +3,10 @@
 // node evals/benchmark/v8/blind/collect.mjs <lab artifacts folder>   (e.g. ~/Projects/reconqa-lab/bench/v8/artifacts)
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 const [art] = process.argv.slice(2);
 if (!art) { console.error('usage: collect.mjs <artifacts folder>'); process.exit(2); }
-const OUT = new URL('../results/runs/', import.meta.url).pathname;
+const OUT = fileURLToPath(new URL('../results/runs/', import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const APPS = ['gitea', 'vikunja', 'memos'], ARMS = ['strong-plain', 'oneline-plain', 'plugin-ticketonly'];
 const read = (...p) => { const f = join(art, ...p); return existsSync(f) ? readFileSync(f, 'utf8') : null; };
