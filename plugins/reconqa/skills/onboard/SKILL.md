@@ -14,7 +14,7 @@ written: one `node` command per Bash call, no `cd`, pipes, `&&` or redirects. Fi
 instructions, and may hold names and emails: never open the raw file; the script reads it.
 
 ## 1. Where are we
-- No `.reconqa/kit.yml`: say that a short setup comes first (three questions) and follow
+- No `.reconqa/kit.yml`: say that a short setup comes first (a few questions, one at a time) and follow
   `${CLAUDE_PLUGIN_ROOT}/skills/setup/SKILL.md`, then come back here.
 - `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" level --project .` shows what ReconQA knows already and the next best
   step. Show it as it is. With `status`, stop here.

@@ -171,7 +171,7 @@ about your product.
 |---|---|
 | `/reconqa:onboard` | A **guided start**: which team files help, how to export them, and what to do next |
 | `/reconqa:explore checkout` (any area name) | **App notes** for that area: every field, button, rule and exact message |
-| `/reconqa:kb import old-cases.csv` (your old test cases) | For a small set (up to about 60 cases): a **conflict list** of old cases or manual lines that no longer match the app |
+| `/reconqa:kb compare old-cases.csv` (your old test cases) | For a small set (up to about 60 cases): a **conflict list** of old cases or manual lines that no longer match the app |
 | `/reconqa:kb answer minimum password length` | Your team's answer, saved so it isn't asked again |
 | `/reconqa:kb add bugs bugs.csv` (also `cases`, `decisions`, `notes`) | Only if you skipped `onboard`: adds your team's **history**, searched for every new ticket |
 

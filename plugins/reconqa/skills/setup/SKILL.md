@@ -1,6 +1,6 @@
 ---
 name: setup
-description: First-time ReconQA setup for a project. Asks three questions (app URL, Android app and device, or API base URL; how login works; which browser helper) and whether the team has old test cases or a manual, detects the tracker, then writes .reconqa/kit.yml after the user approves the diff. Use when the user runs /reconqa:setup or asks to set up or configure ReconQA in a project that has no .reconqa/kit.yml yet.
+description: First-time ReconQA setup for a project. Asks a few short questions, one at a time (app URL, Android app and device, or API base URL; how login works; which browser helper) and whether the team has old test cases or a manual, detects the tracker, then writes .reconqa/kit.yml after the user approves the diff. Use when the user runs /reconqa:setup or asks to set up or configure ReconQA in a project that has no .reconqa/kit.yml yet.
 allowed-tools: Bash(node:*), Read, Write, Edit, Glob
 ---
 
@@ -16,7 +16,10 @@ Run each script command exactly as written, one `node` command per Bash call.
   server) are available, propose `github-issues` and ask for the `owner/repo`; otherwise `none`.
   Never guess a repo name.
 
-## 2. Ask (one message, three questions and one optional)
+## 2. Ask, one question per message
+Ask in this order and wait for each answer. Plain words, one short example, and the default where there is one
+("not sure" takes the default). Skip what the user already said or what an earlier answer settles, and say at the
+start how many questions are coming (at most five). If the user gives several answers at once, take them all.
 1. **What you test and where.** A website: the **app URL**, e.g. `http://localhost:3000`, and whether
    it is `local`, `test`, `staging` or `production` (ReconQA will not explore production).
    An **Android app**: the app's package name (e.g. `org.example.app`) and the device serial from
@@ -43,7 +46,7 @@ Run each script command exactly as written, one `node` command per Bash call.
 4. **What you already have** (optional): "Does your team have old test cases, a list of past bugs, decisions, or a
    user manual?" A yes or no is enough here. Don't read or import them now: `/reconqa:onboard` brings them in.
 
-Also ask, as a yes/no with **no** as the default: may exploring create test data (sign up users,
+5. **Test data** (website or API): may exploring create test data (sign up users,
 add records)? Only offer yes for local or test environments.
 
 ## 3. Dry run, then write
@@ -89,6 +92,6 @@ Write it only after the user says yes. Then:
 6. Tell the user what's next, depending on question 4:
    - **They have old cases, bugs or decisions** (the usual case on an existing product): `/reconqa:onboard` brings them
      in, one at a time, and shows what ReconQA knows. To compare a small set of old cases or a manual with the app one
-     by one: explore its area, then `/reconqa:kb import <file>` for the **conflict list**.
+     by one: explore its area, then `/reconqa:kb compare <file>` for the **conflict list**.
    - **Nothing yet**: `/reconqa:explore <area>`, then `/reconqa:write-cases <ticket>`.
    Also: `/reconqa:doctor` any time something seems wrong, and where to change settings later.

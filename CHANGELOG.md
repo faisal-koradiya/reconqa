@@ -11,6 +11,11 @@ All notable changes to ReconQA. Versions follow semver.
 - **Every test case file starts with a summary:** questions for the team with both sides, likely bugs, old cases to update, and
   what to do next. A script counts it from the file, so it costs nothing and can't invent anything.
 
+### Changed
+- `/reconqa:setup` asks one question at a time instead of all in one message.
+- `/reconqa:kb import` is now `/reconqa:kb compare`, because it compares and doesn't add anything to the history. The old
+  name still works.
+
 ### Fixed
 - **CSV export: the rows of the "Mismatches / questions" table were added to the last test case as extra steps.** Reports and
   TestRail uploads were not affected. If you imported a CSV from 0.99.0 or earlier, check the last case of each file.

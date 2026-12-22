@@ -373,7 +373,7 @@ oldest first. Measured on 7,300 invented records: about 0.2 seconds. The model s
 kinds of failure). `kb.mjs style` measures the old cases and counts repeated review notes once; `kb.mjs level` counts
 what is there. `check-cases.mjs` requires `## Already covered` when the history has old cases and refuses unknown IDs.
 
-### Import (`/reconqa:kb import`)
+### Import (`/reconqa:kb compare`, old name `kb import`)
 
 `kb.mjs import <file>` copies a CSV of old cases or a Markdown/text manual into `output.sources`
 (default `qa/sources`) and writes `.reconqa/work/import-<name>.json`; the model reads only that.

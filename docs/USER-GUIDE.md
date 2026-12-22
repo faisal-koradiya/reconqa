@@ -229,7 +229,7 @@ an 8-character password while the app accepts 5.
 **Try the existing-product path too.** The example also has 100 old test cases and a short manual
 with outdated parts hidden in them. Type:
 ```
-/reconqa:kb import samples/old-cases.csv --replace
+/reconqa:kb compare samples/old-cases.csv --replace
 ```
 (`--replace` is only needed here because the example was imported once already. Leave it out for your own files.)
 
@@ -254,7 +254,7 @@ claude
 /reconqa:setup
 ```
 
-It asks three things:
+It asks a few short questions, one at a time. "Not sure" is a fine answer:
 
 1. **Your app's address**, for example `http://localhost:3000` or `https://test.example.com`, and
    what kind of server it is (local, test or staging).
@@ -266,6 +266,8 @@ It asks three things:
      separate Chrome profile with only test accounts in it first.
    - **Another tool**, if someone on your team has added it to ReconQA (see
      `plugins/reconqa/adapters/app/README.md`).
+4. **What your team already has** (old test cases, a list of past bugs, a manual). Yes or no is enough.
+5. **Whether it may create test data**, like a test sign-up. The default is no.
 
 It shows the settings it wants to save and waits for your OK. Then it runs the doctor (below) and
 helps you fix anything missing. Usually that's one command to add the browser helper, which you
@@ -381,8 +383,8 @@ about $2 of usage for 40 cases. For hundreds of cases, use 6.5 instead.
    starts with, where an old address goes after a rename), using its own test data.
 4. **Import:**
    ```
-   /reconqa:kb import exports/old-cases.csv
-   /reconqa:kb import docs/user-manual.md
+   /reconqa:kb compare exports/old-cases.csv
+   /reconqa:kb compare docs/user-manual.md
    ```
    ReconQA copies the file into `qa/sources/` and writes the conflict list to
    `qa/reports/import-<name>.md`. Each row shows the old text, what the app shows now (both copied
@@ -820,7 +822,7 @@ The full list, for when you need more:
 | `/reconqa:kb style` | `/reconqa:kb style` | Learns how your team writes cases and proposes rules |
 | `/reconqa:kb level` | `/reconqa:kb level` | Shows what ReconQA knows about your product and the next best step |
 | `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions |
-| `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
+| `/reconqa:kb compare` | `/reconqa:kb compare old-cases.csv` | Compares old test cases or a manual with the app, one by one, and lists what no longer matches (its old name, `kb import`, still works) |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
