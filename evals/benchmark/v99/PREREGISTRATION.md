@@ -12,6 +12,9 @@ much when the same files lie in its folder; two plain setups run once each for r
 - One shared history: 4,000 old cases, 3,000 bugs, 300 decisions, 600 review notes (`assemble.mjs`); planted items are often in
   other words than the ticket. `truth.json` holds their IDs and is never given to a run.
 
+**Key check, finished before the first run:** 79 of 80 rows confirmed in the app, 0 wrong, 1 unclear. The unclear one,
+criterion 5 of `wa4-web-file-editor` (marked true), is left out: a false alarm on it is not counted for any setup.
+
 ## Setups (Claude Code, model claude-sonnet-5-6, app reset before every run, each run in a new project folder)
 | Setup | Gets | Runs |
 |---|---|---|
@@ -20,6 +23,7 @@ much when the same files lie in its folder; two plain setups run once each for r
 | `oneline` | the files and a one-line request that names them | 10 x 1 |
 
 Round 1 runs all three setups ticket by ticket, then round 2 runs `reconqa` again, so an early stop leaves whole tickets.
+All runs use Claude Code 2.1.355. A rehearsal on an earlier ticket (not counted) ran on it with all three setups.
 A run that hangs (15 minutes) or breaks for a technical reason is repeated once and listed. ReconQA is frozen for all runs.
 
 ## Pass marks for `reconqa` (both rounds together)

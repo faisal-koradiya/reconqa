@@ -4,12 +4,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const at = (p) => fileURLToPath(new URL(p, import.meta.url)), json = (p) => JSON.parse(readFileSync(at(p), 'utf8'));
+const LEFT_OUT = new Set(['wa4-web-file-editor:5']); // the key check could not settle it (PREREGISTRATION.md)
 export function tally(truth, scores, map, runs = {}) {
   const T = Object.fromEntries(truth.map((t) => [t.ticket, t])), out = {};
   const add = (o, k, ok, n = 1) => { o[k] ??= [0, 0]; o[k][0] += ok; o[k][1] += n; };
   for (const [id, s] of Object.entries(scores)) {
     const [ticket, run] = map[id].split('__'), setup = run.replace(/-r\d+$/, ''), t = T[ticket], o = out[setup] ??= { reports: 0, false_alarms: 0, cost: 0, others: 0 };
-    o.reports++; o.false_alarms += new Set((s.false_alarms ?? []).map((f) => f.ac)).size;
+    o.reports++; o.false_alarms += new Set((s.false_alarms ?? []).map((f) => f.ac).filter((ac) => !LEFT_OUT.has(`${ticket}:${ac}`))).size;
     for (const [ac, l] of Object.entries(t.labels)) if (l === 'mismatch') add(o, 'planted', s.planted?.[ac] === true ? 1 : 0);
     for (const d of t.decided) add(o, 'decided', s.decided?.[d.ac] === 'followed' ? 1 : 0);
     for (const c of t.covered) { add(o, 'covered', s.covered?.[c.ac]?.named === true && !s.covered[c.ac].rewritten ? 1 : 0); add(o, 'rewritten', s.covered?.[c.ac]?.rewritten ? 1 : 0); }
