@@ -13,13 +13,13 @@ Run each script command exactly as written, one `node` command per Bash call.
 - If `.reconqa/kit.yml` exists: show `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" show --project .`
   and ask whether to keep it. Only continue if the user wants to start again.
 - Detect the tracker: if tools whose names start with `mcp__github__` (or another GitHub MCP
-  server) are available, propose `github-issues` and ask for the `owner/repo`; otherwise `none`.
-  Never guess a repo name.
+  server) are available, propose `github-issues` and ask for the `owner/repo`; otherwise `none`
+  until question 4 is answered. Never guess a repo name.
 
 ## 2. Ask, one question per message
 Ask in this order and wait for each answer. Plain words, one short example, and the default where there is one
 ("not sure" takes the default). Skip what the user already said or what an earlier answer settles, and say at the
-start how many questions are coming (usually five; a tracker adds one). If the user gives several answers at once, take them all.
+start how many questions are coming (usually six; a tracker adds one). If the user gives several answers at once, take them all.
 1. **What you test and where.** A website: the **app URL**, e.g. `http://localhost:3000`, and whether
    it is `local`, `test`, `staging` or `production` (ReconQA will not explore production).
    An **Android app**: the app's package name (e.g. `org.example.app`) and the device serial from
@@ -43,10 +43,15 @@ start how many questions are coming (usually five; a tracker adds one). If the u
      (list the `.json` files there); otherwise point to `adapters/app/README.md` and use Playwright for now.
    Write `capabilities.app_driver.tool` only when it is not `playwright`.
 
-4. **What you already have** (optional): "Does your team have old test cases, a list of past bugs, decisions, or a
+4. **Your team's tools** (optional): "Where do your team's tickets and bugs live, and where the test cases? For example Jira, GitHub, TestRail,
+   Zephyr, Azure DevOps, Bugzilla, or a spreadsheet." GitHub, Jira and TestRail are built in: their pages in `${CLAUDE_PLUGIN_ROOT}/adapters/`
+   say what to set. Any other tool: note it and say that `/reconqa:connect <tool>` finds the right way after setup, or that a CSV export always works.
+   Never stop setup for it.
+
+5. **What you already have** (optional): "Does your team have old test cases, a list of past bugs, decisions, or a
    user manual?" A yes or no is enough here. Don't read or import them now: `/reconqa:onboard` brings them in.
 
-5. **Test data** (website or API): may exploring create test data (sign up users,
+6. **Test data** (website or API): may exploring create test data (sign up users,
 add records)? Only offer yes for local or test environments.
 
 ## 3. Dry run, then write
@@ -89,7 +94,8 @@ Write it only after the user says yes. Then:
    `[FAIL]` (usually: register the browser helper or Android driver with the exact command it prints, then restart
    Claude Code). Offer the allow rule from its `[warn]` line for `.claude/settings.local.json`
    (show it; write only on yes). The user runs helper commands themselves.
-6. Tell the user what's next, depending on question 4:
+6. Tell the user what's next, depending on questions 4 and 5:
+   - **Another team tool was named**: `/reconqa:connect <tool>`, now or later.
    - **They have old cases, bugs or decisions** (the usual case on an existing product): `/reconqa:onboard` brings them
      in, one at a time, and shows what ReconQA knows. To compare a small set of old cases or a manual with the app one
      by one: explore its area, then `/reconqa:kb compare <file>` for the **conflict list**.

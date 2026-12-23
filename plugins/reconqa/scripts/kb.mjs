@@ -15,6 +15,7 @@
 //   similar --ticket <path> [--exclude p]   atlas pages of built features most like this ticket (for pre-UI cases)
 //   add-decision --feature f --title t --question q --decision d --who w --src "kind:path#anchor; …" [--date d] [--dry-run]
 //   add-issue --feature f --title t (--bug path | --link url) [--status open|fixed|wont-fix] [--screens s] [--dry-run]
+//   add-risk --feature <folder|cross-area> --what "what went wrong" --check "what a case should do" --bug <id> [--dry-run]
 //   import-bugs <file.csv>            read a bug export (any tracker): keep id, title, text, area, severity, where found;
 //                                     emails masked, secrets dropped, raw file NOT copied; writes .reconqa/work/bugs-<name>.json
 //   add <cases|bugs|decisions|notes> <file> [--replace] [--dry-run]   add an export to the team's history (<kb>/_history):
@@ -30,7 +31,7 @@ import { prepare, checkImportReport } from './lib/import.mjs';
 import { load, PLUGIN_ROOT } from './lib/kit.mjs';
 import { kbContext, parseIndex, coverage, stamp, search, loadFeature, checkKb, FEATURE_FILES, inventory, featuresFor, similar, addDecision, addIssue } from './lib/kb.mjs';
 import { inside, isMain, relPath } from './lib/paths.mjs';
-import { parseBugs, areaCounts, checkRisks, workName } from './lib/bugs.mjs';
+import { parseBugs, areaCounts, checkRisks, workName, addRisk } from './lib/bugs.mjs';
 import { suggestFeature, atlasIndex } from './lib/import.mjs';
 import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir, styleFacts, knowledge, knowledgeLines } from './lib/history.mjs';
 
@@ -48,7 +49,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   const dry = args.includes('--dry-run');
   const named = {};
   for (let i = 0; i < args.length; i++) {
-    const m = args[i].match(/^--(feature|title|question|decision|who|date|src|bug|link|status|screens|pages|words|ticket|exclude|kind)$/);
+    const m = args[i].match(/^--(feature|title|question|decision|who|date|src|bug|link|status|screens|pages|words|ticket|exclude|kind|what|check)$/);
     if (m) { named[m[1]] = args[i + 1]; args.splice(i, 2); i--; }
   }
   const rest = args.filter((a) => !['--all', '--replace', '--dry-run', '--allow-personal'].includes(a));
@@ -276,6 +277,16 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
       for (const r of rs) out(`${r.folder}  (${r.feature}; atlas: ${r.atlas.join(', ') || 'none'})`);
       if (!rs.length) out('No feature in the knowledge base covers these.');
       return rs.length ? 0 : 1;
+    }
+    case 'add-risk': {
+      if (!named.feature) { err('usage: kb.mjs add-risk --feature <folder|cross-area> --what "…" --check "…" --bug <id> [--dry-run]'); return 2; }
+      const r = addRisk(ctx, named.feature, named);
+      if (r.problem) { err(`Not added: ${r.problem}`); return 1; }
+      out(r.entry);
+      if (dry) { out(`(dry run: ${r.id} would be added to ${relPath(ctx.project, r.file)})`); return 0; }
+      writeFileSync(r.file, r.text);
+      out(`Added ${r.id} to ${relPath(ctx.project, r.file)}. write-cases checks it from now on.`);
+      return 0;
     }
     case 'add-decision':
     case 'add-issue': {

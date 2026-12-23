@@ -3,6 +3,7 @@
 //   node doctor.mjs [--project <dir>] [--json]
 // Exit 0 = nothing blocking, 1 = at least one problem. No model calls, no installs, no secrets printed.
 import { existsSync, readFileSync } from 'node:fs';
+import { loadConnectors } from './lib/connectors.mjs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -154,6 +155,14 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
       if (missing.length) add('warn', 'TestRail login not given to the helper', `Missing: ${missing.join(', ')}.`, `Register it again with them:\n  claude mcp remove ${srv.name} -s ${srv.scope}\n  ${addCmd}`);
       else add('ok', `TestRail helper "${srv.name}" (${srv.scope} scope)`, `Project ${tm.project_id}, section ${tm.section_id}; uploads are previewed and asked.`);
     }
+  }
+
+  // Connectors to other team tools
+  for (const c of loadConnectors(project)) {
+    const srv = servers.find((x) => c.spec?.prefix === `mcp__${x.name.replace(/[^A-Za-z0-9_-]/g, '_')}__`);
+    if (c.problems.length) add('fail', `Connector ${c.name} can't be used`, c.problems[0], `Fix .reconqa/connectors/${c.file}, or run /reconqa:connect ${c.name}`);
+    else if (!srv && !/^mcp__claude_ai_/.test(c.spec.prefix)) add('warn', `Connector ${c.name} is described but not registered`, 'Claude Code does not know its server in this project.', `Run /reconqa:connect ${c.name} to see the command.`);
+    else add('ok', `Connector ${c.name} (${c.spec.source === 'built-here' ? 'built here' : c.spec.source})`, `Reads: ${c.spec.reads.length} tool(s); writes: ${c.spec.writes.length ? `${c.spec.writes.length}, each one asked` : 'none'}; everything else on it is blocked.`);
   }
 
   // Tracker

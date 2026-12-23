@@ -27,6 +27,9 @@ live (which tool, or a spreadsheet)?"
 3. **Decisions**: answers from the product owner, meeting notes. ReconQA then knows when a ticket is out of date.
 4. **Review comments** on earlier cases: new cases then follow your team's habits.
 
+Tickets or bugs in a tool other than GitHub, Jira or TestRail: mention once that `/reconqa:connect <tool>` can let ReconQA read them directly. For many old
+cases or bugs at once an export is still the way.
+
 If they have none of it: fine, ReconQA works from the live app. Go to section 5.
 
 ## 3. Bring them in, one at a time (in the order above)

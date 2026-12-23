@@ -11,6 +11,7 @@ import { readCompiled, looksSecret } from '../../scripts/lib/kit.mjs';
 import { findProject } from './find-project.mjs';
 import { loadAppMaps, driverPrefixes, TM_ADAPTERS } from '../../scripts/lib/app-maps.mjs';
 import { ANSWER_FILE } from '../../scripts/lib/team-answers.mjs';
+import { loadConnectors, isDelete } from '../../scripts/lib/connectors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ADAPTERS = resolve(HERE, '..', '..', 'adapters', 'tracker');
@@ -19,6 +20,9 @@ export const USED_FILE = join('.reconqa', 'pending', 'used.jsonl');
 const FILE_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 const PENDING = /\.reconqa[\\/]+pending\b/;
 const KIT_FILE = /\.reconqa[\\/]+kit(\.local)?\.ya?ml\b/;
+// Connector descriptions say which tools of a team server may read and write, and where a key is sent.
+const CONNECTOR_FILE = /\.reconqa[\\/]+connectors\b/;
+const CONNECTOR_ASK = 'ReconQA: this changes a connector description (.reconqa/connectors/): which tools of a team server may be used, and the address its key is sent to. Check it before approving.';
 // The created list decides what clean-up may delete: only test-data.mjs writes it.
 const CREATED_LIST = /\.reconqa[\\/]+created\.json\b/;
 // Pages (atlas, cases, reports) never belong in .reconqa/, which holds only config and hook state.
@@ -27,7 +31,7 @@ const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
 const SCRIPT_WRITES = [
-  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|new-feature|init|add\s+(?:cases|bugs|decisions|notes))\b/, 'kb'],
+  [/\bkb\.mjs\b[^|;&]*\s(add-decision|add-issue|add-risk|new-feature|init|add\s+(?:cases|bugs|decisions|notes))\b/, 'kb'],
   [/\bkit\.mjs\b[^|;&]*\sadd-rule\b/, 'rule'],
   [/\breconcile\.mjs\b[^|;&]*\sapply\b/, 'reconcile'],
 ];
@@ -71,7 +75,8 @@ function credentialNames(project) {
   if (!c.ok) return [];
   const a = c.config.app?.api ?? {};
   // Names were validated by the schema; re-check so a bad value cannot become a broken regex.
-  return [a.token_env, ...Object.values(a.login?.body_env ?? {})].filter((n) => typeof n === 'string' && /^[A-Z_][A-Z0-9_]*$/.test(n));
+  const conn = loadConnectors(project).flatMap((x) => [x.spec?.api?.auth?.key_env, x.spec?.api?.auth?.user_env]);
+  return [a.token_env, ...Object.values(a.login?.body_env ?? {}), ...conn].filter((n) => typeof n === 'string' && /^[A-Z_][A-Z0-9_]*$/.test(n));
 }
 
 const EMAIL = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g;
@@ -183,6 +188,32 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
   return deny(`${op} is not in the ${name} tool map, so it is blocked. A newer driver version may have added it; update adapters/app/${name}.json after checking what it does.`);
 }
 
+// The same write sent before in this project? (used.jsonl is written by the PostToolUse hook only.)
+const sentBefore = (project, fp) => { const f = join(project, USED_FILE); return existsSync(f) && readFileSync(f, 'utf8').split('\n').some((l) => l.includes(fp)); };
+
+// Tools of a server described in .reconqa/connectors/: listed reads pass, listed writes are asked with the
+// payload, everything else is blocked. Returns null when the tool belongs to no described server.
+function connectorDecision(tool, cfg, args, project) {
+  const all = loadConnectors(project);
+  const c = all.filter((x) => typeof x.spec?.prefix === 'string' && tool.startsWith(x.spec.prefix)).sort((a, b) => b.spec.prefix.length - a.spec.prefix.length)[0];
+  if (!c) {
+    // A description that can't be read may be the one for this server.
+    const broken = all.find((x) => !x.spec?.prefix && tool.toLowerCase().replace(/[^a-z0-9]/g, '').includes(x.name.replace(/-/g, '')));
+    return broken ? deny(`.reconqa/connectors/${broken.file} can't be used: ${broken.problems[0]}.`) : null;
+  }
+  if (c.problems.length) return deny(`.reconqa/connectors/${c.file} can't be used: ${c.problems[0]}.`);
+  const op = tool.slice(c.spec.prefix.length);
+  if (isDelete(op)) return deny(`${op} deletes. Deletes are never allowed.`);
+  if (c.spec.reads.includes(op)) return none();
+  if (!c.spec.writes.includes(op)) return deny(`${op} is not listed in .reconqa/connectors/${c.file}, so it is blocked.`);
+  if (cfg.tracker_policy?.filing !== 'file-after-approval') return deny('tracker_policy.filing is draft-only: drafts stay local. Set it to file-after-approval to write to a team tool.');
+  const leak = sensitive(args, cfg.app?.test_data?.email_domain);
+  if (leak) return deny(`not sending this: ${leak}. Remove it first.`);
+  const fp = fingerprint({ connector: c.name, args });
+  if (sentBefore(project, fp)) return deny('this exact write was already sent once. Change the content if a second write is really needed.');
+  return { decision: 'ask', reason: `ReconQA write to ${c.name}, check before approving (also WHERE it goes: ReconQA can't check the project for this tool): ${summarise(op, args, c.name)}`, fingerprint: fp, op, project };
+}
+
 export function decide(input, { projectDir, appAdapterDir } = {}) {
   const tool = String(input?.tool_name ?? '');
   const args = input?.tool_input && typeof input.tool_input === 'object' ? input.tool_input : {};
@@ -196,6 +227,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     if (CREATED_LIST.test(target)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
     if (PAGE_IN_CONFIG.test(target)) return deny('.reconqa/ holds only config. Write atlas pages to the folder in output.atlas (kit compile prints it, by default qa/atlas), and cases, bugs and reports to their output.* folders.');
     if (KIT_FILE.test(target)) return { decision: 'ask', reason: 'ReconQA: this changes the ReconQA config (tracker, filing and safety settings live here). Check the change before approving.' };
+    if (CONNECTOR_FILE.test(target)) return { decision: 'ask', reason: CONNECTOR_ASK };
     if (kbPattern(project).test(target)) return { decision: 'ask', reason: KB_ASK };
     // A file named like a team answer steers later cases (write-cases follows it): only people write those.
     if (/\.(md|txt)$/i.test(target) && ANSWER_FILE.test(basename(target).replace(/\.(md|txt)$/i, ''))) return { decision: 'ask', reason: 'ReconQA: this file is named like a team answers or decisions file, which later test cases will follow. Only a person should write it. Check before approving.' };
@@ -218,6 +250,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     }
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };
+    if (CONNECTOR_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: CONNECTOR_ASK };
     if (KIT_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: this shell command may change the ReconQA config. Check it before approving.' };
     return none();
   }
@@ -234,6 +267,11 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   if (tracker.tool && tracker.tool !== 'none' && !adapter) return deny(`no tool map for tracker "${tracker.tool}".`);
   const prefix = adapter ? (tracker.server_prefix || adapter.default_prefix) : null;
   const op = opName(tool);
+
+  if (!prefix || !tool.startsWith(prefix)) {
+    const c = connectorDecision(tool, cfg, args, project);
+    if (c) return c;
+  }
 
   // A tracker-like tool that is NOT on the configured tracker server: a wrong server_prefix, a second
   // install of the same server, or a tracker ReconQA doesn't manage. Never let it through silently.
@@ -301,8 +339,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   if (leak) return deny(`not sending this: ${leak}. Remove it from the draft first.`);
 
   const fp = fingerprint(args, [adapter.write_methods_field].filter(Boolean));
-  const used = join(project, USED_FILE);
-  if (existsSync(used) && readFileSync(used, 'utf8').split('\n').some((l) => l.includes(fp))) {
+  if (sentBefore(project, fp)) {
     return deny('this exact write was already sent once. Change the content if a second write is really needed.');
   }
   const local = join(project, '.reconqa', 'kit.local.yml');
