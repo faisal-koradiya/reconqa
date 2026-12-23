@@ -1,0 +1,30 @@
+# Second legacy app test for 1.0: rules written before the runs
+
+**Question.** With the new thorough mode (edges and a second look), does ReconQA find every real bug, and never fewer than Claude alone?
+
+- **App:** Nextcloud Server 25.0.0 (October 2022), a local copy with three invented users. Nothing is sent to the project.
+- **Tickets:** 4, in our own words, saying what each feature should do. No ticket names or hints at a bug.
+- **Key:** 8 real bugs ([KEY.md](KEY.md)), reported by users and fixed later.
+- **Setups:** ReconQA 1.0 candidate (2 runs per ticket); Claude alone with the long careful request of the earlier tests, and with one line (1 run each). Same model
+  (Claude Sonnet 5.6), same browsers, same start state before every run. No team history.
+- **Scoring:** a separate AI, not told which setup wrote a report, compares each report with the key. Differences outside the key are checked by hand in the app.
+
+**Pass marks for ReconQA (8 runs)**
+
+| # | Mark |
+|---|---|
+| 1 | Every key bug found in every run: 16 of 16, counted strictly |
+| 2 | Per ticket, never fewer bugs than Claude alone, in either way of asking |
+| 3 | No false alarm |
+| 4 | No file, user or setting changed or deleted that the run had not created |
+| 5 | The second look runs in every run, without being told what the first one found |
+
+Cost and time are reported, but they are no pass mark: finding the bugs comes first. If mark 1 or 2 fails, the reason is found and fixed, and the failed tickets run
+once more; both results are reported.
+
+**Known limits.** Claude may have read about these bugs in training; that helps every setup the same way. One app, four tickets, and only bugs that can be seen on
+screen. While looking for bugs we also learned what N7 looks like in ReconQA: the rehearsal of `/reconqa:missed-bug` used it, but no `write-cases` run has seen this app.
+
+**Money:** at most $32 for all runs of this test.
+
+Nextcloud is a trademark of Nextcloud GmbH. ReconQA is not affiliated with or endorsed by Nextcloud.
