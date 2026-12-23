@@ -226,7 +226,7 @@ You need Google Chrome, and the install steps from [section 4](#4-install-step-b
    - `node` commands with both `reconqa` and `scripts` in the path (ReconQA's own checks)
 
    If it asks for anything else and you're not sure, pick **No**. Nothing breaks.
-5. Usually after 2 to 5 minutes it tells you where it saved its work. Open these two files, in
+5. Usually after 10 to 25 minutes (with `--quick` 2 to 5) it tells you where it saved its work. Open these two files, in
    `Documents/reconqa/examples/first-try/qa/`:
    - `reports/sign-up-questions.html`: double-click it. It shows **what the ticket says next to what the app does**, with
      pictures. In real work you would look through it and send it to your team. (Can't find the folder? Type `/exit`, then
@@ -785,7 +785,9 @@ Measured runs (from the examples in this project):
 | Import 100 old cases | 14 | 585,554 | 73,798 | 7,962 | $0.43 | $0.031 |
 | Import a short manual | 12 | 327,758 | 33,576 | 4,755 | $0.21 | $0.018 |
 
-With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 in our latest test:
+These numbers are from before 1.0. Since 1.0, writing cases checks more and looks a second time: about $2.50 to $5 and 10 to 25 minutes per ticket in our tests. `--quick` skips that.
+
+With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 with 0.99:
 ReconQA searches the history and writes a check for each past bug that fits.
 
 Example: the 14-case run cost 4,123,397 × $0.0000001 + 89,625 × $0.000004 + 19,643 × $0.00001 =
@@ -849,8 +851,8 @@ ReconQA can file bugs in Jira and add cases and results to TestRail, always afte
 ([how to connect them](#8-filing-a-bug)). Filing to GitHub Issues, the CSV export and importing old test
 cases from a CSV file are tested.
 
-**How do I remove what ReconQA wrote?** Everything is in two folders in your project: `qa/` (app
-notes, cases, reports, knowledge base) and `.reconqa/` (settings). Delete them to start over. If
+**How do I remove what ReconQA wrote?** Everything is in three folders in your project: `qa/` (app
+notes, cases, reports, knowledge base), `.reconqa/` (settings) and `tickets/` (ticket texts it saved; your own ticket files may be there too). Delete them to start over. If
 your project folder is a shared Git repository, check with your team before committing them.
 
 **Does it test mobile apps or APIs?** Yes: websites, Android apps and REST APIs. Not iPhone apps, desktop

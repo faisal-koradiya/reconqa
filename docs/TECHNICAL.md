@@ -29,7 +29,7 @@ ReconQA is a [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/pl
 server and no runtime of its own. Everything it does happens inside a Claude Code session on the
 user's machine:
 
-- Thirteen **skills** (Markdown instructions) tell the model how to set up, save a login, check the
+- Sixteen **skills** (Markdown instructions) tell the model how to set up, save a login, check the
   setup, explore an app, write cases, run them, draft bugs and keep what the team knows.
 - Plain **Node.js scripts** do every check that must not depend on the model: config validation,
   pre-flight, the doctor, grounding, case rules, bug completeness.
@@ -57,7 +57,8 @@ plugins/reconqa/                  the plugin itself (this is what users install)
   scripts/                        kit.mjs, preflight.mjs, doctor.mjs, kb.mjs, reconcile.mjs, check-*.mjs (+ lib/)
   hooks/                          hooks.json, gate.mjs, record.mjs (+ lib/)
   adapters/app/                   app drivers: tool maps the gate reads (*.json), guides (*.md), login helper
-  adapters/tracker/               tool maps for the write gate (GitHub Issues)
+  adapters/tracker/               tool maps for the write gate (GitHub Issues, Jira)
+  adapters/test-management/       the same for test-management tools (TestRail)
   schema/kit.schema.json          JSON Schema for the config
   templates/                      kit.default.yml, case and bug templates, kb/ (knowledge base templates)
 examples/juice-shop/              a ready project: kit, frozen atlas, tickets, cases (also pre-UI), bug draft,
@@ -65,7 +66,7 @@ examples/juice-shop/              a ready project: kit, frozen atlas, tickets, c
 evals/                            golden files, fixture tickets, run outputs, labels; kb/, reconcile/, second-app/
 scripts/                          repo-only tools: scorers, eval gate, plugin structure check
 tests/                            unit tests (node:test) and live spikes (tests/spikes/)
-docs/                             ADRs, review gates, spike reports, these guides, media
+docs/                             ADRs, results, these guides, media
 ```
 
 Only `plugins/reconqa/` ships to users. Everything else is for development and evidence.
@@ -153,7 +154,7 @@ register helpers.
 ### explore
 
 1. Validate config, run `preflight.mjs` (reachable, not production, origins known).
-2. Follow the safety rules in section 8.
+2. Follow the safety rules in section 9.
 3. Walk the requested area with the browser: every screen, field, button and link; empty, invalid
    and boundary input; every message copied exactly. Text snapshots first; screenshots only as
    evidence.
@@ -281,7 +282,7 @@ Main sections:
 
 | Section | Controls |
 |---|---|
-| `app` | URL, `target` (only `web` today), environments and their kind, extra origins, auth (browser state, test accounts, MFA = stop), test data (allow create, prefix, email domain), deny actions |
+| `app` | URL, `target` (`web`, `android` or `api`), environments and their kind, extra origins, auth (browser state, test accounts, MFA = stop), test data (allow create, prefix, email domain), deny actions |
 | `capabilities` | which tool backs tracker, test management, docs, comms and the app driver |
 | `output` | where atlas, cases, bugs, reports, runs, the knowledge base (`kb`) and imported files (`sources`) go; whether screenshots are committed |
 | `kb` | `token_cap`: most tokens a feature's decisions and known issues may hold (default 4000) |
@@ -439,7 +440,7 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | Call | Decision |
 |---|---|
 | Any call outside a ReconQA project (no `.reconqa/kit.yml` found walking up) | none |
-| Tracker read listed in the adapter | none |
+| Tracker read listed in the adapter | allow for the configured repo or project, else none |
 | Tracker write listed in the adapter | **ask**, with a payload summary and the reason "ReconQA write, check before approving" |
 | Tracker delete, or a write that closes an issue | deny |
 | Tracker tool not listed in the adapter | deny |
@@ -666,7 +667,7 @@ Results of the evals are in `evals/` (each folder has a README).
 - Without Node.js the gate is inactive.
 - Screenshots can't be attached through the tracker tool; the issue names the file path.
 - `max_steps` and `token_budget` are best effort, not enforced.
-- The numbers come from a few runs on two demo apps.
+- The numbers come from a few runs per app, on demo apps and old versions of open-source apps.
 - Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). Other tools: described connectors; only the read-only helper was tried, on a public Bugzilla (23 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
   (adb; typing is ASCII only; cannot hear TalkBack) and built-in REST/JSON API (no GraphQL).
 - The login helper can't tell whether the user really logged in; it reports what was saved.

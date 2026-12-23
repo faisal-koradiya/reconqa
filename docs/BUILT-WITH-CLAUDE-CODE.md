@@ -11,8 +11,8 @@ For what the plugin does, see the [README](../README.md); for the design, the
 [![MIT licence](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
 
 ReconQA is a Claude Code plugin, built with Claude Code itself. It has **skills** for the commands,
-a **hook** that acts as a safety gate on every tool call, three **MCP servers** for Android, APIs
-and TestRail written from scratch, **persona subagents** used as review gates, and **headless eval runs** with
+a **hook** that acts as a safety gate on every tool call, four **MCP servers** for Android, APIs,
+TestRail and connecting other tools, written from scratch, **persona subagents** used as review gates, and **headless eval runs** with
 cost caps.
 
 ```mermaid

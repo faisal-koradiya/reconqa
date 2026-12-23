@@ -39,7 +39,7 @@ difference becomes a question for your team, and the test case points to it (for
 ### Watch it work
 
 <p align="center"><img src="docs/media/first-try.gif" alt="A real run in 44 seconds. First the ticket for a sign-up page. Then a browser in which ReconQA sends the empty form, tries a wrong email address and short passwords, and creates an account. Last the page it made for the team: for each of its four questions what the ticket says, what the app shows, and a screenshot." width="760"></p>
-<p align="center"><em>The practice app that comes with ReconQA: its ticket has three mistakes, and in this run one command found all three in 1.6 minutes.
+<p align="center"><em>The practice app that comes with ReconQA: its ticket has three mistakes, and in this run one command found all three in 1.6 minutes (recorded before the second check was added).
 The browser part is real speed. <a href="docs/media/first-try/">Full video and everything it wrote</a>. <a href="#try-it">Try the same thing yourself</a>.</em></p>
 
 <details>
@@ -110,7 +110,7 @@ It also does the rest of the testing day for you:
 - **Runs cases and drafts bugs:** pass or fail per step, a screenshot of each failure, and a ready bug report.
 - **Tries to break things:** odd inputs, double clicks and random taps, with steps to repeat every crash.
 
-Everything it writes is a plain text file in your project that you can read and change.
+Everything it writes is an ordinary file in your project (text, web pages, screenshots) that you can open and change.
 
 <p align="center"><img src="docs/media/story.gif" alt="A 50-second tour: ReconQA looks at a website, an Android app and an API and copies their exact messages; finds all 12 outdated cases among 100 old ones; borrows messages from a similar screen before a new screen is built (3 of 4 exactly right); runs 14 cases (13 pass, 1 real bug with a screenshot); extreme mode finds real problems on all three apps; and asks before sending anything to GitHub, Jira or TestRail." width="900"></p>
 <p align="center"><em>A 50-second tour. Every message and number comes from real runs on public practice apps.</em></p>
@@ -167,8 +167,8 @@ There was no team history in this test.
 | Cost per ticket | $1.16 | $0.70 | **$0.40** |
 
 **ReconQA did not find more bugs than Claude alone.** Together its two runs found 16 of 18. In two of those it saw what the bug does but missed the error message, so counted
-strictly it is 14 of 18. You get the answer sooner, with a page
-for your team and cases in your format, and you pay more for it. [Full results, including what it missed](evals/benchmark/v10-legacy/RESULTS.md).
+strictly it is 14 of 18. You get a page for your team and cases
+in your format, and you pay more for it. Since this test, ReconQA checks more and looks a second time: a ticket now takes about 10 to 25 minutes and costs about $2.50 to $5. [Full results, including what it missed](evals/benchmark/v10-legacy/RESULTS.md).
 <sub>Moodle is a trademark of Moodle Pty Ltd. ReconQA is not affiliated with or endorsed by Moodle.</sub>
 
 An earlier, wider test (version 0.5, 3 apps, no history) was less kind: ReconQA found 68 of 72 hidden mistakes and the same AI
@@ -276,10 +276,10 @@ team to confirm, then `/reconqa:reconcile` checks them once the screen exists.
   password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test
   account's login goes in environment variables that only the driver reads.
 - **Your settings come back.** If a check needs to change the test login's own settings (its name, language),
-  it asks first and puts the old values back. In our latest test it changed or deleted no records it hadn't created;
+  it asks first and puts the old values back. In our largest test (0.99) it changed or deleted no records it hadn't created;
   one view setting of the test login (split or unified) stayed changed in 7 of 20 runs.
 - **Tidies up.** It names its test data `reconqa-...`, deletes the records it created, and lists what stays, such as test accounts it signed up.
-- **Easy to reset.** Its files are only in `qa/` and `.reconqa/`. Delete them to start over (bugs
+- **Easy to reset.** Its files are only in `qa/`, `.reconqa/` and `tickets/` (ticket texts it saved). Delete them to start over, but keep your own ticket files (bugs
   you chose to file stay in your tracker).
 
 Your app's text and the files you import are read by Claude (run by Anthropic), just like text you
@@ -303,7 +303,7 @@ their own official connectors (we haven't tried those). For a tool without one, 
 ## Cost
 
 ReconQA is free and open source. On a Claude subscription there is no extra charge; long runs use
-up your usage limit sooner. Billed per use instead, one ticket costs about $1 (`--quick` less) and
+up your usage limit sooner. Billed per use instead, one ticket costs about $2.50 to $5 (`--quick` about $1) and
 checking a set of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 
 ## Try it

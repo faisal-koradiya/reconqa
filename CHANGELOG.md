@@ -45,7 +45,7 @@ Easier to start, easier to share.
 - A `|` inside a table cell no longer shifts the columns in checks.
 
 ### Tested
-- On Moodle 4.1.0, an old open-source app, with 9 bugs that real users reported later: 16 of 18 found in two runs, no false alarm, all 5 pass
+- Before the second check was added: on Moodle 4.1.0, an old open-source app, with 9 bugs that real users reported later: 16 of 18 found in two runs, no false alarm, all 5 pass
   marks met. Two of the 16 describe the bug only in part; without them it is 14. Claude alone found 8 of 9. [Results](evals/benchmark/v10-legacy/RESULTS.md).
 
 ## [0.99.0] - 2026-12-22

@@ -38,7 +38,7 @@ limits).
 ## In scope
 
 - The hooks in `plugins/reconqa/hooks/`
-- The Android and API drivers in `plugins/reconqa/drivers/`
+- The Android, API, TestRail and connector servers in `plugins/reconqa/drivers/`
 - The checking scripts in `plugins/reconqa/scripts/`
 - Anything that could send a password, token or real person's data to Claude or to a tracker
 
