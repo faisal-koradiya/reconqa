@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { summariseState } from '../plugins/reconqa/scripts/lib/auth-state.mjs';
 import { findServers, checkPlaywright, playwrightAddCommand, isGithub, checkPlaywrightSecond, playwrightSecondAddCommand, playwrightArgs } from '../plugins/reconqa/scripts/lib/mcp-config.mjs';
-import { doctor, hasAllowRule, render } from '../plugins/reconqa/scripts/doctor.mjs';
+import { doctor, hasAllowRule, callLimit, render } from '../plugins/reconqa/scripts/doctor.mjs';
 import { PLAYWRIGHT_MCP } from '../plugins/reconqa/scripts/lib/versions.mjs';
 
 const APP = 'http://localhost:3000';
@@ -150,4 +150,24 @@ test('doctor: no second-user browser is an info line with the command; one that 
   writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: main, playwright2: { command: 'npx', args: [...main.args, '--storage-state', '.reconqa/auth/state.json'] } } }));
   checks = await doctor(dir, { home: fakeHome(), fetchImpl: ok200 });
   assert.match(checks.find((c) => /Second-user browser/.test(c.title) && c.level === 'fail')?.detail ?? '', /must start signed out/, render(checks));
+});
+
+test('time limit: the server\'s own wins, then the settings files, then the environment; none is a warning', async () => {
+  const home = fakeHome(null, { env: { MCP_TOOL_TIMEOUT: '90000' } });
+  assert.equal(callLimit(fakeProject(), { timeout: 120000 }, home, {}), 120000);
+  assert.equal(callLimit(fakeProject(), { timeout: 500 }, home, {}), 90000, 'Claude Code ignores a server limit below 1000');
+  assert.equal(callLimit(fakeProject(), { timeout: null }, fakeHome(), { MCP_TOOL_TIMEOUT: '60000' }), 60000);
+  assert.equal(callLimit(fakeProject(), { timeout: null }, fakeHome(), {}), null);
+  const run = async (timeout) => {
+    const dir = fakeProject('version: 1\napp:\n  url: http://localhost:3999\n');
+    writeFileSync(join(dir, '.mcp.json'), JSON.stringify({ mcpServers: { playwright: { command: 'npx', args: ['-y', PLAYWRIGHT_MCP, '--isolated', '--allowed-origins', 'http://localhost:3999'], ...(timeout ? { timeout } : {}) } } }));
+    const checks = await doctor(dir, { home: fakeHome(), fetchImpl: ok200 });
+    return checks.some((c) => /frozen page/.test(c.title) && /MCP_TOOL_TIMEOUT/.test(c.fix));
+  };
+  const old = process.env.MCP_TOOL_TIMEOUT; delete process.env.MCP_TOOL_TIMEOUT;
+  try {
+    assert.equal(await run(0), true);
+    assert.equal(await run(120000), false);
+    assert.equal(await run(100000000), true, 'hours is not a limit');
+  } finally { if (old !== undefined) process.env.MCP_TOOL_TIMEOUT = old; }
 });

@@ -31,6 +31,16 @@ export function hasAllowRule(projectDir, serverName, home = homedir()) {
   return files.some((f) => (readJson(f)?.permissions?.allow ?? []).some((r) => r === want || r === `${want}__*` || r.startsWith(`${want}__`)));
 }
 
+// A browser call has no time limit by default, so one frozen page can block a run for hours.
+// Limit in ms: the server's own "timeout" (from 1000) wins, then MCP_TOOL_TIMEOUT from the settings files or the environment.
+export function callLimit(projectDir, server, home = homedir(), env = process.env) {
+  if (server.timeout >= 1000) return server.timeout;
+  const files = [join(projectDir, '.claude', 'settings.local.json'), join(projectDir, '.claude', 'settings.json'), join(home, '.claude', 'settings.json')];
+  for (const v of [...files.map((f) => readJson(f)?.env?.MCP_TOOL_TIMEOUT), env.MCP_TOOL_TIMEOUT]) if (Number(v) > 0) return Number(v);
+  return null;
+}
+export const MAX_CALL_LIMIT = 600000;
+
 export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch } = {}) {
   const project = resolve(projectDir);
   const checks = [];
@@ -133,6 +143,8 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     if (prefix && prefix !== `mcp__${s.name}__`) add('fail', 'Browser helper name does not match the settings', `Server is "${s.name}", settings expect ${prefix}.`, `Set capabilities.app_driver.server_prefix: mcp__${s.name}__ in .reconqa/kit.yml`);
     if (!hasAllowRule(project, s.name, home)) add('warn', 'Claude Code will ask before every browser step', 'Exploring works, but you will see many permission questions.', `Add to .claude/settings.local.json:  {"permissions": {"allow": ["mcp__${s.name}__*"]}}`);
   }
+  const noLimit = [pw[0], pw2].filter(Boolean).filter((s) => { const ms = callLimit(project, s, home); return !ms || ms > MAX_CALL_LIMIT; });
+  if (noLimit.length) add('warn', 'A frozen page could block a run for hours', `No time limit for browser steps (${noLimit.map((s) => `"${s.name}"`).join(', ')}).`, 'Add to .claude/settings.local.json, then restart Claude Code:  {"env": {"MCP_TOOL_TIMEOUT": "120000"}}   (2 minutes)');
   // Optional: a second browser for a second user, so the saved login is never signed out.
   if (!pw2) add('info', 'No second-user browser', 'Checks that need a second user (another account opening or commenting) stay open, because signing out would end the saved login.', `To test them, run in this folder, then restart Claude Code:\n  ${playwrightSecondAddCommand(config)}`);
   else {

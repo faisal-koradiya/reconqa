@@ -8,9 +8,9 @@ import { PLAYWRIGHT_MCP } from './versions.mjs';
 
 const readJson = (p) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return null; } };
 const strip = (servers, scope, file) => Object.entries(servers ?? {}).map(([name, s]) =>
-  ({ name, scope, file, command: s?.command ?? null, args: Array.isArray(s?.args) ? s.args.map(String) : [], url: s?.url ?? null, envKeys: Object.keys(s?.env ?? {}) }));
+  ({ name, scope, file, command: s?.command ?? null, args: Array.isArray(s?.args) ? s.args.map(String) : [], url: s?.url ?? null, envKeys: Object.keys(s?.env ?? {}), timeout: Number(s?.timeout) || null }));
 
-// Returns [{ name, scope: 'project'|'local'|'user', file, command, args, url }]
+// Returns [{ name, scope: 'project'|'local'|'user', file, command, args, url, timeout }]
 export function findServers(projectDir, { home = homedir() } = {}) {
   const abs = resolve(projectDir);
   const real = realPath(abs) ?? abs;

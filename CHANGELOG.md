@@ -42,6 +42,7 @@ Easier to start, easier to share.
 ### Tested
 - On Moodle 4.1.0, an old open-source app, with 9 bugs that real users reported later: 16 of 18 found in two runs, no false alarm, all 5 pass
   marks met. Two of the 16 describe the bug only in part; without them it is 14. Claude alone found 8 of 9. [Results](evals/benchmark/v10-legacy/RESULTS.md).
+- A frozen page no longer blocks a run for hours: `/reconqa:doctor` checks for a time limit on browser steps (2 minutes suggested), ReconQA clicks a field before it types, and when a browser stops answering it reports what was checked and what was not.
 
 ## [0.99.0] - 2026-12-22
 

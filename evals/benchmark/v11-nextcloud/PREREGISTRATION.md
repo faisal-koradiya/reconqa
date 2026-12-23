@@ -28,3 +28,17 @@ screen. While looking for bugs we also learned what N7 looks like in ReconQA: th
 **Money:** at most $32 for all runs of this test.
 
 Nextcloud is a trademark of Nextcloud GmbH. ReconQA is not affiliated with or endorsed by Nextcloud.
+
+## Change after the first run (23 Dec, before any result was read)
+
+The first ReconQA run (n1-sharing) was cut off at the 40-minute limit without a report, so it can't be scored. After about 11 minutes the browser
+tool typed into the share search without clicking it, while a menu was open. That froze the page, and the next browser call waited 28 minutes.
+Repeated by script: it freezes without the click (3 of 3), not with the click as a user does it (1 of 1), and not with the menu closed (1 of 1). So it isn't counted
+as a Nextcloud bug.
+
+What changed:
+- **All setups:** a browser call is stopped after 2 minutes. The one finished run (careful, n1-sharing, 15 minutes) is kept.
+- **ReconQA:** its browser guide now says to click a field before typing, and what to do when a browser stops answering.
+- The cut-off run is repeated from the start. It is reported in the results, and its cost (about $1.78) counts towards the $32.
+
+Tickets, answer key and pass marks are unchanged.

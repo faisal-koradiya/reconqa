@@ -2,6 +2,7 @@
   "mcpServers": {
     "practice-app": { "command": "node", "args": ["app/server.mjs"] },
     "playwright": {
+      "timeout": 120000,
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.85", "--isolated", "--viewport-size", "1000,800", "--allowed-origins", "http://localhost:4173", "--output-dir", ".playwright-output"]
     }
