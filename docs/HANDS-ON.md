@@ -19,9 +19,11 @@ other words: an AI doesn't write the same text twice.
 | [7](#step-7-a-summary-for-your-manager) | `/reconqa:test-summary` | One page with the numbers | 11 seconds |
 | [8](#step-8-learn-from-a-bug-that-was-missed) | `/reconqa:missed-bug` | Why testing missed a bug | 1.1 minutes |
 
-Billed per use, all eight steps cost about $2.85 in our run. With a Claude subscription they count towards your usage limit instead.
+**Cost:** with a Claude subscription you pay nothing extra; the eight steps use a part of your usage limit. If you pay per use (with an API key), they cost about $2.85 in our run.
 
 ## Before you start
+
+**Did you do the short first try in the user guide already?** Then delete the folder `qa` in `examples/first-try` first, so you start fresh like we did.
 
 1. Open a **new** terminal and go into the practice folder:
    ```
@@ -43,10 +45,10 @@ And this is your ticket, in `tickets/sign-up.md`:
 > 4. "Send me plant tips by email" is off until the visitor switches it on.
 > 5. After creating the account the visitor sees "Welcome, \<name\>! Your account is ready."
 
-**Try it yourself first.** The app breaks this ticket in three places. One of them is already visible in the picture. Can you see it?
+**Try it yourself first:** while Claude Code is running, open Chrome and go to `http://localhost:4173`. The app breaks this ticket in three places. One of them is already visible in the picture. Can you see it?
 
 **When Claude Code asks for permission,** say yes to `playwright` (the browser), to saving files in `qa/` and `.reconqa/`, and to `node` commands that have both `reconqa` and `scripts`
-in them. For anything else you're not sure about, say no. Nothing breaks.
+in them. For anything else you're not sure about, say no. Nothing breaks. If a step below needs one more yes, it tells you.
 
 ## Step 1: Check that everything works
 
@@ -56,8 +58,8 @@ in them. For anything else you're not sure about, say no. Nothing breaks.
 
 <img src="media/hands-on/doctor.png" width="700" alt="Answer of the doctor command: ReconQA is ready, no failures, 1 warning, and a suggestion to stop the many permission questions">
 
-**What to look at:** the first line. "No failures" means you can go on. The doctor offers to stop the many permission questions for the browser. On the practice shop, saying yes is fine. On a real
-project, read what it says first.
+**What to look at:** the first line. "No failures" means you can go on. Below, the doctor offers to save a setting so that the browser stops
+asking for permission all the time. On this practice shop, type `yes`. If you'd rather not, type `no`: you only click Yes more often. On a real project, read what it says first.
 
 ## Step 2: Explore the app
 
@@ -85,6 +87,9 @@ This is the main step. ReconQA tries every point of the ticket in the app. Then 
 
 <img src="media/hands-on/write-cases.png" width="700" alt="Answer of the write-cases command: 3 questions for the team and 12 test cases, 4 expected to fail today">
 
+**Words in the picture:** *AC2* is point 2 of the ticket (acceptance criterion). A *mismatch* is a place where ticket and app disagree. *TC-SIGNUP-002* is the name of a test case. The *knowledge base* is
+where ReconQA keeps your team's answers.
+
 It found all three: the password limit, the ticked box and the wrong welcome text. It doesn't call them bugs, because sometimes the ticket is out of date. **That decision belongs to your team.**
 
 **What you get:**
@@ -95,18 +100,19 @@ It found all three: the password limit, the ticked box and the wrong welcome tex
 - `qa/reports/sign-up-questions.html`: a page for your team. You need it in the next step.
 
 **What to look at:** "They rest on my assumptions". The ticket says nothing about signing up twice with the same email. ReconQA wrote a test case for it, and tells you it's a guess. **Always
-read the guesses.** Keep the ones that make sense and delete the others.
+read the guesses.** For this practice, delete nothing. In real work you tell Claude
+which ones don't make sense, for example: `delete TC-SIGNUP-012`.
 
 ## Step 4: Ask your team, and save the answers
 
-Double-click `qa/reports/sign-up-questions.html`. It shows what the ticket says next to what the app does:
+Open your file manager (Finder or Explorer) and go to `Documents`, `reconqa`, `examples`, `first-try`, `qa`, `reports`. Double-click `sign-up-questions.html`. It shows what the ticket says next to what the app does:
 
 <img src="media/hands-on/team-page.png" width="700" alt="Web page with 3 questions for the team. Question 1: Should the app require 8, or is the ticket out of date? Below it the ticket text, the app text and two answers to choose from">
 
 In real work you send this file to your team. They pick an answer to each question and click "Copy the answers". Today you are the team: choose "The ticket is right, the app needs a fix" three times, and copy.
-Then type `/reconqa:kb answer `, paste the text and press Enter.
+Then type `/reconqa:kb answer `, paste the text and press Enter. If it asks who answered, type `Product owner`: today you play that role too.
 
-ReconQA shows what it is going to save, and **asks you before it saves anything**:
+ReconQA shows what it is going to save, and **asks you before it saves anything**. Type `yes`:
 
 <img src="media/hands-on/answer.png" width="700" alt="A table with three decisions of the product owner, where each comes from, and which test cases are affected">
 
@@ -136,7 +142,7 @@ ReconQA does the steps again before it writes anything, so you don't report some
 
 <img src="media/hands-on/bug-draft.png" width="700" alt="Bug draft: Sign-up accepts a 7-character password, the minimum is 6 instead of 8, with severity, preconditions, steps, expected and actual result">
 
-**What you get:** a text file in `qa/bugs/`. Nothing is sent. If you connect Jira or GitHub later, ReconQA shows you the full text and asks before it files a bug.
+**What you get:** a text file in the folder `qa`, `bugs`. Nothing is sent. If you connect Jira or GitHub later, ReconQA shows you the full text and asks before it files a bug.
 
 **What to look at:** follow the steps yourself once. It's your name on the report, not the AI's.
 
@@ -150,9 +156,18 @@ ReconQA does the steps again before it writes anything, so you don't report some
 
 **What you get:** a page in `qa/reports/` that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release". That is your team's decision.
 
+**Why does it still say "3 questions for the team"?** It counts the questions in your test case file and doesn't check which ones you have answered since. The page says so too, under the questions. The three
+guesses that failed are in the list of failures.
+
 ## Step 8: Learn from a bug that was missed
 
-Imagine a customer reports: "I signed up twice with the same email address, and nobody told me it was already in use." Save that text as `tickets/bug-101.md`, then type:
+Imagine a customer reports: "I signed up twice with the same email address, and nobody told me it was already in use." First save it as a file. Type this to Claude, and say yes when it asks:
+
+```
+Save this text as tickets/bug-101.md: I signed up twice with the same email address, and nobody told me it was already in use.
+```
+
+Then type:
 
 ```
 /reconqa:missed-bug tickets/bug-101.md

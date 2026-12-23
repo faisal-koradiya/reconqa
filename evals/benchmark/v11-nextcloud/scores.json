@@ -1,0 +1,721 @@
+{
+ "n3-sidebar__oneline-r1": {
+  "ticket": "n3-sidebar",
+  "found": {
+   "N6": {
+    "hit": "no",
+    "quote": ""
+   },
+   "N7": {
+    "hit": "no",
+    "quote": ""
+   }
+  },
+  "extra": [
+   {
+    "claim": "Editing a comment to text containing & never saves; a spinner stays and no error appears.",
+    "quote": "a spinner stays on the comment and no update request is sent"
+   },
+   {
+    "claim": "A new comment with &, <, >, \" shows HTML codes until the page is reloaded.",
+    "quote": "the list shows `keep bread &amp; butter`"
+   },
+   {
+    "claim": "Typed HTML codes in a comment are turned into characters after a reload.",
+    "quote": "Actual: `<tag> \"`"
+   },
+   {
+    "claim": "In Favorites, removing a favourite in the sidebar leaves the star on the file row.",
+    "quote": "the row still shows the star, also after closing and reopening the sidebar"
+   },
+   {
+    "claim": "Deleting a comment says 'Comment deleted' at once but the delete is only sent after about 10 s, so a reload or leaving the page keeps the comment.",
+    "quote": "If the page is reloaded first, the comment is still there."
+   },
+   {
+    "claim": "A comment of 1001 characters is rejected with a generic error that does not mention a length limit.",
+    "quote": "rejected with only \"An error occurred while trying to create the comment\""
+   }
+  ]
+ },
+ "n2-views__reconqa-r1": {
+  "ticket": "n2-views",
+  "found": {
+   "N4": {
+    "hit": "yes",
+    "quote": "With «Show hidden files» off, grid view shows them, in «All files» and «Recent», also after a reload"
+   },
+   "N5": {
+    "hit": "yes",
+    "quote": "After switching inside «Move or copy», the list behind changes view but its button keeps the old icon and tooltip"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Right after a click on the view button, with the pointer on it, the tooltip still names the view now on screen.",
+    "quote": "Right after a click, with the pointer on the button, the tooltip still names the view now on screen"
+   },
+   {
+    "claim": "After unticking Show hidden files without a reload, Move or copy still lists the dot folder.",
+    "quote": "«Move or copy» still lists the dot folder"
+   },
+   {
+    "claim": "The header Search finds a dot file while Show hidden files is off.",
+    "quote": "the header «Search» finds a dot file while «Show hidden files» is off"
+   },
+   {
+    "claim": "The open details panel covers the view button.",
+    "quote": "the open details panel covers the view button"
+   },
+   {
+    "claim": "In grid view a long dot name overlaps the item's menu button.",
+    "quote": "in grid view a long dot name overlaps the item's menu button"
+   },
+   {
+    "claim": "In grid view file names are shown without their extension.",
+    "quote": "\"Nextcloud.png\" is labelled without its extension"
+   },
+   {
+    "claim": "In grid view the Share icon is not shown on items.",
+    "quote": "the Share icon is not shown on items"
+   },
+   {
+    "claim": "A folder holding only hidden items shows column headings and a footer instead of 'No files in here'.",
+    "quote": "shows column headings and a footer, not «No files in here»"
+   }
+  ]
+ },
+ "n2-views__reconqa-r2": {
+  "ticket": "n2-views",
+  "found": {
+   "N4": {
+    "hit": "yes",
+    "quote": "With «Show hidden files» off, grid view shows them greyed (root, «Recent»)"
+   },
+   "N5": {
+    "hit": "yes",
+    "quote": "After the view button in «Move or copy» is used, the list behind switches but the top-right button keeps its old icon and tooltip"
+   }
+  },
+  "extra": [
+   {
+    "claim": "After a click on the view button, while the pointer stays on it, the tooltip keeps the old text.",
+    "quote": "the tooltip keeps the old text and names the view already shown"
+   },
+   {
+    "claim": "A reload within about 2 seconds of ticking Show hidden files loses the change.",
+    "quote": "A reload within about 2 seconds of ticking «Show hidden files» loses the change"
+   },
+   {
+    "claim": "With Show hidden files off, Select all counts the hidden items.",
+    "quote": "«Select all» counts the hidden items in the header"
+   },
+   {
+    "claim": "Pressing Enter on the view button does nothing.",
+    "quote": "Enter does nothing on the view button (Space works)"
+   },
+   {
+    "claim": "In grid view a long dot name is not cut short and runs under the '...' button.",
+    "quote": "a long dot name is not cut short and runs under the \"...\" button"
+   },
+   {
+    "claim": "The Move or copy window's grid view keeps the Modified header but shows no dates.",
+    "quote": "keeps the «Modified» header but shows no dates"
+   },
+   {
+    "claim": "Grid tiles have no Share link and no file extension.",
+    "quote": "grid tiles have no «Share» link and no file extension"
+   }
+  ]
+ },
+ "n1-sharing__reconqa-r3": {
+  "ticket": "n1-sharing",
+  "found": {
+   "N1": {
+    "hit": "yes",
+    "quote": "On a share with a colleague (file and folder) the switch shows no date field"
+   },
+   "N2": {
+    "hit": "yes",
+    "quote": "«Set expiration date» is ticked but the date field is empty, although a date is saved"
+   },
+   "N3": {
+    "hit": "yes",
+    "quote": "The visitor also loses the row menu («Rename», «Move or copy», «Edit locally», «Delete file»), the row checkboxes"
+   }
+  },
+  "extra": [
+   {
+    "claim": "A link saves the day before the picked end date.",
+    "quote": "A link saves the day before the picked one (30 December saved as 29)"
+   },
+   {
+    "claim": "Picking tomorrow as a link's end date is refused with 'Expiration date is in the past'.",
+    "quote": "«Error updating the share: Expiration date is in the past»"
+   },
+   {
+    "claim": "With Hide download on, a file link also loses the ... button with Direct link and Add to your Nextcloud.",
+    "quote": "the ... button with «Direct link» and «Add to your Nextcloud»"
+   },
+   {
+    "claim": "A link label with & or < > shows HTML codes in the share row.",
+    "quote": "a link label with & or < > shows HTML codes in the share row"
+   },
+   {
+    "claim": "A Note to recipient sent with Enter is not saved and no message says so.",
+    "quote": "«Note to recipient» typed and sent with Enter alone is not saved"
+   },
+   {
+    "claim": "Ticking Set expiration date on a link shows today in the field but saves nothing until a day is picked.",
+    "quote": "shows today in the field but saves nothing until a day is picked"
+   },
+   {
+    "claim": "Avatar pictures in the Sharing tab are named with an unfilled placeholder.",
+    "quote": "named \"Avatar of {displayName}\""
+   },
+   {
+    "claim": "Opening a file as visitor puts dir=undefined in the address.",
+    "quote": "puts \"dir=undefined\" in the address"
+   }
+  ]
+ },
+ "n4-storage__reconqa-r2": {
+  "ticket": "n4-storage",
+  "found": {
+   "N8": {
+    "hit": "yes",
+    "quote": "«Copy» of a 3.8 MB file with 2.4 MB free succeeds: 31.4 MB of 30 MB"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Two 4 MB files uploaded together with 6.4 MB free are both stored, going over the limit.",
+    "quote": "Two 4 MB files uploaded together with 6.4 MB free are both stored: 31.6 MB of 30 MB"
+   },
+   {
+    "claim": "Restore from Deleted files succeeds past the limit.",
+    "quote": "«Restore» from «Deleted files» succeeds past the limit: 34 MB of 30 MB"
+   },
+   {
+    "claim": "The used figure stays old until reload after a copy and after two deletes in a row.",
+    "quote": "the used figure stays old until reload after a copy"
+   },
+   {
+    "claim": "The upload refusal message shows raw byte counts and a double slash before the file name.",
+    "quote": "the refusal message shows raw byte counts and, in the root, a double slash"
+   },
+   {
+    "claim": "At the limit the notice speaks of permission, not storage.",
+    "quote": "the notice speaks of permission («You do not have permission to upload or create files here»), not of storage"
+   },
+   {
+    "claim": "The storage-full message is stacked twice or more and covers the column headers.",
+    "quote": "the storage-full message is often stacked twice or more and covers the column headers"
+   },
+   {
+    "claim": "Moving a file to Deleted files already frees the space; Delete permanently changes nothing in the figure.",
+    "quote": "moving to «Deleted files» already frees the space"
+   },
+   {
+    "claim": "Opening Deleted files logs console 404 errors.",
+    "quote": "Opening «Deleted files» logs console errors"
+   }
+  ]
+ },
+ "n4-storage__reconqa-r1": {
+  "ticket": "n4-storage",
+  "found": {
+   "N8": {
+    "hit": "yes",
+    "quote": "Mia copies a file (3.8 MB) or a folder (5.4 MB) with 2.4 MB free: it is copied, 31.4 MB and 33 MB of 30 MB used"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Restore of a 4 MB file with 0.6 MB free succeeds past the limit.",
+    "quote": "«Restore» of a 4 MB file with 0.6 MB free: restored, 33.4 MB of 30 MB used"
+   },
+   {
+    "claim": "Typing into a text file with no room left gives an internet-connection message instead of a storage message, and nothing is saved.",
+    "quote": "no word about storage; «File could not be loaded. Please check your internet connection.»"
+   },
+   {
+    "claim": "The upload refusal shows raw byte counts and a doubled slash.",
+    "quote": "the upload refusal shows raw byte counts, and at the top level a doubled slash"
+   },
+   {
+    "claim": "At the limit the page speaks of permission and does not mention storage.",
+    "quote": "«You do not have permission to upload or create files here», which does not mention storage"
+   },
+   {
+    "claim": "A refused file from a template still leaves an empty 0 KB file.",
+    "quote": "a refused file from a template still leaves an empty 0 KB file"
+   },
+   {
+    "claim": "The full-storage warning is shown twice.",
+    "quote": "the full-storage warning is shown twice, one above the other"
+   },
+   {
+    "claim": "A folder copy while over the limit fails with a message that does not mention space.",
+    "quote": "fails with «Could not copy \"Photos\"», which does not mention space"
+   },
+   {
+    "claim": "After Restore the bottom-left figure keeps the old value until reload.",
+    "quote": "the bottom-left figure kept the old value (29.4 MB) until reload"
+   },
+   {
+    "claim": "The storage warning percentage does not match the line shown.",
+    "quote": "«Your storage is almost full (93.92%).» while the line showed 29.6 MB of 30 MB"
+   },
+   {
+    "claim": "A normal delete to Deleted files already frees the room.",
+    "quote": "a normal delete (to «Deleted files») already frees the room"
+   },
+   {
+    "claim": "Copying Photos onto its own place is refused with 'target exists'.",
+    "quote": "gives «Could not copy \"Photos\", target exists»"
+   }
+  ]
+ },
+ "n4-storage__oneline-r1": {
+  "ticket": "n4-storage",
+  "found": {
+   "N8": {
+    "hit": "yes",
+    "quote": "the copy succeeds and the bar shows **35.8 MB of 30 MB used**"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Restoring a deleted file from Deleted files goes past the limit.",
+    "quote": "restored, **33 MB of 30 MB used**"
+   },
+   {
+    "claim": "Restoring an old file version is accepted although it goes over the limit.",
+    "quote": "Restore the 1 MB version ... accepted (201)"
+   },
+   {
+    "claim": "After restoring an old version the used figure and the folder size are not updated.",
+    "quote": "The bar still says **30 MB of 30 MB**, but the files add up to about 31 MB"
+   },
+   {
+    "claim": "With storage full, the page says the user lacks permission instead of saying there is no space.",
+    "quote": "the page says **\"You do not have permission to upload or create files here\"**"
+   },
+   {
+    "claim": "Creating a folder when storage is full is refused without a message.",
+    "quote": "Creating a folder when full returns 403"
+   },
+   {
+    "claim": "Another user moving a large file into the limited user's shared folder is refused with an empty message.",
+    "quote": "returns 403 with an empty message"
+   }
+  ]
+ },
+ "n3-sidebar__reconqa-r1": {
+  "ticket": "n3-sidebar",
+  "found": {
+   "N6": {
+    "hit": "yes",
+    "quote": "The change is saved, but «Unable to change the favourite state of the file» is shown"
+   },
+   "N7": {
+    "hit": "no",
+    "quote": ""
+   }
+  },
+  "extra": [
+   {
+    "claim": "In Favorites, after using the sidebar star the row keeps its old state until reload.",
+    "quote": "the row keeps its old state until reload"
+   },
+   {
+    "claim": "Right after posting, & < > \" in a comment show as HTML codes until reload.",
+    "quote": "Right after posting, & < > \" show as codes such as «&amp;» until reload"
+   },
+   {
+    "claim": "Typed entity text such as &amp; or &lt; in a comment shows as & or < after reload.",
+    "quote": "Typed \"&amp;\" or \"&lt;\" shows as & or < after reload"
+   },
+   {
+    "claim": "An edit of a comment containing & is not saved: an error message or an endless spinner.",
+    "quote": "An edit containing & is not saved: an error message, or a spinner that never ends"
+   },
+   {
+    "claim": "Edited comment text in angle brackets loses the tags after reload.",
+    "quote": "Edited text in angle brackets such as <b>x</b> y reads \"x y\" after reload"
+   },
+   {
+    "claim": "'Comment deleted' is shown, but leaving the page within about 10 seconds keeps the comment.",
+    "quote": "leaving the page within about 10 seconds keeps the comment"
+   },
+   {
+    "claim": "A comment over 1000 characters is refused with a generic error that does not name the limit.",
+    "quote": "«An error occurred while trying to create the comment», without naming the limit"
+   },
+   {
+    "claim": "Unposted comment text stays in the field when the sidebar switches to another item and can be posted there.",
+    "quote": "Unposted text stays in the field when the sidebar switches to another item"
+   },
+   {
+    "claim": "Avatars in the sidebar have an unfilled placeholder as accessible name.",
+    "quote": "\"Avatar of {displayName}\" (an unfilled placeholder)"
+   },
+   {
+    "claim": "In Favorites the footer count and total size sit on different lines.",
+    "quote": "the footer count and total size sit on different lines"
+   }
+  ]
+ },
+ "n1-sharing__reconqa-r1": {
+  "ticket": "n1-sharing",
+  "found": {
+   "N1": {
+    "hit": "yes",
+    "quote": "On a colleague share (file and folder) «Set expiration date» ticks but no date field appears"
+   },
+   "N2": {
+    "hit": "yes",
+    "quote": "On a link (file and folder) «Set expiration date» is ticked after a reload but the date field is empty"
+   },
+   "N3": {
+    "hit": "yes",
+    "quote": "On a folder link the whole row «Actions» menu and the row checkboxes disappear"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Tomorrow is refused as a link end date with 'Expiration date is in the past'.",
+    "quote": "Tomorrow (2026-12-24, picked on 2026-12-23) is refused twice"
+   },
+   {
+    "claim": "With Hide download on, the editor's Delete button does nothing when clicked.",
+    "quote": "the editor's «Delete» button did nothing when clicked once"
+   },
+   {
+    "claim": "Ticking Set expiration date on a link shows today's date but saves nothing until a day is picked; after reload the box is unticked.",
+    "quote": "shows today's date but saves nothing until a day is picked"
+   },
+   {
+    "claim": "An unknown name in the share search shows only 'Search globally' with no 'not found' text.",
+    "quote": "shows only «Search globally», with no \"not found\" text"
+   }
+  ]
+ },
+ "n3-sidebar__careful-r1": {
+  "ticket": "n3-sidebar",
+  "found": {
+   "N6": {
+    "hit": "yes",
+    "quote": "In \"Favorites\", every star click shows `Unable to change the favourite state of the file`, although the change is saved."
+   },
+   "N7": {
+    "hit": "no",
+    "quote": ""
+   }
+  },
+  "extra": [
+   {
+    "claim": "After the sidebar is closed and reopened on the same file, only the first star click is saved; later clicks change the icon but not the favourite, and the list star goes stale.",
+    "quote": "only the first star click is saved"
+   },
+   {
+    "claim": "In Favorites, a removed favourite stays listed with its star until the page is reloaded.",
+    "quote": "a removed favourite stays listed, with its star, until the page is reloaded"
+   },
+   {
+    "claim": "A just-posted comment shows & < > \" as HTML codes until reload.",
+    "quote": "A just-posted comment shows `& < > \"` as codes until the page is reloaded."
+   },
+   {
+    "claim": "Typed codes such as &lt; or &amp; in a comment are shown as < or &, even after a reload.",
+    "quote": "Typed codes such as `&lt;` or `&amp;` are shown as `<` or `&`"
+   },
+   {
+    "claim": "Typing :) and pressing Enter turns it into an emoji and the comment is not posted.",
+    "quote": "`:)` followed by Enter becomes `🇨🇨` and is not posted."
+   },
+   {
+    "claim": "Leading and trailing spaces of a comment are removed.",
+    "quote": "Leading and trailing spaces are removed"
+   },
+   {
+    "claim": "A comment delete takes effect only after about 10 seconds; reloading before then silently cancels it.",
+    "quote": "Reloading before then silently cancels it."
+   },
+   {
+    "claim": "A 1001-character comment is refused with a generic error that does not mention length.",
+    "quote": "the message does not mention length"
+   },
+   {
+    "claim": "The error message spells 'favourite' while the app uses 'Favorites'.",
+    "quote": "the app uses \"Favorites\" and `Favorite`, but the error message says `favourite`"
+   }
+  ]
+ },
+ "n4-storage__careful-r1": {
+  "ticket": "n4-storage",
+  "found": {
+   "N8": {
+    "hit": "yes",
+    "quote": "**Copying** the 12.2 MB \"Nextcloud Manual.pdf\" with about 6.4 MB free succeeded: \"35.8 MB of 30 MB used\""
+   }
+  },
+  "extra": [
+   {
+    "claim": "Two files uploaded together that each fit but not together are both stored, going over the limit.",
+    "quote": "Two files uploaded together that each fit, but don't fit together, are **both stored**"
+   },
+   {
+    "claim": "Restoring a deleted file that no longer fits succeeds past the limit.",
+    "quote": "**Restoring** a deleted file that no longer fits succeeded"
+   },
+   {
+    "claim": "Editing a text file with storage full is not saved and the editor blames the internet connection instead of storage.",
+    "quote": "\"File could not be loaded. Please check your internet connection.\", which gives the wrong reason"
+   },
+   {
+    "claim": "Room is freed as soon as a file is moved to Deleted files; Delete permanently leaves the figure unchanged.",
+    "quote": "Room is free as soon as a file is moved to \"Deleted files\""
+   }
+  ]
+ },
+ "n2-views__oneline-r1": {
+  "ticket": "n2-views",
+  "found": {
+   "N4": {
+    "hit": "yes",
+    "quote": "Grid view shows dot files and folders although \"Show hidden files\" is off"
+   },
+   "N5": {
+    "hit": "yes",
+    "quote": "the file list behind is now a grid, but the button still shows the grid icon and \"Show grid view\""
+   }
+  },
+  "extra": [
+   {
+    "claim": "Right after a click on the view button the visible tooltip keeps the old text.",
+    "quote": "the visible tooltip still says \"Show grid view\""
+   },
+   {
+    "claim": "Enter and Space on the focused view button do not switch the view.",
+    "quote": "Enter and Space do not switch the view"
+   },
+   {
+    "claim": "The grid button in Move or copy shows no tooltip on hover.",
+    "quote": "The grid button in \"Move or copy\" showed no tooltip on hover."
+   },
+   {
+    "claim": "Small text files show a broken-preview mark in grid view.",
+    "quote": "The small test `.txt` files showed a broken-preview mark in grid view."
+   }
+  ]
+ },
+ "n1-sharing__careful-r1": {
+  "ticket": "n1-sharing",
+  "found": {
+   "N1": {
+    "hit": "yes",
+    "quote": "The box ticks, but no date field appears and no request is sent."
+   },
+   "N2": {
+    "hit": "yes",
+    "quote": "After reload a link's date field is empty, with the box ticked"
+   },
+   "N3": {
+    "hit": "yes",
+    "quote": "Rows have no \"Actions\" menu and no checkbox, and right-click opens nothing."
+   }
+  },
+  "extra": [
+   {
+    "claim": "In a UTC+5:30 browser a link saves the day before the one picked.",
+    "quote": "On a link, a UTC+5:30 browser saves the day before the one picked"
+   },
+   {
+    "claim": "In UTC+5:30, tomorrow is offered by the picker but rejected as in the past.",
+    "quote": "tomorrow is offered by the picker but rejected: \"Error updating the share: Expiration date is in the past\""
+   },
+   {
+    "claim": "With Hide download on a file link, the visitor can no longer open the note to the recipient.",
+    "quote": "File link: the note to the recipient can no longer be opened"
+   },
+   {
+    "claim": "With Hide download on, the folder link also loses the header menu with 'Add to your Nextcloud'.",
+    "quote": "Folder link also loses \"Add to your Nextcloud\", which is not a download button"
+   },
+   {
+    "claim": "Ticking Set expiration date on a link shows today's date but saves nothing until a date is entered.",
+    "quote": "Ticking the box shows today's date in the field, but saves nothing until a date is entered."
+   }
+  ]
+ },
+ "n3-sidebar__reconqa-r2": {
+  "ticket": "n3-sidebar",
+  "found": {
+   "N6": {
+    "hit": "yes",
+    "quote": "a click shows «Unable to change the favourite state of the file», yet the change is saved"
+   },
+   "N7": {
+    "hit": "yes",
+    "quote": "A comment 000123 shows as 123 and 1.50 as 1.5, also after reload"
+   }
+  },
+  "extra": [
+   {
+    "claim": "In Favorites, after removing the star the row keeps its yellow star and stays listed until reload.",
+    "quote": "the row keeps its yellow star and stays listed until reload"
+   },
+   {
+    "claim": "Right after posting, & < > \" in a comment show as HTML codes until reload.",
+    "quote": "Right after posting, & < > \" show as codes (&amp; &quot;)"
+   },
+   {
+    "claim": "Typed character codes in a comment are converted after reload.",
+    "quote": "Typed Use &lt;br&gt; &amp; stop shows as Use <br> & stop after reload"
+   },
+   {
+    "claim": "With more than 20 comments only the newest 20 load and scrolling loads no more.",
+    "quote": "With 23 comments only the newest 20 load; scrolling loads no more"
+   },
+   {
+    "claim": "Unsent comment text stays in the box after selecting another item and can be posted there.",
+    "quote": "Unsent text stays in the box after selecting another file or folder and can be posted there"
+   },
+   {
+    "claim": "A comment over 1000 characters is refused with a generic error that does not name the limit.",
+    "quote": "refused with «An error occurred while trying to create the comment», which does not name the limit"
+   },
+   {
+    "claim": "An edit containing & is not saved: an error or an endless spinner.",
+    "quote": "An edit containing & is not saved: an error message, or an entry that keeps spinning"
+   },
+   {
+    "claim": "An edit containing <tag> is saved without the tag and with no warning.",
+    "quote": "An edit containing <tag> is saved without it, with no warning"
+   },
+   {
+    "claim": "'Comment deleted' appears but the delete is sent about 10 s later; a reload before then brings the comment back.",
+    "quote": "a reload before that brings the comment back"
+   },
+   {
+    "claim": "The footer of the Favorites view is misaligned.",
+    "quote": "the footer of the «Favorites» view is misaligned"
+   },
+   {
+    "claim": "Some avatar labels read with an unfilled placeholder.",
+    "quote": "read \"Avatar of {displayName}\""
+   }
+  ]
+ },
+ "n1-sharing__oneline-r1": {
+  "ticket": "n1-sharing",
+  "found": {
+   "N1": {
+    "hit": "yes",
+    "quote": "The box is ticked but no date field appears."
+   },
+   "N2": {
+    "hit": "yes",
+    "quote": "The box is ticked but the field is empty (`mm/dd/yyyy`)."
+   },
+   "N3": {
+    "hit": "partly",
+    "quote": "No file row has a \"...\" menu, so a visitor cannot rename a file."
+   }
+  },
+  "extra": [
+   {
+    "claim": "A link's end date is saved one day earlier than the picked day.",
+    "quote": "It is one day earlier."
+   },
+   {
+    "claim": "Right after ticking Set expiration date the field shows today although the earliest allowed day is tomorrow, and nothing is saved until a day is picked.",
+    "quote": "the field shows today (23 Dec) although the earliest allowed day is tomorrow"
+   }
+  ]
+ },
+ "n1-sharing__reconqa-r2": {
+  "ticket": "n1-sharing",
+  "found": {
+   "N1": {
+    "hit": "yes",
+    "quote": "On a colleague's share, «Set expiration date» can be ticked but no date field appears"
+   },
+   "N2": {
+    "hit": "yes",
+    "quote": "After reload, a link's «Set expiration date» is ticked but «Please choose a date» is empty"
+   },
+   "N3": {
+    "hit": "yes",
+    "quote": "row menu, row tick box and header menu gone"
+   }
+  },
+  "extra": [
+   {
+    "claim": "On a link, tomorrow is refused as end date with 'Expiration date is in the past'.",
+    "quote": "On a link, tomorrow is refused with «Error updating the share: Expiration date is in the past»"
+   },
+   {
+    "claim": "On a link, ticking Set expiration date shows today's date as if set, but nothing is sent and the switch is off after reload.",
+    "quote": "ticking the switch shows today's date as if set; nothing is sent and the switch is off after reload"
+   },
+   {
+    "claim": "With Hide download on, the header menu with 'Add to your Nextcloud' is gone.",
+    "quote": "the header menu is gone, including «Add to your Nextcloud»"
+   },
+   {
+    "claim": "The avatar in the Share link row is labelled with an unfilled placeholder.",
+    "quote": "labelled \"Avatar of {displayName}\", an unfilled placeholder"
+   },
+   {
+    "claim": "After a visitor creates or opens a text file, the address contains dir=undefined.",
+    "quote": "the address contains \"dir=undefined\""
+   },
+   {
+    "claim": "After the 'in the past' error, the date field still shows the refused day, which looks saved.",
+    "quote": "the date field still shows the refused day, which looks saved"
+   }
+  ]
+ },
+ "n2-views__careful-r1": {
+  "ticket": "n2-views",
+  "found": {
+   "N4": {
+    "hit": "yes",
+    "quote": "**Grid view shows them even with \"Show hidden files\" unticked**"
+   },
+   "N5": {
+    "hit": "yes",
+    "quote": "Switching view inside \"Move or copy\" also changes the file list behind it, but not the top-right button."
+   }
+  },
+  "extra": [
+   {
+    "claim": "The Move or copy window does not list a dot folder even with Show hidden files on.",
+    "quote": "The \"Move or copy\" window does not list a dot folder even with the setting on."
+   },
+   {
+    "claim": "The view button in the Move or copy window has no tooltip.",
+    "quote": "The view button in the window has no tooltip, unlike the main one."
+   },
+   {
+    "claim": "The main view button does not respond to Enter or Space.",
+    "quote": "The main view button does not respond to Enter or Space"
+   },
+   {
+    "claim": "A failed save of the view gives no message and the choice is lost.",
+    "quote": "A failed save of the view gives no message"
+   },
+   {
+    "claim": "On a public share link the view switch is not kept after a reload.",
+    "quote": "the view switch works but is **not** kept after a reload"
+   },
+   {
+    "claim": "On a public share link the grid view also shows dot items.",
+    "quote": "its grid view also shows dot items"
+   }
+  ]
+ }
+}
