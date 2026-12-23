@@ -17,7 +17,7 @@ Easier to start, easier to share.
   what to do next. A script counts it from the file, so it costs nothing and can't invent anything.
 - **A second look on every ticket.** After its own check, `write-cases` tries the edges of each criterion (empty, longest, zeros, the last item,
   before and after a reload), and then a second AI tester checks the ticket on its own, without being told what the first one found. Every difference
-  between the two is tried again. This finds more and costs more; `--quick` leaves it out.
+  between the two is tried again. It costs more; `--quick` leaves it out.
 - **`/reconqa:connect <tool>`** for teams that don't use GitHub, Jira or TestRail: says whether the tool's maker has a connector, which way is
   safest, and guides the setup. No connector? It describes the tool's API in a small file, and ReconQA's own read-only helper does the rest. The
   safety gate blocks every tool of a connected server that isn't on its list.

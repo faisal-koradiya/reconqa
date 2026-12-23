@@ -484,7 +484,7 @@ to a file you can send to your team. To skip the question, add `--go`.
 general rule ("never write *should work*"), ReconQA offers to save it as a team rule, shows it first,
 and from then on checks every case against it.
 
-**Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, the same checks.
+**Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, and no second check.
 
 **The screen isn't built yet?** Add `--pre-ui`:
 ```

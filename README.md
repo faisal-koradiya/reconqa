@@ -5,7 +5,9 @@
 ### The AI QA partner that checks the real app before it trusts the ticket
 
 Test cases, test runs and bug reports for **websites, Android apps and REST APIs**.<br>
-Built for manual testers. No coding: you type short commands, and the guide gives you every line.
+Built for manual testers. It works inside [Claude Code](https://claude.com/claude-code), Anthropic's AI tool (paid Claude plan needed). No coding: you type short commands there, and the guide gives you every line.
+
+<sub>Tested on old versions of Grafana and Kanboard with bugs real users reported: the same known bugs as Claude alone (7 of 8), and 24 other real problems against 18, at about 4 times the cost. [Results](#proof-real-apps-real-bugs)</sub>
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-1.0.0-blue)
@@ -13,9 +15,9 @@ Built for manual testers. No coding: you type short commands, and the guide give
 
 **👀 [See real output](docs/SAMPLE-REPORT.md)**
 &nbsp;·&nbsp;
-**🚀 [Try it (about 30 minutes)](#try-it)**
+**🚀 [Start here: install (20 min)](docs/USER-GUIDE.md#4-install-step-by-step)**
 &nbsp;·&nbsp;
-**🙋 [Hands-on guide with pictures](docs/HANDS-ON.md)**
+**🙋 [Then: hands-on tour with pictures](docs/HANDS-ON.md)**
 &nbsp;·&nbsp;
 **📊 [Results](docs/RESULTS.md)**
 &nbsp;·&nbsp;
@@ -27,8 +29,7 @@ Built for manual testers. No coding: you type short commands, and the guide give
 
 Tickets drift away from the app. The ticket says the password needs 8 characters, but the app accepts 6. Is that a bug, or is the ticket old?
 
-An AI that only reads the ticket writes test cases for an app that doesn't exist. **ReconQA opens the app first,** tries every point of the ticket, and turns each difference into a question for
-your team. It never quietly picks a side.
+**ReconQA always opens the app first,** tries every point of the ticket, remembers what your team decided, and turns each difference into a question for your team. It never quietly picks a side.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/ticket-vs-app-dark.png"><img src="docs/media/ticket-vs-app.png" alt="Left: the ticket's acceptance criteria with 'and Other' and 'too heated' marked. Middle: real Gitea screenshots, the Reason for locking list with a blank entry, Too heated, Off-topic, Spam and Resolved but no Other, and the timeline line 'locked as Too heated'. Right: ReconQA's questions: Is Other expected, or is the empty entry the Other? Is the capital letter acceptable?" width="900"></picture></p>
 
@@ -44,9 +45,9 @@ The browser part is real speed. <a href="docs/media/first-try/">Full video and e
 |---|---|
 | You test the same product week after week, and tickets touch things your team already decided or tested | **ReconQA.** It remembers decisions, reuses old test cases and checks what broke before |
 | Several testers should work the same way, also those new to AI | **ReconQA.** One short command, the same steps and the same format for everybody |
-| A bug that slips through is expensive | **ReconQA.** Every ticket gets a second, independent check |
+| You want to look further than the obvious bugs, and can pay more for it | **ReconQA.** Every ticket gets a second check. It found the same known bugs as Claude alone, and more other problems on two of three apps |
 | You need finished work: test cases for your tool, a page of questions, bug reports, a summary | **ReconQA** |
-| One small ticket, no follow-up, and you want a quick answer | **Plain Claude**, or `/reconqa:write-cases … --quick`. A one-line request finds the obvious bugs for well under a dollar |
+| One small ticket, no follow-up, and you want a quick answer | **Plain Claude:** ask it in one sentence. That finds the obvious bugs for well under a dollar |
 | You already write long, careful requests and like to do it yourself | **Plain Claude** may be all you need |
 
 ## Proof: real apps, real bugs
@@ -54,7 +55,9 @@ The browser part is real speed. <a href="docs/media/first-try/">Full video and e
 We took old versions of well-known open-source apps with bugs that **real users reported**. Tickets, answer key and goals were written down before the first run. A separate AI compared the
 reports with the key, without knowing who wrote which one. "Claude alone" is the same AI without ReconQA.
 
-**On apps ReconQA had never seen, with its rules fixed before the test:**
+**In short:** all three found the same known bugs. ReconQA found more of the *other* problems, but it costs more and takes longer.
+
+These two apps were new to ReconQA, and we didn't change it during a test. The runs used versions from shortly before 1.0; rules added since then have not been tested on a new app yet.
 
 | | ReconQA | Claude alone, long careful request | Claude alone, one line |
 |---|---|---|---|
@@ -66,19 +69,16 @@ reports with the key, without knowing who wrote which one. "Claude alone" is the
 | Cost per ticket | $3.62 | $0.88 | **$0.46** |
 | Time per ticket | 12.5 min | 9.1 min | **4.8 min** |
 
-**What this means for you.** All three find the obvious bugs: 7 of 8 each, and all missed the same one. The difference is what lies beyond them: **24 more real problems with ReconQA, 18 with a long careful
-request, 7 with one line.** Many are small, some are not. In Kanboard, ReconQA was the only one to notice that you can pick "Tess" and the text mentions "@sam", so the wrong person is called. In Grafana it
-missed one serious problem that the careful request found. ReconQA costs more, and you type one short command instead of a long request.
+**What the extra problems look like.** Many are small, some are not. In Kanboard, only ReconQA noticed that you can pick "Tess" and the text mentions "@sam", so the wrong person is called. It also missed things
+that the careful request found: two in Grafana, one of them serious, and four in Kanboard. On Kanboard the lead was only 10 against 9, and on one of the two tickets the careful request found more.
 
-These are 4 tickets with one run each, so take the numbers as a first sign, not as a promise. ReconQA met all 5 of its goals on Grafana and 3 of 5 on Kanboard. We checked the extra problems ourselves in the app; that part
-was not blind. [Grafana results](evals/benchmark/v12-grafana/RESULTS.md) · [Kanboard results](evals/benchmark/v13-kanboard/RESULTS.md)
+These are 4 tickets with one run each: a first sign, not a promise. The known bugs were compared by an AI that didn't know which report came from whom. The other problems we repeated in the app ourselves, and we
+did know. Goals written down before the runs: 5 of 5 met on Grafana, 3 of 5 on Kanboard. [Grafana results](evals/benchmark/v12-grafana/RESULTS.md) · [Kanboard results](evals/benchmark/v13-kanboard/RESULTS.md)
 
-**Where we learned the most: Nextcloud.** Here we changed ReconQA during the test, so it proves less. In the first round ReconQA was *not* better than a careful request: 7 of 8 known bugs each, and 11 other
-problems against 13. We looked at every miss and turned it into a general rule. The last runs, with those rules, found all 8 known bugs and 15 other problems. Grafana and Kanboard came after most of these
-changes, to see if they also help on apps ReconQA doesn't know. [Nextcloud results, with every change](evals/benchmark/v11-nextcloud/RESULTS.md)
+**On Nextcloud, ReconQA was not better at first.** We used that test to improve it. [What happened and what we changed](evals/benchmark/v11-nextcloud/RESULTS.md)
 
 <details>
-<summary><b>More tests: a large app with 4,000 old test cases, Moodle, and an early test that went less well</b></summary>
+<summary><b>More tests: Nextcloud, a large app with 4,000 old test cases, Moodle, and an early test that went less well</b></summary>
 
 <div align="center">
 <img src="docs/media/stats.png" alt="Test of 0.99, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
@@ -87,6 +87,8 @@ changes, to see if they also help on apps ReconQA doesn't know. [Nextcloud resul
 
 </div>
 
+- **Nextcloud 25** (we changed ReconQA between the runs, so it proves less): in the first round, ReconQA and the careful request each found 7 of 8 known bugs; ReconQA found 11 other problems, the careful
+  request 13. We turned the misses into general rules. The last runs found all 8 known bugs and 15 other problems, but not six that some earlier run had found. [Results](evals/benchmark/v11-nextcloud/RESULTS.md)
 - **With a long team history** (version 0.99, 10 tickets on Gitea, invented history): ReconQA reused 85% of the old test cases that fit (careful request 70%, one line 0%) and raised 1 false alarm
   (7 and 4). All found every hidden mistake. ReconQA met 7 of its 8 goals. [Results](evals/benchmark/v99/RESULTS.md)
 - **Moodle 4.1.0** (before ReconQA got its second check): 16 of 18 known bugs in two runs, counted strictly 14; Claude alone found 8 of 9 in one run. So ReconQA did not find more there.
@@ -151,10 +153,10 @@ and hardware.
 - **Test servers.** You give it your test server's address in setup. An address marked as production is refused.
   It creates test data only on an address you label local, test or staging, or on an app running on your own computer.
 - **Asks first.** With Claude Code's permission prompts on (they are on by default), nothing goes to your tracker or other
-  tools until you say yes. Saying no is always safe. It never deletes or closes anything in your tracker.
+  tools until you say yes. Keep them on. Saying no is always safe. It never deletes or closes anything in your tracker.
 - **Your password stays yours.** You log in yourself; it never asks for, types or stores your
-  password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test
-  account's login goes in environment variables that only the driver reads.
+  password. It doesn't sign you out: a second user gets a separate browser. For API testing, a test account's login
+  is kept in settings on your computer (environment variables), not in the chat and not in ReconQA's files.
 - **Your settings come back.** If a check needs to change the test login's own settings (its name, language),
   it asks first and puts the old values back. In our largest test (0.99) it changed or deleted no records it hadn't created;
   one view setting of the test login (split or unified) stayed changed in 7 of 20 runs.
@@ -183,7 +185,7 @@ their own official connectors (we haven't tried those). For a tool without one, 
 ## Cost
 
 ReconQA is free and open source. On a Claude subscription there is no extra charge; long runs use
-up your usage limit sooner. Billed per use instead, one ticket costs about $2.50 to $5 (`--quick` about $1) and
+up your usage limit sooner. Billed per use instead, one ticket costs about $2.50 to $5 (less with `--quick`, which skips the second check; not measured for 1.0) and
 checking a set of old cases about $2. [More](docs/USER-GUIDE.md#10-cost-and-usage).
 
 ## Try it
@@ -193,7 +195,7 @@ about 10 minutes later.
 
 <p align="center"><img src="docs/media/install.gif" alt="A real setup in a fresh folder, sped up: node -v and git --version, npm install of Claude Code, git clone of ReconQA, then Claude Code with the plugin runs /reconqa:doctor and explains in plain words what is ready and what is missing." width="900"></p>
 <p align="center"><em>A real setup, sped up to 40 seconds: install Claude Code, get ReconQA, and run the setup check. It starts
-with Node.js and Git already installed and Claude Code signed in; the guide covers those steps.</em></p>
+with Node.js and Git already installed and Claude Code signed in. You don't have these yet? That's fine: the guide installs them with you, step by step.</em></p>
 
 ### 👉 [Install it step by step](docs/USER-GUIDE.md#4-install-step-by-step), then [do the hands-on tour](docs/HANDS-ON.md)
 
