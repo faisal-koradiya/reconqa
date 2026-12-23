@@ -201,6 +201,8 @@ ReconQA commands in the list. Type `/exit` to leave.
 ReconQA comes with a tiny practice app: the sign-up page of a made-up plant shop. It runs only on your computer.
 The ticket for it has **three mistakes** in it. Can ReconQA find them?
 
+**Want to do the whole job once, from the ticket to the bug report, with a picture for each step?** Follow [the hands-on guide](HANDS-ON.md) (about 30 minutes).
+
 You need Google Chrome, and the install steps from [section 4](#4-install-step-by-step) must be done.
 
 1. Claude Code works on the folder you start it in. **Close the terminal and open a new one**, then go into the practice folder:
@@ -226,7 +228,7 @@ You need Google Chrome, and the install steps from [section 4](#4-install-step-b
    - `node` commands with both `reconqa` and `scripts` in the path (ReconQA's own checks)
 
    If it asks for anything else and you're not sure, pick **No**. Nothing breaks.
-5. Usually after 10 to 25 minutes (with `--quick` 2 to 5) it tells you where it saved its work. Open these two files, in
+5. Usually after 3 to 10 minutes it tells you where it saved its work. Open these two files, in
    `Documents/reconqa/examples/first-try/qa/`:
    - `reports/sign-up-questions.html`: double-click it. It shows **what the ticket says next to what the app does**, with
      pictures. In real work you would look through it and send it to your team. (Can't find the folder? Type `/exit`, then
