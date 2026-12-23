@@ -123,6 +123,11 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   kind of thing the setting applies to (a file, a folder, one row). Everything that is gone and isn't X is a difference, each on its own line.
 - **Edges.** Go through this list for each criterion and try each one that can happen there:
   - a value: 0, empty, only spaces, the lowest and highest allowed and one past each, the wrong kind (text, a unit), special characters (& < ");
+  - **standard inputs**, for every field of the ticket that keeps free text (name, comment, title, note), when adding **and** when editing: save each of these on its own and
+    compare it after the reload with exactly what you typed: `000123` · `1.50` · `1e3` · `true` · `null` · `a  b` (two spaces) · `Tom & <Jerry> "x"` · `<b>x</b>` ·
+    `äß 日本 😀` · two lines (where the field allows them) · a very long text. A value may be refused with a message; it may never be changed silently.
+    Write one line under `## Edges tried`: `- Standard inputs: <field>, new and edited: 000123, 1.50, 1e3, true, null, … → <all kept | what changed>`, or
+    `- Standard inputs: no free text field in this ticket`;
   - a list or parts: none, one, the first, the **last**, one that is hidden or removed;
   - options: each option of a filter, list or switch the criterion covers, with and without results;
   - dates: past, future, equal to the limit;

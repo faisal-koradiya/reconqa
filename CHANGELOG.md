@@ -25,6 +25,7 @@ Easier to start, easier to share.
   caught it, and adds a risk so later tickets are checked for the same kind of bug.
 - **`/reconqa:test-summary`**: one page for your manager: what was tested, what failed, open bugs and questions, and what was not tested. A script counts it, and it
   gives no verdict.
+- **Standard inputs in every text field** (`000123`, `1.50`, `true`, `null`, special characters …), new and edited; the check refuses a result without them.
 - **It proves wrong saved values.** ReconQA reads the exact value back, also from the server's answer when no screen shows it, and knows the browser's
   time zone. On a test app this needs no question any more (login headers still do). The same goes for uploading files it made itself.
 - A frozen page no longer blocks a run for hours: `/reconqa:doctor` checks for a time limit on browser steps (2 minutes suggested), ReconQA clicks a field before it types, and when a browser stops answering it reports what was checked and what was not.

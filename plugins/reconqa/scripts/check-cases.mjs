@@ -293,6 +293,13 @@ export function checkThorough(text, ticketText = '') {
     const has = (n) => lines.some((l) => new RegExp(`^\\s*[-*]\\s+\\**(?:AC\\s?\\d+\\s*,\\s*)*AC\\s?${n}\\b`, 'i').test(l) && /→|->|no edges?:/i.test(l));
     const left = known.filter((n) => !has(n));
     if (left.length) add('edges', `no edges for AC${left.join(', AC')}: try them now, or write "AC<n>: no edges: <why none can happen>"`);
+    // Free text that looks like a number or a code word is easily changed on saving, and easily forgotten in a test.
+    const std = lines.filter((l) => /^\s*[-*]\s+\**standard inputs?\b/i.test(l));
+    if (!std.length) add('edges', 'no "- Standard inputs: …" line under "## Edges tried": save the standard inputs in every free text field of the ticket now, or write "- Standard inputs: no free text field in this ticket"');
+    else for (const l of std) if (!/no free[- ]text field/i.test(l)) {
+      const miss = ['000123', '1.50', '1e3', 'true', 'null'].filter((v) => !l.includes(v));
+      if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+    }
   }
   const second = part('Second look');
   if (!second) add('second-look', 'no "## Second look" section: start the second look, repeat what it found, and list each difference with its result');

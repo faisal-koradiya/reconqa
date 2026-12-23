@@ -80,3 +80,9 @@ Key bugs of n2-views: 2 of 2 for all three setups. Outside the key, repeated by 
 
 The owner raised the money for all tests, so this test may cost up to $47 (was $32). One ReconQA run of n3-sidebar was stopped after 10 minutes by the owner's usage limit, before
 any result was read. It is repeated from the start; its cost ($2.08) counts.
+
+## Change after ticket 3, round 1 (23 Dec)
+
+ReconQA found N6 but **missed N7** (a comment 000123 becomes 123): it never tried a text made only of digits. Mark 1 is therefore not met in round 1. ReconQA now has a fixed set
+of standard inputs for every free text field, and its check refuses a result without them. The set was added after seeing this miss, so a second round of n3-sidebar can only show
+that the fix works, not that ReconQA would have found it by itself. The first round stays in the results.
