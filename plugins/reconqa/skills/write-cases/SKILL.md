@@ -127,6 +127,8 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   - options: each option of a filter, list or switch the criterion covers, with and without results;
   - dates: past, future, equal to the limit;
   - state: before anything exists, after it is finished, after a reload, changed back again; each role the ticket names.
+  - keyboard: every button, switch or menu a criterion names, once with Tab to it, then Enter and Space. Focus lands on it but nothing happens: put it under
+    "Also seen" (or as a mismatch when the ticket speaks of the keyboard);
   A result for one of them says nothing about the others. Write them under `## Edges tried`: `- AC<n>: <edge> → <what you saw>; …`, or
   `- AC<n>: no edges: <why none can happen>`.
 - A criterion that says "always", "every", "any" or "whichever" is settled only when you tried each option it names (for a

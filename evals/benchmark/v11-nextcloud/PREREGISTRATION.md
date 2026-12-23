@@ -70,6 +70,12 @@ needs a yes. Checked with the browser tool on this app: picked 30 Dec, the answe
 
 Tickets 2 to 4 run with this version from their first round on. n1-sharing needs one more run with it; until then its result is: key bugs 3 of 3 twice, X1 and X2 missed twice.
 
+## Change after ticket 2, round 1 (23 Dec)
+
+Key bugs of n2-views: 2 of 2 for all three setups. Outside the key, repeated by script: the tooltip stays old after a click (ReconQA, one line), "Move or copy" follows a changed
+"Show hidden files" switch only after a reload (ReconQA; careful saw it from the other side), and the view button takes the focus but ignores Enter and Space (careful, one line;
+**missed by ReconQA**, which wrote "keyboard: not tried"). ReconQA now tries the controls a ticket names once with the keyboard. n3-sidebar, n4-storage and all second rounds use this version.
+
 ## Budget and a stopped run (23 Dec)
 
 The owner raised the money for all tests, so this test may cost up to $47 (was $32). One ReconQA run of n3-sidebar was stopped after 10 minutes by the owner's usage limit, before

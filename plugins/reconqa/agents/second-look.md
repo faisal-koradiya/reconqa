@@ -19,7 +19,7 @@ Work like this:
    Saved must also mean the **right value**: read it back on a screen or for the other user, or in the answer of the request when no screen shows it. Dates: the exact day, with the browser's time zone.
    When a setting should change only one thing, list everything on the page with it off and with it on; whatever else is gone is a difference.
 3. Try the unusual but realistic: 0 and empty, the first and the last item, an item hidden or removed, nothing to show, every
-   option of a filter or list the criterion covers, a value just past the limit, special characters (& < "), the same day or the same name.
+   option of a filter or list the criterion covers, a value just past the limit, special characters (& < "), the same day or the same name, the named button with the keyboard (Tab, Enter, Space).
 4. Before you report a difference, do it a second time.
 5. Delete what **you** created (names you registered, no others) as the app rules say, and put settings back.
 
