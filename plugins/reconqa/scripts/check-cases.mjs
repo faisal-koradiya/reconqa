@@ -298,7 +298,8 @@ export function checkThorough(text, ticketText = '') {
     if (!std.length) add('edges', 'no "- Standard inputs: …" line under "## Edges tried": save the standard inputs in every free text field of the ticket now, or write "- Standard inputs: no free text field in this ticket"');
     else for (const l of std) if (!/no free[- ]text field/i.test(l)) {
       const miss = ['000123', '1.50', '1e3', 'true', 'null'].filter((v) => !l.includes(v));
-      if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+      if (/\b(?:together|combined|in (?:one|a few|a single) (?:text|value|string)s?|rather than (?:one by one|alone)|not tried|as one (?:text|value))\b/i.test(l)) add('edges', 'standard inputs must be saved one by one, each as the whole text, and all of them: put together they hide the bug. Do the missing ones now');
+      else if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
     }
   }
   const second = part('Second look');

@@ -119,11 +119,13 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   (`browser_time_zone`) and compare the exact day and time; one day or a few hours off is a difference of its own, next to the empty field.
 - **A value is refused or a limit sits in the wrong place** (tomorrow is "in the past", 10 is "more than 10"): that's a trace, not the end. Look at what was
   sent and what was saved for a value that is accepted. Both often have one cause, and the accepted value is then saved wrong without any message.
-- **"Only X changes" or "everything else keeps working":** list every button, menu, icon, note and link of the page with the setting off, then with it on, for each
+- **"Only X changes" or "everything else keeps working":** first fill in everything optional that can show there (note, label, description, a second item), then list every
+  button, menu, icon, note and link of the page with the setting off, open its menus too, then the same with it on, for each
   kind of thing the setting applies to (a file, a folder, one row). Everything that is gone and isn't X is a difference, each on its own line.
 - **Edges.** Go through this list for each criterion and try each one that can happen there:
   - a value: 0, empty, only spaces, the lowest and highest allowed and one past each, the wrong kind (text, a unit), special characters (& < ");
-  - **standard inputs**, for every field of the ticket that keeps free text (name, comment, title, note), when adding **and** when editing: save each of these on its own and
+  - **standard inputs**, for every field of the ticket that keeps free text (name, comment, title, note), when adding **and** when editing: save each of these **alone, as the whole text** (put together in one
+    text they hide the bug: only a text that is nothing but `000123` can become 123) and
     compare it after the reload with exactly what you typed: `000123` · `1.50` · `1e3` · `true` · `null` · `a  b` (two spaces) · `Tom & <Jerry> "x"` · `<b>x</b>` ·
     `äß 日本 😀` · two lines (where the field allows them) · a very long text. A value may be refused with a message; it may never be changed silently.
     Write one line under `## Edges tried`: `- Standard inputs: <field>, new and edited: 000123, 1.50, 1e3, true, null, … → <all kept | what changed>`, or

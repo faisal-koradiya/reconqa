@@ -28,5 +28,7 @@ test('thorough: the standard inputs are tried in every free text field, or the t
   assert.deepEqual(t('- Standard inputs: comment, new and edited: 000123, 1.50, 1e3, true, null, two spaces → 000123 became 123, the rest kept'), []);
   assert.match(t('- Standard inputs: comment: 1.50, true → kept')[0], /try 000123, 1e3, null/);
   assert.match(t('- Standard inputs: comment: 000123, 1.50, 1e3, true, null')[0], /what you saw/);
+  assert.match(t('- Standard inputs: label: 000123, 1.50, 1e3, true, null, put together in a few values rather than one by one → all kept')[0], /one by one/);
+  assert.match(t('- Standard inputs: label: 000123, 1.50, 1e3, true, null → kept. Very long text not tried')[0], /one by one/);
   assert.deepEqual(t('- Standard inputs: no free text field in this ticket'), []);
 });

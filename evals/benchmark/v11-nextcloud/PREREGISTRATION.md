@@ -90,3 +90,9 @@ that the fix works, not that ReconQA would have found it by itself. The first ro
 Claude with the careful request also **missed N7** and found N6. It found two real problems that ReconQA missed, both repeated by script: after the sidebar is closed and opened again, removing the star is
 not saved (X3), and ":)" with Enter becomes a flag instead of being sent (X4). ReconQA in turn reported problems with editing comments that the careful run didn't (to be checked by hand).
 Two more general rules were added: repeat each action, also after reopening its panel, and type like a user. n4-storage and all later rounds use them.
+
+## Third run of ticket 1 (23 Dec, version 9060d8a)
+
+Key bugs 3 of 3. **X1 found and proven** ("30 December saved as 29"), after two runs without it. X2 (the note) was missed again: the visitor page had no note to lose, because none was filled in. The run also
+typed the standard inputs combined in a few texts, which would hide N7. Both rules were made clearer, and the check now refuses combined inputs. In n4-storage, "two files uploaded together are both
+stored" (careful) could not be repeated by hand (5 of 5 times the second file was refused).
