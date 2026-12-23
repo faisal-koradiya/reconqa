@@ -69,3 +69,8 @@ What changed in ReconQA, on test apps only: it may read one request or response 
 needs a yes. Checked with the browser tool on this app: picked 30 Dec, the answer said 29 Dec; a test PDF was uploaded.
 
 Tickets 2 to 4 run with this version from their first round on. n1-sharing needs one more run with it; until then its result is: key bugs 3 of 3 twice, X1 and X2 missed twice.
+
+## Budget and a stopped run (23 Dec)
+
+The owner raised the money for all tests, so this test may cost up to $47 (was $32). One ReconQA run of n3-sidebar was stopped after 10 minutes by the owner's usage limit, before
+any result was read. It is repeated from the start; its cost ($2.08) counts.
