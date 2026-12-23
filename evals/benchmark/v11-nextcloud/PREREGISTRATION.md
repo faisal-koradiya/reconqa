@@ -86,3 +86,7 @@ any result was read. It is repeated from the start; its cost ($2.08) counts.
 ReconQA found N6 but **missed N7** (a comment 000123 becomes 123): it never tried a text made only of digits. Mark 1 is therefore not met in round 1. ReconQA now has a fixed set
 of standard inputs for every free text field, and its check refuses a result without them. The set was added after seeing this miss, so a second round of n3-sidebar can only show
 that the fix works, not that ReconQA would have found it by itself. The first round stays in the results.
+
+Claude with the careful request also **missed N7** and found N6. It found two real problems that ReconQA missed, both repeated by script: after the sidebar is closed and opened again, removing the star is
+not saved (X3), and ":)" with Enter becomes a flag instead of being sent (X4). ReconQA in turn reported problems with editing comments that the careful run didn't (to be checked by hand).
+Two more general rules were added: repeat each action, also after reopening its panel, and type like a user. n4-storage and all later rounds use them.

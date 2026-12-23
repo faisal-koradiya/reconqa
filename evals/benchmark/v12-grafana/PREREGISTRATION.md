@@ -3,7 +3,7 @@
 **Question.** The Nextcloud test showed gaps, and ReconQA's rules were changed after each one. Do the changed rules also work on an app that had no part in those changes?
 
 - **App:** Grafana 9.0.0 (June 2022), a local copy with two invented users and made-up numbers. Nothing is sent to the project.
-- **ReconQA version:** 4cd08c0, fixed before any run on Grafana. If a crash or a blocked step makes a run useless, that is fixed, noted here, and the run repeated.
+- **ReconQA version:** the last commit before the first run on Grafana (named in RESULTS.md), fixed from then on. If a crash or a blocked step makes a run useless, that is fixed, noted here, and the run repeated.
 - **Tickets:** 2, in our own words, saying what each feature should do. No ticket names or hints at a bug.
 - **Key:** 4 real bugs ([KEY.md](KEY.md)).
 - **Setups:** ReconQA, Claude alone with the long careful request, Claude alone with one line. One run each per ticket: a small test. Same model (Claude Sonnet 5.6), same browsers, same

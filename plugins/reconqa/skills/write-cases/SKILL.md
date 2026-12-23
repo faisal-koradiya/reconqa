@@ -132,6 +132,10 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   - options: each option of a filter, list or switch the criterion covers, with and without results;
   - dates: past, future, equal to the limit;
   - state: before anything exists, after it is finished, after a reload, changed back again; each role the ticket names.
+  - **again, without a reload**: do each action twice in a row (on, off, on), then close the panel or window, open it again for the same item, and do it twice more. Read the
+    saved state after **each** click (reload in the second browser, or the answer of the request): an icon that changes is no proof;
+  - **like a user**: type key by key (`"slowly": true`) at least once per text field, with a text that opens suggestions if there are any (`:)`, `@`, `#`), and send it once with Enter and once
+    with the button;
   - keyboard: every button, switch or menu a criterion names, once with Tab to it, then Enter and Space. Focus lands on it but nothing happens: put it under
     "Also seen" (or as a mismatch when the ticket speaks of the keyboard);
   A result for one of them says nothing about the others. Write them under `## Edges tried`: `- AC<n>: <edge> → <what you saw>; …`, or
