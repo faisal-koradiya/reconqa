@@ -280,8 +280,30 @@ export function checkTicketTextMarked(text, ticketText, atlasTexts) {
   return problems;
 }
 
+// --thorough (write-cases without --quick): the edges of every criterion and the second look must be written down.
+export function checkThorough(text, ticketText = '') {
+  const part = (name) => text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^#{1,2}\\s|(?![\\s\\S]))`, 'im'))?.[1]?.trim();
+  const problems = []; const add = (rule, msg) => problems.push({ line: 1, rule, msg });
+  const edges = part('Edges tried');
+  if (!edges) add('edges', 'no "## Edges tried" section: one line per criterion with the edges you tried and what you saw');
+  else {
+    const list = ticketText.split(/^#+\s+acceptance criteria[^\n]*$/im)[1]?.split(/^#/m)[0] ?? '';
+    const known = [...list.matchAll(/^\s*(\d+)[.)]\s/gm)].map((m) => Number(m[1]));
+    const lines = edges.split('\n').filter((l) => /^\s*[-*]\s/.test(l));
+    const has = (n) => lines.some((l) => new RegExp(`^\\s*[-*]\\s+\\**(?:AC\\s?\\d+\\s*,\\s*)*AC\\s?${n}\\b`, 'i').test(l) && /→|->|no edges?:/i.test(l));
+    const left = known.filter((n) => !has(n));
+    if (left.length) add('edges', `no edges for AC${left.join(', AC')}: try them now, or write "AC<n>: no edges: <why none can happen>"`);
+  }
+  const second = part('Second look');
+  if (!second) add('second-look', 'no "## Second look" section: start the second look, repeat what it found, and list each difference with its result');
+  else for (const l of second.split('\n')) {
+    if (/^\s*[-*]\s+\**AC\s?\d/i.test(l) && !/\brow \d+|also seen|not confirmed:\s*\S/i.test(l)) add('second-look', `no result for "${l.trim().slice(0, 80)}": repeat it, then write "row <n>", "also seen" or "not confirmed: <what you saw>"`);
+  }
+  return problems;
+}
+
 if (isMain(import.meta.url)) {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2); const th = args.indexOf('--thorough'); if (th >= 0) args.splice(th, 1);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args.splice(pi, 2)[1] : '.';
   const file = args[0];
@@ -310,6 +332,7 @@ if (isMain(import.meta.url)) {
   const ticketFile = ticketRef && inside(project, resolve(project, ticketRef)) ? resolve(project, ticketRef) : null;
   const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
   if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
+  if (th >= 0) r.problems.push(...checkThorough(text, ticketText));
   r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {

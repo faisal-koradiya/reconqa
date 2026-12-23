@@ -110,7 +110,7 @@ in" message):
   - Not seen and the effect is unclear, or you couldn't re-try: `open`, reason `message not captured`.
 - **Looks** (an icon, a colour, greyed, faded, a position): take a screenshot of that element (by its ref) into
   `<output.atlas>/shots/<area-slug>/` and Read the file. Say what you saw. If the picture can't settle it: `open`, reason `visual check needed`.
-- **Budget:** the ticket's criteria come first, extras after. If `explore.max_steps` runs low, stop extras; any
+- **Budget** (exploring and quick checks only; a normal write-cases run has none): the ticket's criteria come first, extras after. If `explore.max_steps` runs low, stop extras; any
   criterion still untried is `open`, reason `budget (<used> of <max> steps)`.
 
 ## E. Clean up test data (unless `app.test_data.cleanup` is `keep`)
