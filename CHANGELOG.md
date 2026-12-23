@@ -2,7 +2,7 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [1.0.0] - 2026-12-23
+## [1.0.0] - 2026-12-24
 
 Easier to start, easier to share.
 
@@ -26,7 +26,9 @@ Easier to start, easier to share.
 - **`/reconqa:test-summary`**: one page for your manager: what was tested, what failed, open bugs and questions, and what was not tested. A script counts it, and it
   gives no verdict.
 - **It acts more like a user.** Each action is done twice and again after its panel was closed and reopened, text is typed key by key and sent with Enter, and controls are tried with the keyboard.
-- **Standard inputs in every text field** (`000123`, `1.50`, `true`, `null`, special characters …), new and edited; the check refuses a result without them.
+- **Standard inputs in every text field** (only spaces, `000123`, `1.50`, `true`, `null`, special characters …), new and edited, and each saved value is used again where the ticket needs it (search, filter, list). The check refuses a result without them.
+- **Two people on the same record:** ReconQA tries what happens when two users edit the same thing, one after the other.
+- **[Hands-on guide](docs/HANDS-ON.md):** from a ticket to a bug report in 8 steps, with a picture of every answer.
 - **It proves wrong saved values.** ReconQA reads the exact value back, also from the server's answer when no screen shows it, and knows the browser's
   time zone. On a test app this needs no question any more (login headers still do). The same goes for uploading files it made itself.
 - A frozen page no longer blocks a run for hours: `/reconqa:doctor` checks for a time limit on browser steps (2 minutes suggested), ReconQA clicks a field before it types, and when a browser stops answering it reports what was checked and what was not.
@@ -45,6 +47,9 @@ Easier to start, easier to share.
 - A `|` inside a table cell no longer shifts the columns in checks.
 
 ### Tested
+- On real bugs in three old open-source apps, 8 tickets, known bugs scored blind. Grafana and Kanboard (rules fixed before the test): ReconQA and Claude alone found the same 7 of 8 known bugs; ReconQA found 24
+  other real problems, Claude alone 18 with a careful request and 7 with one line. Nextcloud (rules still changing): 7 of 8 like the careful request, and fewer other problems at first (11 and 13). ReconQA missed
+  2 of 5 goals on Kanboard and 1 of 5 on Nextcloud. [All results](docs/RESULTS.md).
 - Before the second check was added: on Moodle 4.1.0, an old open-source app, with 9 bugs that real users reported later: 16 of 18 found in two runs, no false alarm, all 5 pass
   marks met. Two of the 16 describe the bug only in part; without them it is 14. Claude alone found 8 of 9. [Results](evals/benchmark/v10-legacy/RESULTS.md).
 
