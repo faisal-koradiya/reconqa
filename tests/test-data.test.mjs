@@ -36,6 +36,8 @@ test('created list: an account is never recorded as deleted', () => {
   addCreated(s, { kind: 'item', name: 'reconqa-8c9d0e1f@example.test' }, 'reconqa');
   assert.throws(() => markCreated(s, 'reconqa-8c9d0e1f@example.test', 'deleted'), /never deleted/, 'an email name is an account whatever the kind');
   markCreated(s, 'reconqa-0a1b2c3d@example.test', 'left', 'accounts are not deleted');
+  addCreated(s, { kind: 'task', name: 'reconqa-6ba2b061 :) @' }, 'reconqa');
+  markCreated(s, 'reconqa-6ba2b061 :) @', 'deleted'); // an @ among other characters is no account
   assert.equal(s.records[0].status, 'left');
 });
 

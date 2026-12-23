@@ -62,7 +62,7 @@ export function addCreated(state, { kind, name, where, on }, prefix, now = new D
 }
 // Sign-ups stay: deleting an account can take other data with it and often needs its password.
 const ACCOUNT_KINDS = new Set(['account', 'user', 'member', 'profile', 'customer', 'login']);
-export const isAccount = (r) => ACCOUNT_KINDS.has(String(r.kind).toLowerCase()) || String(r.name).includes('@');
+export const isAccount = (r) => ACCOUNT_KINDS.has(String(r.kind).toLowerCase()) || /^\S+@\S+$/.test(String(r.name));
 // Records the app names itself (a default label set, a starter workspace): not prefixed, so never cleaned up.
 // Logged as left behind the moment they are made, so a person can see and remove them.
 export const APP_NAMED_CAP = 3;
