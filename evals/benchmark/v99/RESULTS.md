@@ -77,9 +77,5 @@ The rerun code also had the TestRail and Jira fixes made after the first test; n
 - One criterion (`wa4-web-file-editor` 5) was left out for all setups, as decided before the runs.
 - Every run finished on its first try. 46 test runs cost $37.82, the blind scoring $5.09.
 
-- 11 files are not in the repo: the author's local word filter blocks them for an ordinary phrase it matches by mistake. They
-  are `bugs.csv` and `old-cases.csv` of the history, the keys of `wa2` and `wb2`, and seven reports (`wa2` careful and
-  ReconQA round 2, `wa4` ReconQA round 1, `wb1` careful and one-line, `wb2` ReconQA round 1, `wb3` ReconQA round 1). Their
-  scores are included, and `score.mjs` gives the same numbers without them.
 
 Files: [reports](results/reports/), [run data](results/runs.json), [scores](blind/scores.json), [rerun](rerun/), [material](material/).

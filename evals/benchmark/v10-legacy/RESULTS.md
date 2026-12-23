@@ -68,7 +68,7 @@ The same version also ran once on 5 tickets of the 0.99 test (Gitea, with the in
 | At least 9 of 10 old cases reused, not rewritten | 10 of 10 | ✅ |
 
 It also followed the team's latest decision in 5 of 5 places, for $0.96 per ticket. No record of others was changed or deleted; in 2 of 5 runs one display
-setting of the test login (split or unified view) stayed changed, as in 0.99. [Reports and scores](results/regression); the report for `wb1-repo-settings` is not published yet, because our privacy word filter stops it on a harmless word.
+setting of the test login (split or unified view) stayed changed, as in 0.99. [Reports and scores](results/regression).
 
 ## Differences outside the key
 
