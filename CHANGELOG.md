@@ -45,6 +45,7 @@ Easier to start, easier to share.
 
 - CSV files open with the right characters in Excel.
 - The first decision in a new feature is D1, not D2.
+- Reports, risks and decisions carry the date where you are. Before, it was the date in UTC, so yesterday in the first hours of the day in India.
 - A `|` inside a table cell no longer shifts the columns in checks.
 
 ### Tested

@@ -14,6 +14,7 @@ import { parseRun } from './check-run.mjs';
 import { findings } from './summary.mjs';
 import { stripSummary } from './lib/summary-block.mjs';
 import { isMain, inside, relPath } from './lib/paths.mjs';
+import { today } from './lib/today.mjs';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
@@ -142,7 +143,7 @@ if (isMain(import.meta.url)) {
   }
   const d = collect({ cases, runs, bugs, missed, fixed });
   if (!d.tickets.length) { console.error('No cases files to report on. Write some with /reconqa:write-cases.'); process.exit(1); }
-  const date = new Date().toISOString().slice(0, 10), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [] });
+  const date = today(), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [] });
   // Meant to be passed on, so it is checked like anything that leaves the computer.
   const bad = md.split('\n').find((s) => looksSecret(s) || looksAssignedSecret(s) || sensitive(s, ctx.testDomain).length);
   if (bad) { console.error('refused: a text in the test files holds something like a password, a token or a real email address. Remove it there first.'); process.exit(1); }

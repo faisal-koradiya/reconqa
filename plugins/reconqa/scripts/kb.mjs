@@ -34,10 +34,10 @@ import { inside, isMain, relPath } from './lib/paths.mjs';
 import { parseBugs, areaCounts, checkRisks, workName, addRisk } from './lib/bugs.mjs';
 import { suggestFeature, atlasIndex } from './lib/import.mjs';
 import { KINDS, readHistory, writeHistory, loadHistory, historyCounts, searchHistory, historyLines, indexName, historyDir, styleFacts, knowledge, knowledgeLines } from './lib/history.mjs';
+import { today } from './lib/today.mjs';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TEMPLATES = join(PLUGIN_ROOT, 'templates', 'kb');
-const today = () => new Date().toISOString().slice(0, 10);
 
 export function run(argv, { out = console.log, err = console.error } = {}) {
   const args = [...argv];

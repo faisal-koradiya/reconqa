@@ -18,6 +18,7 @@ import { inside, relPath } from './paths.mjs';
 import { looksSecret } from './kit.mjs';
 import { csvRecords, mapColumns } from './csv.mjs';
 import { parseCases } from '../check-cases.mjs';
+import { today } from './today.mjs';
 
 export const FEATURE_FILES = ['overview.md', 'decisions.md', 'known-issues.md'];
 export const DEFAULT_LOAD = ['decisions.md', 'known-issues.md'];
@@ -611,7 +612,7 @@ export function addIssue(ctx, folder, { title, status = 'open', bug, link, seen,
   if (bug && text.includes(`[src: bug:${bug}]`)) return { problem: `${bug} is already listed in known-issues.md` };
   const id = nextId(text, 'K');
   const entry = [`## ${id} ${oneLine(title)}`, `- Status: ${status}`, bug ? `- Bug: [src: bug:${bug}]` : null, link ? `- Link: ${link}` : null,
-    screens ? `- Screens: ${oneLine(screens)}` : null, `- Seen: ${seen ?? new Date().toISOString().slice(0, 10)}`].filter(Boolean).join('\n') + '\n';
+    screens ? `- Screens: ${oneLine(screens)}` : null, `- Seen: ${seen ?? today()}`].filter(Boolean).join('\n') + '\n';
   return { id, entry, file, text: text.replace(/\n*$/, '\n\n') + entry };
 }
 

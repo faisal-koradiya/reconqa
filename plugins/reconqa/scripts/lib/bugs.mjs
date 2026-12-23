@@ -9,6 +9,7 @@ import { looksSecret } from './kit.mjs';
 import { parseIndex } from './kb.mjs';
 import { relPath } from './paths.mjs';
 import { loadHistory } from './history.mjs';
+import { today as localToday } from './today.mjs';
 
 // Column names bug trackers use in CSV exports (first match wins, in this order).
 export const BUG_COLUMNS = {
@@ -87,7 +88,7 @@ function otherBugIds(ctx) {
 }
 
 // One new risk from a bug that was missed: { id, entry, file, text } or { problem }. folder: a feature, or "cross-area".
-export function addRisk(ctx, folder, { what, check, bug, today = new Date().toISOString().slice(0, 10) }) {
+export function addRisk(ctx, folder, { what, check, bug, today = localToday() }) {
   const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
   const w = one(what), c = one(check), b = one(bug).replace(/^bug:/, '');
   if (!w || !c || !b) return { problem: 'give --what, --check and --bug' };

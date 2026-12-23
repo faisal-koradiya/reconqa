@@ -100,3 +100,10 @@ test('test summary page: safe HTML, written next to the text, refused when a tex
   writeFileSync(f, readFileSync(f, 'utf8').replace(/^# .*/m, '# Seen by anna@corp.example'));
   const bad = node([s, '--project', dir]); assert.equal(bad.status, 1); assert.match(bad.stderr, /real email/);
 });
+
+test('dates are the date where the user is, not in UTC', () => {
+  const early = "import('./plugins/reconqa/scripts/lib/today.mjs').then((m) => console.log(m.today(new Date('2026-12-23T20:50:00Z'))))";
+  for (const [TZ, want] of [['Asia/Kolkata', '2026-12-24'], ['America/New_York', '2026-12-23']]) {
+    assert.equal(spawnSync(process.execPath, ['-e', early], { env: { ...process.env, TZ }, encoding: 'utf8' }).stdout.trim(), want, TZ);
+  }
+});

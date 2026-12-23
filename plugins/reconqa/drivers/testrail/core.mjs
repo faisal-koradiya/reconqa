@@ -11,6 +11,7 @@ import { parseCases } from '../../scripts/check-cases.mjs';
 import { parseRun } from '../../scripts/check-run.mjs';
 import { sensitive } from '../../hooks/lib/gate-core.mjs';
 import { createHash, randomBytes } from 'node:crypto';
+import { today as localToday } from '../../scripts/lib/today.mjs';
 
 export const BATCH_ID = /^(cases|results)-[0-9a-f]{8}$/;
 const hashOf = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 16);
@@ -69,7 +70,7 @@ export function runResults(text) {
 
 // writePending(id, summary) / readPending(id) / dropPending(id): the batch summary the write gate
 // shows when the user is asked about the upload (kept in .reconqa/pending/, which the model cannot write).
-export function createDriver({ config, fetchImpl = fetch, env = process.env, readText, readMap, writeMap, writePending, readPending, dropPending, today = () => new Date().toISOString().slice(0, 10), timeoutMs = 20000 }) {
+export function createDriver({ config, fetchImpl = fetch, env = process.env, readText, readMap, writeMap, writePending, readPending, dropPending, today = localToday, timeoutMs = 20000 }) {
   const batches = new Map();
   const newId = (kind) => `${kind}-${randomBytes(4).toString('hex')}`;
   const leakCheck = (x) => { const leak = sensitive(x, config()?.app?.test_data?.email_domain); if (leak) throw new DriverError(`Not sending this to TestRail: ${leak}. Remove it from the file first.`); };
