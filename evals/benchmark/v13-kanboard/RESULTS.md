@@ -50,8 +50,18 @@ sub-task starts a timer; the user name is inserted, not the full name).
 
 ## What changed afterwards
 
-ReconQA now has to use every unusual value again wherever the ticket uses the field (search, filter, list), and its check refuses a report that doesn't say so. A repeat of the second ticket is shown here when
-it is done. It can't replace the first result.
+ReconQA now has to use every unusual value again wherever the ticket uses the field (search, filter, list), and it always tries a text of only spaces. Its check refuses a report without either.
+
+We repeated the second ticket on 24 December with these changes (version f6ba78a). **The repeat doesn't count in the tables above:** the rules were written after we had seen the misses, so it only shows that
+they work. It was compared with the key by us, not blind.
+
+| Second ticket | First run | Repeat |
+|---|---|---|
+| Known bugs, of 2 | 1 | 2 |
+| Other confirmed problems | 6 | 6 |
+| Time, cost | 17.7 min, $5.08 | 15.3 min, $4.72 |
+
+New in the repeat: the category named with digits only (K3), and names and comments of only spaces. Not reported again: the missing message when a name is already taken. No false alarm.
 
 ## Limits
 

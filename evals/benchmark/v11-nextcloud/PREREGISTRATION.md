@@ -96,3 +96,12 @@ Two more general rules were added: repeat each action, also after reopening its 
 Key bugs 3 of 3. **X1 found and proven** ("30 December saved as 29"), after two runs without it. X2 (the note) was missed again: the visitor page had no note to lose, because none was filled in. The run also
 typed the standard inputs combined in a few texts, which would hide N7. Both rules were made clearer, and the check now refuses combined inputs. In n4-storage, "two files uploaded together are both
 stored" (careful) could not be repeated by hand (5 of 5 times the second file was refused).
+
+**Correction (24 Dec):** that finding of the careful run is real. It depends on timing: in 5 more tries by script, both files were stored once (31.2 MB of 30 MB). ReconQA's second run of this ticket found
+it too. Our first 5 tries were too few.
+
+## Second round (23 and 24 Dec)
+
+n3-sidebar and n2-views ran with version e8caf55, n4-storage with f6ba78a. One run of n4-storage was stopped after 18 minutes by the owner's usage limit, before any result was read; it was repeated from
+the start. All rules added until then are general, but they were added after seeing the first round, so this round shows that the fixes work, not that ReconQA finds these bugs in an app it doesn't know.
+Grafana and Kanboard are the tests for that.
