@@ -42,3 +42,19 @@ What changed:
 - The cut-off run is repeated from the start. It is reported in the results, and its cost (about $1.78) counts towards the $32.
 
 Tickets, answer key and pass marks are unchanged.
+
+## Change after ticket 1, round 1 (23 Dec)
+
+ReconQA found all 3 key bugs of n1-sharing (N1, N2, N3), but it missed two real problems that are not in the key. Both repeated by script:
+
+| | Problem | ReconQA | Claude, careful | Claude, one line |
+|---|---|---|---|---|
+| X1 | A link's end date is saved one day early in a time zone ahead of UTC (picked 30 Dec, saved 29 Dec, no message; correct in UTC) | only the sign: "tomorrow is refused" | found | found |
+| X2 | With "Hide download" on, a visitor can't open the note of a shared file any more | missed | found | to be scored |
+
+Mark 2 counts only the key bugs, but the aim is that ReconQA never finds less than Claude alone, so this counts as a miss and is reported.
+Cause: it checked that a date was saved, not which one. Two general rules were added to `write-cases` and the second look: read the exact value back, and
+when a setting should change one thing only, list the page before and after.
+
+From here on every ReconQA run uses the new version. The first round of n1-sharing stays as it is, with the old version; its second round is the repeat.
+Real problems outside the key are now counted for every setup and reported next to the key bugs.

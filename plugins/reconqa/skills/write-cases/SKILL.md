@@ -113,6 +113,14 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   the whole page (search it for `dialog|error|alert|warning` too), then reload.
 - Something that should be saved has three states: before, right after the action, after the reload. Compare all three before you write "saved", and write them down
   (`off → clicked: on, no message → reloaded: on`). Different after the reload means **not saved**.
+- **Saved is not enough: is it the value you entered?** Read it back where it counts: the same screen after the reload, another page, the
+  other user or visitor who gets it. If no screen shows it, read it in the answer of the request that saves or loads it (`browser_network_requests`).
+  A field that comes back empty hides its value, so there this is a must. Dates and times: note the browser's time zone (a script or
+  the console shows it) and compare the exact day and time; one day or a few hours off is a difference of its own, next to the empty field.
+- **A value is refused or a limit sits in the wrong place** (tomorrow is "in the past", 10 is "more than 10"): that's a trace, not the end. Look at what was
+  sent and what was saved for a value that is accepted. Both often have one cause, and the accepted value is then saved wrong without any message.
+- **"Only X changes" or "everything else keeps working":** list every button, menu, icon, note and link of the page with the setting off, then with it on, for each
+  kind of thing the setting applies to (a file, a folder, one row). Everything that is gone and isn't X is a difference, each on its own line.
 - **Edges.** Go through this list for each criterion and try each one that can happen there:
   - a value: 0, empty, only spaces, the lowest and highest allowed and one past each, the wrong kind (text, a unit), special characters (& < ");
   - a list or parts: none, one, the first, the **last**, one that is hidden or removed;
