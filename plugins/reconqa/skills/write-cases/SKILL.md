@@ -126,10 +126,10 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
   - a value: 0, empty, only spaces, the lowest and highest allowed and one past each, the wrong kind (text, a unit), special characters (& < ");
   - **standard inputs**, for every field of the ticket that keeps free text (name, comment, title, note), when adding **and** when editing: save each of these **alone, as the whole text** (put together in one
     text they hide the bug: only a text that is nothing but `000123` can become 123) and
-    compare it after the reload with exactly what you typed: `000123` · `1.50` · `1e3` · `true` · `null` · `a  b` (two spaces) · `Tom & <Jerry> "x"` · `<b>x</b>` ·
+    compare it after the reload with exactly what you typed: only spaces · `000123` · `1.50` · `1e3` · `true` · `null` · `a  b` (two spaces) · `Tom & <Jerry> "x"` · `<b>x</b>` ·
     `äß 日本 😀` · two lines (where the field allows them) · a very long text. A value may be refused with a message; it may never be changed silently.
     **Then use each saved value wherever the ticket uses that field:** search for it, pick it in the filter or list, sort by it, open its link, look as the other user. A name can be saved correctly and still never be found.
-    Write one line under `## Edges tried`: `- Standard inputs: <field>, new and edited: 000123, 1.50, 1e3, true, null, … → <all kept | what changed>; used in: <search, filter, list … → what each value gave | nowhere else>`, or
+    Write one line under `## Edges tried`: `- Standard inputs: <field>, new and edited: only spaces, 000123, 1.50, 1e3, true, null, … → <all kept | what changed>; used in: <search, filter, list … → what each value gave | nowhere else>`, or
     `- Standard inputs: no free text field in this ticket`;
   - a list or parts: none, one, the first, the **last**, one that is hidden or removed;
   - options: each option of a filter, list or switch the criterion covers, with and without results;

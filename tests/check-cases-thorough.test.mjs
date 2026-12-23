@@ -25,11 +25,11 @@ test('thorough: a second look done by the same session is refused, unless the ag
 test('thorough: the standard inputs are tried in every free text field, or the ticket has none', () => {
   const t = (line) => rules(`## Edges tried\n- AC1, AC2, AC3: 0 → fine\n${line}\n\n## Second look\nNone.\n`);
   assert.match(t('')[0], /Standard inputs/);
-  assert.deepEqual(t('- Standard inputs: comment, new and edited: 000123, 1.50, 1e3, true, null, two spaces → 000123 became 123, the rest kept; used in: nowhere else'), []);
-  assert.match(t('- Standard inputs: category name: 000123, 1.50, 1e3, true, null → all kept')[0], /used in/);
-  assert.deepEqual(t('- Standard inputs: category name: 000123, 1.50, 1e3, true, null → all kept; used in: search → 000123 finds nothing, the rest found'), []);
-  assert.match(t('- Standard inputs: comment: 1.50, true → kept')[0], /try 000123, 1e3, null/);
-  assert.match(t('- Standard inputs: comment: 000123, 1.50, 1e3, true, null')[0], /what you saw/);
+  assert.deepEqual(t('- Standard inputs: comment, new and edited: only spaces, 000123, 1.50, 1e3, true, null, two spaces → 000123 became 123, the rest kept; used in: nowhere else'), []);
+  assert.match(t('- Standard inputs: category name: only spaces, 000123, 1.50, 1e3, true, null → all kept')[0], /used in/);
+  assert.deepEqual(t('- Standard inputs: category name: only spaces, 000123, 1.50, 1e3, true, null → all kept; used in: search → 000123 finds nothing, the rest found'), []);
+  assert.match(t('- Standard inputs: comment: 1.50, true → kept')[0], /try 000123, 1e3, null, only spaces/);
+  assert.match(t('- Standard inputs: comment: only spaces, 000123, 1.50, 1e3, true, null')[0], /what you saw/);
   assert.match(t('- Standard inputs: label: 000123, 1.50, 1e3, true, null, put together in a few values rather than one by one → all kept')[0], /one by one/);
   assert.match(t('- Standard inputs: label: 000123, 1.50, 1e3, true, null → kept. Very long text not tried')[0], /one by one/);
   assert.deepEqual(t('- Standard inputs: no free text field in this ticket'), []);
