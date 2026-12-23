@@ -58,3 +58,14 @@ when a setting should change one thing only, list the page before and after.
 
 From here on every ReconQA run uses the new version. The first round of n1-sharing stays as it is, with the old version; its second round is the repeat.
 Real problems outside the key are now counted for every setup and reported next to the key bugs.
+
+## Change after ticket 1, round 2 (23 Dec)
+
+With the two new rules ReconQA again found all 3 key bugs, but still neither proved X1 nor found X2. It now wrote "the saved day may be one day earlier (inferred, not seen)" and
+gave the reason itself: ReconQA's own safety gate refused to show the server's answer, because nobody was there to say yes. The same gate refused every file upload in all
+three runs. Claude alone has no such gate.
+
+What changed in ReconQA, on test apps only: it may read one request or response body (never the headers), and upload small files it made itself. Everything else still
+needs a yes. Checked with the browser tool on this app: picked 30 Dec, the answer said 29 Dec; a test PDF was uploaded.
+
+Tickets 2 to 4 run with this version from their first round on. n1-sharing needs one more run with it; until then its result is: key bugs 3 of 3 twice, X1 and X2 missed twice.

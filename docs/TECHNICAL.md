@@ -451,6 +451,7 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | Shell command that writes to a device: `adb install/push/shell/reboot…`, `mosquitto_pub`, `mqtt pub`, writes or terminals on a serial port (`> /dev/ttyUSB0`, `picocom`, `COM3`) | deny |
 | App driver tool listed under `allow` in its map (`adapters/app/*.json`) | none |
 | App driver tool listed under `ask` (runs JavaScript in the page, uploads a file, changes cookies or storage) | **ask**, with the reason from the map |
+| Reading one request or response body (`part` given), or uploading a file from `.reconqa/test-files/`, on an app where test data is allowed and no environment is production | no question; headers, other files and links to files are still asked |
 | App driver tool listed under `deny`, or **not listed at all** on a driver prefix | deny (deny by default) |
 | Same op name as a map's `deny` or `ask` entry under another prefix (e.g. a plugin-installed driver) | deny or ask |
 | Tool of a server described in `.reconqa/connectors/`: under `reads` | none |
@@ -624,7 +625,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (367 tests)
+npm test        # unit tests, node:test, no installs (372 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

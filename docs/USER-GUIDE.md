@@ -736,7 +736,7 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 | "ReconQA write to … (also WHERE it goes)" | Sending something to a connected tool | Read the text and the project it goes to. Yes only if both are right. |
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |
 | "adds «…» screen text to cases written before the screen existed" | Something is trying to mark ticket text as confirmed screen text without checking the real screen | No. Then run `/reconqa:reconcile`, which checks it first. |
-| "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. |
+| "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. ReconQA's own small test files are uploaded to a test app without asking. |
 | "ReconQA write, check before approving" | Sending something to your bug tracker | Scroll up and read the whole text. Yes only if it's right. |
 | Anything you don't understand | | No. Then ask Claude "what was that for?" |
 

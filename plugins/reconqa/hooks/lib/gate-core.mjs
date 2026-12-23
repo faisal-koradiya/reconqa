@@ -3,9 +3,10 @@
 // 'none' = ReconQA has no opinion (normal Claude Code permissions apply).
 // Threat model: stops mistakes (wrong target, duplicate, delete, unreviewed write, leaked secret),
 // not a determined attacker with a shell.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, lstatSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname, basename } from 'node:path';
+import { realPath, samePath } from '../../scripts/lib/paths.mjs';
 import { fileURLToPath } from 'node:url';
 import { readCompiled, looksSecret } from '../../scripts/lib/kit.mjs';
 import { findProject } from './find-project.mjs';
@@ -25,6 +26,10 @@ const CONNECTOR_FILE = /\.reconqa[\\/]+connectors\b/;
 const CONNECTOR_ASK = 'ReconQA: this changes a connector description (.reconqa/connectors/): which tools of a team server may be used, and the address its key is sent to. Check it before approving.';
 // The created list decides what clean-up may delete: only test-data.mjs writes it.
 const CREATED_LIST = /\.reconqa[\\/]+created\.json\b/;
+// Files ReconQA made for upload checks: only scripts/test-file.mjs or the Write tool put something there.
+export const TEST_FILES = join('.reconqa', 'test-files');
+const TEST_FILES_RE = /\.reconqa[\\/]+test-files\b/;
+export const MAX_TEST_FILE = 30 * 1024 * 1024;
 // Pages (atlas, cases, reports) never belong in .reconqa/, which holds only config and hook state.
 const PAGE_IN_CONFIG = /(^|[\\/])\.reconqa[\\/](.*[\\/])?[^\\/]*\.md$/i;
 const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\btruncate\b|Set-Content|Out-File|Add-Content|\b(node|nodejs|python3?|perl|ruby|deno|bun|php)\b[^|;&]*\s(-e|-c|-p|-r|--eval|--print)\b)/i;
@@ -152,6 +157,40 @@ function addsUiMarksToPreUi(tool, args, target, project) {
   return false;
 }
 
+// A test app whose data ReconQA may create: allowed in the settings, no environment marked production or left
+// without a kind, and the app's own address is one of them (or this machine).
+export function isTestApp(app = {}) {
+  if (app.test_data?.allow_create !== true || !app.url) return false;
+  const envs = app.environments ?? [];
+  if (envs.some((e) => !['local', 'test', 'staging'].includes(e?.kind))) return false;
+  try { if (['localhost', '127.0.0.1', '[::1]'].includes(new URL(app.url).hostname)) return true; } catch { return false; }
+  return envs.some((e) => e.url === app.url);
+}
+// Null when every file is one ReconQA made for this test; otherwise why not.
+function testFilesProblem(paths, project) {
+  const dir = realPath(join(project, TEST_FILES));
+  if (!dir) return 'it is not in .reconqa/test-files/';
+  for (const p of paths) {
+    if (typeof p !== 'string' || resolve(p) !== resolve('/', p)) return 'the path is not a full path';
+    try {
+      const st = lstatSync(p);
+      if (!st.isFile() || st.nlink > 1) return `${basename(p)} is a link or not a plain file`;
+      if (!samePath(dirname(realPath(p) ?? p), dir)) return `${basename(p)} is not in .reconqa/test-files/`;
+      if (st.size > MAX_TEST_FILE) return `${basename(p)} is larger than 30 MB`;
+      if (looksSecret(readFileSync(p, 'latin1'))) return `${basename(p)} contains something that looks like a secret`;
+    } catch { return `${basename(p)} can't be read`; }
+  }
+  return null;
+}
+// Steps that need a yes in general, but are safe in one narrow form on a test app. Without them ReconQA
+// could not prove a wrong saved value or try an upload in a run nobody watches.
+function safeForm(op, args, cfg, project) {
+  if (op === 'browser_network_request') return ['request-body', 'response-body'].includes(args.part) && args.filename === undefined && isTestApp(cfg.app);
+  if (op !== 'browser_file_upload') return false;
+  if (args.paths === undefined || (Array.isArray(args.paths) && !args.paths.length)) return true; // closes the file window, sends nothing
+  return Array.isArray(args.paths) && !!project && isTestApp(cfg.app) && testFilesProblem(args.paths, project) === null;
+}
+
 // App driver tools: deny by default. Returns a decision, or null when the tool is on no driver prefix.
 function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) {
   const maps = { ...loadAppMaps(TM_ADAPTERS), ...loadAppMaps(appAdapterDir) };
@@ -183,6 +222,7 @@ function appDriverDecision(tool, cfg, appAdapterDir, args = {}, project = null) 
   // Clean-up of the run's own test data: the driver itself limits these to records the run created.
   // Only the exact value "own" (or no value: the default) skips the question.
   if (map.allow_own_cleanup?.includes(op) && (cfg.app?.test_data?.cleanup ?? 'own') === 'own') return none();
+  if (name === 'playwright' && safeForm(op, args, cfg, project)) return none();
   if (map.ask.includes(op)) return { decision: 'ask', reason: `ReconQA: ${op} ${map.ask_reasons?.[op] ?? "changes the browser's stored state (cookies, storage or login)"}. Check it before approving.${details}` };
   if (map.allow.includes(op)) return none();
   return deny(`${op} is not in the ${name} tool map, so it is blocked. A newer driver version may have added it; update adapters/app/${name}.json after checking what it does.`);
@@ -251,6 +291,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };
     if (CONNECTOR_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: CONNECTOR_ASK };
+    if (TEST_FILES_RE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: files in .reconqa/test-files/ may be uploaded to the test app without a question. Make them with `test-file.mjs` instead; approve only if this copies nothing private.' };
     if (KIT_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: this shell command may change the ReconQA config. Check it before approving.' };
     return none();
   }

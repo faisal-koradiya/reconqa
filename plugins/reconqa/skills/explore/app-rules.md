@@ -61,6 +61,7 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   users' data or personal data. Before saving any page, re-read it for passwords, tokens and personal data.
 - Screenshots go only in `<output.atlas>/shots/<area-slug>/`, of the element you need, never of a screen
   showing someone else's data. Traces, videos and recordings are not used.
+- Reading one body to compare a saved value is fine (driver guide); in files write only that value, never the body.
 - Blocked tools: `browser_evaluate` and running page code are refused by the gate; don't try them. Read files
   with Read and Glob (not `ls`/`cat`), and check the app with the driver, not `curl`.
 
