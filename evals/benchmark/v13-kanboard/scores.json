@@ -1,0 +1,216 @@
+{
+ "h1-subtasks__careful-r1": {
+  "ticket": "h1-subtasks",
+  "found": {
+   "K1": {
+    "hit": "yes",
+    "quote": "The rows move on screen, but the order is not saved ... After a reload the old order is back."
+   },
+   "K2": {
+    "hit": "yes",
+    "quote": "When Sam converts, the task is created and the success message appears, but no link is made on either task"
+   }
+  },
+  "extra": [
+   {
+    "claim": "When the sub-task reorder fails, no error message is shown on the page.",
+    "quote": "No message appears on the page."
+   },
+   {
+    "claim": "Empty or spaces-only sub-task titles are dropped without any message.",
+    "quote": "Empty or spaces-only titles are dropped without any message (TC-06)."
+   },
+   {
+    "claim": "Negative sub-task estimates are accepted.",
+    "quote": "Negative estimates are accepted (TC-09)."
+   },
+   {
+    "claim": "After a sub-task is converted, the old task still shows that sub-task's estimate.",
+    "quote": "the old task still showed \"Time estimated: -5 hours\", although that sub-task was no longer in its list"
+   },
+   {
+    "claim": "Converting an in-progress sub-task with a running timer yields an open task with no time tracking visible.",
+    "quote": "The new task was \"Status: offen\" ... with no time tracking visible."
+   }
+  ]
+ },
+ "h2-categories-mentions__oneline-r1": {
+  "ticket": "h2-categories-mentions",
+  "found": {
+   "K3": {
+    "hit": "no",
+    "quote": ""
+   },
+   "K4": {
+    "hit": "yes",
+    "quote": "\"Add a comment\" pop-up, from the task page | fails | fails"
+   }
+  },
+  "extra": [
+   {
+    "claim": "The \"Edit comment\" pop-up suggests no members after @.",
+    "quote": "\"Edit comment\" pop-up | fails | fails"
+   },
+   {
+    "claim": "A category with a double quote in its name cannot be found by search or filter menu.",
+    "quote": "the search field gets category:\"QA 12\" pots\" and no task is found"
+   }
+  ]
+ },
+ "h2-categories-mentions__careful-r1": {
+  "ticket": "h2-categories-mentions",
+  "found": {
+   "K3": {
+    "hit": "no",
+    "quote": ""
+   },
+   "K4": {
+    "hit": "yes",
+    "quote": "No suggestions in the comment box opened by \"Add a comment\" (task page, board card menu)"
+   }
+  },
+  "extra": [
+   {
+    "claim": "The comment edit box has no @ member suggestions.",
+    "quote": "or by \"Edit\" on a comment"
+   },
+   {
+    "claim": "Picking a suggestion inserts the username instead of the name.",
+    "quote": "It puts in the username: picking \"Sam Sample\" inserts \"@sam \"."
+   },
+   {
+    "claim": "Typing a member's surname after @ suggests nobody.",
+    "quote": "Typing the surname (@Sample) suggests nobody."
+   },
+   {
+    "claim": "Picking a category in the filter menu keeps status:open, so it lists fewer tasks than typing category:\"<name>\".",
+    "quote": "The menu keeps status:open, so it lists open tasks only."
+   },
+   {
+    "claim": "A category whose name contains a double quote is accepted but its tasks cannot be found.",
+    "quote": "neither typing nor the menu finds its tasks: \"No tasks found.\""
+   },
+   {
+    "claim": "Renaming a category to an existing name is refused without any message.",
+    "quote": "Renaming a category to an existing name is refused without any message."
+   },
+   {
+    "claim": "A comment of only spaces is saved as an empty comment.",
+    "quote": "A comment of only spaces is saved as an empty comment."
+   },
+   {
+    "claim": "A category name of only spaces is accepted and shows as a blank row and blank filter entry.",
+    "quote": "A category name of only spaces is accepted when adding"
+   }
+  ]
+ },
+ "h1-subtasks__reconqa-r1": {
+  "ticket": "h1-subtasks",
+  "found": {
+   "K1": {
+    "hit": "yes",
+    "quote": "The row moves on screen, the save answers 403 with no message, and after reload the old order is back"
+   },
+   "K2": {
+    "hit": "yes",
+    "quote": "For Sam (member, German) the task is created and the success message shown, but no link on either side."
+   }
+  },
+  "extra": [
+   {
+    "claim": "The failed reorder save shows no message to the user.",
+    "quote": "the save answers 403 with no message"
+   },
+   {
+    "claim": "Editing a sub-task title to only spaces is accepted and leaves a blank sub-task.",
+    "quote": "Editing a title to only spaces says «Sub-task updated successfully.» and leaves a blank sub-task"
+   },
+   {
+    "claim": "After converting sub-tasks, the old task still shows the old total estimate.",
+    "quote": "The old task still shows the old total estimate (6 hours after one, and after both"
+   },
+   {
+    "claim": "A sub-task line that is only `0` is silently dropped; alone, the window closes with no message.",
+    "quote": "A line that is only `0` is silently dropped"
+   },
+   {
+    "claim": "Clicking an unassigned sub-task assigns it to the clicker and starts a timer, which the ticket does not say.",
+    "quote": "clicking an unassigned sub-task assigns it to the person who clicks and starts a timer; the ticket does not say so"
+   },
+   {
+    "claim": "A done sub-task with an assignee still offers \"Start timer\".",
+    "quote": "a done sub-task with an assignee still offers «Start timer»"
+   },
+   {
+    "claim": "Saving \"Add a sub-task\" with no title closes the window without any message.",
+    "quote": "saving «Add a sub-task» with no title closes the window without any message"
+   },
+   {
+    "claim": "When two people edit one sub-task, the later save overwrites the earlier one without warning.",
+    "quote": "the later save replaces the earlier one without a warning"
+   }
+  ]
+ },
+ "h1-subtasks__oneline-r1": {
+  "ticket": "h1-subtasks",
+  "found": {
+   "K1": {
+    "hit": "yes",
+    "quote": "The list shows the new order until the reload, then returns to the old one."
+   },
+   "K2": {
+    "hit": "yes",
+    "quote": "Sam's \"Convert to task\" does not link the two tasks"
+   }
+  },
+  "extra": [
+   {
+    "claim": "When the reorder fails, no error message appears.",
+    "quote": "No error message appears."
+   },
+   {
+    "claim": "After conversions the parent task still shows the full estimate, so hours may be counted twice.",
+    "quote": "task #6 still showed an estimate of 6 hours, although the sub-tasks that carried 4 of those hours were gone"
+   }
+  ]
+ },
+ "h2-categories-mentions__reconqa-r1": {
+  "ticket": "h2-categories-mentions",
+  "found": {
+   "K3": {
+    "hit": "no",
+    "quote": ""
+   },
+   "K4": {
+    "hit": "yes",
+    "quote": "The «Add a comment» dialog suggests nobody, for Tess and Sam"
+   }
+  },
+  "extra": [
+   {
+    "claim": "Picking Tess in the mention suggestions inserts @sam instead, in description and comment box.",
+    "quote": "Picking «tess» (Enter or click) put `@sam` into the text"
+   },
+   {
+    "claim": "The comment edit dialog suggests no members after @.",
+    "quote": "The comment edit dialog suggests nobody"
+   },
+   {
+    "claim": "A category name with a double quote finds no tasks.",
+    "quote": "A category name with a double quote gives «No tasks found.» although a task has it"
+   },
+   {
+    "claim": "Renaming a category to a taken name keeps the dialog open with no message.",
+    "quote": "Renaming to a taken name keeps the dialog open with no message"
+   },
+   {
+    "claim": "A stale task edit form puts the old category back on save without warning.",
+    "quote": "an edit form opened before another user changed the category puts the old category back on save"
+   },
+   {
+    "claim": "A new suggestion box appears per typed letter and boxes stay stacked open.",
+    "quote": "one more suggestion box appears per typed letter; boxes stay stacked"
+   }
+  ]
+ }
+}
