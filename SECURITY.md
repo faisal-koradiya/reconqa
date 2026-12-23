@@ -32,13 +32,17 @@ Claude Code's own permission prompts are the backstop for that case:
 - don't allow-list `Bash` broadly while using ReconQA;
 - without Node.js installed, the gate is inactive and only those prompts apply.
 
+On a **test app**, ReconQA may read the body of one browser request without asking, to prove what was saved. Its guide forbids
+this for sign-in and token requests, but the gate sees only a request number and can't check that. So use test accounts whose
+password is used nowhere else.
+
 More detail: [docs/TECHNICAL.md](docs/TECHNICAL.md), sections 8 (the write gate) and 14 (known
 limits).
 
 ## In scope
 
 - The hooks in `plugins/reconqa/hooks/`
-- The Android and API drivers in `plugins/reconqa/drivers/`
+- The Android, API, TestRail and connector servers in `plugins/reconqa/drivers/`
 - The checking scripts in `plugins/reconqa/scripts/`
 - Anything that could send a password, token or real person's data to Claude or to a tracker
 

@@ -1,0 +1,5 @@
+{"ticket": "l3-quiz",
+ "found": {"2": {"hit": true, "quote": "On a quiz with no questions, ticking «Shuffle» is lost on reload (two quizzes tried)"},
+           "4": {"hit": true, "quote": "The Description has its own column «Q. 2» /0.00 with «-»"}},
+ "extra": [{"claim": "With Shuffle on, the Grades report column Q. 1 holds a question the student saw as Question 2.", "criterion": 4, "quote": "With «Shuffle» on, the column «Q. 1» holds \"Roses are plants.\", which the student saw as «Question 2»"},
+           {"claim": "The submit dialog counts the Description as an unanswered question.", "criterion": 3, "quote": "with both questions answered, the submit dialog says «Questions without a response: 1»"}]}

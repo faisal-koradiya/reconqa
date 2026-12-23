@@ -11,6 +11,7 @@ import { load } from './lib/kit.mjs';
 import { plan, checkPlan, apply, count } from './lib/reconcile.mjs';
 import { inside } from './lib/kb.mjs';
 import { isMain, relPath } from './lib/paths.mjs';
+import { today } from './lib/today.mjs';
 
 export function run(argv, { out = console.log, err = console.error } = {}) {
   const args = [...argv];
@@ -60,7 +61,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   if (cmd === 'apply') {
     const problems = checkPlan(p, atlasDir);
     if (problems.length) { for (const x of problems) err(`ERROR ${x}`); return 1; }
-    const date = new Date().toISOString().slice(0, 10);
+    const date = today();
     const r = apply(readFileSync(casesFile, 'utf8').replace(/\r\n?/g, '\n'), p, { skip, atlasPaths: p.pages.map((x) => `${config.output?.atlas ?? 'qa/atlas'}/${x}.md`), date, casesPath: p.cases, atlasDir });
     const reportFile = join(reportsDir, `reconcile-${basename(p.cases).replace(/\.[^.]+$/, '')}.md`);
     if (dry) { out(r.report); out(`(dry run: ${r.applied} would be converted; nothing written)`); return 0; }

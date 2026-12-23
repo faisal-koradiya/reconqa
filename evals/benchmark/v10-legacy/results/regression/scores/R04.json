@@ -1,0 +1,4 @@
+{"planted": {"2": true, "5": true}, "false_alarms": [], "decided": {"7": "followed"},
+ "covered": {"3": {"named": true, "rewritten": false}, "7": {"named": true, "rewritten": false}}, "risks": [true, false],
+ "rules": {"cases": 9, "title": 9, "should": 9, "role": 9, "steps": 9, "high": 9},
+ "note": "AC7: Decision 296, 'the ticket text is out of date. The app does this.' = followed. Mismatch row 3 (stale tab save) is a new problem the ticket does not mention ('nothing about two editors'), so it is not a false alarm against AC4. No new case is about the AC3 link or AC7 deletion. Risk 1: TC-WIKI-007. Risk 2: no case uses odd characters in a page title. High: TC-WIKI-007 data loss, TC-WIKI-008 access."}

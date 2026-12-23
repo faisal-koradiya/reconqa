@@ -19,7 +19,8 @@ export function casesToCsv(md) {
   const source = head ? `${head[1].trim()} + ${head[2].trim()}` : '';
   const problems = [];
   const out = [HEADER.join(',')];
-  const blocks = text.split(/^### /m).slice(1);
+  // A case ends at the next section: the numbered rows of "## Mismatches" are not steps of the last case.
+  const blocks = text.split(/^### /m).slice(1).map((b) => b.split(/^#{1,2}\s/m)[0]);
   let n = 0;
   for (const b of blocks) {
     const first = b.split('\n')[0].trim();
@@ -54,6 +55,7 @@ if (isMain(import.meta.url)) {
   }
   const r = casesToCsv(readFileSync(file, 'utf8'));
   if (r.problems.length) { for (const p of r.problems) console.error(p); process.exit(1); }
-  writeFileSync(dest, r.csv);
+  // The mark at the start tells Excel the file is UTF-8; without it «» and accents come out wrong.
+  writeFileSync(dest, `\uFEFF${r.csv}`);
   console.log(`wrote ${dest} (${r.cases} cases)`);
 }

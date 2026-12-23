@@ -6,7 +6,7 @@ version: 1
 
 app:
   url: null                       # set in your kit.yml, e.g. http://localhost:3000
-  target: web                     # what is under test; only web works today (android, api, mqtt, serial: after launch)
+  target: web                     # what is under test; web, android or api
   environments: []
   extra_origins: []              # other origins the app calls from the browser, e.g. http://localhost:3101 for a separate API
   auth:

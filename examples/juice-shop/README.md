@@ -1,6 +1,6 @@
 # Practice example: Juice Shop
 
-A ready project for your first try. Follow [section 5 of the guide](../../docs/USER-GUIDE.md#5-your-first-try-10-minutes-no-app-needed).
+A bigger example, with 100 old test cases. For your first try, start with [the small practice app](../first-try/README.md).
 
 The files in `qa/` were written by an early version of ReconQA in November 2026 and are kept as they were, because our
 automatic checks use them. A report from 0.99 looks different: it also lists what was checked in the app, which old cases

@@ -21,7 +21,11 @@ without the user's say-so. A rule that only lives in a prompt is followed most o
   Hooks read only this file and **refuse to act** if it is missing or its hash no longer matches
   (someone edited `kit.yml` and didn't recompile). Skills compile automatically at start.
 
-## Decision: writes to external tools (built in M3, designed now)
+## Decision: writes to external tools (first design)
+
+What was built differs: approval comes from Claude Code's own question, which shows the full content, plus a check for duplicates; only TestRail saves a preview first.
+The rest of this section is the design as first written.
+
 1. A skill that wants to write first saves a dry run (target, operation, payload, fingerprint) under `.reconqa/pending/`.
 2. Approval comes only from the user: Claude Code's own permission prompt, or the user typing `approve <id>`.
    The model cannot write to `.reconqa/pending/`.

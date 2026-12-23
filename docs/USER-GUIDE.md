@@ -12,7 +12,7 @@ that comes with ReconQA, so you can't break anything at work while you learn.
 2. [Words you'll see](#2-words-youll-see)
 3. [What you need](#3-what-you-need)
 4. [Install, step by step](#4-install-step-by-step)
-5. [Your first try (10 minutes, no app needed)](#5-your-first-try-10-minutes-no-app-needed)
+5. [Your first try (10 minutes, practice app included)](#5-your-first-try-10-minutes-practice-app-included)
 6. [Using it on your own app](#6-using-it-on-your-own-app)
 7. [Reading what it gives you](#7-reading-what-it-gives-you)
 8. [Filing a bug](#8-filing-a-bug)
@@ -100,7 +100,7 @@ If your company laptop blocks installing programs, ask IT to install them. A mes
 > Claude Code (docs.claude.com/en/docs/claude-code) on my laptop? It runs only against our test
 > servers. Thanks!
 
-Then continue at section 4.3.
+Then type `claude` in a terminal to sign in (end of section 4.2) and continue at section 4.3.
 
 ## 4. Install, step by step
 
@@ -152,17 +152,19 @@ you can check them. Use the one for your computer:
   Same as on Mac: Anthropic's official installer, safe to paste.
 
 If typing `claude` afterwards says "command not found" (Mac) or "not recognized" (Windows), close
-the terminal and open a new one, then try again.
+the terminal and open a new one, then try again. Still the same? Scroll up to what the installer printed: if it
+mentions "PATH", do what that message says, then open a new terminal.
 
 If your company blocks these, ask IT to install Claude Code for you.
 
 Then type `claude` in the terminal. The first time, it opens a browser page to sign in with your
-Claude account. After that you'll see a prompt where you can type to Claude. Type `/exit` to leave.
+Claude account. If it asks whether you trust the folder, the first choice may be "No, exit": press the **down arrow** to
+"Yes, I trust this folder", then Enter. After that you'll see a prompt where you can type to Claude. Type `/exit` to leave.
 
 ### 4.3 Get ReconQA
 
 If you don't have Git: on Mac, typing `git` in the terminal offers to install it; on Windows,
-download it from [git-scm.com](https://git-scm.com). Then, in a new terminal:
+download it from [git-scm.com](https://git-scm.com). On Windows, don't skip this: ReconQA's safety check needs it. Then, in a new terminal:
 
 ```
 cd Documents
@@ -171,7 +173,7 @@ git clone https://github.com/faisal-koradiya/reconqa.git
 
 This creates a folder `Documents/reconqa` with ReconQA in it. (On Windows, `cd Documents\reconqa`
 with a backslash works too.) Each new terminal starts in your home
-folder, so later you type `cd Documents` first to get back here. (No Git? On the ReconQA GitHub page,
+folder, so later you type `cd Documents` first to get back here. (No Git on your Mac? On the ReconQA GitHub page,
 click **Code**, then **Download ZIP**, and unzip it into Documents as a folder called `reconqa`.)
 
 ### 4.4 Add ReconQA to Claude Code
@@ -194,47 +196,64 @@ Each line should finish with a short success message. If you see an error instea
 Restart Claude Code (type `/exit`, then `claude` again). Type `/reconqa` and you should see the
 ReconQA commands in the list. Type `/exit` to leave.
 
-## 5. Your first try (10 minutes, no app needed)
+## 5. Your first try (10 minutes, practice app included)
 
-ReconQA comes with a finished example for a public demo shop called Juice Shop, so you can see
-results before setting anything up.
+ReconQA comes with a tiny practice app: the sign-up page of a made-up plant shop. It runs only on your computer.
+The ticket for it has **three mistakes** in it. Can ReconQA find them?
 
-1. Claude Code works on the folder you start it in, so first go into the example's folder:
+**Want to do the whole job once, from the ticket to the bug report, with a picture for each step?** Follow [the hands-on guide](HANDS-ON.md) (about 30 minutes).
+
+You need Google Chrome, and the install steps from [section 4](#4-install-step-by-step) must be done.
+
+1. Claude Code works on the folder you start it in. **Close the terminal and open a new one**, then go into the practice folder:
    ```
-   cd Documents/reconqa/examples/juice-shop
+   cd Documents/reconqa/examples/first-try
    claude
    ```
-2. A question may appear about a new "MCP server" called `playwright` (the browser helper). Pick
-   the option that says to continue **without** it: this first try doesn't need a browser.
-   Nothing breaks.
+2. Claude Code asks two things before it starts:
+   - **"Trust this folder?"** The first choice is "No, exit". Press the **down arrow** to get to "Yes, I trust this folder", then Enter.
+   - **"2 new MCP servers found in this project"** (MCP servers are helpers). `practice-app` is the plant shop and `playwright` lets ReconQA use
+     a browser. Both are ticked already: press the **down arrow** until you're on "Enable selected", then Enter.
+
+   The first time, it can take a minute to download the browser helper.
 3. Type:
    ```
-   /reconqa:write-cases tickets/new-customer-registration.md
+   /reconqa:write-cases tickets/sign-up.md --go
    ```
-4. Claude will ask permission to run a few commands that start with `node`, with a question like
-   "Do you want to proceed?" and numbered options. These are ReconQA's own checks. Pick **Yes**.
-   If something asks for anything else and you're not sure, pick **No**. Nothing breaks.
-   ReconQA may also list unclear points and ask "Go on with these assumptions, or wait for answers?".
-   For this practice ticket, answer **go on**.
-5. After a minute or two it tells you where it saved the cases. Open
-   `Documents/reconqa/examples/juice-shop/qa/cases/new-customer-registration.md`:
-   - **Mac:** in Finder, right-click the file, choose Open With, then TextEdit.
-   - **Windows:** right-click the file, choose Open with, then Notepad.
-   (If you have VS Code, it shows the tables nicely.)
+   `--go` means: don't stop for questions about the ticket, list them at the end. Permission questions still appear.
+4. A Chrome window opens and ReconQA tries the form. **Watch it, but don't click in that window.**
+   Claude may ask permission first, with a question like "Do you want to proceed?". Say **yes** to:
+   - `playwright` (the browser)
+   - saving files in this practice folder (`qa/` and `.reconqa/`)
+   - `node` commands with both `reconqa` and `scripts` in the path (ReconQA's own checks)
 
-The ticket in this example has four mistakes on purpose. Look at the **Mismatches / questions**
-table at the end of the file: ReconQA should have found them, for example that the ticket asks for
-an 8-character password while the app accepts 5.
+   If it asks for anything else and you're not sure, pick **No**. Nothing breaks.
+5. Usually after 3 to 10 minutes it tells you where it saved its work. Open these two files, in
+   `Documents/reconqa/examples/first-try/qa/`:
+   - `reports/sign-up-questions.html`: double-click it. It shows **what the ticket says next to what the app does**, with
+     pictures. In real work you would look through it and send it to your team. (Can't find the folder? Type `/exit`, then
+     `start qa\reports\sign-up-questions.html` on Windows or `open qa/reports/sign-up-questions.html` on Mac.)
+   - `cases/sign-up.csv`: the test cases. Open it with Excel or another spreadsheet program. (`cases/sign-up.md` is the same as a text
+     file, with a short summary at the top and the differences at the end.)
 
-**Try the existing-product path too.** The example also has 100 old test cases and a short manual
-with outdated parts hidden in them. Type:
+Did it find all three mistakes? [Compare with the answers](FIRST-TRY-ANSWERS.md).
+
+**Nothing opens, nothing changes for 10 minutes, or it says the app can't be reached?** Type `/mcp` in Claude Code: both helpers should say "connected". If not,
+type `/exit`, then these two lines. It asks about the helpers again; enable both.
 ```
-/reconqa:kb import samples/old-cases.csv --replace
+claude mcp reset-project-choices
+claude
 ```
-(`--replace` is only needed here because the example was imported once already. Leave it out for your own files.)
+It says that another program already uses the address? Close that program (or restart the computer) and try again.
 
-After a minute, open `qa/reports/import-old-cases.md` and look at the
-**Conflicts** table: old cases that expect something the app no longer does.
+**Want to see old test cases checked too?** The bigger example (`examples/juice-shop`, no browser needed: say no to `playwright` there) has 100
+old test cases, some of them out of date. Start `claude` in that folder and type:
+```
+/reconqa:kb compare samples/old-cases.csv --replace
+```
+It may say how many cases there are and ask whether to go on: say yes. The shop isn't running, so some cases end up as "Not checked".
+After a few minutes, open `qa/reports/import-old-cases.md` and look at the **Conflicts** table: old cases that expect something the
+app no longer does. (`--replace` is only needed here because the example was compared once already.)
 
 ## 6. Using it on your own app
 
@@ -254,7 +273,7 @@ claude
 /reconqa:setup
 ```
 
-It asks three things:
+It asks a few short questions, one at a time. "Not sure" is a fine answer:
 
 1. **Your app's address**, for example `http://localhost:3000` or `https://test.example.com`, and
    what kind of server it is (local, test or staging).
@@ -266,6 +285,9 @@ It asks three things:
      separate Chrome profile with only test accounts in it first.
    - **Another tool**, if someone on your team has added it to ReconQA (see
      `plugins/reconqa/adapters/app/README.md`).
+4. **Which tools your team uses** for tickets, bugs and test cases. For anything other than GitHub, Jira or TestRail it tells you about `/reconqa:connect`.
+5. **What your team already has** (old test cases, a list of past bugs, a manual). Yes or no is enough.
+6. **Whether it may create test data**, like a test sign-up. The default is no.
 
 It shows the settings it wants to save and waits for your OK. Then it runs the doctor (below) and
 helps you fix anything missing. Usually that's one command to add the browser helper, which you
@@ -381,8 +403,8 @@ about $2 of usage for 40 cases. For hundreds of cases, use 6.5 instead.
    starts with, where an old address goes after a rename), using its own test data.
 4. **Import:**
    ```
-   /reconqa:kb import exports/old-cases.csv
-   /reconqa:kb import docs/user-manual.md
+   /reconqa:kb compare exports/old-cases.csv
+   /reconqa:kb compare docs/user-manual.md
    ```
    ReconQA copies the file into `qa/sources/` and writes the conflict list to
    `qa/reports/import-<name>.md`. Each row shows the old text, what the app shows now (both copied
@@ -462,7 +484,7 @@ to a file you can send to your team. To skip the question, add `--go`.
 general rule ("never write *should work*"), ReconQA offers to save it as a team rule, shows it first,
 and from then on checks every case against it.
 
-**Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, the same checks.
+**Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, and no second check.
 
 **The screen isn't built yet?** Add `--pre-ui`:
 ```
@@ -564,7 +586,33 @@ ReconQA tries each item two times, so a one-time glitch isn't reported as a bug,
 with your prefix), and the same safety rules as everywhere else. It never touches your tracker:
 nothing is filed. The report goes to `qa/reports/verify-<list name>.md`.
 
-### 6.12 Testing an Android app or an API
+### 6.12 Learn from a bug that testing missed
+
+A customer found a bug? Save its text as a file, for example `tickets/bug-101.md`, and type:
+
+```
+/reconqa:missed-bug tickets/bug-101.md
+```
+
+ReconQA looks through your tickets, test cases, runs and old bugs, and tries the bug in your test app. You get:
+- **one reason** why it slipped through, with proof, for example "the test case existed, but only typed words, never numbers"
+- **the test case that would have caught it**
+- **a risk note**, so test cases for later tickets check for the same kind of bug
+- up to three **other places** where the same thing may go wrong
+
+It is about the tests, not about people: the report names nobody.
+
+### 6.13 A test summary for your manager
+
+```
+/reconqa:test-summary Release 4.2
+```
+
+makes one page with the number of cases that passed, failed or were never run, the open bugs and questions, and what was not tested. You find it in
+`qa/reports/` as text and as a web page (`.html`) that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release":
+that is your team's decision. Read it before you send it, because names in the texts are not checked.
+
+### 6.14 Testing an Android app or an API
 
 The commands are the same. Only setup is different: in `/reconqa:setup`, say what you test.
 
@@ -659,19 +707,38 @@ never changes or deletes anything in TestRail. Setup takes five minutes:
 [TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). Tested on a
 real TestRail Cloud account.
 
+### Another tool (Zephyr, Azure DevOps, Bugzilla …)
+
+```
+/reconqa:connect zephyr
+```
+
+A **connector** lets Claude Code read another tool. ReconQA looks up what exists for yours and offers the first way that fits:
+
+1. **The official connector**, made by the tool's own maker.
+2. **A connector made by someone else**, only after telling you who made it, when it was last changed and what it can see.
+3. **ReconQA's own read-only helper**, when the tool has no connector but has an API (a way for programs to read it).
+4. **A CSV export.** Always works, also when your company doesn't allow connectors.
+
+Ask your company first, and start with a test project. Your key never goes in the chat: you type it into one command in your own terminal. Connected tools can
+only be read, until you decide otherwise, and ReconQA blocks everything that isn't on the connector's list.
+[All details](../plugins/reconqa/adapters/connectors.md).
+
 ## 9. Permission questions: when to say yes
 
 Claude Code asks before doing things. Here is what you'll see with ReconQA:
 
 | Question about | What it is | Usual answer |
 |---|---|---|
-| Running `node ...reconqa/scripts/...` | ReconQA's own checks | Yes. You can choose "don't ask again". |
+| Running `node` with `reconqa` and `scripts` in the path | ReconQA's own checks | Yes. You can choose "don't ask again". |
 | Browser actions (`playwright`) | Clicking and typing in your app | Yes, while exploring. |
 | Writing files in `qa/` | Saving the atlas, cases or bugs | Yes. |
 | Changing `.reconqa/kit.yml` | Changing your settings | Read what changes first. |
+| "this changes a connector description" | Which tools of a connected program may be used, and where your key is sent | Read it. Yes only while you are setting up that connector. |
+| "ReconQA write to … (also WHERE it goes)" | Sending something to a connected tool | Read the text and the project it goes to. Yes only if both are right. |
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |
 | "adds «…» screen text to cases written before the screen existed" | Something is trying to mark ticket text as confirmed screen text without checking the real screen | No. Then run `/reconqa:reconcile`, which checks it first. |
-| "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. |
+| "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. ReconQA's own small test files are uploaded to a test app without asking. |
 | "ReconQA write, check before approving" | Sending something to your bug tracker | Scroll up and read the whole text. Yes only if it's right. |
 | Anything you don't understand | | No. Then ask Claude "what was that for?" |
 
@@ -720,7 +787,9 @@ Measured runs (from the examples in this project):
 | Import 100 old cases | 14 | 585,554 | 73,798 | 7,962 | $0.43 | $0.031 |
 | Import a short manual | 12 | 327,758 | 33,576 | 4,755 | $0.21 | $0.018 |
 
-With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 in our latest test:
+These numbers are from before 1.0. Since 1.0, writing cases checks more and looks a second time: about $2.50 to $5 and 10 to 25 minutes per ticket in our tests. `--quick` skips that.
+
+With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 with 0.99:
 ReconQA searches the history and writes a check for each past bug that fits.
 
 Example: the 14-case run cost 4,123,397 × $0.0000001 + 89,625 × $0.000004 + 19,643 × $0.00001 =
@@ -746,7 +815,7 @@ without it, because only the feature's decisions and known issues are read (capp
 |---|---|
 | Anything about setup, the browser or the tracker | Run `/reconqa:doctor` first. It names the problem and the fix. |
 | `/reconqa` commands don't appear | Restart Claude Code. Check `/plugin` lists reconqa as installed. |
-| "Google Chrome was not found" | Install Chrome from google.com/chrome, then run `/reconqa:login` again. |
+| "Google Chrome was not found" | Install Chrome from google.com/chrome, then run the same command again. |
 | "node: command not found" | Install Node.js (section 4.1) and open a new terminal. |
 | "App is not reachable" | Open the app address in your own browser. Start the app if it's down, or fix the address in `.reconqa/kit.yml`. |
 | "production environment" refusal | ReconQA only works on local, test or staging servers. Use a test server. |
@@ -784,8 +853,8 @@ ReconQA can file bugs in Jira and add cases and results to TestRail, always afte
 ([how to connect them](#8-filing-a-bug)). Filing to GitHub Issues, the CSV export and importing old test
 cases from a CSV file are tested.
 
-**How do I remove what ReconQA wrote?** Everything is in two folders in your project: `qa/` (app
-notes, cases, reports, knowledge base) and `.reconqa/` (settings). Delete them to start over. If
+**How do I remove what ReconQA wrote?** Everything is in three folders in your project: `qa/` (app
+notes, cases, reports, knowledge base), `.reconqa/` (settings) and `tickets/` (ticket texts it saved; your own ticket files may be there too). Delete them to start over. If
 your project folder is a shared Git repository, check with your team before committing them.
 
 **Does it test mobile apps or APIs?** Yes: websites, Android apps and REST APIs. Not iPhone apps, desktop
@@ -820,13 +889,16 @@ The full list, for when you need more:
 | `/reconqa:kb style` | `/reconqa:kb style` | Learns how your team writes cases and proposes rules |
 | `/reconqa:kb level` | `/reconqa:kb level` | Shows what ReconQA knows about your product and the next best step |
 | `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions |
-| `/reconqa:kb import` | `/reconqa:kb import old-cases.csv` | Reads old test cases or a manual and lists what no longer matches the app |
+| `/reconqa:kb compare` | `/reconqa:kb compare old-cases.csv` | Compares old test cases or a manual with the app, one by one, and lists what no longer matches (its old name, `kb import`, still works) |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
 | `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview |
+| `/reconqa:connect` | `/reconqa:connect zephyr` | Finds the right way to connect another team tool and guides you through it |
+| `/reconqa:missed-bug` | `/reconqa:missed-bug tickets/bug-101.md` | Finds out why testing missed a bug, writes the case that would have caught it and adds a check for later |
+| `/reconqa:test-summary` | `/reconqa:test-summary Release 4.2` | One page for a manager: tested, failed, open, not tested |
 | `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
 
 Your team's case format (IDs, priorities, number of steps, words to avoid) lives in one settings

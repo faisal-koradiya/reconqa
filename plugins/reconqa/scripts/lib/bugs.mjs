@@ -8,6 +8,8 @@ import { csvRecords } from './csv.mjs';
 import { looksSecret } from './kit.mjs';
 import { parseIndex } from './kb.mjs';
 import { relPath } from './paths.mjs';
+import { loadHistory } from './history.mjs';
+import { today as localToday } from './today.mjs';
 
 // Column names bug trackers use in CSV exports (first match wins, in this order).
 export const BUG_COLUMNS = {
@@ -76,9 +78,38 @@ export function knownBugIds(project) {
 export const RISK_LINE = /^-\s+R(\d+)\s+(⚠\s+)?(.+?)\s+[—–-]{1,2}\s+check:\s+(.+?)\s*\[src:\s*([^\]]+)\]\s*(\(\d+ bugs?\))?\s*$/;
 export const MAX_RISKS = 15;
 
+// Bug ids cited by risks that don't come from an import: the team's history and the missed-bug reports.
+function otherBugIds(ctx) {
+  const ids = new Set();
+  try { for (const r of loadHistory(ctx)) if (r.kind === 'bug' && r.id) ids.add(r.id); } catch { /* reported elsewhere */ }
+  const dir = ctx.reportsDir;
+  if (dir && existsSync(dir)) for (const f of readdirSync(dir).filter((x) => /^missed-.*\.md$/.test(x))) { const id = readFileSync(join(dir, f), 'utf8').match(/\*\*Bug:\*\*\s*([^\s·]+)/)?.[1]; if (id) ids.add(id); }
+  return ids;
+}
+
+// One new risk from a bug that was missed: { id, entry, file, text } or { problem }. folder: a feature, or "cross-area".
+export function addRisk(ctx, folder, { what, check, bug, today = localToday() }) {
+  const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+  const w = one(what), c = one(check), b = one(bug).replace(/^bug:/, '');
+  if (!w || !c || !b) return { problem: 'give --what, --check and --bug' };
+  if (/\s[—–-]{1,2}\s/.test(w)) return { problem: '--what must not have a dash between words (it separates the two parts)' };
+  if (/[\[\]]/.test(w + c)) return { problem: 'leave [ and ] out' };
+  if (!/^[A-Za-z0-9][\w.#-]*$/.test(b)) return { problem: '--bug must be the bug\'s ID, e.g. SHOP-42' };
+  if (cleanText(`${w} ${c}`) !== `${w} ${c}`) return { problem: 'the text has an email address or something like a password: leave it out' };
+  const rows = existsSync(join(ctx.root, 'index.md')) ? parseIndex(readFileSync(join(ctx.root, 'index.md'), 'utf8')).rows : [];
+  const row = rows.find((r) => r.folder === folder);
+  if (folder !== 'cross-area' && !row) return { problem: `no feature "${folder}" (features: ${rows.map((r) => r.folder).join(', ') || 'none'}; or cross-area)` };
+  const file = folder === 'cross-area' ? join(ctx.root, 'risks.md') : join(ctx.root, folder, 'risks.md');
+  const old = existsSync(file) ? readFileSync(file, 'utf8') : `# Risks: ${row?.feature ?? 'every area'}\nEach item is a past failure; new cases should check it. Report only: never a to-do list for old test suites.\n\n`;
+  const nums = [...old.matchAll(/^-\s+R(\d+)\b/gm)].map((m) => +m[1]);
+  if (nums.length >= MAX_RISKS) return { problem: `${relPath(ctx.project, file)} already has ${nums.length} risks: merge two similar ones first` };
+  const id = `R${Math.max(0, ...nums) + 1}`, entry = `- ${id} ⚠ ${w} — check: ${c} [src: bug:${b}] (1 bug)`;
+  return { id, entry, file, date: today, text: `${old.replace(/\n*$/, nums.length ? '\n' : '\n\n')}${entry}\n` };
+}
+
 // Problems in the risks.md files: the root one (cross-area) and one per feature folder in index.md.
 export function checkRisks(ctx, { known = knownBugIds(ctx.project), testDomain = ctx.testDomain ?? 'example.test' } = {}) {
-  const problems = [], files = [];
+  const problems = [], files = [], others = otherBugIds(ctx);
   const add = (file, line, message) => problems.push({ file: relPath(ctx.project, file), line, message });
   const index = join(ctx.root, 'index.md');
   const folders = existsSync(index) ? parseIndex(readFileSync(index, 'utf8')).rows.map((r) => r.folder) : [];
@@ -96,7 +127,7 @@ export function checkRisks(ctx, { known = knownBugIds(ctx.project), testDomain =
       if (!m) { add(f, i + 1, 'risk line must read: - R<n> [⚠] <what went wrong> — check: <what a case should check> [src: bug:<id>, …]'); return; }
       const ids = m[5].split(/[,;]\s*/).map((s) => s.trim()).filter(Boolean);
       if (!ids.length || ids.some((s) => !/^bug:/.test(s))) add(f, i + 1, 'cite the bugs as [src: bug:<id>, bug:<id>]');
-      for (const s of ids.filter((s) => /^bug:/.test(s))) if (known.size && !known.has(s.slice(4))) add(f, i + 1, `${s} is not in the imported bugs (kb.mjs import-bugs)`);
+      for (const s of ids.filter((s) => /^bug:/.test(s))) if (known.size && !known.has(s.slice(4)) && !others.has(s.slice(4))) add(f, i + 1, `${s} is not in the imported bugs (kb.mjs import-bugs)`);
     });
     if (items > MAX_RISKS) add(f, null, `${items} risks: keep the ${MAX_RISKS} that matter most (merge similar ones)`);
     if (!items) add(f, null, 'no risk items');

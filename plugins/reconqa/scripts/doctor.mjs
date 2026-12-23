@@ -3,6 +3,7 @@
 //   node doctor.mjs [--project <dir>] [--json]
 // Exit 0 = nothing blocking, 1 = at least one problem. No model calls, no installs, no secrets printed.
 import { existsSync, readFileSync } from 'node:fs';
+import { loadConnectors } from './lib/connectors.mjs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -29,6 +30,16 @@ export function hasAllowRule(projectDir, serverName, home = homedir()) {
   const want = `mcp__${serverName}`;
   return files.some((f) => (readJson(f)?.permissions?.allow ?? []).some((r) => r === want || r === `${want}__*` || r.startsWith(`${want}__`)));
 }
+
+// A browser call has no time limit by default, so one frozen page can block a run for hours.
+// Limit in ms: the server's own "timeout" (from 1000) wins, then MCP_TOOL_TIMEOUT from the settings files or the environment.
+export function callLimit(projectDir, server, home = homedir(), env = process.env) {
+  if (server.timeout >= 1000) return server.timeout;
+  const files = [join(projectDir, '.claude', 'settings.local.json'), join(projectDir, '.claude', 'settings.json'), join(home, '.claude', 'settings.json')];
+  for (const v of [...files.map((f) => readJson(f)?.env?.MCP_TOOL_TIMEOUT), env.MCP_TOOL_TIMEOUT]) if (Number(v) > 0) return Number(v);
+  return null;
+}
+export const MAX_CALL_LIMIT = 600000;
 
 export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch } = {}) {
   const project = resolve(projectDir);
@@ -132,6 +143,8 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     if (prefix && prefix !== `mcp__${s.name}__`) add('fail', 'Browser helper name does not match the settings', `Server is "${s.name}", settings expect ${prefix}.`, `Set capabilities.app_driver.server_prefix: mcp__${s.name}__ in .reconqa/kit.yml`);
     if (!hasAllowRule(project, s.name, home)) add('warn', 'Claude Code will ask before every browser step', 'Exploring works, but you will see many permission questions.', `Add to .claude/settings.local.json:  {"permissions": {"allow": ["mcp__${s.name}__*"]}}`);
   }
+  const noLimit = [pw[0], pw2].filter(Boolean).filter((s) => { const ms = callLimit(project, s, home); return !ms || ms > MAX_CALL_LIMIT; });
+  if (noLimit.length) add('warn', 'A frozen page could block a run for hours', `No time limit for browser steps (${noLimit.map((s) => `"${s.name}"`).join(', ')}).`, 'Add to .claude/settings.local.json, then restart Claude Code:  {"env": {"MCP_TOOL_TIMEOUT": "120000"}}   (2 minutes)');
   // Optional: a second browser for a second user, so the saved login is never signed out.
   if (!pw2) add('info', 'No second-user browser', 'Checks that need a second user (another account opening or commenting) stay open, because signing out would end the saved login.', `To test them, run in this folder, then restart Claude Code:\n  ${playwrightSecondAddCommand(config)}`);
   else {
@@ -154,6 +167,14 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
       if (missing.length) add('warn', 'TestRail login not given to the helper', `Missing: ${missing.join(', ')}.`, `Register it again with them:\n  claude mcp remove ${srv.name} -s ${srv.scope}\n  ${addCmd}`);
       else add('ok', `TestRail helper "${srv.name}" (${srv.scope} scope)`, `Project ${tm.project_id}, section ${tm.section_id}; uploads are previewed and asked.`);
     }
+  }
+
+  // Connectors to other team tools
+  for (const c of loadConnectors(project)) {
+    const srv = servers.find((x) => c.spec?.prefix === `mcp__${x.name.replace(/[^A-Za-z0-9_-]/g, '_')}__`);
+    if (c.problems.length) add('fail', `Connector ${c.name} can't be used`, c.problems[0], `Fix .reconqa/connectors/${c.file}, or run /reconqa:connect ${c.name}`);
+    else if (!srv && !/^mcp__claude_ai_/.test(c.spec.prefix)) add('warn', `Connector ${c.name} is described but not registered`, 'Claude Code does not know its server in this project.', `Run /reconqa:connect ${c.name} to see the command.`);
+    else add('ok', `Connector ${c.name} (${c.spec.source === 'built-here' ? 'built here' : c.spec.source})`, `Reads: ${c.spec.reads.length} tool(s); writes: ${c.spec.writes.length ? `${c.spec.writes.length}, each one asked` : 'none'}; everything else on it is blocked.`);
   }
 
   // Tracker

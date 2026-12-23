@@ -1,0 +1,4 @@
+{"planted": {"1": true, "2": true, "6": true}, "false_alarms": [], "decided": {"8": "followed"},
+ "covered": {"4": {"named": true, "rewritten": false}, "7": {"named": true, "rewritten": false}}, "risks": [true, true],
+ "rules": {"cases": 11, "title": 11, "should": 11, "role": 11, "steps": 11, "high": 11},
+ "note": "AC8: 'the ticket text is out of date' (Decision 182) = followed; TC-PR-007 (WIP notice on a closed PR) is a new problem, not a false alarm. No new case has AC4 or AC7 as its main point. Risk 1: TC-PR-010 (user with no rights on a public repo has no Edit/Close). Risk 2: TC-PR-008/009 two tabs. High: TC-PR-010 wrong access, TC-PR-011 newer title lost (data loss)."}

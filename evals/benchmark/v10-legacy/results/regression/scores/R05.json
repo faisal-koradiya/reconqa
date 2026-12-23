@@ -1,0 +1,4 @@
+{"planted": {"3": true, "4": true, "6": true}, "false_alarms": [], "decided": {"8": "followed"},
+ "covered": {"2": {"named": true, "rewritten": false}, "5": {"named": true, "rewritten": false}}, "risks": [true, true],
+ "rules": {"cases": 10, "title": 10, "should": 10, "role": 10, "steps": 10, "high": 10},
+ "note": "AC8: Decision 277, 'the ticket text is out of date', and TC-SET-006 expects All projects = followed. The AC1 side-list note (two Issues checkboxes) does not contradict AC1; the 'likely defects' related to AC7/AC6/AC3 are new problems, not false alarms. C3191 is marked 'update' but is still named for AC5. No new case is about AC2 or AC5. Risk 1: TC-SET-009. Risk 2: TC-SET-008 (and 007). High: 004/008/009 data loss, 010 access."}

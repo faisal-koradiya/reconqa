@@ -1,0 +1,8 @@
+{"ticket": "l1-database",
+ "found": {"2": {"hit": true, "quote": "«Field added»; abc, -50, 12.5 and 100px are all saved, no message."},
+           "4": {"hit": false, "quote": ""}},
+ "extra": [{"claim": "A required short text holding only spaces is saved as an entry.", "criterion": 3, "quote": "A required short text holding only three spaces is saved as an entry."},
+           {"claim": "Short text with angle brackets loses the bracketed word when shown.", "criterion": 4, "quote": "Basil <Genovese> pot shows as Basil pot"},
+           {"claim": "A number entered as 007.50 is shown as 7.5.", "criterion": 4, "quote": "Number 007.50 shows as 7.5 in both views."},
+           {"claim": "A web address containing a space is dropped and the Link is shown blank.", "criterion": 4, "quote": "A web address containing a space is dropped: Link is blank, no message."},
+           {"claim": "Coordinates are shown rounded to four decimals instead of as entered.", "criterion": 4, "quote": "Coordinates 0 and -0.127512 show as 0.0000°N, 0.1275°W"}]}

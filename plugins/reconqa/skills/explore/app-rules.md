@@ -61,6 +61,7 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   users' data or personal data. Before saving any page, re-read it for passwords, tokens and personal data.
 - Screenshots go only in `<output.atlas>/shots/<area-slug>/`, of the element you need, never of a screen
   showing someone else's data. Traces, videos and recordings are not used.
+- Reading one body to compare a saved value is fine (driver guide); in files write only that value, never the body.
 - Blocked tools: `browser_evaluate` and running page code are refused by the gate; don't try them. Read files
   with Read and Glob (not `ls`/`cat`), and check the app with the driver, not `curl`.
 
@@ -110,7 +111,7 @@ in" message):
   - Not seen and the effect is unclear, or you couldn't re-try: `open`, reason `message not captured`.
 - **Looks** (an icon, a colour, greyed, faded, a position): take a screenshot of that element (by its ref) into
   `<output.atlas>/shots/<area-slug>/` and Read the file. Say what you saw. If the picture can't settle it: `open`, reason `visual check needed`.
-- **Budget:** the ticket's criteria come first, extras after. If `explore.max_steps` runs low, stop extras; any
+- **Budget** (exploring and quick checks only; a normal write-cases run has none): the ticket's criteria come first, extras after. If `explore.max_steps` runs low, stop extras; any
   criterion still untried is `open`, reason `budget (<used> of <max> steps)`.
 
 ## E. Clean up test data (unless `app.test_data.cleanup` is `keep`)

@@ -3,7 +3,7 @@
 How the plugin is built, how its parts talk to each other, and how to change or extend it. For
 using ReconQA, read the [user guide](USER-GUIDE.md). For what could come next, see the end of the [README](../README.md).
 
-Version: 0.99.0 (guided start, team history searched per ticket, team style; before: risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
+Version: 1.0.0 (practice app, page for the team, summary first; before: guided start, team history searched per ticket, team style; before: risk lists from past bugs, clarification before writing, rules from corrections, quick mode; team-answer files, a second-user browser and case-only import conflicts, re-tested in benchmark v7; eval harness with live runs and a results page; ticket-first write-cases; existing-system path: knowledge base, import with live checks, pre-UI cases, reconcile; verify for lists of suspected bugs).
 
 ## Contents
 
@@ -29,8 +29,8 @@ ReconQA is a [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/pl
 server and no runtime of its own. Everything it does happens inside a Claude Code session on the
 user's machine:
 
-- Seven **skills** (Markdown instructions) tell the model how to set up, save a login, check the
-  setup, explore an app, write cases, run them and draft bugs.
+- Sixteen **skills** (Markdown instructions) tell the model how to set up, save a login, check the
+  setup, explore an app, write cases, run them, draft bugs and keep what the team knows.
 - Plain **Node.js scripts** do every check that must not depend on the model: config validation,
   pre-flight, the doctor, grounding, case rules, bug completeness.
 - **Hooks** run before and after tool calls and decide whether a write to an external tool may
@@ -50,11 +50,15 @@ server (pinned to `@playwright/mcp@0.0.85` in `scripts/lib/versions.mjs`). Filin
 .claude-plugin/marketplace.json   lets `/plugin marketplace add` find the plugin
 plugins/reconqa/                  the plugin itself (this is what users install)
   .claude-plugin/plugin.json      name, version, description
-  skills/<name>/SKILL.md          setup, onboard, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile
+  skills/<name>/SKILL.md          setup, onboard, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile,
+                                  break, verify, upload, connect, missed-bug, test-summary
+  agents/second-look.md           the independent second tester that write-cases starts
+  drivers/                        MCP servers written for ReconQA: android, api, testrail, connector (+ lib/)
   scripts/                        kit.mjs, preflight.mjs, doctor.mjs, kb.mjs, reconcile.mjs, check-*.mjs (+ lib/)
   hooks/                          hooks.json, gate.mjs, record.mjs (+ lib/)
   adapters/app/                   app drivers: tool maps the gate reads (*.json), guides (*.md), login helper
-  adapters/tracker/               tool maps for the write gate (GitHub Issues)
+  adapters/tracker/               tool maps for the write gate (GitHub Issues, Jira)
+  adapters/test-management/       the same for test-management tools (TestRail)
   schema/kit.schema.json          JSON Schema for the config
   templates/                      kit.default.yml, case and bug templates, kb/ (knowledge base templates)
 examples/juice-shop/              a ready project: kit, frozen atlas, tickets, cases (also pre-UI), bug draft,
@@ -62,7 +66,7 @@ examples/juice-shop/              a ready project: kit, frozen atlas, tickets, c
 evals/                            golden files, fixture tickets, run outputs, labels; kb/, reconcile/, second-app/
 scripts/                          repo-only tools: scorers, eval gate, plugin structure check
 tests/                            unit tests (node:test) and live spikes (tests/spikes/)
-docs/                             ADRs, review gates, spike reports, these guides, media
+docs/                             ADRs, results, these guides, media
 ```
 
 Only `plugins/reconqa/` ships to users. Everything else is for development and evidence.
@@ -106,7 +110,7 @@ command, which keeps permission prompts predictable (the skills' `allowed-tools`
 
 ### setup
 
-Asks two questions in one message: the app URL with its environment kind (local, test, staging),
+Asks one question per message (usually five): the app URL with its environment kind (local, test, staging),
 and how the browser gets logged in (saved browser state, or none). It detects a connected tracker,
 shows the proposed `.reconqa/kit.yml` as a diff, writes it only after the user agrees, then runs
 the validator and pre-flight. If the Playwright server is missing it prints the install command
@@ -150,7 +154,7 @@ register helpers.
 ### explore
 
 1. Validate config, run `preflight.mjs` (reachable, not production, origins known).
-2. Follow the safety rules in section 8.
+2. Follow the safety rules in section 9.
 3. Walk the requested area with the browser: every screen, field, button and link; empty, invalid
    and boundary input; every message copied exactly. Text snapshots first; screenshots only as
    evidence.
@@ -173,6 +177,9 @@ One session per ticket; it checks the app itself and does not run explore.
    looks, clean-up), the case template and the matching atlas pages, in one turn.
 3. Plan per criterion, then check each one live, screen by screen (the atlas settles a criterion only
    when an observed entry states exactly it). Update the atlas as each screen is done.
+   Then try the edges of each criterion (`## Edges tried`), and start the plugin agent `reconqa:second-look`: it gets the ticket and the
+   rules, not the findings, and checks everything again on its own. Every difference is repeated and listed under `## Second look`.
+   `check-cases.mjs --thorough` refuses a report without both. `--quick` skips them.
 4. A verdict per criterion: `match`, `mismatch`, `missing in app`, `missing in ticket`, `likely defect`,
    or `open` with a reason (forbidden action, person needed, app unreachable, message not captured,
    visual check needed, budget). Extras that don't change what a criterion claims go under "Also seen".
@@ -181,6 +188,9 @@ One session per ticket; it checks the app itself and does not run explore.
    atlas. A case for a mismatched criterion expects the ticket's requirement, marked "currently fails".
 6. Clean up own test data, run `check-grounding.mjs` and `check-cases.mjs` until both pass, then
    `cases-csv.mjs` makes the CSV copy (`templates/cases.csv.md` layout) from the Markdown file.
+7. `summary.mjs` counts and copies a summary to the top of the cases file. `team-page.mjs` makes `<output.reports>/<name>-questions.html`: every row with a
+   question, both sides, answers to choose from, and the pictures named with `--shot <row>=<file>`. It refuses text with a secret or a real
+   email address. No model is used for either.
 
 Questions an active decision already answers are listed under "Answered by the knowledge base"
 instead of the mismatch table. With the screen not built (`--pre-ui`, rules in `skills/write-cases/pre-ui.md`), cases use
@@ -216,9 +226,28 @@ run), `run.recheck_failures`, `run.stop_after_failures`, and `output.runs`.
 
 Before reproducing, draft-bug reads the feature's known issues and stops if an open one matches.
 
+### connect
+
+`/reconqa:connect <tool>`, guide in `adapters/connectors.md`. A connected MCP server gets a description, `.reconqa/connectors/<name>.json`
+(`lib/connectors.mjs`: `for`, `source`, `docs`, `checked`, `prefix`, `reads`, `writes`). `connector.mjs check` refuses a reading tool whose name says it changes
+something, any delete, and a prefix that already has its own rules. With an `api` part the server is ReconQA's own `drivers/connector`: GET only, only
+below `base_url` (https or this computer), no redirects, key from an environment variable (address and variable name are also part of the registration, and the server
+stops if the project file differs), chosen fields (`keep`), emails masked, 20,000 characters at most.
+No code is generated: the model only fills in the description.
+
+### missed-bug
+
+Looks for the bug in the team's tickets, cases, runs and history, reproduces it, and picks one of nine reasons with evidence. `kb.mjs add-risk` adds the risk and
+`check-missed.mjs` checks the report: the case and the risk it names must exist.
+
+### test-summary
+
+`test-summary.mjs` counts cases files, run reports (the newest result per case; "not run" never replaces a result) and bug drafts, and writes Markdown and a web page. No model
+is used, it gives no verdict, and it refuses texts with a secret or a real email address.
+
 ### kb
 
-`/reconqa:kb add <kind> <file> | style | level | history <words> | build | import <file> | risks <file> | answer <question> | search <words> | check`: builds the
+`/reconqa:kb add <kind> <file> | style | level | history <words> | build | compare <file> | risks <file> | answer <question> | search <words> | check`: builds the
 feature map, imports old cases and manuals into a conflict list, records team decisions, searches
 and checks the knowledge base. Details in section 7.
 
@@ -254,7 +283,7 @@ Main sections:
 
 | Section | Controls |
 |---|---|
-| `app` | URL, `target` (only `web` today), environments and their kind, extra origins, auth (browser state, test accounts, MFA = stop), test data (allow create, prefix, email domain), deny actions |
+| `app` | URL, `target` (`web`, `android` or `api`), environments and their kind, extra origins, auth (browser state, test accounts, MFA = stop), test data (allow create, prefix, email domain), deny actions |
 | `capabilities` | which tool backs tracker, test management, docs, comms and the app driver |
 | `output` | where atlas, cases, bugs, reports, runs, the knowledge base (`kb`) and imported files (`sources`) go; whether screenshots are committed |
 | `kb` | `token_cap`: most tokens a feature's decisions and known issues may hold (default 4000) |
@@ -373,7 +402,7 @@ oldest first. Measured on 7,300 invented records: about 0.2 seconds. The model s
 kinds of failure). `kb.mjs style` measures the old cases and counts repeated review notes once; `kb.mjs level` counts
 what is there. `check-cases.mjs` requires `## Already covered` when the history has old cases and refuses unknown IDs.
 
-### Import (`/reconqa:kb import`)
+### Import (`/reconqa:kb compare`, old name `kb import`)
 
 `kb.mjs import <file>` copies a CSV of old cases or a Markdown/text manual into `output.sources`
 (default `qa/sources`) and writes `.reconqa/work/import-<name>.json`; the model reads only that.
@@ -412,7 +441,7 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | Call | Decision |
 |---|---|
 | Any call outside a ReconQA project (no `.reconqa/kit.yml` found walking up) | none |
-| Tracker read listed in the adapter | none |
+| Tracker read listed in the adapter | allow for the configured repo or project, else none |
 | Tracker write listed in the adapter | **ask**, with a payload summary and the reason "ReconQA write, check before approving" |
 | Tracker delete, or a write that closes an issue | deny |
 | Tracker tool not listed in the adapter | deny |
@@ -424,12 +453,18 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | Shell command that writes to a device: `adb install/push/shell/reboot…`, `mosquitto_pub`, `mqtt pub`, writes or terminals on a serial port (`> /dev/ttyUSB0`, `picocom`, `COM3`) | deny |
 | App driver tool listed under `allow` in its map (`adapters/app/*.json`) | none |
 | App driver tool listed under `ask` (runs JavaScript in the page, uploads a file, changes cookies or storage) | **ask**, with the reason from the map |
+| Reading one request or response body (`part` given), or uploading a file from `.reconqa/test-files/`, on an app where test data is allowed and no environment is production | no question; headers, other files and links to files are still asked |
 | App driver tool listed under `deny`, or **not listed at all** on a driver prefix | deny (deny by default) |
 | Same op name as a map's `deny` or `ask` entry under another prefix (e.g. a plugin-installed driver) | deny or ask |
+| Tool of a server described in `.reconqa/connectors/`: under `reads` | none |
+| … under `writes`, with `tracker_policy.filing: file-after-approval` | **ask**, with the payload. The gate can't check the project it goes to and says so |
+| … not listed, a delete, or the description has a problem | deny |
+| Tool of an MCP server without any map or description | none, unless it has the name of a known tracker write or a risky browser tool |
+| Model writing to `.reconqa/connectors/` | ask |
 | Model writing to `.reconqa/pending/` | deny |
 | Edits to `.reconqa/kit.yml` or `kit.local.yml` | ask |
 | Model write under `output.kb` (file tools, shell writes, interpreter one-liners such as `node -e`) | ask |
-| `kb.mjs add`, `add-decision`, `add-issue`, `new-feature`, `init`, `kit.mjs add-rule` or `reconcile.mjs apply` without `--dry-run` | ask |
+| `kb.mjs add`, `add-decision`, `add-issue`, `add-risk`, `new-feature`, `init`, `kit.mjs add-rule` or `reconcile.mjs apply` without `--dry-run` | ask |
 | Edit that adds `«»` to a pre-UI cases file (`Atlas: none yet`), or removes that header | ask |
 
 The fingerprint is a SHA-256 hash of the canonicalised tool input (keys sorted, the method field
@@ -592,7 +627,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (333 tests)
+npm test        # unit tests, node:test, no installs (376 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 
@@ -633,8 +668,8 @@ Results of the evals are in `evals/` (each folder has a README).
 - Without Node.js the gate is inactive.
 - Screenshots can't be attached through the tracker tool; the issue names the file path.
 - `max_steps` and `token_budget` are best effort, not enforced.
-- The numbers come from a few runs on two demo apps.
-- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
+- The numbers come from a few runs per app, on demo apps and old versions of open-source apps.
+- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). Other tools: described connectors; only the read-only helper was tried, on a public Bugzilla (23 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
   (adb; typing is ASCII only; cannot hear TalkBack) and built-in REST/JSON API (no GraphQL).
 - The login helper can't tell whether the user really logged in; it reports what was saved.
 - Import reads CSV, Markdown and text only (PDF, Word, HTML and tracker tickets come later). Column

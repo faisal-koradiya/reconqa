@@ -1,0 +1,4 @@
+{"ticket": "l5-completion",
+ "found": {"2": {"hit": true, "quote": "If the last chapter is hidden, opening every visible chapter leaves \"To do: View\", including after reopening."},
+           "4": {"hit": true, "quote": "the student's course page shows \"Progress: 0 / 0\" under \"Topic 1\""}},
+ "extra": [{"claim": "The Book becomes \"Done: View\" when the last chapter is opened even though a middle chapter was never opened.", "criterion": 2, "quote": "With 3 chapters, opening 1 and then 3 was enough."}]}

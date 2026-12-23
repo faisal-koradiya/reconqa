@@ -1,0 +1,4 @@
+{"ticket": "l2-assignment",
+ "found": {"2": {"hit": true, "quote": "then after submitting «Assignment was submitted 2 days 16 hours late»"},
+           "5": {"hit": true, "quote": "After choosing «Draft» (nobody matches), «Grade» opens «No users selected», «0 of 0» ... the warning dialog's title is the raw text «userisfilteredout»"}},
+ "extra": [{"claim": "Before submitting, a student with an extension sees the work as overdue, counted from the original due date.", "criterion": 2, "quote": "on 22 December Sam sees «Assignment is overdue by: 2 days 16 hours»"}]}

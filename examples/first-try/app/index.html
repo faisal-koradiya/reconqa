@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pots &amp; Petals: create an account</title>
+<style>
+body{margin:0;background:#f3f6f1;color:#1f2b22;font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#24523b;color:#fff;padding:18px 24px;font-size:1.25rem;font-weight:600}
+main{max-width:440px;margin:36px auto;padding:0 20px}h1{font-size:1.6rem;margin:0 0 18px}
+label{display:block;margin:16px 0 4px;font-weight:600}input:not([type=checkbox]){width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #9fb0a4;border-radius:6px;background:#fff}
+.check{display:flex;gap:10px;align-items:center;font-weight:400}.check input{width:18px;height:18px}
+.err{color:#a1260d;margin:4px 0 0;min-height:1.5em}button{font:inherit;font-weight:600;background:#24523b;color:#fff;border:0;border-radius:6px;padding:12px 20px;margin-top:12px;cursor:pointer}
+:focus-visible{outline:3px solid #d98e04;outline-offset:2px}#done{background:#fff;border:1px solid #9fb0a4;border-radius:8px;padding:20px}
+</style></head><body>
+<header>Pots &amp; Petals</header>
+<main>
+<form id="f" novalidate>
+<h1>Create an account</h1>
+<label for="name">Name</label><input id="name" autocomplete="off"><p class="err" id="e-name" role="alert"></p>
+<label for="email">Email</label><input id="email" type="email" autocomplete="off"><p class="err" id="e-email" role="alert"></p>
+<label for="password">Password</label><input id="password" type="password" autocomplete="new-password"><p class="err" id="e-password" role="alert"></p>
+<label class="check"><input type="checkbox" id="news" checked> Send me plant tips by email</label>
+<button>Create account</button>
+</form>
+<section id="done" hidden role="status"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+$('f').onsubmit = (ev) => {
+  ev.preventDefault();
+  const name = $('name').value.trim(), email = $('email').value.trim(), pw = $('password').value;
+  $('e-name').textContent = name ? '' : 'Please enter your name.';
+  $('e-email').textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? '' : 'Please enter a valid email address.';
+  $('e-password').textContent = pw.length >= 6 ? '' : 'Your password needs at least 6 characters.';
+  if ([...document.querySelectorAll('.err')].some((e) => e.textContent)) return;
+  $('done').textContent = `Thanks, ${name}! Your account is ready.`; $('f').hidden = true; $('done').hidden = false;
+};
+</script></body></html>

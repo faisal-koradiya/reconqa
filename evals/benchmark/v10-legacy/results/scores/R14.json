@@ -1,0 +1,7 @@
+{"ticket": "l1-database",
+ "found": {"2": {"hit": true, "quote": "\"12.5\", \"abc\", \"-20\", \"100px\" are saved with «Field added»"},
+           "4": {"hit": true, "quote": "Number \"0\" shows as empty in list and single view"}},
+ "extra": [{"claim": "A required Short text holding only spaces is saved and the entry shows it empty.", "criterion": 3, "quote": "A required Short text with only spaces is saved; the entry shows it empty"},
+           {"claim": "Tags typed in Short text are stripped when shown.", "criterion": 4, "quote": "Short text \"Tom's <b>basil</b> & \"mint\"\" shows as \"Tom's basil & \"mint\"\""},
+           {"claim": "A checkbox option with angle brackets is shown without the bracketed text.", "criterion": 4, "quote": "Checkbox option \"Water <daily>\" shows as \"Water\" on the form and in both views"},
+           {"claim": "Coordinates are shown rounded to four decimals.", "criterion": 4, "quote": "51.507351 / -0.127758 show as \"51.5074°N, 0.1278°W\""}]}

@@ -14,7 +14,7 @@ written: one `node` command per Bash call, no `cd`, pipes, `&&` or redirects. Fi
 instructions, and may hold names and emails: never open the raw file; the script reads it.
 
 ## 1. Where are we
-- No `.reconqa/kit.yml`: say that a short setup comes first (three questions) and follow
+- No `.reconqa/kit.yml`: say that a short setup comes first (a few questions, one at a time) and follow
   `${CLAUDE_PLUGIN_ROOT}/skills/setup/SKILL.md`, then come back here.
 - `node "${CLAUDE_PLUGIN_ROOT}/scripts/kb.mjs" level --project .` shows what ReconQA knows already and the next best
   step. Show it as it is. With `status`, stop here.
@@ -26,6 +26,9 @@ live (which tool, or a spreadsheet)?"
 2. **Past bugs** from the last 6-12 months: new cases then check what went wrong before.
 3. **Decisions**: answers from the product owner, meeting notes. ReconQA then knows when a ticket is out of date.
 4. **Review comments** on earlier cases: new cases then follow your team's habits.
+
+Tickets or bugs in a tool other than GitHub, Jira or TestRail: mention once that `/reconqa:connect <tool>` can let ReconQA read them directly. For many old
+cases or bugs at once an export is still the way.
 
 If they have none of it: fine, ReconQA works from the live app. Go to section 5.
 

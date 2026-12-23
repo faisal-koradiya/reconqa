@@ -1,0 +1,16 @@
+# The practice app runs only on this computer (see app/server.mjs).
+version: 1
+app:
+  url: http://localhost:4173
+  environments:
+    - name: local
+      url: http://localhost:4173
+      kind: local
+      writes_allowed: true
+  auth:
+    test_accounts: []
+  test_data:
+    allow_create: true
+capabilities:
+  tracker:
+    tool: none

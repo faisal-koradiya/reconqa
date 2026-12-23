@@ -27,7 +27,7 @@ test('playwright map: listed tools pass, risky ones ask, unlisted and unsafe one
     assert.equal(d(dir, call(`mcp__playwright__${op}`)).decision, 'none', op);
   }
   for (const op of ['browser_evaluate', 'browser_file_upload', 'browser_route', 'browser_cookie_set']) {
-    const r = d(dir, call(`mcp__playwright__${op}`));
+    const r = d(dir, call(`mcp__playwright__${op}`, op === 'browser_file_upload' ? { paths: ['/home/me/private.txt'] } : {}));
     assert.equal(r.decision, 'ask', op);
     assert.match(r.reason, /ReconQA/);
   }

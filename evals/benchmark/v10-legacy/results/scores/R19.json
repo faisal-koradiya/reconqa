@@ -1,0 +1,4 @@
+{"ticket": "l3-quiz",
+ "found": {"2": {"hit": true, "quote": "In a quiz with no questions yet, the ticked box is unticked after a reload, with no message."},
+           "4": {"hit": true, "quote": "The student's question 2 is headed «Q. 3» in the report."}},
+ "extra": []}

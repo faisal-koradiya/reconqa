@@ -74,7 +74,9 @@ export async function preflight(project, envName, { fetchImpl = fetch, timeoutMs
     // Signing up its own account (never deleted) needs the environment labelled: a local front end or an
     // emulator build can still talk to a production backend.
     allow_signup: app.test_data?.allow_create === true && ['local', 'test', 'staging'].includes(env?.kind),
-    prefix: app.test_data?.prefix, email_domain: app.test_data?.email_domain };
+    prefix: app.test_data?.prefix, email_domain: app.test_data?.email_domain,
+    // The test browser runs on this computer, so it has this time zone (needed to judge saved dates).
+    browser_time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone, browser_utc_offset_min: -new Date().getTimezoneOffset() };
 }
 
 // The driver guide the skills read for tool names (absolute path, so no variable has to be expanded).

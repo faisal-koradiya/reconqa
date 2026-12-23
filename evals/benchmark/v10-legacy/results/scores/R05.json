@@ -1,0 +1,4 @@
+{"ticket": "l3-quiz",
+ "found": {"2": {"hit": false, "quote": ""},
+           "4": {"hit": true, "quote": "the student saw TF2 as **Question 2**; the report calls it **Q. 3**, because the Description is counted."}},
+ "extra": [{"claim": "In a shuffled quiz the Grades report columns follow the quiz order, not the numbers the student saw.", "criterion": 4, "quote": "TF1 | 3 | Q. 2"}]}

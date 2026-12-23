@@ -18,6 +18,7 @@ import { inside, relPath } from './paths.mjs';
 import { looksSecret } from './kit.mjs';
 import { csvRecords, mapColumns } from './csv.mjs';
 import { parseCases } from '../check-cases.mjs';
+import { today } from './today.mjs';
 
 export const FEATURE_FILES = ['overview.md', 'decisions.md', 'known-issues.md'];
 export const DEFAULT_LOAD = ['decisions.md', 'known-issues.md'];
@@ -576,7 +577,7 @@ export function featuresFor(ctx, { pages = [], words: ws = [] } = {}) {
     || ws.some((w) => `${r.feature} ${r.folder}`.toLowerCase().includes(w.toLowerCase())));
 }
 
-const nextId = (text, letter) => `${letter}${Math.max(0, ...[...text.matchAll(new RegExp(`^##\\s+${letter}(\\d+)\\b`, 'gm'))].map((m) => Number(m[1]))) + 1}`;
+const nextId = (text, letter) => `${letter}${Math.max(0, ...[...text.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`^##\\s+${letter}(\\d+)\\b`, 'gm'))].map((m) => Number(m[1]))) + 1}`;
 const oneLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
 // Appends a decision. Returns { id, entry } or { problem }. Never edits existing decisions.
@@ -611,7 +612,7 @@ export function addIssue(ctx, folder, { title, status = 'open', bug, link, seen,
   if (bug && text.includes(`[src: bug:${bug}]`)) return { problem: `${bug} is already listed in known-issues.md` };
   const id = nextId(text, 'K');
   const entry = [`## ${id} ${oneLine(title)}`, `- Status: ${status}`, bug ? `- Bug: [src: bug:${bug}]` : null, link ? `- Link: ${link}` : null,
-    screens ? `- Screens: ${oneLine(screens)}` : null, `- Seen: ${seen ?? new Date().toISOString().slice(0, 10)}`].filter(Boolean).join('\n') + '\n';
+    screens ? `- Screens: ${oneLine(screens)}` : null, `- Seen: ${seen ?? today()}`].filter(Boolean).join('\n') + '\n';
   return { id, entry, file, text: text.replace(/\n*$/, '\n\n') + entry };
 }
 

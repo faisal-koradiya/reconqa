@@ -17,6 +17,7 @@ import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
 import { isMain, inside } from './lib/paths.mjs';
+import { blankSummary } from './lib/summary-block.mjs';
 import { loadHistory, checkAlreadyCovered, checkDecidedCases } from './lib/history.mjs';
 
 export function parseCases(text) {
@@ -206,7 +207,7 @@ export function mismatchRows(text) {
     const l = lines[i];
     if (/^#{1,6}\s/.test(l)) { inM = /mismatch|ticket versus app|ticket vs\.? app/i.test(l); continue; }
     if (!inM || !l.startsWith('|')) continue;
-    const cells = l.split('|').slice(1, -1).map((c) => c.trim());
+    const cells = l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\\|/g, '|'));
     if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
     const t = cells.findIndex((c) => /^ticket/i.test(c)), a = cells.findIndex((c) => /^app\b/i.test(c)), k = cells.findIndex((c) => /^(kind|label|verdict|result|status)\b/i.test(c));
     if (t >= 0 && a >= 0) { ti = t; ai = a; if (k >= 0) ki = k; continue; }
@@ -279,15 +280,50 @@ export function checkTicketTextMarked(text, ticketText, atlasTexts) {
   return problems;
 }
 
+// --thorough (write-cases without --quick): the edges of every criterion and the second look must be written down.
+export function checkThorough(text, ticketText = '') {
+  const part = (name) => text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^#{1,2}\\s|(?![\\s\\S]))`, 'im'))?.[1]?.trim();
+  const problems = []; const add = (rule, msg) => problems.push({ line: 1, rule, msg });
+  const edges = part('Edges tried');
+  if (!edges) add('edges', 'no "## Edges tried" section: one line per criterion with the edges you tried and what you saw');
+  else {
+    const list = ticketText.split(/^#+\s+acceptance criteria[^\n]*$/im)[1]?.split(/^#/m)[0] ?? '';
+    const known = [...list.matchAll(/^\s*(\d+)[.)]\s/gm)].map((m) => Number(m[1]));
+    const lines = edges.split('\n').filter((l) => /^\s*[-*]\s/.test(l));
+    const has = (n) => lines.some((l) => new RegExp(`^\\s*[-*]\\s+\\**(?:AC\\s?\\d+\\s*,\\s*)*AC\\s?${n}\\b`, 'i').test(l) && /→|->|no edges?:/i.test(l));
+    const left = known.filter((n) => !has(n));
+    if (left.length) add('edges', `no edges for AC${left.join(', AC')}: try them now, or write "AC<n>: no edges: <why none can happen>"`);
+    // Free text that looks like a number or a code word is easily changed on saving, and easily forgotten in a test.
+    const std = lines.filter((l) => /^\s*[-*]\s+\**standard inputs?\b/i.test(l));
+    if (!std.length) add('edges', 'no "- Standard inputs: …" line under "## Edges tried": save the standard inputs in every free text field of the ticket now, or write "- Standard inputs: no free text field in this ticket"');
+    else for (const l of std) if (!/no free[- ]text field/i.test(l)) {
+      const miss = ['000123', '1.50', '1e3', 'true', 'null', 'only spaces'].filter((v) => !l.includes(v));
+      if (/\b(?:together|combined|in (?:one|a few|a single) (?:text|value|string)s?|rather than (?:one by one|alone)|not tried|as one (?:text|value))\b/i.test(l)) add('edges', 'standard inputs must be saved one by one, each as the whole text, and all of them: put together they hide the bug. Do the missing ones now');
+      else if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+      else if (!/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
+    }
+  }
+  const second = part('Second look');
+  if (!second) add('second-look', 'no "## Second look" section: start the second look, repeat what it found, and list each difference with its result');
+  else if (/\b(?:same session|not (?:by )?an? (?:separate|independent)|done by (?:me|myself)|(?:cost|budget|time) (?:limit|budget|reasons?))\b/i.test(second) && !/agent failed:\s*\S/i.test(second))
+    add('second-look', 'the second look must be done by the reconqa:second-look agent: start it now (cost and time are no reason to skip it)');
+  else for (const l of second.split('\n')) {
+    if (/^\s*[-*]\s+\**AC\s?\d/i.test(l) && !/\brow \d+|also seen|not confirmed:\s*\S/i.test(l)) add('second-look', `no result for "${l.trim().slice(0, 80)}": repeat it, then write "row <n>", "also seen" or "not confirmed: <what you saw>"`);
+    else if (/\bnot (?:repeated|re-?tried|reproduced by me|checked again)\b/i.test(l)) add('second-look', `"${l.trim().slice(0, 80)}": repeat it in the app now, also when it is only "also seen"`);
+  }
+  return problems;
+}
+
 if (isMain(import.meta.url)) {
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2); const th = args.indexOf('--thorough'); if (th >= 0) args.splice(th, 1);
   const pi = args.indexOf('--project');
   const project = pi >= 0 ? args.splice(pi, 2)[1] : '.';
   const file = args[0];
   if (!file) { console.error('usage: check-cases.mjs --project <dir> <cases.md>'); process.exit(2); }
   const { config, errors } = load(project);
   if (errors.length) { console.error('Config has errors; run the validator first.'); process.exit(2); }
-  const text = readFileSync(file, 'utf8').replace(/\r\n?/g, '\n');
+  // The generated summary only repeats lines from below: check each line once.
+  const text = blankSummary(readFileSync(file, 'utf8').replace(/\r\n?/g, '\n'));
   const r = checkCases(text, config);
   // Decisions and known issues the cases rely on must exist and still be active.
   const ctx = kbContext(project, config);
@@ -308,6 +344,7 @@ if (isMain(import.meta.url)) {
   const ticketFile = ticketRef && inside(project, resolve(project, ticketRef)) ? resolve(project, ticketRef) : null;
   const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
   if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
+  if (th >= 0) r.problems.push(...checkThorough(text, ticketText));
   r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {

@@ -1,0 +1,4 @@
+{"ticket": "l5-completion",
+ "found": {"2": {"hit": true, "quote": "With the last chapter hidden, the student opened both visible chapters and the Book stayed «To do:»."},
+           "4": {"hit": true, "quote": "«Kitchen basics» shows «Progress: 0 / 0» under «Topic 1»."}},
+ "extra": [{"claim": "Opening the last chapter turns the Book to Done although a visible chapter was never opened.", "criterion": 2, "quote": "opening chapter 4, with chapter 3 never opened, turned the Book to «Done:»"}]}

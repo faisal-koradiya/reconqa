@@ -77,6 +77,10 @@ export function looksSecret(s) {
   return typeof s === 'string' && SECRET_PATTERNS.some((re) => re.test(s));
 }
 
+// "password: x" written out in a sentence. Ordinary form texts ("Password: required") are not secrets.
+const ASSIGNED = /\b(?:api[_-]?key|secret|token|passw(?:or)?d|pwd)\s*[:=]\s*(?!(?:required|invalid|incorrect|missing|expired|cannot|should|minimum|maximum|between|optional|hidden|visible|accepted|refused|rejected)\b)[^\s«»"']{6,}/i;
+export const looksAssignedSecret = (s) => typeof s === 'string' && ASSIGNED.test(s);
+
 // Scan one layer's raw value, keys included.
 function findSecrets(value, path, out) {
   if (typeof value === 'string') {

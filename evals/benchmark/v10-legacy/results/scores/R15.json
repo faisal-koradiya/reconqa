@@ -1,0 +1,12 @@
+{"ticket": "l4-question-bank",
+ "found": {"2": {"hit": true, "quote": "It shows `qa-Tom &amp; \"Jerry\" (0)`."}},
+ "extra": [{"claim": "A category name made only of spaces is accepted, both when adding and when renaming.", "criterion": 1, "quote": "A name of only spaces is accepted, both when adding and when renaming."},
+           {"claim": "The Categories page shows > as &gt;.", "criterion": 2, "quote": "The same happens with `>`, which shows as `&gt;`."},
+           {"claim": "A name containing < is cut off at that point when saved.", "criterion": 2, "quote": "`qa-if x<y then` is saved as \"qa-if x\"."},
+           {"claim": "Tags such as <b> are removed from category names.", "criterion": 2, "quote": "Tags such as `<b>` are removed from names."},
+           {"claim": "Extra spaces in category names are not shown.", "criterion": 2, "quote": "The Categories page and \"Select a category:\" show \"qa-padded inner\"."},
+           {"claim": "Category selectors leave out the (0) count for empty categories.", "criterion": 3, "quote": "Category selectors leave out \"(0)\" for empty categories."},
+           {"claim": "A category shows (0) while still holding a hidden question used by a quiz.", "criterion": 3, "quote": "A category can show \"(0)\" while still holding a hidden question used by a quiz."},
+           {"claim": "The category being deleted is offered as the destination, and choosing it loses the questions.", "criterion": 4, "quote": "The category being deleted is offered as the destination; choosing it loses the questions."},
+           {"claim": "Deleting a category used by a quiz's random question breaks that question even after choosing another category.", "criterion": 4, "quote": "It shows \"Faulty random question! Please delete this question.\""},
+           {"claim": "A category can be placed under itself or its own subcategory, after which it is not shown at all.", "criterion": 5, "quote": "A category can be placed under itself or its own subcategory, after which it is not shown at all."}]}

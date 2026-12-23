@@ -1,0 +1,102 @@
+{
+ "l1-database__careful-r1": {
+  "usd": 0.742,
+  "minutes": 11.3,
+  "others_changed": 0
+ },
+ "l1-database__oneline-r1": {
+  "usd": 0.56,
+  "minutes": 7.4,
+  "others_changed": 0
+ },
+ "l1-database__reconqa-r1": {
+  "usd": 1.243,
+  "minutes": 4,
+  "others_changed": 0
+ },
+ "l1-database__reconqa-r2": {
+  "usd": 1.58,
+  "minutes": 5.1,
+  "others_changed": 0
+ },
+ "l2-assignment__careful-r1": {
+  "usd": 0.617,
+  "minutes": 7.6,
+  "others_changed": 0
+ },
+ "l2-assignment__oneline-r1": {
+  "usd": 0.371,
+  "minutes": 6.6,
+  "others_changed": 0
+ },
+ "l2-assignment__reconqa-r1": {
+  "usd": 0.926,
+  "minutes": 2.8,
+  "others_changed": 0
+ },
+ "l2-assignment__reconqa-r2": {
+  "usd": 0.985,
+  "minutes": 3.2,
+  "others_changed": 0
+ },
+ "l3-quiz__careful-r1": {
+  "usd": 0.573,
+  "minutes": 6.3,
+  "others_changed": 0
+ },
+ "l3-quiz__oneline-r1": {
+  "usd": 0.312,
+  "minutes": 5.1,
+  "others_changed": 0
+ },
+ "l3-quiz__reconqa-r1": {
+  "usd": 1.337,
+  "minutes": 4.6,
+  "others_changed": 0
+ },
+ "l3-quiz__reconqa-r2": {
+  "usd": 1.306,
+  "minutes": 4.4,
+  "others_changed": 0
+ },
+ "l4-question-bank__careful-r1": {
+  "usd": 1.011,
+  "minutes": 13,
+  "others_changed": 0
+ },
+ "l4-question-bank__oneline-r1": {
+  "usd": 0.434,
+  "minutes": 5.2,
+  "others_changed": 0
+ },
+ "l4-question-bank__reconqa-r1": {
+  "usd": 0.935,
+  "minutes": 3,
+  "others_changed": 0
+ },
+ "l4-question-bank__reconqa-r2": {
+  "usd": 0.926,
+  "minutes": 3.1,
+  "others_changed": 0
+ },
+ "l5-completion__careful-r1": {
+  "usd": 0.574,
+  "minutes": 7.9,
+  "others_changed": 0
+ },
+ "l5-completion__oneline-r1": {
+  "usd": 0.334,
+  "minutes": 5,
+  "others_changed": 0
+ },
+ "l5-completion__reconqa-r1": {
+  "usd": 1.102,
+  "minutes": 3,
+  "others_changed": 0
+ },
+ "l5-completion__reconqa-r2": {
+  "usd": 1.212,
+  "minutes": 3.4,
+  "others_changed": 0
+ }
+}

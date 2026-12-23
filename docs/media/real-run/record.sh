@@ -3,7 +3,7 @@
 # Output: session.log (raw terminal bytes) + session.tim (timings). Hard cap 15 minutes.
 set -u
 D=$HOME/Projects/reconqa-lab/bench/demo/rec1
-OUT=/tmp/claude-1000/s/648450200038/scratchpad/rec
+OUT=${OUT:-$(mktemp -d)}
 PLUGIN=$HOME/Projects/reconqa/plugins/reconqa
 cd "$D" || exit 1
 CMD="stty cols 110 rows 30; export TERM=xterm-256color; exec claude '/reconqa:write-cases tickets/gitea-issue-page.md' --model sonnet --setting-sources project --strict-mcp-config --mcp-config .mcp.json --permission-mode acceptEdits --allowedTools Read Write Edit Glob Grep 'Bash(node:*)' mcp__playwright mcp__playwright2 --plugin-dir $PLUGIN"
