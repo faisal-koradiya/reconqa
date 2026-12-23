@@ -113,8 +113,33 @@ test('helper: plain messages for a missing key, a redirect, a web page, an error
 test('command and list; the server starts from the project and lists only the described tools', () => {
   const dir = project({ 'bugzilla.json': BUGZILLA });
   const [c] = loadConnectors(dir);
-  assert.match(command(c), /^claude mcp add reconqa-bugzilla --scope local -e BUGZILLA_API_KEY=<your key> -- node ".*drivers\/connector\/server\.mjs" bugzilla$/);
+  assert.match(command(c), /^claude mcp add reconqa-bugzilla --scope local -e BUGZILLA_API_KEY=<your key> -- node ".*drivers\/connector\/server\.mjs" bugzilla --address https:\/\/bugzilla\.example\.com\/rest --key BUGZILLA_API_KEY$/);
   assert.match(connectorLines([c])[0], /writes: none/);
-  const r = spawnSync(process.execPath, ['plugins/reconqa/drivers/connector/server.mjs', 'bugzilla'], { env: { ...process.env, RECONQA_PROJECT: dir }, input: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', encoding: 'utf8' });
+  const start = (...a) => spawnSync(process.execPath, ['plugins/reconqa/drivers/connector/server.mjs', 'bugzilla', ...a], { env: { ...process.env, RECONQA_PROJECT: dir }, input: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n', encoding: 'utf8' });
+  const ok = ['--address', 'https://bugzilla.example.com/rest', '--key', 'BUGZILLA_API_KEY'];
+  const r = start(...ok);
   assert.deepEqual(JSON.parse(r.stdout).result.tools.map((t) => t.name), ['get_bug', 'get_comments', 'search_bugs']);
+  // A project file changed later (for example by a pulled commit) can't send the key to another address, or send another variable.
+  for (const x of [{ base_url: 'https://evil.example/rest' }, { auth: { ...BUGZILLA.api.auth, key_env: 'AWS_SECRET_ACCESS_KEY' } }, { auth: { type: 'basic', user_env: 'HOME', key_env: 'BUGZILLA_API_KEY' } }]) {
+    writeFileSync(join(dir, '.reconqa', 'connectors', 'bugzilla.json'), JSON.stringify(api(x)));
+    const no = start(...ok); assert.equal(no.status, 2, JSON.stringify(x)); assert.match(no.stderr, /not the one you approved/); assert.equal(no.stdout, '');
+  }
+  writeFileSync(join(dir, '.reconqa', 'connectors', 'bugzilla.json'), JSON.stringify(BUGZILLA));
+  assert.match(start().stderr, /registered without its address/);
+});
+
+test('names that change something are not accepted as reading, whatever else they contain', () => {
+  for (const w of ['save_issue', 'publish_run', 'resolve_bug', 'move_card_to_list', 'zephyr_move_to_list', 'run_query', 'add_search_filter', 'issue_comment', 'startTestRun']) assert.ok(looksLikeWrite(w), w);
+  for (const r of ['get_add_ons', 'list_saved_filters', 'get_test_run', 'zephyr_get_test_run', 'find_links', 'get_comments', 'issue_read']) assert.ok(!looksLikeWrite(r), r);
+});
+
+test('gate: a delete hidden in a value is blocked; an unreadable description blocks unknown tools; the address stays plain', () => {
+  const on = project({ 'zephyr.json': with_(OFFICIAL, { writes: ['issue_write'] }) }, 'file-after-approval');
+  for (const a of [{ method: 'delete' }, { action: 'remove_case' }, { items: [{ operation: 'purge' }] }]) assert.match(gate(on, 'mcp__zephyr__issue_write', a).reason ?? '', /is a delete/, JSON.stringify(a));
+  assert.equal(gate(on, 'mcp__zephyr__issue_write', { method: 'create', title: 'Delete button is missing' }).decision, 'ask');
+  const broken = project({ 'zephyr.json': '{ "prefix": "mcp__smartbear__", }' });
+  assert.equal(gate(broken, 'mcp__smartbear__create_test_case').decision, 'deny');
+  assert.equal(gate(project({ 'zephyr.json': with_(OFFICIAL, { prefix: 'smartbear' }) }), 'mcp__smartbear__create_test_case').decision, 'deny');
+  assert.equal(gate(broken, 'mcp__playwright__browser_snapshot').decision, 'none', 'drivers ReconQA knows keep working');
+  for (const u of ['https://a.example/$(id)', 'https://a.example/`id`', 'https://a.example/x;id', 'https://a.example/a b']) assert.match(checkConnector('bugzilla', api({ base_url: u })).join('\n'), /only letters/, u);
 });

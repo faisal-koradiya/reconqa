@@ -20,7 +20,8 @@ Easier to start, easier to share.
   between the two is tried again. It costs more; `--quick` leaves it out.
 - **`/reconqa:connect <tool>`** for teams that don't use GitHub, Jira or TestRail: says whether the tool's maker has a connector, which way is
   safest, and guides the setup. No connector? It describes the tool's API in a small file, and ReconQA's own read-only helper does the rest. The
-  safety gate blocks every tool of a connected server that isn't on its list.
+  safety gate blocks every tool of a connected server that isn't on its list. The key goes only to the address you approved when you connected it, even if the
+  project file changes later.
 - **`/reconqa:missed-bug`**: a bug reached your customers? It finds out from your own files why testing missed it, writes the test case that would have
   caught it, and adds a risk so later tickets are checked for the same kind of bug.
 - **`/reconqa:test-summary`**: one page for your manager: what was tested, what failed, open bugs and questions, and what was not tested. A script counts it, and it

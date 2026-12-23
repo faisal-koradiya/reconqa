@@ -23,7 +23,6 @@
     "browser_uncheck",
     "browser_hover",
     "browser_drag",
-    "browser_drop",
     "browser_keydown",
     "browser_keyup",
     "browser_mouse_click_xy",
@@ -64,6 +63,7 @@
   "ask": [
     "browser_evaluate",
     "browser_file_upload",
+    "browser_drop",
     "browser_route",
     "browser_unroute",
     "browser_network_state_set",
@@ -93,6 +93,7 @@
   "ask_reasons": {
     "browser_evaluate": "runs your own JavaScript inside the app page",
     "browser_file_upload": "sends a file from this computer to the app (only files made with test-file.mjs, on a test app, need no question)",
+    "browser_drop": "can drop a file from this computer into the app (without \"paths\", or with files made with test-file.mjs on a test app, it needs no question)",
     "browser_route": "fakes or blocks the app's network traffic",
     "browser_unroute": "changes the app's network traffic rules",
     "browser_network_state_set": "switches the browser offline or online",

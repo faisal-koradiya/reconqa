@@ -55,6 +55,14 @@ test('only files from .reconqa/test-files/ are uploaded without a question', () 
   linkSync(outside, join(dirname(file), 'hard.txt')); assert.equal(up(join(dirname(file), 'hard.txt')), 'ask', 'a hard link to another file');
   if (process.platform !== 'win32') { symlinkSync(outside, join(dirname(file), 'soft.txt')); assert.equal(up(join(dirname(file), 'soft.txt')), 'ask', 'a link to another file'); }
   writeFileSync(join(dirname(file), 'key.txt'), ['-----BEGIN RSA', 'PRIVATE KEY-----'].join(' ') + '\nabc'); assert.equal(up(join(dirname(file), 'key.txt')), 'ask', 'a key');
+  const csv = (n, text) => up(makeTestFile(dir, n, { text }).file);
+  assert.equal(csv('people.csv', 'name,mail\nAnna,anna@corp.example.com'), 'ask', 'real addresses');
+  assert.equal(csv('made-up.csv', 'name,mail\nAnna,anna@example.test'), 'none');
+  for (const n of ['a.png', 'a.pdf']) assert.equal(up(makeTestFile(dir, n).file), 'none', n);
+  // Dropping a file into the page is an upload too.
+  const drop = (o) => gate(dir, 'browser_drop', o);
+  assert.equal(drop({ target: 'e1', data: { 'text/plain': 'x' } }), 'none'); assert.equal(drop({ target: 'e1', paths: [file] }), 'none');
+  assert.equal(drop({ target: 'e1', paths: [outside] }), 'ask'); assert.equal(gate(project({ kind: 'production' }), 'browser_drop', { paths: [file] }), 'ask');
 });
 
 test('a shell command that puts something in the test-files folder is asked; the script is not', () => {

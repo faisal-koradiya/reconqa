@@ -231,7 +231,8 @@ Before reproducing, draft-bug reads the feature's known issues and stops if an o
 `/reconqa:connect <tool>`, guide in `adapters/connectors.md`. A connected MCP server gets a description, `.reconqa/connectors/<name>.json`
 (`lib/connectors.mjs`: `for`, `source`, `docs`, `checked`, `prefix`, `reads`, `writes`). `connector.mjs check` refuses a reading tool whose name says it changes
 something, any delete, and a prefix that already has its own rules. With an `api` part the server is ReconQA's own `drivers/connector`: GET only, only
-below `base_url` (https or this computer), no redirects, key from an environment variable, chosen fields (`keep`), emails masked, 20,000 characters at most.
+below `base_url` (https or this computer), no redirects, key from an environment variable (address and variable name are also part of the registration, and the server
+stops if the project file differs), chosen fields (`keep`), emails masked, 20,000 characters at most.
 No code is generated: the model only fills in the description.
 
 ### missed-bug
@@ -626,7 +627,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (373 tests)
+npm test        # unit tests, node:test, no installs (375 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

@@ -12,7 +12,7 @@ import { readCompiled, looksSecret } from '../../scripts/lib/kit.mjs';
 import { findProject } from './find-project.mjs';
 import { loadAppMaps, driverPrefixes, TM_ADAPTERS } from '../../scripts/lib/app-maps.mjs';
 import { ANSWER_FILE } from '../../scripts/lib/team-answers.mjs';
-import { loadConnectors, isDelete } from '../../scripts/lib/connectors.mjs';
+import { loadConnectors, isDelete, validPrefix, deleteArg } from '../../scripts/lib/connectors.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ADAPTERS = resolve(HERE, '..', '..', 'adapters', 'tracker');
@@ -167,7 +167,7 @@ export function isTestApp(app = {}) {
   return envs.some((e) => e.url === app.url);
 }
 // Null when every file is one ReconQA made for this test; otherwise why not.
-function testFilesProblem(paths, project) {
+function testFilesProblem(paths, project, testDomain) {
   const dir = realPath(join(project, TEST_FILES));
   if (!dir) return 'it is not in .reconqa/test-files/';
   for (const p of paths) {
@@ -177,7 +177,10 @@ function testFilesProblem(paths, project) {
       if (!st.isFile() || st.nlink > 1) return `${basename(p)} is a link or not a plain file`;
       if (!samePath(dirname(realPath(p) ?? p), dir)) return `${basename(p)} is not in .reconqa/test-files/`;
       if (st.size > MAX_TEST_FILE) return `${basename(p)} is larger than 30 MB`;
-      if (looksSecret(readFileSync(p, 'latin1'))) return `${basename(p)} contains something that looks like a secret`;
+      const text = readFileSync(p, 'latin1');
+      if (looksSecret(text)) return `${basename(p)} contains something that looks like a secret`;
+      // A text file (no zero bytes) with real people's addresses is not test data.
+      if (!text.includes('\0') && sensitive(text, testDomain)) return `${basename(p)} contains an email address that is not test data`;
     } catch { return `${basename(p)} can't be read`; }
   }
   return null;
@@ -186,9 +189,9 @@ function testFilesProblem(paths, project) {
 // could not prove a wrong saved value or try an upload in a run nobody watches.
 function safeForm(op, args, cfg, project) {
   if (op === 'browser_network_request') return ['request-body', 'response-body'].includes(args.part) && args.filename === undefined && isTestApp(cfg.app);
-  if (op !== 'browser_file_upload') return false;
-  if (args.paths === undefined || (Array.isArray(args.paths) && !args.paths.length)) return true; // closes the file window, sends nothing
-  return Array.isArray(args.paths) && !!project && isTestApp(cfg.app) && testFilesProblem(args.paths, project) === null;
+  if (op !== 'browser_file_upload' && op !== 'browser_drop') return false;
+  if (args.paths === undefined || (Array.isArray(args.paths) && !args.paths.length)) return true; // closes the file window (or drops no file): sends nothing from this computer
+  return Array.isArray(args.paths) && !!project && isTestApp(cfg.app) && testFilesProblem(args.paths, project, cfg.app?.test_data?.email_domain) === null;
 }
 
 // App driver tools: deny by default. Returns a decision, or null when the tool is on no driver prefix.
@@ -237,9 +240,9 @@ function connectorDecision(tool, cfg, args, project) {
   const all = loadConnectors(project);
   const c = all.filter((x) => typeof x.spec?.prefix === 'string' && tool.startsWith(x.spec.prefix)).sort((a, b) => b.spec.prefix.length - a.spec.prefix.length)[0];
   if (!c) {
-    // A description that can't be read may be the one for this server.
-    const broken = all.find((x) => !x.spec?.prefix && tool.toLowerCase().replace(/[^a-z0-9]/g, '').includes(x.name.replace(/-/g, '')));
-    return broken ? deny(`.reconqa/connectors/${broken.file} can't be used: ${broken.problems[0]}.`) : null;
+    // A description without a usable prefix may be the one for this server, and its name doesn't have to tell.
+    const broken = all.find((x) => !validPrefix(x.spec?.prefix));
+    return broken ? deny(`.reconqa/connectors/${broken.file} can't be read, and it may be the one for this tool: ${broken.problems[0]}. Fix or delete that file; until then ReconQA blocks tools it doesn't know.`) : null;
   }
   if (c.problems.length) return deny(`.reconqa/connectors/${c.file} can't be used: ${c.problems[0]}.`);
   const op = tool.slice(c.spec.prefix.length);
@@ -247,6 +250,8 @@ function connectorDecision(tool, cfg, args, project) {
   if (c.spec.reads.includes(op)) return none();
   if (!c.spec.writes.includes(op)) return deny(`${op} is not listed in .reconqa/connectors/${c.file}, so it is blocked.`);
   if (cfg.tracker_policy?.filing !== 'file-after-approval') return deny('tracker_policy.filing is draft-only: drafts stay local. Set it to file-after-approval to write to a team tool.');
+  const del = deleteArg(args);
+  if (del) return deny(`${op} with ${del} is a delete. Deletes are never allowed.`);
   const leak = sensitive(args, cfg.app?.test_data?.email_domain);
   if (leak) return deny(`not sending this: ${leak}. Remove it first.`);
   const fp = fingerprint({ connector: c.name, args });

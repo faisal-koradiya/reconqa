@@ -17,10 +17,28 @@ export const isLoopback = (h) => ['localhost', '127.0.0.1', '[::1]'].includes(h)
 
 const tokens = (op) => op.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().split(/[_-]+/);
 const CHANGES = new Set(['create', 'update', 'delete', 'remove', 'destroy', 'purge']);
-const MAY_CHANGE = new Set(['add', 'edit', 'set', 'post', 'put', 'patch', 'send', 'write', 'import', 'execute', 'run', 'submit', 'move', 'transition', 'assign', 'link', 'upload', 'close', 'merge', 'approve', 'archive', 'clone', 'copy']);
+// Always a change, unless the name starts with a reading word (get_add_ons).
+const CLEAR_CHANGE = new Set(['add', 'edit', 'send', 'write', 'submit', 'move', 'assign', 'unassign', 'upload', 'approve', 'reject', 'archive', 'save', 'publish', 'resolve', 'reopen', 'rename', 'insert', 'modify', 'replace', 'cancel', 'enable', 'disable', 'invite']);
+// Also a noun (test_run, link, comment): a change when it comes first, or when no reading word is in the name.
+const MAY_CHANGE = new Set(['set', 'post', 'put', 'patch', 'import', 'execute', 'run', 'transition', 'link', 'close', 'merge', 'clone', 'copy', 'start', 'stop', 'complete', 'comment', 'lock', 'unlock', 'trigger', 'sync', 'share']);
 const READS = new Set(['get', 'list', 'search', 'find', 'read', 'fetch', 'show', 'describe', 'count', 'view', 'query', 'lookup']);
 export const isDelete = (op) => tokens(op).some((t) => ['delete', 'remove', 'destroy', 'purge'].includes(t));
-export const looksLikeWrite = (op) => { const t = tokens(op); return t.some((x) => CHANGES.has(x)) || (t.some((x) => MAY_CHANGE.has(x)) && !t.some((x) => READS.has(x))); };
+export const looksLikeWrite = (op) => {
+  const t = tokens(op), reads = t.some((x) => READS.has(x));
+  if (t.some((x) => CHANGES.has(x))) return true;
+  if (READS.has(t[0])) return false;
+  return t.some((x) => CLEAR_CHANGE.has(x)) || MAY_CHANGE.has(t[0]) || (!reads && t.some((x) => MAY_CHANGE.has(x)));
+};
+export const validPrefix = (p) => typeof p === 'string' && PREFIX.test(p);
+// One tool can do several things: { method: "delete" } is a delete too. Returns 'method "delete"' or null.
+export function deleteArg(v) {
+  if (!v || typeof v !== 'object') return null;
+  for (const [k, x] of Object.entries(v)) {
+    if (typeof x === 'string' && /^(method|action|operation|op|command|mode|type|verb)$/i.test(k) && isDelete(x)) return `${k} "${x}"`;
+    const inner = deleteArg(x); if (inner) return inner;
+  }
+  return null;
+}
 
 // Problems in one description (strings); empty when it can be used.
 export function checkConnector(name, c) {
@@ -56,6 +74,8 @@ function checkApi(name, c) {
   if (c.writes.length) p.push('a connector built here only reads: "writes" must be empty');
   let u; try { u = new URL(a.base_url); } catch { p.push('api.base_url must be a web address'); }
   if (u) {
+    // The address is printed inside a command the user runs: nothing a shell could read as more than an address.
+    if (!/^https?:\/\/[A-Za-z0-9.\-:[\]/_~]+$/.test(a.base_url)) p.push('api.base_url may hold only letters, digits and . - _ ~ : /');
     if (u.username || u.password || u.search || u.hash) p.push('api.base_url must not hold a user, a password or "?…"');
     if (!(u.protocol === 'https:' || (u.protocol === 'http:' && isLoopback(u.hostname)))) p.push('api.base_url must use https (or be on this computer): the key is sent with every request');
   }
@@ -98,4 +118,16 @@ export function loadConnectors(project) {
   });
   for (const c of all) if (c.spec && all.some((o) => o !== c && o.spec?.prefix === c.spec.prefix)) c.problems.push(`another connector uses ${c.spec.prefix} too`);
   return all;
+}
+
+// What the user approves when registering a connector built here, as [option, value] pairs for its server.
+export function approvedArgs(spec) {
+  const a = spec.api?.auth ?? {}, keyed = a.type && a.type !== 'none';
+  return [['--address', spec.api?.base_url], ...(keyed ? [['--key', a.key_env]] : []), ...(keyed && a.user_env ? [['--user', a.user_env]] : [])];
+}
+// Null when the description still says what was approved; otherwise a plain message.
+export function changedSince(spec, argv) {
+  const want = approvedArgs(spec).flat(), again = 'Check the file, then register it again with the command from /reconqa:connect.';
+  if (!argv.length) return `this connector was registered without its address. ${again}`;
+  return want.join('\n') === argv.join('\n') ? null : `the address or the key's name in the description is not the one you approved. The key is not sent. ${again}`;
 }

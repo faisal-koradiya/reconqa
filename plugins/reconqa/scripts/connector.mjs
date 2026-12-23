@@ -4,7 +4,7 @@
 //   node connector.mjs command <name> [--project <dir>]   the command that registers a connector built here
 // Exit 0 = fine (or none), 1 = problems, 2 = usage.
 import { resolve } from 'node:path';
-import { loadConnectors } from './lib/connectors.mjs';
+import { loadConnectors, approvedArgs } from './lib/connectors.mjs';
 import { PLUGIN_ROOT } from './lib/kit.mjs';
 import { isMain, slash } from './lib/paths.mjs';
 
@@ -12,10 +12,13 @@ const SOURCE = { official: "the tool's own maker", community: 'community, not th
 export const connectorLines = (cs) => cs.filter((c) => !c.problems.length).map((c) =>
   `${c.name} (${c.spec.for}; ${SOURCE[c.spec.source]}): tools start with ${c.spec.prefix}; reads: ${c.spec.reads.join(', ')}; writes: ${c.spec.writes.join(', ') || 'none'}`);
 
+// The command carries the address and the key's name the user approved: the helper won't start if the project file says something else later.
+const approved = (spec) => approvedArgs(spec).flatMap(([k, v]) => [k, v]);
+
 export function command(c) {
   const a = c.spec.api?.auth ?? {};
   const envs = [a.user_env && `-e ${a.user_env}=<your user>`, a.key_env && `-e ${a.key_env}=<your key>`].filter(Boolean).join(' ');
-  return `claude mcp add reconqa-${c.name} --scope local ${envs ? `${envs} ` : ''}-- node "${slash(resolve(PLUGIN_ROOT, 'drivers', 'connector', 'server.mjs'))}" ${c.name}`;
+  return `claude mcp add reconqa-${c.name} --scope local ${envs ? `${envs} ` : ''}-- node "${slash(resolve(PLUGIN_ROOT, 'drivers', 'connector', 'server.mjs'))}" ${c.name}${approved(c.spec).map((x) => ` ${x}`).join('')}`;
 }
 
 export function run(argv, { out = console.log, err = console.error } = {}) {

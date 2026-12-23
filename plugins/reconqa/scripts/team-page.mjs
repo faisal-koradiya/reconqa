@@ -9,6 +9,7 @@
 // Exit 0 = written, or nothing to ask; 1 = refused (a secret or real email in the text); 2 = usage/config.
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { load, looksSecret, looksAssignedSecret } from './lib/kit.mjs';
 import { kbContext } from './lib/kb.mjs';
 import { sensitive } from './lib/import.mjs';
@@ -132,5 +133,6 @@ if (isMain(import.meta.url)) {
   mkdirSync(dir, { recursive: true }); writeFileSync(dest, buildPage(d, shots));
   const have = d.questions.filter((q) => shots[q.n]).length;
   console.log(`wrote ${dest} (${d.questions.length} question(s), ${have} with a screenshot). Nothing was sent.`);
+  if (have && spawnSync('git', ['-C', project, 'check-ignore', '-q', dest], { stdio: 'ignore' }).status === 1) console.log('This page holds screenshots and Git does not ignore it. Add a line with *-questions.html to .gitignore, so it is not committed by accident.');
   console.log(`Before you pass it on, look through it${have ? ', the pictures too' : ''}: names, phone numbers${have ? ' and anything in a picture' : ''} are not checked.`);
 }
