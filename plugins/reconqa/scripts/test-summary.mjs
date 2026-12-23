@@ -20,7 +20,8 @@ const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ')
 const listed = (text, name) => (text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im'))?.[1] ?? '').split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, '').trim());
 
 // files: [{ file, text }] for cases, runs and bugs; fixed: Set of bug files the known-issues lists call fixed.
-export function collect({ cases, runs, bugs, fixed = new Set() }) {
+// missed: missed-bug reports (/reconqa:missed-bug); the ones that are still in the app count as open.
+export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
   const parsed = runs.map((r) => ({ file: r.file, ...parseRun(r.text) })).sort((a, b) => (a.header.date ?? '').localeCompare(b.header.date ?? '') || a.file.localeCompare(b.file));
   const tickets = cases.map(({ file, text: raw }) => {
     const text = stripSummary(raw.replace(/\r\n?/g, '\n')), ks = parseCases(text), f = findings(text);
@@ -34,6 +35,7 @@ export function collect({ cases, runs, bugs, fixed = new Set() }) {
       checked: text.match(/Checked live:\s*([\d-]+)/)?.[1] ?? null, cases: ks.length, n,
       failed: ks.filter((k) => last.get(k.id)?.result === 'failed').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
       blocked: ks.filter((k) => last.get(k.id)?.result === 'blocked').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
+      expected: ks.filter((k) => !['failed', 'passed'].includes(last.get(k.id)?.result) && k.rows.some((r) => /currently fails/i.test(r.expected))).map((k) => ({ id: k.id, title: k.title })),
       runs: [...new Set([...last.values()].filter((x) => x.result !== 'not run').map((x) => `${x.date}${x.version && !/not shown/i.test(x.version) ? `, version ${x.version}` : ''}`))],
       versions: [...new Set([...last.values()].map((x) => x.version).filter((v) => v && !/not shown/i.test(v)))],
       questions: f.questions.filter((q) => !q.bug), likely: [...f.questions.filter((q) => q.bug).map((q) => q.app || q.ticket), ...f.bugs],
@@ -43,7 +45,8 @@ export function collect({ cases, runs, bugs, fixed = new Set() }) {
   const open = bugs.filter((b) => !fixed.has(b.file)).map((b) => ({
     file: b.file, title: (b.text.match(/^#\s+(.+)$/m)?.[1] ?? b.file).trim(), severity: b.text.match(/\*\*Severity:\*\*\s*([^·\n]+)/)?.[1].trim() ?? '?', filed: /^Filed:\s*\S/m.test(b.text),
   }));
-  return { tickets, bugs: open, fixed: bugs.length - open.length };
+  const escaped = missed.filter((m) => /^Still there:/m.test(m.text)).map((m) => ({ id: m.text.match(/\*\*Bug:\*\*\s*([^\s·]+)/)?.[1] ?? '?', title: (m.text.match(/^#\s+(?:Missed bug:\s*)?(.+)$/m)?.[1] ?? m.file).trim() }));
+  return { tickets, bugs: open, escaped, fixed: bugs.length - open.length };
 }
 
 export function toMarkdown(d, { title = '', date, scale = [] } = {}) {
@@ -54,13 +57,16 @@ export function toMarkdown(d, { title = '', date, scale = [] } = {}) {
   const bugs = [...d.bugs].sort((a, b) => rank(a) - rank(b));
   const out = [`# Test summary${title ? `: ${title}` : ''}`, '', `${date} · ${plural(T.length, 'ticket')} · made from the team's test files, nothing added`, '',
     `**${ran} of ${cases} test cases run: ${sum((t) => t.n.passed)} passed, ${sum((t) => t.n.failed)} failed, ${sum((t) => t.n.blocked)} blocked. ${cases - ran} not run yet.**`,
-    `**${plural(bugs.length, 'written-up bug')} open, ${plural(sum((t) => t.likely.length), 'more finding')} that may be ${sum((t) => t.likely.length) === 1 ? 'a bug' : 'bugs'}, ${plural(sum((t) => t.questions.length), 'question')} for the team.**`, ''];
+    `**${plural(bugs.length, 'written-up bug')} open, ${plural(sum((t) => t.likely.length), 'more finding')} that may be ${sum((t) => t.likely.length) === 1 ? 'a bug' : 'bugs'}, ${plural(sum((t) => t.questions.length), 'question')} for the team.${d.escaped?.length ? ` ${plural(d.escaped.length, 'bug')} that reached users ${d.escaped.length === 1 ? 'is' : 'are'} still in the app.` : ''}**`, ''];
   const first = [];
+  for (const e of d.escaped ?? []) first.push(`Reached users and still in the app when last checked: ${e.id} ${short(e.title, 140)}`);
   for (const t of T) for (const f of t.failed) first.push(`Failed: ${f.id} ${short(f.title, 90)} (${t.title})${f.note ? `: ${short(f.note, 140)}` : ''}`);
+  for (const t of T) for (const f of t.expected) first.push(`Expected to fail, not run yet: ${f.id} ${short(f.title, 90)} (${t.title})`);
   for (const t of T) for (const l of t.likely) first.push(`May be a bug (${t.title}): ${short(l)}`);
   for (const t of T) for (const f of t.blocked) first.push(`Could not be tested: ${f.id} ${short(f.title, 90)}${f.note ? `: ${short(f.note, 140)}` : ''}`);
   out.push('## Look at this first', '');
-  out.push(...(first.length ? first.slice(0, 12).map((l) => `- ${l}`) : ['- No failed or blocked case, and nothing that may be a bug.']));
+  if (!first.length && bugs.length) first.push('No failed or blocked case; see the open bugs below.');
+  out.push(...(first.length ? first.slice(0, 12).map((l) => `- ${l}`) : ['- The test files show no failed or blocked case and no open bug.']));
   if (first.length > 12) out.push(`- … and ${first.length - 12} more in the cases files.`);
   out.push('', '## By ticket', '', '| Ticket | Cases | Passed | Failed | Blocked | Not run | Questions | Last run |', '|---|---|---|---|---|---|---|---|',
     ...T.map((t) => `| ${cell(t.title)} | ${t.cases} | ${t.n.passed} | ${t.n.failed} | ${t.n.blocked} | ${t.n['not run']} | ${t.questions.length} | ${t.runs.at(-1) ? cell(t.runs.at(-1)) : 'never'} |`));
@@ -128,12 +134,13 @@ if (isMain(import.meta.url)) {
   const cases = (args.length ? args.map((a) => read(resolve(a))) : all(dirOf('cases', 'qa/cases'))).filter((f) => late(day(f.text, /Checked live:\s*(\d{4}-\d{2}-\d{2})/)));
   const runs = all(dirOf('runs', 'qa/runs')).filter((f) => late(day(f.text, /\*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/)));
   const bugs = all(dirOf('bugs', 'qa/bugs')).filter((f) => late(day(f.text, /Reproduced:[^\n]*?(\d{4}-\d{2}-\d{2})/)));
+  const missed = all(dirOf('reports', 'qa/reports')).filter((f) => /(^|\/)missed-[^/]*\.md$/.test(f.file));
   const ctx = kbContext(project, config), fixed = new Set();
   if (existsSync(ctx.root)) for (const d of readdirSync(ctx.root, { withFileTypes: true }).filter((x) => x.isDirectory())) {
     const f = join(ctx.root, d.name, 'known-issues.md'); if (!existsSync(f)) continue;
     for (const e of readFileSync(f, 'utf8').split(/^## /m)) { const b = e.match(/\[src: bug:([^\]\s]+)\]/)?.[1]; if (b && /^- Status:\s*(fixed|wont-fix)/m.test(e)) fixed.add(b); }
   }
-  const d = collect({ cases, runs, bugs, fixed });
+  const d = collect({ cases, runs, bugs, missed, fixed });
   if (!d.tickets.length) { console.error('No cases files to report on. Write some with /reconqa:write-cases.'); process.exit(1); }
   const date = new Date().toISOString().slice(0, 10), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [] });
   // Meant to be passed on, so it is checked like anything that leaves the computer.

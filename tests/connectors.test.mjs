@@ -41,6 +41,7 @@ test('descriptions: the ones in the guide are valid, unsafe ones are refused', (
     [api({ auth: { type: 'bearer', key_env: 'abc123' } }), /NAME of an environment/],
     [api({ tools: { ...BUGZILLA.api.tools, get_bug: { about: 'x', path: '/bug/1', method: 'POST' } } }), /only GET/],
     [api({ tools: { ...BUGZILLA.api.tools, get_bug: { about: 'x', path: '/../admin' } } }), /plain path/],
+    [api({ headers: { 'X-Api-Key': 'abc' } }), /api\.auth, never here/], [api({ headers: { 'X-A': 'a\nb' } }), /plain name and text/],
     [api({ tools: { get_bug: BUGZILLA.api.tools.get_bug } }), /exactly the tools/],
     [with_(BUGZILLA, { writes: ['add_note'] }), /only reads/], [with_(BUGZILLA, { prefix: 'mcp__other__' }), /mcp__reconqa-bugzilla__/],
   ];
@@ -94,11 +95,18 @@ test('helper: only GET below the address, chosen fields, emails and secrets hidd
   assert.deepEqual(pick({ a: [{ b: 1, c: 2 }], d: 3 }, ['a.b']), { a: [{ b: 1 }] });
 });
 
+test('helper: a user with a key, and fixed headers', async () => {
+  const f = fake({ ok: 1 });
+  await make(f, api({ headers: { 'X-Wants-Json': 'true' }, auth: { type: 'basic', user_env: 'T_USER', key_env: 'T_KEY' } }), { T_USER: 'tess', T_KEY: 'pw' }).tools.get_bug({ id: '7' });
+  assert.equal(f.seen[0].headers['X-Wants-Json'], 'true'); assert.equal(f.seen[0].headers.authorization, `Basic ${Buffer.from('tess:pw').toString('base64')}`);
+  await assert.rejects(make(f, api({ auth: { type: 'basic', user_env: 'T_USER', key_env: 'T_KEY' } }), { T_KEY: 'pw' }).tools.get_bug({ id: '7' }), /T_USER is empty/);
+});
+
 test('helper: plain messages for a missing key, a redirect, a web page, an error and a long answer', async () => {
   await assert.rejects(make(fake({}), BUGZILLA, {}).tools.get_bug({ id: '7' }), /BUGZILLA_API_KEY is empty/);
   await assert.rejects(make(fake('', 302)).tools.get_bug({ id: '7' }), /another address/);
   await assert.rejects(make(fake('<html>')).tools.get_bug({ id: '7' }), /web page/);
-  await assert.rejects(make(fake({ message: 'bad key k3y-value-123' }, 401)).tools.get_bug({ id: '7' }), (e) => /401: bad key \[hidden\]/.test(e.message));
+  await assert.rejects(make(fake({ message: 'bad key k3y-value-123' }, 401)).tools.get_bug({ id: '7' }), (e) => /401 \(the login or key is not accepted.*: bad key \[hidden\]/.test(e.message));
   assert.match(await make(fake({ bugs: [{ id: 1, summary: 'x'.repeat(30000) }] })).tools.get_bug({ id: '1' }), /… cut: \d+ more/);
 });
 

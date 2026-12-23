@@ -15,6 +15,16 @@ Easier to start, easier to share.
   screenshots, so setup keeps it out of Git; look through it before you pass it on.
 - **Every test case file starts with a summary:** questions for the team with both sides, likely bugs, old cases to update, and
   what to do next. A script counts it from the file, so it costs nothing and can't invent anything.
+- **A second look on every ticket.** After its own check, `write-cases` tries the edges of each criterion (empty, longest, zeros, the last item,
+  before and after a reload), and then a second AI tester checks the ticket on its own, without being told what the first one found. Every difference
+  between the two is tried again. This finds more and costs more; `--quick` leaves it out.
+- **`/reconqa:connect <tool>`** for teams that don't use GitHub, Jira or TestRail: says whether the tool's maker has a connector, which way is
+  safest, and guides the setup. No connector? It describes the tool's API in a small file, and ReconQA's own read-only helper does the rest. The
+  safety gate blocks every tool of a connected server that isn't on its list.
+- **`/reconqa:missed-bug`**: a bug reached your customers? It finds out from your own files why testing missed it, writes the test case that would have
+  caught it, and adds a risk so later tickets are checked for the same kind of bug.
+- **`/reconqa:test-summary`**: one page for your manager: what was tested, what failed, open bugs and questions, and what was not tested. A script counts it, and it
+  gives no verdict.
 
 ### Changed
 - `/reconqa:setup` asks one question at a time instead of all in one message.

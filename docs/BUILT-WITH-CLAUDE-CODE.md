@@ -46,10 +46,10 @@ the app first, write down exactly what it shows, and only then read the ticket**
 
 | Claude Code feature | Used for |
 |---|---|
-| **Plugin with skills** | 13 commands (`setup`, `onboard`, `explore`, `write-cases`, `run-cases`, `draft-bug`, `kb`, `reconcile`, `break`, `verify`, `upload`, `login`, `doctor`), each a `SKILL.md` that tells Claude what to do and which checking scripts to run |
+| **Plugin with skills** | 16 commands (`setup`, `onboard`, `explore`, `write-cases`, `run-cases`, `draft-bug`, `kb`, `reconcile`, `break`, `verify`, `upload`, `connect`, `missed-bug`, `test-summary`, `login`, `doctor`), each a `SKILL.md` that tells Claude what to do and which checking scripts to run |
 | **Hooks** | A `PreToolUse` write gate (`hooks/gate.mjs`) that sees every tool call: tool maps per driver with deny by default, asks with the exact payload before tracker writes, blocks the known shell routes (curl to a tracker, `adb shell`, printing environment variables), and keeps file tools and recognised shell writes away from its approval state. It is pattern based, so it stops mistakes, not a determined attacker: a script written to disk and then run is not inspected (see `SECURITY.md`). A `PostToolUse` hook records approved writes |
-| **MCP servers** | Uses Playwright MCP or Claude in Chrome for web apps, GitHub MCP for issues, and three servers written from scratch for **Android** (adb), **REST APIs** and **TestRail**, each about 250 to 500 lines of Node with no dependencies |
-| **Subagents** | Eight reviewer personas in `.claude/agents/`: AI lead, security and privacy, QA practitioner, product manager, first-time installer, clean-room auditor, and two beginner testers. They review at every milestone, given file paths only |
+| **MCP servers** | Uses Playwright MCP or Claude in Chrome for web apps, GitHub MCP for issues, and four servers written from scratch for **Android** (adb), **REST APIs**, **TestRail**, and a read-only **connector** for any tool with a REST API that is described in a small file, each about 150 to 500 lines of Node with no dependencies |
+| **Subagents** | In the plugin: `second-look`, a second tester that checks each ticket without knowing what the first one found. For building it: eight reviewer personas in `.claude/agents/`: AI lead, security and privacy, QA practitioner, product manager, first-time installer, clean-room auditor, and two beginner testers. They review at every milestone, given file paths only |
 | **Headless mode** | `claude -p` runs the real skills against local practice apps with `--max-budget-usd` caps, for evals and repeat runs |
 | **Project memory** | `CLAUDE.md` holds the working rules (clean room, every external write goes through an approved dry run) |
 
@@ -59,7 +59,7 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
 
 ## How it was tested
 
-- **352 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
+- **366 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
   passed on Windows and Linux; no macOS machine was free). The drivers
   are tested with a fake adb and a fake HTTP server, so CI needs no phone and no network.
 - **Evals with hidden mistakes.** For each test I wrote an answer key before any AI run: outdated

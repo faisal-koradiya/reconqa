@@ -81,6 +81,15 @@ test('test summary: the newest result counts, a "not run" never hides one, simil
   assert.match(md, /none of its 2 cases was run/); assert.match(md, /gives no verdict/);
 });
 
+test('test summary: a missed bug that is still there and a case that fails today come first, before any run', () => {
+  const failing = CASES(1).replace('| 1 | Do | See |', '| 1 | Do | 000123 (currently fails: the app shows 123) |');
+  const files = { cases: [{ file: 'qa/cases/a.md', text: failing }], runs: [], bugs: [], missed: [{ file: 'qa/reports/missed-a.md', text: REPORT }, { file: 'qa/reports/missed-b.md', text: REPORT.replace('Still there:', 'Not there any more:') }] };
+  const md = toMarkdown(collect(files), { date: '2026-12-23' });
+  assert.match(md, /1 bug that reached users is still in the app/); assert.match(md, /this first\n\n- Reached users and still in the app when last checked: SHOP-42 Comment loses/); assert.match(md, /- Expected to fail, not run yet: TC-A-001/);
+  const ran = toMarkdown(collect({ ...files, missed: [], runs: [{ file: 'a', text: RUN('qa/cases/a.md', '2026-12-22', '2.0', [['TC-A-001', 'passed'], ['TC-A-011', 'passed']]) }] }), { date: '2026-12-23' });
+  assert.match(ran, /no failed or blocked case and no open bug/);
+});
+
 test('test summary page: safe HTML, written next to the text, refused when a text holds an email', () => {
   assert.match(toHtml('# A <b>\n\n- x & **y**\n\n| H |\n|---|\n| <script> |\n'), /<h1>A &lt;b&gt;<\/h1>\n<ul>\n<li>x &amp; <strong>y<\/strong><\/li>\n<\/ul>[\s\S]*<td>&lt;script&gt;<\/td>/);
   const dir = copy(), s = 'plugins/reconqa/scripts/test-summary.mjs';

@@ -50,7 +50,10 @@ server (pinned to `@playwright/mcp@0.0.85` in `scripts/lib/versions.mjs`). Filin
 .claude-plugin/marketplace.json   lets `/plugin marketplace add` find the plugin
 plugins/reconqa/                  the plugin itself (this is what users install)
   .claude-plugin/plugin.json      name, version, description
-  skills/<name>/SKILL.md          setup, onboard, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile
+  skills/<name>/SKILL.md          setup, onboard, login, doctor, explore, write-cases, run-cases, draft-bug, kb, reconcile,
+                                  break, verify, upload, connect, missed-bug, test-summary
+  agents/second-look.md           the independent second tester that write-cases starts
+  drivers/                        MCP servers written for ReconQA: android, api, testrail, connector (+ lib/)
   scripts/                        kit.mjs, preflight.mjs, doctor.mjs, kb.mjs, reconcile.mjs, check-*.mjs (+ lib/)
   hooks/                          hooks.json, gate.mjs, record.mjs (+ lib/)
   adapters/app/                   app drivers: tool maps the gate reads (*.json), guides (*.md), login helper
@@ -173,6 +176,9 @@ One session per ticket; it checks the app itself and does not run explore.
    looks, clean-up), the case template and the matching atlas pages, in one turn.
 3. Plan per criterion, then check each one live, screen by screen (the atlas settles a criterion only
    when an observed entry states exactly it). Update the atlas as each screen is done.
+   Then try the edges of each criterion (`## Edges tried`), and start the plugin agent `reconqa:second-look`: it gets the ticket and the
+   rules, not the findings, and checks everything again on its own. Every difference is repeated and listed under `## Second look`.
+   `check-cases.mjs --thorough` refuses a report without both. `--quick` skips them.
 4. A verdict per criterion: `match`, `mismatch`, `missing in app`, `missing in ticket`, `likely defect`,
    or `open` with a reason (forbidden action, person needed, app unreachable, message not captured,
    visual check needed, budget). Extras that don't change what a criterion claims go under "Also seen".
@@ -218,6 +224,24 @@ run), `run.recheck_failures`, `run.stop_after_failures`, and `output.runs`.
    the write gate, which shows the full payload and asks the user.
 
 Before reproducing, draft-bug reads the feature's known issues and stops if an open one matches.
+
+### connect
+
+`/reconqa:connect <tool>`, guide in `adapters/connectors.md`. A connected MCP server gets a description, `.reconqa/connectors/<name>.json`
+(`lib/connectors.mjs`: `for`, `source`, `docs`, `checked`, `prefix`, `reads`, `writes`). `connector.mjs check` refuses a reading tool whose name says it changes
+something, any delete, and a prefix that already has its own rules. With an `api` part the server is ReconQA's own `drivers/connector`: GET only, only
+below `base_url` (https or this computer), no redirects, key from an environment variable, chosen fields (`keep`), emails masked, 20,000 characters at most.
+No code is generated: the model only fills in the description.
+
+### missed-bug
+
+Looks for the bug in the team's tickets, cases, runs and history, reproduces it, and picks one of nine reasons with evidence. `kb.mjs add-risk` adds the risk and
+`check-missed.mjs` checks the report: the case and the risk it names must exist.
+
+### test-summary
+
+`test-summary.mjs` counts cases files, run reports (the newest result per case; "not run" never replaces a result) and bug drafts, and writes Markdown and a web page. No model
+is used, it gives no verdict, and it refuses texts with a secret or a real email address.
 
 ### kb
 
@@ -429,10 +453,15 @@ be unit tested without Claude Code. It returns `none` (no opinion; normal permis
 | App driver tool listed under `ask` (runs JavaScript in the page, uploads a file, changes cookies or storage) | **ask**, with the reason from the map |
 | App driver tool listed under `deny`, or **not listed at all** on a driver prefix | deny (deny by default) |
 | Same op name as a map's `deny` or `ask` entry under another prefix (e.g. a plugin-installed driver) | deny or ask |
+| Tool of a server described in `.reconqa/connectors/`: under `reads` | none |
+| … under `writes`, with `tracker_policy.filing: file-after-approval` | **ask**, with the payload. The gate can't check the project it goes to and says so |
+| … not listed, a delete, or the description has a problem | deny |
+| Tool of an MCP server without any map or description | none, unless it has the name of a known tracker write or a risky browser tool |
+| Model writing to `.reconqa/connectors/` | ask |
 | Model writing to `.reconqa/pending/` | deny |
 | Edits to `.reconqa/kit.yml` or `kit.local.yml` | ask |
 | Model write under `output.kb` (file tools, shell writes, interpreter one-liners such as `node -e`) | ask |
-| `kb.mjs add`, `add-decision`, `add-issue`, `new-feature`, `init`, `kit.mjs add-rule` or `reconcile.mjs apply` without `--dry-run` | ask |
+| `kb.mjs add`, `add-decision`, `add-issue`, `add-risk`, `new-feature`, `init`, `kit.mjs add-rule` or `reconcile.mjs apply` without `--dry-run` | ask |
 | Edit that adds `«»` to a pre-UI cases file (`Atlas: none yet`), or removes that header | ask |
 
 The fingerprint is a SHA-256 hash of the canonicalised tool input (keys sorted, the method field
@@ -595,7 +624,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (352 tests)
+npm test        # unit tests, node:test, no installs (366 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 
@@ -637,7 +666,7 @@ Results of the evals are in `evals/` (each folder has a README).
 - Screenshots can't be attached through the tracker tool; the issue names the file path.
 - `max_steps` and `token_budget` are best effort, not enforced.
 - The numbers come from a few runs on two demo apps.
-- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
+- Trackers: GitHub Issues, and Jira through Atlassian's MCP server (not yet live-tested). Test management: TestRail helper (tried on a TestRail Cloud trial, 22 Dec 2026). Other tools: described connectors; only the read-only helper was tried, on a public Bugzilla (23 Dec 2026). App drivers: Playwright or Claude in Chrome (web), built-in Android
   (adb; typing is ASCII only; cannot hear TalkBack) and built-in REST/JSON API (no GraphQL).
 - The login helper can't tell whether the user really logged in; it reports what was saved.
 - Import reads CSV, Markdown and text only (PDF, Word, HTML and tracker tickets come later). Column

@@ -283,8 +283,9 @@ It asks a few short questions, one at a time. "Not sure" is a fine answer:
      separate Chrome profile with only test accounts in it first.
    - **Another tool**, if someone on your team has added it to ReconQA (see
      `plugins/reconqa/adapters/app/README.md`).
-4. **What your team already has** (old test cases, a list of past bugs, a manual). Yes or no is enough.
-5. **Whether it may create test data**, like a test sign-up. The default is no.
+4. **Which tools your team uses** for tickets, bugs and test cases. For anything other than GitHub, Jira or TestRail it tells you about `/reconqa:connect`.
+5. **What your team already has** (old test cases, a list of past bugs, a manual). Yes or no is enough.
+6. **Whether it may create test data**, like a test sign-up. The default is no.
 
 It shows the settings it wants to save and waits for your OK. Then it runs the doctor (below) and
 helps you fix anything missing. Usually that's one command to add the browser helper, which you
@@ -583,7 +584,33 @@ ReconQA tries each item two times, so a one-time glitch isn't reported as a bug,
 with your prefix), and the same safety rules as everywhere else. It never touches your tracker:
 nothing is filed. The report goes to `qa/reports/verify-<list name>.md`.
 
-### 6.12 Testing an Android app or an API
+### 6.12 Learn from a bug that testing missed
+
+A customer found a bug? Save its text as a file, for example `tickets/bug-101.md`, and type:
+
+```
+/reconqa:missed-bug tickets/bug-101.md
+```
+
+ReconQA looks through your tickets, test cases, runs and old bugs, and tries the bug in your test app. You get:
+- **one reason** why it slipped through, with proof, for example "the test case existed, but only typed words, never numbers"
+- **the test case that would have caught it**
+- **a risk note**, so test cases for later tickets check for the same kind of bug
+- up to three **other places** where the same thing may go wrong
+
+It is about the tests, not about people: the report names nobody.
+
+### 6.13 A test summary for your manager
+
+```
+/reconqa:test-summary Release 4.2
+```
+
+makes one page with the number of cases that passed, failed or were never run, the open bugs and questions, and what was not tested. You find it in
+`qa/reports/` as text and as a web page (`.html`) that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release":
+that is your team's decision. Read it before you send it, because names in the texts are not checked.
+
+### 6.14 Testing an Android app or an API
 
 The commands are the same. Only setup is different: in `/reconqa:setup`, say what you test.
 
@@ -678,6 +705,23 @@ never changes or deletes anything in TestRail. Setup takes five minutes:
 [TestRail guide](../plugins/reconqa/adapters/test-management/testrail.md). Tested on a
 real TestRail Cloud account.
 
+### Another tool (Zephyr, Azure DevOps, Bugzilla …)
+
+```
+/reconqa:connect zephyr
+```
+
+A **connector** lets Claude Code read another tool. ReconQA looks up what exists for yours and offers the first way that fits:
+
+1. **The official connector**, made by the tool's own maker.
+2. **A connector made by someone else**, only after telling you who made it, when it was last changed and what it can see.
+3. **ReconQA's own read-only helper**, when the tool has no connector but has an API (a way for programs to read it).
+4. **A CSV export.** Always works, also when your company doesn't allow connectors.
+
+Ask your company first, and start with a test project. Your key never goes in the chat: you type it into one command in your own terminal. Connected tools can
+only be read, until you decide otherwise, and ReconQA blocks everything that isn't on the connector's list.
+[All details](../plugins/reconqa/adapters/connectors.md).
+
 ## 9. Permission questions: when to say yes
 
 Claude Code asks before doing things. Here is what you'll see with ReconQA:
@@ -688,6 +732,8 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 | Browser actions (`playwright`) | Clicking and typing in your app | Yes, while exploring. |
 | Writing files in `qa/` | Saving the atlas, cases or bugs | Yes. |
 | Changing `.reconqa/kit.yml` | Changing your settings | Read what changes first. |
+| "this changes a connector description" | Which tools of a connected program may be used, and where your key is sent | Read it. Yes only while you are setting up that connector. |
+| "ReconQA write to … (also WHERE it goes)" | Sending something to a connected tool | Read the text and the project it goes to. Yes only if both are right. |
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |
 | "adds «…» screen text to cases written before the screen existed" | Something is trying to mark ticket text as confirmed screen text without checking the real screen | No. Then run `/reconqa:reconcile`, which checks it first. |
 | "runs your own JavaScript inside the app page" or "sends a file from this computer" | A riskier browser action | Only if you asked for it. |
@@ -846,6 +892,9 @@ The full list, for when you need more:
 | `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
 | `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview |
+| `/reconqa:connect` | `/reconqa:connect zephyr` | Finds the right way to connect another team tool and guides you through it |
+| `/reconqa:missed-bug` | `/reconqa:missed-bug tickets/bug-101.md` | Finds out why testing missed a bug, writes the case that would have caught it and adds a check for later |
+| `/reconqa:test-summary` | `/reconqa:test-summary Release 4.2` | One page for a manager: tested, failed, open, not tested |
 | `/reconqa:kb build`, `kb search`, `kb check` | `/reconqa:kb search duplicate email` | Optional helpers: sort notes into features, look something up, check the knowledge base |
 
 Your team's case format (IDs, priorities, number of steps, words to avoid) lives in one settings

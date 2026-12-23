@@ -85,5 +85,6 @@ No code: the `api` part says which addresses to read. Only GET is possible, only
     }
 
 - `auth.type`: `none`, `header` (give the header's name), `bearer`, or `basic` (also `user_env`). `key_env` is the **name** of an environment variable.
+- `headers` (optional, next to `auth`): fixed lines the tool wants with every request, e.g. `{ "Accept": "application/vnd.example+json" }`. Never a key.
 - `params` in the path as `{id}` are required; the others go after the `?`. `query` holds fixed values.
 - `keep` leaves only these fields. Leave out people's names and emails. Emails are masked anyway; names are not.

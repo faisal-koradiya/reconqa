@@ -64,6 +64,11 @@ function checkApi(name, c) {
   if (['header', 'bearer', 'basic'].includes(au.type) && !ENV.test(au.key_env ?? '')) p.push('api.auth.key_env must be the NAME of an environment variable, e.g. BUGZILLA_API_KEY');
   if (au.type === 'header' && !/^[A-Za-z0-9-]+$/.test(au.header ?? '')) p.push('api.auth.header must be the header\'s name, e.g. X-API-Key');
   if (au.type === 'basic' && !ENV.test(au.user_env ?? '')) p.push('api.auth.user_env must be the NAME of an environment variable');
+  if (a.headers !== undefined && (!a.headers || typeof a.headers !== 'object' || Array.isArray(a.headers))) p.push('api.headers must be an object');
+  else for (const [k, v] of Object.entries(a.headers ?? {})) {
+    if (!/^[A-Za-z0-9-]+$/.test(k) || typeof v !== 'string' || !/^[\x20-\x7e]{1,200}$/.test(v)) p.push(`api.headers.${k} must be a plain name and text`);
+    if (/auth|cookie|token|key|secret|passw/i.test(k) || /^(host|content-length|connection)$/i.test(k)) p.push(`api.headers.${k}: a key goes in api.auth, never here`);
+  }
   const tools = a.tools && typeof a.tools === 'object' && !Array.isArray(a.tools) ? a.tools : {};
   if (!Object.keys(tools).length) p.push('api.tools is empty');
   if ([...Object.keys(tools)].sort().join() !== [...c.reads].sort().join()) p.push('"reads" must list exactly the tools in api.tools');

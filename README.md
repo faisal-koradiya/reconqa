@@ -66,6 +66,11 @@ It shows an earlier version (0.5) on the Gitea ticket above. That run caught the
 - 🙋 **A page for your team.** Every question on one page: what the ticket says, what the app shows, and a screenshot. Send the file; their answers can be
   pasted back, so ReconQA remembers them.
 - 📌 **A summary first.** Each report starts with what to ask, what may be a bug and what to do next.
+- 🔎 **A second look on every ticket.** A second AI tester checks the ticket on its own, without knowing what the first one found. It takes longer, and it is there so
+  that fewer bugs slip through.
+- 🧠 **Learns from a missed bug.** A bug reached your customers? `/reconqa:missed-bug` finds out why testing missed it and adds a check for next time.
+- 📄 **A test summary for your manager.** One page, counted from your test files: tested, failed, open, and not tested.
+- 🔌 **Works with more tools.** Zephyr, Azure DevOps, Bugzilla or something else? `/reconqa:connect` finds the right way and guides you through it.
 - 🪜 **Setup asks one question at a time.**
 
 <p align="center"><img src="docs/media/legacy/extension-question.png" alt="A page made by ReconQA for a Moodle ticket. Question 1: Should the student page count from the extension date? The ticket says time remaining is counted from the extension date. The app shows 'Assignment was submitted 2 days 16 hours late' although the extension due date is 31 December. Below, the screenshot and the choices: the ticket is right, or the app is right." width="620"></p>
@@ -222,6 +227,14 @@ about your product.
 | `/reconqa:break sign-up form` | Crashes and odd behaviour, each with steps to repeat it |
 | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Someone else's bug list, checked one by one: real or not |
 
+**Now and then:**
+
+| You type | You get |
+|---|---|
+| `/reconqa:test-summary Release 4.2` | One page for your manager: tested, failed, open questions and bugs, and what was not tested |
+| `/reconqa:missed-bug tickets/bug-101.md` | Why testing missed a bug that customers found, the test case that would have caught it, and a check for later tickets |
+| `/reconqa:connect zephyr` (any tool name) | Your team's tool connected, step by step, or the way to export from it |
+
 Small one-off ticket? Add `--quick`. Screen not built yet? Add `--pre-ui` and ReconQA borrows exact messages from similar screens for the
 team to confirm, then `/reconqa:reconcile` checks them once the screen exists.
 [All commands](docs/USER-GUIDE.md#13-all-commands).
@@ -282,6 +295,9 @@ show whatever is on your test server, so keep fake data there. [Safety details a
 | **Jira** | Files the bug after you approve it | not yet |
 | **TestRail** | Adds cases and run results after a preview | yes |
 
+**Another tool?** `/reconqa:connect <tool>` finds the safest way and guides you. When we looked in December 2026, Zephyr, Azure DevOps, GitLab and Qase had
+their own official connectors (we haven't tried those). For a tool without one, ReconQA can read it with its own helper; we tried that on a public Bugzilla.
+
 [How to connect them](docs/USER-GUIDE.md#8-filing-a-bug). If you try Jira, [tell us how it went](https://github.com/faisal-koradiya/reconqa/issues).
 
 ## Cost
@@ -333,8 +349,8 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 
 ---
 
-<sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, three MCP servers written from
-scratch, 352 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
+<sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, four MCP servers written from
+scratch, 366 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>
