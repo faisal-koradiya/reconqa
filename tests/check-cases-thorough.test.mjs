@@ -14,3 +14,9 @@ test('thorough: both sections are needed, with every criterion and a result for 
   assert.match(rules(ok.replace(': row 1', ''))[0], /no result for/);
   assert.deepEqual(rules(ok.replace(/## Second look[\s\S]*?###/, '## Second look\nNone.\n\n###')), []);
 });
+
+test('thorough: a second look done by the same session is refused, unless the agent gave an error', () => {
+  const t = (line) => `## Edges tried\n- AC1, AC2, AC3: 0 → fine\n\n## Second look\n${line}\n- AC1: x: row 1\n`;
+  assert.match(rules(t('Done by the same session, not by a separate agent (kept within the cost budget).'))[0], /start it now/);
+  assert.deepEqual(rules(t('- agent failed: unknown agent type. Done by the same session.')), []);
+});

@@ -108,6 +108,10 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
 - For each criterion: its main case first, then its edges. After **every** action read the whole snapshot it returns: a dialog, an error box, a title, a count,
   something that changed elsewhere. When a change isn't kept or something doesn't work, look at the screen right after the action, before any reload, then read the
   console and the failed requests: the message the user gets is part of the finding.
+  **Never send an action and the reload (or the next page) in the same batch:** the reload wipes the error box, and you will report that all is well. Click, look at
+  the whole page (search it for `dialog|error|alert|warning` too), then reload.
+- Something that should be saved has three states: before, right after the action, after the reload. Compare all three before you write "saved", and write them down
+  (`off → clicked: on, no message → reloaded: on`). Different after the reload means **not saved**.
 - **Edges.** Go through this list for each criterion and try each one that can happen there:
   - a value: 0, empty, only spaces, the lowest and highest allowed and one past each, the wrong kind (text, a unit), special characters (& < ");
   - a list or parts: none, one, the first, the **last**, one that is hidden or removed;
@@ -191,7 +195,9 @@ the start URL, the forbidden list, and four new test-data names (`test-data.mjs`
 Then compare its differences with yours. Each one you don't have, or that says more than yours (another trigger, a message you didn't
 mention): repeat it in the app with its exact steps. Confirmed: add it to your verdicts, or make your row complete. Not confirmed after two tries: no row. Never drop one
 without trying it. List them all under `## Second look`: `- AC<n>: <difference>: row <n>` / `also seen` / `not confirmed: <what you saw>`; "None." if it found nothing.
-If the agent can't be started, do the second look yourself: go through the ticket again from the last criterion to the first with other data, and say so there.
+Always start it, also when money, time or context seems short, and don't tell it to be economical: an independent look is worth more than anything else you could
+spend the rest on. If you must save, write fewer cases. Only when starting it gives an error, do the second look yourself with other data and write
+`- agent failed: <the error>` there.
 
 ## 1b. Clarify before writing
 List every point that is still unsettled and would change what a case expects: each **open** criterion,

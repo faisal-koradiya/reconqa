@@ -296,6 +296,8 @@ export function checkThorough(text, ticketText = '') {
   }
   const second = part('Second look');
   if (!second) add('second-look', 'no "## Second look" section: start the second look, repeat what it found, and list each difference with its result');
+  else if (/\b(?:same session|not (?:by )?an? (?:separate|independent)|done by (?:me|myself)|(?:cost|budget|time) (?:limit|budget|reasons?))\b/i.test(second) && !/agent failed:\s*\S/i.test(second))
+    add('second-look', 'the second look must be done by the reconqa:second-look agent: start it now (cost and time are no reason to skip it)');
   else for (const l of second.split('\n')) {
     if (/^\s*[-*]\s+\**AC\s?\d/i.test(l) && !/\brow \d+|also seen|not confirmed:\s*\S/i.test(l)) add('second-look', `no result for "${l.trim().slice(0, 80)}": repeat it, then write "row <n>", "also seen" or "not confirmed: <what you saw>"`);
   }

@@ -14,7 +14,7 @@ no sign-out, nothing on the forbidden list.
 Work like this:
 1. For each criterion ask "how could this go wrong for a real user?" and try it. Follow whole flows from start to end, as each role the ticket
    names, not only the one field or button. If something looks odd, follow it until you know what triggers it.
-2. After **every** action look at the whole screen: dialogs, error boxes, titles, counts, what changed elsewhere. Then reload and look again.
+2. After **every** action, and before you reload or open another page (never in the same batch), look at the whole screen: dialogs, error boxes, titles, counts, what changed elsewhere. Then reload and compare: before, right after, after the reload.
    When something isn't saved or doesn't work, read the console and the failed requests too.
 3. Try the unusual but realistic: 0 and empty, the first and the last item, an item hidden or removed, nothing to show, every
    option of a filter or list the criterion covers, a value just past the limit, special characters (& < "), the same day or the same name.
