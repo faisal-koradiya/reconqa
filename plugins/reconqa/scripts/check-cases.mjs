@@ -300,6 +300,7 @@ export function checkThorough(text, ticketText = '') {
       const miss = ['000123', '1.50', '1e3', 'true', 'null'].filter((v) => !l.includes(v));
       if (/\b(?:together|combined|in (?:one|a few|a single) (?:text|value|string)s?|rather than (?:one by one|alone)|not tried|as one (?:text|value))\b/i.test(l)) add('edges', 'standard inputs must be saved one by one, each as the whole text, and all of them: put together they hide the bug. Do the missing ones now');
       else if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+      else if (!/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
     }
   }
   const second = part('Second look');
