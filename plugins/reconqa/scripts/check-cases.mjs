@@ -300,6 +300,7 @@ export function checkThorough(text, ticketText = '') {
     add('second-look', 'the second look must be done by the reconqa:second-look agent: start it now (cost and time are no reason to skip it)');
   else for (const l of second.split('\n')) {
     if (/^\s*[-*]\s+\**AC\s?\d/i.test(l) && !/\brow \d+|also seen|not confirmed:\s*\S/i.test(l)) add('second-look', `no result for "${l.trim().slice(0, 80)}": repeat it, then write "row <n>", "also seen" or "not confirmed: <what you saw>"`);
+    else if (/\bnot (?:repeated|re-?tried|reproduced by me|checked again)\b/i.test(l)) add('second-look', `"${l.trim().slice(0, 80)}": repeat it in the app now, also when it is only "also seen"`);
   }
   return problems;
 }

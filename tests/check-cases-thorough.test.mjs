@@ -12,6 +12,7 @@ test('thorough: both sections are needed, with every criterion and a result for 
   assert.match(rules(ok.replace('**AC2, AC3**', 'AC2'))[0], /no edges for AC3/);
   assert.match(rules(ok.replace('0 → shown as empty', 'tried some'))[0], /AC1/);
   assert.match(rules(ok.replace(': row 1', ''))[0], /no result for/);
+  assert.match(rules(ok.replace(': row 1', ': also seen (not repeated by me)'))[0], /repeat it in the app now/);
   assert.deepEqual(rules(ok.replace(/## Second look[\s\S]*?###/, '## Second look\nNone.\n\n###')), []);
 });
 
