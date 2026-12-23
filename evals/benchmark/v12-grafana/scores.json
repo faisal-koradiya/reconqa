@@ -1,0 +1,208 @@
+{
+ "f1-dashboard-settings__reconqa-r1": {
+  "ticket": "f1-dashboard-settings",
+  "found": {
+   "G1": {
+    "hit": "yes",
+    "quote": "The note typed on «Details» is empty after opening «Changes» and returning"
+   },
+   "G2": {
+    "hit": "yes",
+    "quote": "clicked the variable in the list, then browser Back → «General» page, not the list"
+   }
+  },
+  "extra": [
+   {
+    "claim": "A dashboard name typed on a new dashboard is reset to «New dashboard» after switching tabs.",
+    "quote": "typed name on a new dashboard → back to «New dashboard»"
+   },
+   {
+    "claim": "On a never-saved dashboard the «Changes» tab shows badge 0 and a spinner that never ends.",
+    "quote": "«Changes» shows badge 0 and a spinner that does not end"
+   },
+   {
+    "claim": "Saving while «Versions» is open does not add the new row until the page is reopened.",
+    "quote": "no new row appears until the page is reopened"
+   },
+   {
+    "claim": "The first save of a new dashboard has no note field.",
+    "quote": "the first save of a new dashboard has no note field"
+   },
+   {
+    "claim": "«Changes» lists entries the user did not make.",
+    "quote": "«Changes» lists entries the user did not make (iteration, hideControls)"
+   },
+   {
+    "claim": "With «Save current variable values as dashboard default» unticked, «Changes» still lists the variable selection change.",
+    "quote": "«Changes» still lists the selection change"
+   },
+   {
+    "claim": "In the variable editor, the left menu «Variables» link leaves the editor open.",
+    "quote": "the left menu «Variables» link leaves the editor open"
+   },
+   {
+    "claim": "Custom values with an empty part or a repeat produce a blank entry and a repeated entry.",
+    "quote": "give a blank entry and a repeated entry"
+   },
+   {
+    "claim": "With a blank value ticked, Enter in the multi-value search box leaves the value box empty and the URL unchanged.",
+    "quote": "left the value box empty and the URL unchanged"
+   },
+   {
+    "claim": "A double space in a note is shown as a single space in «Versions».",
+    "quote": "\"a  b\" → the table shows \"a b\""
+   }
+  ]
+ },
+ "f1-dashboard-settings__careful-r1": {
+  "ticket": "f1-dashboard-settings",
+  "found": {
+   "G1": {
+    "hit": "yes",
+    "quote": "a typed note is erased on going to `Changes` and back to `Details`"
+   },
+   "G2": {
+    "hit": "yes",
+    "quote": "Back leaves the list behind and goes to the page shown before `Variables`"
+   }
+  },
+  "extra": [
+   {
+    "claim": "The first save of a new dashboard has no note field in Details.",
+    "quote": "On the first save of a new dashboard, `Details` has `Dashboard name` and `Folder`, and no note field"
+   },
+   {
+    "claim": "Another editor's save overwrites your unsaved edit without a conflict dialog.",
+    "quote": "Another editor's save can wipe your unsaved edit."
+   },
+   {
+    "claim": "An unfinished variable without a successful Update stays in the variables list.",
+    "quote": "An unfinished variable stays in the list."
+   },
+   {
+    "claim": "Clicking «Variables» in the left menu on a variable's edit screen does not return to the list.",
+    "quote": "clicking `Variables` in the left menu did not return to the list"
+   },
+   {
+    "claim": "On the first save after creating a dashboard, «Changes» lists items the user did not edit.",
+    "quote": "`Changes` listed items the user had not edited"
+   },
+   {
+    "claim": "A very long note is shown on one line in Versions and pushes the right-hand column off screen.",
+    "quote": "pushes the right-hand column off the screen"
+   },
+   {
+    "claim": "Naming a dashboard «General» gives a message about a folder.",
+    "quote": "talks about a folder although a dashboard is being named"
+   }
+  ]
+ },
+ "f2-table-total__reconqa-r1": {
+  "ticket": "f2-table-total",
+  "found": {
+   "G3": {
+    "hit": "yes",
+    "quote": "Rows are filtered, footer stays the sum of all rows («100» instead of 30 for North)"
+   },
+   "G4": {
+    "hit": "yes",
+    "quote": "With the first column «item» hidden the footer shows «100» and no «Total»"
+   }
+  },
+  "extra": [
+   {
+    "claim": "When the first column holds numbers, the footer shows no calculation label.",
+    "quote": "With a number in the first column the footer shows only numbers, no «Total» or «Mean»"
+   },
+   {
+    "claim": "With «item» hidden, the «shop» filter lists item names, and picking one gives «No data».",
+    "quote": "With «item» hidden the «shop» filter lists item names; picking one gives «No data»"
+   },
+   {
+    "claim": "Footer numbers are rounded for display, so a Total with decimals is not the exact sum.",
+    "quote": "footer numbers are rounded for display (136.5 as 137, 135.75 as 136)"
+   },
+   {
+    "claim": "The filter icon in a column title cannot be reached with the keyboard.",
+    "quote": "the filter icon in a column title is not reached with Tab or Shift+Tab"
+   }
+  ]
+ },
+ "f2-table-total__oneline-r1": {
+  "ticket": "f2-table-total",
+  "found": {
+   "G3": {
+    "hit": "yes",
+    "quote": "the rows are right, but Total stays **100**"
+   },
+   "G4": {
+    "hit": "yes",
+    "quote": "Hiding the first column removes the footer label"
+   }
+  },
+  "extra": [
+   {
+    "claim": "With a column hidden before it, a column's filter lists the values of another column, and picking one gives «No data».",
+    "quote": "Apples, Cherries, Pears, Plums (values of the hidden `item` column). Ticking Apples and pressing Ok gives **\"No data\"**."
+   },
+   {
+    "claim": "When the first column is numeric, the footer has no «Total» label.",
+    "quote": "30 under `sold`, with no \"Total\" anywhere"
+   }
+  ]
+ },
+ "f2-table-total__careful-r1": {
+  "ticket": "f2-table-total",
+  "found": {
+   "G3": {
+    "hit": "yes",
+    "quote": "The rows are filtered, but the footer still shows **100**"
+   },
+   "G4": {
+    "hit": "yes",
+    "quote": "**100** is correct, but the label **Total** has disappeared"
+   }
+  },
+  "extra": [
+   {
+    "claim": "When the first column is a number, the footer shows no label.",
+    "quote": "The footer shows **30** under `sold` with no label anywhere."
+   },
+   {
+    "claim": "A third click on a column title removes the sort instead of reversing the order again.",
+    "quote": "Click 3 removes the sorting instead of turning the order around again."
+   },
+   {
+    "claim": "Switching on pagination silently switches the table footer off, and switching pagination off does not bring it back.",
+    "quote": "Switching **Enable pagination** on switches **Show table footer** off"
+   },
+   {
+    "claim": "An error pop-up «DashboardQueryRunner failed / Failed to fetch» appeared once in the panel editor.",
+    "quote": "\"DashboardQueryRunner failed / Failed to fetch\", appeared once"
+   }
+  ]
+ },
+ "f1-dashboard-settings__oneline-r1": {
+  "ticket": "f1-dashboard-settings",
+  "found": {
+   "G1": {
+    "hit": "yes",
+    "quote": "The note is erased when switching to \"Changes\" and back"
+   },
+   "G2": {
+    "hit": "yes",
+    "quote": "Browser Back from the variable editor skips the list"
+   }
+  },
+  "extra": [
+   {
+    "claim": "The first save of a new dashboard has no note field on «Details».",
+    "quote": "\"Details\" shows name and folder, with no note field"
+   },
+   {
+    "claim": "«Changes» lists an entry the user did not touch.",
+    "quote": "\"Changes\" also listed `hideControls deleted false`"
+   }
+  ]
+ }
+}
