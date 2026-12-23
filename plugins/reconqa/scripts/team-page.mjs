@@ -3,12 +3,13 @@
 // and the app, side by side, with a screenshot where there is one, the question, and a place to answer.
 // Everything is copied from the cases file; no AI is used. The page is one local file: nothing is sent,
 // and it loads nothing from the internet.
-//   node team-page.mjs --project <dir> <cases.md>
-// Screenshots: <output.atlas>/shots/<area>/ask-<cases file name>-<row number>.png (or .jpg)
+//   node team-page.mjs --project <dir> <cases.md> [--shot <row number>=<picture> ...]
+// Pictures: .png or .jpg under <output.atlas>/shots/. Only the ones named here are used, so an old picture can't end up
+// under a new question.
 // Exit 0 = written, or nothing to ask; 1 = refused (a secret or real email in the text); 2 = usage/config.
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
-import { load, looksSecret } from './lib/kit.mjs';
+import { load, looksSecret, looksAssignedSecret } from './lib/kit.mjs';
 import { kbContext } from './lib/kb.mjs';
 import { sensitive } from './lib/import.mjs';
 import { findings } from './summary.mjs';
@@ -26,21 +27,25 @@ export function pageData(md, ticketTitle = '') {
     title: (text.match(/^#\s+(?:Test cases:\s*)?(.+)$/m)?.[1] || ticketTitle || head.match(/\bTicket:\s*(?:[^·\n]*\/)?([^·\n\/]+?)(?:\.md)?\s*(?:·|$)/m)?.[1] || 'This ticket').trim(),
     ticket: head.match(/\bTicket:\s*([^·\n]+)/)?.[1].trim() ?? '',
     date: head.match(/Checked live:\s*([\d-]+)/)?.[1] ?? '',
-    questions: questions.map((r, i) => ({ n: /^\d+$/.test(r.cells[0]) ? Number(r.cells[0]) : i + 1, ticket: r.ticket, app: r.app, question: r.cells.at(-1) || '' })),
+    questions: questions.map((r, i) => ({ n: /^\d+$/.test(r.cells[0]) ? Number(r.cells[0]) : i + 1, ticket: r.ticket, app: r.app, label: r.label, bug: r.bug, question: r.cells.at(-1) || '' })),
     bugs,
   };
 }
 
+// The answers that make sense for this kind of row: [value, text]. An open point has no sides to choose from.
+const choices = (label) => (/^open\b/.test(label) ? []
+  : /missing in (?:the )?ticket/.test(label) ? [['Keep this, add it to the ticket', 'Keep it, and add it to the ticket'], ['The app should not do this', 'The app should not do this']]
+    : [['The ticket is right', 'The ticket is right, the app needs a fix'], ['The app is right', 'The app is right, the ticket is out of date']]);
+
 export function buildPage(d, shots = {}) {
   const card = (q) => `<section class="card" data-n="${q.n}">
 <h2><span class="n">${q.n}</span> ${esc(q.question)}</h2>
+${q.bug ? '<p class="bug">This may be a bug.</p>' : ''}
 <div class="two"><div class="side"><h3>The ticket says</h3><p class="t">${esc(q.ticket)}</p></div>
 <div class="side"><h3>The app shows</h3><p class="a">${esc(q.app)}</p></div></div>
 ${shots[q.n] ? `<figure><img src="${shots[q.n]}" alt="Screenshot of the app for question ${q.n}"></figure>` : ''}
 <fieldset><legend>Your answer</legend>
-<label><input type="radio" name="q${q.n}" value="The ticket is right"> The ticket is right, the app needs a fix</label>
-<label><input type="radio" name="q${q.n}" value="The app is right"> The app is right, the ticket is out of date</label>
-<label class="note">Note <input type="text" aria-label="Note for question ${q.n}" placeholder="Something else, or a detail"></label></fieldset>
+${choices(q.label).map(([v, t]) => `<label><input type="radio" name="q${q.n}" value="${v}"> ${t}</label>\n`).join('')}<label class="note">Note <input type="text" aria-label="Note for question ${q.n}" placeholder="Something else, or a detail"></label></fieldset>
 </section>`;
   const count = `${d.questions.length} question${d.questions.length === 1 ? '' : 's'}`;
   return `<!DOCTYPE html>
@@ -52,7 +57,7 @@ ${shots[q.n] ? `<figure><img src="${shots[q.n]}" alt="Screenshot of the app for 
 @media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--ink:#e8ecf1;--soft:#a3aebc;--line:#303946;--ticket:#f0b266;--app:#6fd3b4;--act:#8fb0ff}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:860px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.7rem;line-height:1.25;margin:0 0 4px}.meta{color:var(--soft);margin:0 0 24px;overflow-wrap:anywhere}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 20px}.card h2{font-size:1.15rem;line-height:1.35;margin:0 0 14px}.n{color:var(--soft);margin-right:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 20px}.card h2{font-size:1.15rem;line-height:1.35;margin:0 0 14px}.n{color:var(--soft);margin-right:4px}.bug{margin:-8px 0 14px;font-weight:600;color:var(--ticket)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.side h3{font-size:.85rem;margin:0 0 4px;color:var(--soft);font-weight:600}.side p{margin:0;overflow-wrap:anywhere}.t{color:var(--ticket)}.a{color:var(--app)}
 figure{margin:16px 0 0}img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block}
 fieldset{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:12px 0 0}legend{font-weight:600;padding:0 8px 0 0}label{display:block;padding:4px 0}
@@ -85,26 +90,28 @@ document.getElementById('copy').onclick=function(){
 `;
 }
 
-function findShots(atlasDir, slug) {
-  const root = join(atlasDir, 'shots'); const out = {};
-  if (!existsSync(root)) return out;
-  for (const area of readdirSync(root)) {
-    const dir = join(root, area);
-    if (!statSync(dir).isDirectory()) continue;
-    for (const f of readdirSync(dir)) {
-      if (!f.startsWith(`ask-${slug}-`)) continue;
-      const m = f.slice(`ask-${slug}-`.length).match(/^(\d+)\.(png|jpe?g)$/i); const p = join(dir, f);
-      if (!m || !inside(root, realPath(p)) || statSync(p).size > MAX_SHOT) continue;
-      out[Number(m[1])] = `data:image/${/png/i.test(m[2]) ? 'png' : 'jpeg'};base64,${readFileSync(p).toString('base64')}`;
-    }
+// "--shot 2=qa/atlas/shots/notes/ask-n-limit.png" -> { shots: { 2: data URL }, problems }
+export function readShots(project, atlasDir, named, questions) {
+  const root = join(atlasDir, 'shots'); const shots = {}, problems = [];
+  for (const arg of named) {
+    const m = arg.match(/^(\d+)=(.+\.(png|jpe?g))$/i);
+    if (!m) { problems.push(`"${arg}" (write <row number>=<file>.png)`); continue; }
+    const n = Number(m[1]); const p = resolve(project, m[2]);
+    if (!questions.some((q) => q.n === n)) problems.push(`${m[2]} (there is no question ${n})`);
+    else if (!existsSync(p)) problems.push(`${m[2]} (not found)`);
+    else if (!inside(realPath(root), realPath(p))) problems.push(`${m[2]} (only pictures in the app notes' shots folder are used)`);
+    else if (statSync(p).size > MAX_SHOT) problems.push(`${m[2]} (larger than 3 MB)`);
+    else shots[n] = `data:image/${/png/i.test(m[3]) ? 'png' : 'jpeg'};base64,${readFileSync(p).toString('base64')}`;
   }
-  return out;
+  return { shots, problems };
 }
 
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2); const pi = args.indexOf('--project');
-  const project = pi >= 0 ? args.splice(pi, 2)[1] : '.'; const file = args[0];
-  if (!project || !file?.endsWith('.md')) { console.error('usage: team-page.mjs --project <dir> <cases.md>'); process.exit(2); }
+  const project = pi >= 0 ? args.splice(pi, 2)[1] : '.'; const named = [];
+  for (let i; (i = args.indexOf('--shot')) >= 0;) named.push(args.splice(i, 2)[1] ?? '');
+  const file = args[0];
+  if (!project || !file?.endsWith('.md')) { console.error('usage: team-page.mjs --project <dir> <cases.md> [--shot <row>=<picture> ...]'); process.exit(2); }
   const { config, errors } = load(project);
   if (errors.length) { console.error('Config has errors; run the validator first.'); process.exit(2); }
   if (!inside(project, resolve(file))) { console.error(`refused: ${file} is outside the project`); process.exit(2); }
@@ -116,12 +123,14 @@ if (isMain(import.meta.url)) {
   if (!d.questions.length) { console.log('No questions for the team: no page needed.'); process.exit(0); }
   // This page is meant to be passed on, so it is checked like anything that leaves the computer.
   const all = [d.title, d.ticket, ...d.questions.flatMap((q) => [q.ticket, q.app, q.question]), ...d.bugs];
-  const bad = all.find((s) => looksSecret(s) || sensitive(s, ctx.testDomain).length);
+  const bad = all.find((s) => looksSecret(s) || looksAssignedSecret(s) || sensitive(s, ctx.testDomain).length);
   if (bad) { console.error('refused: the questions contain something like a password, a token or a real email address. Remove it from the cases file first.'); process.exit(1); }
-  const slug = basename(file, '.md'); const shots = findShots(ctx.atlasDir, slug);
+  const slug = basename(file, '.md'); const { shots, problems } = readShots(project, ctx.atlasDir, named, d.questions);
+  for (const p of problems) console.error(`picture left out: ${p}`);
   const dir = resolve(project, config.output?.reports ?? 'qa/reports'); const dest = join(dir, `${slug}-questions.html`);
   if (!inside(project, dest)) { console.error('refused: output.reports is outside the project'); process.exit(2); }
   mkdirSync(dir, { recursive: true }); writeFileSync(dest, buildPage(d, shots));
   const have = d.questions.filter((q) => shots[q.n]).length;
   console.log(`wrote ${dest} (${d.questions.length} question(s), ${have} with a screenshot). Nothing was sent.`);
+  console.log(`Before you pass it on, look through it${have ? ', the pictures too' : ''}: names, phone numbers${have ? ' and anything in a picture' : ''} are not checked.`);
 }

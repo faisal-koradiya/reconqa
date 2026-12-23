@@ -5,6 +5,7 @@
 // Quoted text after a "## Mismatches" heading is ignored (it quotes the ticket on purpose).
 // Exit 0 = grounded, 1 = guessed strings found (listed), 2 = usage error.
 import { readFileSync } from 'node:fs';
+import { blankSummary } from './lib/summary-block.mjs';
 import { isMain } from './lib/paths.mjs';
 
 // Case-sensitive on purpose: «Sign in» is not grounded by "Sign In". Only quotes and spacing are normalised.
@@ -47,7 +48,7 @@ if (isMain(import.meta.url)) {
   if (!PATTERNS[markup]) { console.error(`unknown markup ${markup}`); process.exit(2); }
   const [cases, ...atlases] = args;
   if (!cases || !atlases.length) { console.error('usage: check-grounding.mjs <cases> <atlas.md> [...]'); process.exit(2); }
-  const r = checkGrounding(readFileSync(cases, 'utf8'), atlases.map((a) => readFileSync(a, 'utf8')), markup);
+  const r = checkGrounding(blankSummary(readFileSync(cases, 'utf8').replace(/\r\n?/g, '\n')), atlases.map((a) => readFileSync(a, 'utf8')), markup);
   for (const m of r.missing) console.log(`line ${m.line}: ${m.text} is not in the atlas`);
   console.log(`${r.checked - r.missing.length}/${r.checked} marked UI strings grounded`);
   if (!r.checked) { console.log('No marked UI strings found: check the markup setting.'); process.exit(1); }

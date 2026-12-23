@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,13 @@ test('first try: the practice app starts with Claude, serves the page and stops 
     const html = await (await fetch(`http://localhost:${port}/`)).text();
     assert.match(html, /Create an account/);
     assert.equal((await fetch(`http://localhost:${port}/other`)).status, 404);
+    // A second window shares the running practice app; a different program on the address stops it.
+    const start = (pt) => spawn(process.execPath, ['app/server.mjs'], { cwd: DIR, env: { ...process.env, PRACTICE_PORT: String(pt) } });
+    const second = start(port); let ended = false; second.once('exit', () => { ended = true; });
+    await new Promise((ok) => setTimeout(ok, 1200)); assert.equal(ended, false); second.kill();
+    const other = createServer((q, r) => r.end('another app')); await new Promise((ok) => other.listen(0, 'localhost', ok));
+    const third = start(other.address().port); assert.equal(await new Promise((ok) => third.once('exit', ok)), 1);
+    other.closeAllConnections(); other.close();
     const gone = new Promise((ok) => p.once('exit', ok)); p.stdin.end(); assert.equal(await gone, 0);
   } finally { p.kill(); }
 });

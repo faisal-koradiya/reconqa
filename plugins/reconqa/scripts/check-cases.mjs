@@ -207,7 +207,7 @@ export function mismatchRows(text) {
     const l = lines[i];
     if (/^#{1,6}\s/.test(l)) { inM = /mismatch|ticket versus app|ticket vs\.? app/i.test(l); continue; }
     if (!inM || !l.startsWith('|')) continue;
-    const cells = l.split('|').slice(1, -1).map((c) => c.trim());
+    const cells = l.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim().replace(/\\\|/g, '|'));
     if (cells.every((c) => /^:?-{2,}:?$/.test(c))) continue;
     const t = cells.findIndex((c) => /^ticket/i.test(c)), a = cells.findIndex((c) => /^app\b/i.test(c)), k = cells.findIndex((c) => /^(kind|label|verdict|result|status)\b/i.test(c));
     if (t >= 0 && a >= 0) { ti = t; ai = a; if (k >= 0) ki = k; continue; }

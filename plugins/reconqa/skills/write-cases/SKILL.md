@@ -106,6 +106,11 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
 - Reach the screen by clicking through the UI; close welcome, cookie and tour dialogs first.
 - For each criterion: the smallest action that settles it (open the control, type once, submit once).
   Read the snapshot each action returns before calling anything else.
+- A criterion that says "always", "every", "any" or "whichever" is settled only when you tried each option it names (for a
+  filter or list: once with an option that has results and once with one that has none). One passing option proves nothing about the others.
+- When the app differs and you will ask about it, take one screenshot now, while the screen is open: close any tour or pop-up that isn't
+  the finding, show the place and enough around it to recognise the screen, never other people's data (app-rules A). At most 5 per ticket,
+  none for a missing sound, speed or API answer. File: `<output.atlas>/shots/<area-slug>/ask-<ticket-slug>-<one or two words>.png`.
 - Messages and looks exactly as app-rules D says (wait, network and console on the web, one re-try;
   element screenshot read from its file for looks).
 - Data the criterion needs (an item to edit or delete): create it as test data (app-rules A).
@@ -251,16 +256,13 @@ Template: the case template read in section 0.
    Then add the summary: `node "${CLAUDE_PLUGIN_ROOT}/scripts/summary.mjs" <cases file>` puts `## Summary` at the top,
    counted from the file. Never write or edit it by hand; run it again after any later edit.
    With at least one question in the table, also make the team page:
-   `node "${CLAUDE_PLUGIN_ROOT}/scripts/team-page.mjs" --project . <cases file>`. While the screen is still open during the
-   live check, take one screenshot for each difference you will ask about (close any
-   tour or pop-up first; show the place and enough around it to recognise the screen; at most 5, none for a missing
-   sound, speed or API answer): `<output.atlas>/shots/<area-slug>/ask-<ticket-slug>-<row number>.png`. A page without
-   pictures is fine; never reopen a screen only for a picture.
+   `node "${CLAUDE_PLUGIN_ROOT}/scripts/team-page.mjs" --project . <cases file>`. For each screenshot from the live
+   check add `--shot <row number>=<picture>`, with the row it belongs to. A page without pictures is fine; never reopen a screen only for a picture.
    If the settings said `csv: yes`: `node "${CLAUDE_PLUGIN_ROOT}/scripts/cases-csv.mjs" <cases file>` (never
    write the CSV by hand; re-run it after any later edit).
 5. Report: start with the summary the script printed, as it is. Then: criteria checked live / from the atlas, number of cases, mismatches by kind (one line each),
    questions answered by the knowledge base, test data, the atlas pages written, grounding result, file
-   paths, and the tool calls used. Name the team page and say: open it, or send the file to your team; their "Copy the answers" text can be pasted after `/reconqa:kb answer`.
+   paths, and the tool calls used. Name the team page and say: look through it, pictures too, then send the file to your team; their "Copy the answers" text can be pasted after `/reconqa:kb answer`.
    For each answer followed from a team file, offer to record it in the knowledge base so later
    tickets find it: show the `kb.mjs add-decision … --dry-run` entry (the decision in the file's
    words, `--src` the ticket item and atlas fact, `--who` the role the file names, or ask) and write it

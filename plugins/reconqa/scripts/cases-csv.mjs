@@ -55,6 +55,7 @@ if (isMain(import.meta.url)) {
   }
   const r = casesToCsv(readFileSync(file, 'utf8'));
   if (r.problems.length) { for (const p of r.problems) console.error(p); process.exit(1); }
-  writeFileSync(dest, r.csv);
+  // The mark at the start tells Excel the file is UTF-8; without it «» and accents come out wrong.
+  writeFileSync(dest, `\uFEFF${r.csv}`);
   console.log(`wrote ${dest} (${r.cases} cases)`);
 }

@@ -29,8 +29,8 @@ ReconQA is a [Claude Code plugin](https://docs.claude.com/en/docs/claude-code/pl
 server and no runtime of its own. Everything it does happens inside a Claude Code session on the
 user's machine:
 
-- Seven **skills** (Markdown instructions) tell the model how to set up, save a login, check the
-  setup, explore an app, write cases, run them and draft bugs.
+- Thirteen **skills** (Markdown instructions) tell the model how to set up, save a login, check the
+  setup, explore an app, write cases, run them, draft bugs and keep what the team knows.
 - Plain **Node.js scripts** do every check that must not depend on the model: config validation,
   pre-flight, the doctor, grounding, case rules, bug completeness.
 - **Hooks** run before and after tool calls and decide whether a write to an external tool may
@@ -106,7 +106,7 @@ command, which keeps permission prompts predictable (the skills' `allowed-tools`
 
 ### setup
 
-Asks two questions in one message: the app URL with its environment kind (local, test, staging),
+Asks one question per message (usually five): the app URL with its environment kind (local, test, staging),
 and how the browser gets logged in (saved browser state, or none). It detects a connected tracker,
 shows the proposed `.reconqa/kit.yml` as a diff, writes it only after the user agrees, then runs
 the validator and pre-flight. If the Playwright server is missing it prints the install command
@@ -181,6 +181,9 @@ One session per ticket; it checks the app itself and does not run explore.
    atlas. A case for a mismatched criterion expects the ticket's requirement, marked "currently fails".
 6. Clean up own test data, run `check-grounding.mjs` and `check-cases.mjs` until both pass, then
    `cases-csv.mjs` makes the CSV copy (`templates/cases.csv.md` layout) from the Markdown file.
+7. `summary.mjs` counts and copies a summary to the top of the cases file. `team-page.mjs` makes `<output.reports>/<name>-questions.html`: every row with a
+   question, both sides, answers to choose from, and the pictures named with `--shot <row>=<file>`. It refuses text with a secret or a real
+   email address. No model is used for either.
 
 Questions an active decision already answers are listed under "Answered by the knowledge base"
 instead of the mismatch table. With the screen not built (`--pre-ui`, rules in `skills/write-cases/pre-ui.md`), cases use
@@ -218,7 +221,7 @@ Before reproducing, draft-bug reads the feature's known issues and stops if an o
 
 ### kb
 
-`/reconqa:kb add <kind> <file> | style | level | history <words> | build | import <file> | risks <file> | answer <question> | search <words> | check`: builds the
+`/reconqa:kb add <kind> <file> | style | level | history <words> | build | compare <file> | risks <file> | answer <question> | search <words> | check`: builds the
 feature map, imports old cases and manuals into a conflict list, records team decisions, searches
 and checks the knowledge base. Details in section 7.
 
@@ -592,7 +595,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (345 tests)
+npm test        # unit tests, node:test, no installs (352 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

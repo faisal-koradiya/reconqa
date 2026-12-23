@@ -576,7 +576,7 @@ export function featuresFor(ctx, { pages = [], words: ws = [] } = {}) {
     || ws.some((w) => `${r.feature} ${r.folder}`.toLowerCase().includes(w.toLowerCase())));
 }
 
-const nextId = (text, letter) => `${letter}${Math.max(0, ...[...text.matchAll(new RegExp(`^##\\s+${letter}(\\d+)\\b`, 'gm'))].map((m) => Number(m[1]))) + 1}`;
+const nextId = (text, letter) => `${letter}${Math.max(0, ...[...text.replace(/<!--[\s\S]*?-->/g, '').matchAll(new RegExp(`^##\\s+${letter}(\\d+)\\b`, 'gm'))].map((m) => Number(m[1]))) + 1}`;
 const oneLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 
 // Appends a decision. Returns { id, entry } or { problem }. Never edits existing decisions.

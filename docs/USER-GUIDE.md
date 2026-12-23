@@ -100,7 +100,7 @@ If your company laptop blocks installing programs, ask IT to install them. A mes
 > Claude Code (docs.claude.com/en/docs/claude-code) on my laptop? It runs only against our test
 > servers. Thanks!
 
-Then continue at section 4.3.
+Then type `claude` in a terminal to sign in (end of section 4.2) and continue at section 4.3.
 
 ## 4. Install, step by step
 
@@ -152,17 +152,19 @@ you can check them. Use the one for your computer:
   Same as on Mac: Anthropic's official installer, safe to paste.
 
 If typing `claude` afterwards says "command not found" (Mac) or "not recognized" (Windows), close
-the terminal and open a new one, then try again.
+the terminal and open a new one, then try again. Still the same? Scroll up to what the installer printed: if it
+mentions "PATH", do what that message says, then open a new terminal.
 
 If your company blocks these, ask IT to install Claude Code for you.
 
 Then type `claude` in the terminal. The first time, it opens a browser page to sign in with your
-Claude account. After that you'll see a prompt where you can type to Claude. Type `/exit` to leave.
+Claude account. If it asks whether you trust the folder, the first choice may be "No, exit": press the **down arrow** to
+"Yes, I trust this folder", then Enter. After that you'll see a prompt where you can type to Claude. Type `/exit` to leave.
 
 ### 4.3 Get ReconQA
 
 If you don't have Git: on Mac, typing `git` in the terminal offers to install it; on Windows,
-download it from [git-scm.com](https://git-scm.com). Then, in a new terminal:
+download it from [git-scm.com](https://git-scm.com). On Windows, don't skip this: ReconQA's safety check needs it. Then, in a new terminal:
 
 ```
 cd Documents
@@ -171,7 +173,7 @@ git clone https://github.com/faisal-koradiya/reconqa.git
 
 This creates a folder `Documents/reconqa` with ReconQA in it. (On Windows, `cd Documents\reconqa`
 with a backslash works too.) Each new terminal starts in your home
-folder, so later you type `cd Documents` first to get back here. (No Git? On the ReconQA GitHub page,
+folder, so later you type `cd Documents` first to get back here. (No Git on your Mac? On the ReconQA GitHub page,
 click **Code**, then **Download ZIP**, and unzip it into Documents as a folder called `reconqa`.)
 
 ### 4.4 Add ReconQA to Claude Code
@@ -221,27 +223,34 @@ You need Google Chrome, and the install steps from [section 4](#4-install-step-b
    Claude may ask permission first, with a question like "Do you want to proceed?". Say **yes** to:
    - `playwright` (the browser)
    - saving files in this practice folder (`qa/` and `.reconqa/`)
-   - `node` commands with `reconqa/scripts` in them (ReconQA's own checks)
+   - `node` commands with both `reconqa` and `scripts` in the path (ReconQA's own checks)
 
    If it asks for anything else and you're not sure, pick **No**. Nothing breaks.
 5. Usually after 2 to 5 minutes it tells you where it saved its work. Open these two files, in
    `Documents/reconqa/examples/first-try/qa/`:
    - `reports/sign-up-questions.html`: double-click it. It shows **what the ticket says next to what the app does**, with
-     pictures. In real work you would send this to your team.
+     pictures. In real work you would look through it and send it to your team. (Can't find the folder? Type `/exit`, then
+     `start qa\reports\sign-up-questions.html` on Windows or `open qa/reports/sign-up-questions.html` on Mac.)
    - `cases/sign-up.csv`: the test cases. Open it with Excel or another spreadsheet program. (`cases/sign-up.md` is the same as a text
      file, with a short summary at the top and the differences at the end.)
 
 Did it find all three mistakes? [Compare with the answers](FIRST-TRY-ANSWERS.md).
 
 **Nothing opens, nothing changes for 10 minutes, or it says the app can't be reached?** Type `/mcp` in Claude Code: both helpers should say "connected". If not,
-close Claude Code, start it again in the same folder and enable both.
+type `/exit`, then these two lines. It asks about the helpers again; enable both.
+```
+claude mcp reset-project-choices
+claude
+```
+It says that another program already uses the address? Close that program (or restart the computer) and try again.
 
 **Want to see old test cases checked too?** The bigger example (`examples/juice-shop`, no browser needed: say no to `playwright` there) has 100
 old test cases, some of them out of date. Start `claude` in that folder and type:
 ```
 /reconqa:kb compare samples/old-cases.csv --replace
 ```
-After a minute, open `qa/reports/import-old-cases.md` and look at the **Conflicts** table: old cases that expect something the
+It may say how many cases there are and ask whether to go on: say yes. The shop isn't running, so some cases end up as "Not checked".
+After a few minutes, open `qa/reports/import-old-cases.md` and look at the **Conflicts** table: old cases that expect something the
 app no longer does. (`--replace` is only needed here because the example was compared once already.)
 
 ## 6. Using it on your own app
@@ -675,7 +684,7 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 
 | Question about | What it is | Usual answer |
 |---|---|---|
-| Running `node ...reconqa/scripts/...` | ReconQA's own checks | Yes. You can choose "don't ask again". |
+| Running `node` with `reconqa` and `scripts` in the path | ReconQA's own checks | Yes. You can choose "don't ask again". |
 | Browser actions (`playwright`) | Clicking and typing in your app | Yes, while exploring. |
 | Writing files in `qa/` | Saving the atlas, cases or bugs | Yes. |
 | Changing `.reconqa/kit.yml` | Changing your settings | Read what changes first. |
@@ -756,7 +765,7 @@ without it, because only the feature's decisions and known issues are read (capp
 |---|---|
 | Anything about setup, the browser or the tracker | Run `/reconqa:doctor` first. It names the problem and the fix. |
 | `/reconqa` commands don't appear | Restart Claude Code. Check `/plugin` lists reconqa as installed. |
-| "Google Chrome was not found" | Install Chrome from google.com/chrome, then run `/reconqa:login` again. |
+| "Google Chrome was not found" | Install Chrome from google.com/chrome, then run the same command again. |
 | "node: command not found" | Install Node.js (section 4.1) and open a new terminal. |
 | "App is not reachable" | Open the app address in your own browser. Start the app if it's down, or fix the address in `.reconqa/kit.yml`. |
 | "production environment" refusal | ReconQA only works on local, test or staging servers. Use a test server. |

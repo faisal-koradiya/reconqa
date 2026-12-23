@@ -25,8 +25,8 @@ Built for manual testers. No coding: you type short commands, and the guide give
 
 ## The problem
 
-Tickets drift away from the app. A benchmark ticket for Gitea, a public open-source app, says the
-"Reason for locking" list includes **Other**. The app's list has no "Other", only a blank entry. The
+Tickets drift away from the app. In our test ticket for Gitea, a public open-source app, we planted two
+typical mistakes. It says the "Reason for locking" list includes **Other**. The app's list has no "Other", only a blank entry. The
 ticket also says the timeline reads "locked as too heated", while the app writes "Too heated" with a capital T.
 
 An AI that only reads the ticket writes test cases that expect "Other". The tests fail, and the
@@ -39,7 +39,7 @@ difference becomes a question for your team, and the test case points to it (for
 ### Watch it work
 
 <p align="center"><img src="docs/media/first-try.gif" alt="A real run in 44 seconds. First the ticket for a sign-up page. Then a browser in which ReconQA sends the empty form, tries a wrong email address and short passwords, and creates an account. Last the page it made for the team: for each of its four questions what the ticket says, what the app shows, and a screenshot." width="760"></p>
-<p align="center"><em>The practice app that comes with ReconQA: its ticket has three mistakes, and one command found all three in 1.6 minutes.
+<p align="center"><em>The practice app that comes with ReconQA: its ticket has three mistakes, and in this run one command found all three in 1.6 minutes.
 The browser part is real speed. <a href="docs/media/first-try/">Full video and everything it wrote</a>. <a href="#try-it">Try the same thing yourself</a>.</em></p>
 
 <details>
@@ -53,8 +53,8 @@ It shows an earlier version (0.5) on the Gitea ticket above. That run caught the
 
 ## What makes ReconQA different
 
-- **Checked against your real app.** Every field, button and message in a test case is copied
-  from the app, and a script checks this before anything is saved.
+- **Checked against your real app.** Text shown in « » in a test case is copied
+  from the app, and a script checks it against the app notes.
 - **Asks instead of guessing.** When the ticket and the app disagree, it marks the difference and asks
   your team which one is right. It never quietly picks one.
 - **Remembers your team.** Answer a question once and later tickets use it. It keeps these answers, its notes about
@@ -69,7 +69,8 @@ It shows an earlier version (0.5) on the Gitea ticket above. That run caught the
 - 🪜 **Setup asks one question at a time.**
 
 <p align="center"><img src="docs/media/legacy/extension-question.png" alt="A page made by ReconQA for a Moodle ticket. Question 1: Should the student page count from the extension date? The ticket says time remaining is counted from the extension date. The app shows 'Assignment was submitted 2 days 16 hours late' although the extension due date is 31 December. Below, the screenshot and the choices: the ticket is right, or the app is right." width="620"></p>
-<p align="center"><em>A real bug in an old Moodle version, found by ReconQA: the student has more time until 31 December and is still called late.</em></p>
+<p align="center"><em>A bug real users reported in an old Moodle version: the student has more time until 31 December and is still called late. Claude alone found it
+too; this page is what ReconQA hands your team.</em></p>
 
 ### From 0.99: it works with what your team already knows
 
@@ -113,7 +114,7 @@ Everything it writes is a plain text file in your project that you can read and 
 
 <div align="center">
 
-<img src="docs/media/stats.png" alt="Latest test, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
+<img src="docs/media/stats.png" alt="Test of 0.99, one large app with a long team history: 85% of old test cases reused instead of rewritten, 98% on a second try after a fix (Claude alone with a careful request 70%, with a one-line request 0%). 1 false alarm in 10 tickets (7 and 4). Latest team decision followed 100% (90% and 100%). Hidden mistakes found 100%, the same as Claude alone." width="900">
 
 <sub>Two numbers for Claude alone: a long, careful request first, then a one-line request.</sub>
 
@@ -155,12 +156,13 @@ There was no team history in this test.
 
 | | ReconQA | Claude alone, careful request | Claude alone, one-line request |
 |---|---|---|---|
-| Real bugs found, of 9 | 7 in the first run, 9 in the second | 8 (one run) | 8 (one run) |
+| Real bugs found, of 9 | 7 in the first run, 9 in the second (counted strictly: 6 and 8) | 8 (one run) | 8 (one run) |
 | False alarms | 0 | 0 in what we checked | 0 in what we checked |
 | Time per ticket | **3.7 min** | 9.2 min | 5.9 min |
 | Cost per ticket | $1.16 | $0.70 | **$0.40** |
 
-**That is a tie: 89% for all three.** Without team history ReconQA doesn't find more bugs than Claude alone. You get the answer sooner, with a page
+**ReconQA did not find more bugs than Claude alone.** Together its two runs found 16 of 18. In two of those it saw what the bug does but missed the error message, so counted
+strictly it is 14 of 18. You get the answer sooner, with a page
 for your team and cases in your format, and you pay more for it. [Full results, including what it missed](evals/benchmark/v10-legacy/RESULTS.md).
 <sub>Moodle is a trademark of Moodle Pty Ltd. ReconQA is not affiliated with or endorsed by Moodle.</sub>
 
@@ -302,7 +304,7 @@ with Node.js and Git already installed and Claude Code signed in; the guide cove
 **Honest note:** we tested every step ourselves, but no beginner outside the project has followed the guide yet. If you get stuck, that's
 our mistake, and [telling us where](https://github.com/faisal-koradiya/reconqa/issues) helps the next person.
 
-Every step is shown for Mac and Windows (Linux works too), from installing to your first test case.
+Every step is shown for Mac and Windows (Linux works too), from installing to your first test case. The Mac steps are not tested with this version.
 
 <details>
 <summary><b>⚡ For developers who already use Claude Code: quick start</b> (everyone else, use the guide)</summary>
@@ -332,7 +334,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, three MCP servers written from
-scratch, 345 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
+scratch, 352 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

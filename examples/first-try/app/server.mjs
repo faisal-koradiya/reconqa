@@ -7,12 +7,17 @@ import { createInterface } from 'node:readline';
 const PORT = Number(process.env.PRACTICE_PORT || 4173);
 const page = readFileSync(new URL('./index.html', import.meta.url));
 const web = createServer((req, res) => {
-  const ok = req.method === 'GET' && new URL(req.url, 'http://localhost').pathname === '/';
+  const ok = req.method === 'GET' && /^\/(?:\?|$)/.test(req.url);
   res.writeHead(ok ? 200 : 404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
   res.end(ok ? page : 'Not found');
 });
-// Another Claude window may already run the practice app: then that one is used.
-web.on('error', (e) => { if (e.code !== 'EADDRINUSE') { console.error(e.message); process.exit(1); } });
+// Another Claude window may already run the practice app: then that one is used. If a different program has the
+// address, stop: ReconQA must not test someone else's app.
+web.on('error', async (e) => {
+  if (e.code !== 'EADDRINUSE') { console.error(e.message); process.exit(1); }
+  const other = await fetch(`http://localhost:${PORT}/`, { signal: AbortSignal.timeout(3000) }).then((r) => r.text(), () => '');
+  if (other !== page.toString()) { console.error(`Another program already uses http://localhost:${PORT}. Close it, then start Claude Code again.`); process.exit(1); }
+});
 web.listen(PORT, 'localhost', () => console.error(`Practice app: http://localhost:${PORT}`));
 
 // The part Claude Code talks to. It offers no tools; it is only here so the app starts and stops with Claude.

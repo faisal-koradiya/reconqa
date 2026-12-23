@@ -14,6 +14,7 @@ node_modules/
 **/.reconqa/work/
 **/.reconqa/auth/
 **/atlas/**/shots/
+**/qa/reports/*-questions.html
 **/.playwright-output/
 tests/spikes/*/results/
 **/qa/bugs/shots/

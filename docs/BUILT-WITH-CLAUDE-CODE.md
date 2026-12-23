@@ -7,7 +7,7 @@ For what the plugin does, see the [README](../README.md); for the design, the
 ## At a glance
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757)
-![platforms](https://img.shields.io/badge/Windows_%7C_macOS_%7C_Linux-tested-lightgrey)
+![platforms](https://img.shields.io/badge/Windows_%7C_Linux-tested-lightgrey)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
 
 ReconQA is a Claude Code plugin, built with Claude Code itself. It has **skills** for the commands,
@@ -33,7 +33,7 @@ flowchart TB
 | AI test cases invent screen text that sounds right | Every quoted UI string must exist in app notes written from the live app, and a script checks this in CI |
 | An AI agent with trackers, phones and APIs can do damage | The hook denies unknown tools by default, asks with the exact payload before any write, blocks the known shell routes (`curl`, `gh`, `adb shell`) and keeps file tools away from its approval state. It stops mistakes, not a determined attacker ([limits](../SECURITY.md)) |
 | Android and APIs need their own drivers | Small MCP servers in plain Node with no dependencies. Credentials never reach the model |
-| "It works on my demo" | Evals with hidden mistakes and answer keys written before any run, scored on what it found and what it wrongly claimed. Four rounds of benchmarks against plain Claude Code, reported as run, including the claims that failed |
+| "It works on my demo" | Evals with hidden mistakes and answer keys written before any run, scored on what it found and what it wrongly claimed. Repeated benchmarks against plain Claude Code, reported as run, including the claims that failed. In the latest, with 9 real bugs in an old Moodle version and no team history, ReconQA found no more than Claude alone ([results](../evals/benchmark/v10-legacy/RESULTS.md)) |
 
 ## The idea
 
@@ -59,7 +59,7 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
 
 ## How it was tested
 
-- **345 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
+- **352 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
   passed on Windows and Linux; no macOS machine was free). The drivers
   are tested with a fake adb and a fake HTTP server, so CI needs no phone and no network.
 - **Evals with hidden mistakes.** For each test I wrote an answer key before any AI run: outdated
@@ -84,7 +84,7 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
   user and approves only knowledge-base writes, logging each decision. The rerun found 12 of 12
   planted outdated cases for $0.66. All results are on one page: [docs/RESULTS.md](RESULTS.md).
 
-Live eval runs together cost about $17 at API prices; each was capped.
+The first eval rounds cost about $17 at API prices. Later benchmarks cost more; each reports its own total. Every run was capped.
 
 ## What went wrong, and what I changed
 

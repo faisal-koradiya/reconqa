@@ -19,7 +19,7 @@ Run each script command exactly as written, one `node` command per Bash call.
 ## 2. Ask, one question per message
 Ask in this order and wait for each answer. Plain words, one short example, and the default where there is one
 ("not sure" takes the default). Skip what the user already said or what an earlier answer settles, and say at the
-start how many questions are coming (at most five). If the user gives several answers at once, take them all.
+start how many questions are coming (usually five; a tracker adds one). If the user gives several answers at once, take them all.
 1. **What you test and where.** A website: the **app URL**, e.g. `http://localhost:3000`, and whether
    it is `local`, `test`, `staging` or `production` (ReconQA will not explore production).
    An **Android app**: the app's package name (e.g. `org.example.app`) and the device serial from
@@ -80,7 +80,7 @@ command to run themselves with the real values: the values never go in this chat
 Write it only after the user says yes. Then:
 1. Add these lines to the project's `.gitignore` if missing (show them first):
    `.reconqa/kit.local.yml`, `.reconqa/.compiled.json`, `.reconqa/pending/`, `.reconqa/work/`, `.reconqa/auth/`,
-   `qa/atlas/**/shots/`
+   `qa/atlas/**/shots/`, `qa/reports/*-questions.html` (the team page holds screenshots; use the `output.*` folders if they differ)
 2. Validate: `node "${CLAUDE_PLUGIN_ROOT}/scripts/kit.mjs" compile --project .` and fix any error
    with the user.
 3. Pre-flight: `node "${CLAUDE_PLUGIN_ROOT}/scripts/preflight.mjs" --project .`

@@ -17,12 +17,15 @@ const items = (s) => s.split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l
 const short = (s, max = 220) => (s.length <= max ? s : `${s.slice(0, max).replace(/\s+\S*$/, '')} …`);
 
 const isBug = (s) => /likely defect/i.test(s) && !/\b(?:not|no) (?:a )?likely defect/i.test(s);
-// What the team has to look at: rows with a question, and likely bugs from the table and "Also seen".
+// The row's own question: its last cell, unless that is the kind or one of the two sides.
+const asks = (r) => { const q = r.cells.at(-1) ?? ''; return /[\p{L}\p{N}]/u.test(q) && ![r.label, r.ticket.toLowerCase(), r.app.toLowerCase()].includes(q.toLowerCase()); };
+// What the team has to look at. A row with a question stays a question, also when it may be a bug (`bug: true`);
+// `bugs` holds the likely bugs nobody is asked about: rows without a question, and those from "Also seen".
 export function findings(text) {
-  const rows = mismatchRows(text);
+  const rows = mismatchRows(text).map((r) => ({ ...r, bug: isBug(r.label) }));
   return {
-    questions: rows.filter((r) => !isBug(r.label)),
-    bugs: [...rows.filter((r) => isBug(r.label)).map((r) => r.app || r.ticket), ...items(section(text, 'Also seen')).filter(isBug)],
+    questions: rows.filter((r) => !r.bug || asks(r)),
+    bugs: [...rows.filter((r) => r.bug && !asks(r)).map((r) => r.app || r.ticket), ...items(section(text, 'Also seen')).filter(isBug)],
   };
 }
 
@@ -31,26 +34,28 @@ export function buildSummary(md) {
   const cases = parseCases(text);
   if (!cases.length) return null;
   const { questions, bugs } = findings(text);
+  const likely = bugs.length + questions.filter((r) => r.bug).length;
   const failing = cases.filter((k) => k.rows.some((r) => /currently fails/i.test(r.expected))).length;
   const covered = items(section(text, 'Already covered'));
   const update = covered.filter((l) => /:\s*update\b/i.test(l)).length;
   const reuse = covered.filter((l) => /:\s*reuse\b/i.test(l)).length;
   const old = [reuse && `${reuse} to reuse`, update && `${update} to update`].filter(Boolean).join(', ');
 
-  const head = [questions.length ? plural(questions.length, 'question') + ' for the team' : 'No open questions', bugs.length ? plural(bugs.length, 'likely bug') : null,
+  const head = [questions.length ? plural(questions.length, 'question') + ' for the team' : 'No open questions', likely ? plural(likely, 'likely bug') : null,
     plural(cases.length, 'test case') + (failing ? ` (${failing} expected to fail today)` : ''),
     reuse + update ? `${plural(reuse + update, 'old case')} (${old})` : null].filter(Boolean);
   const out = [START, '## Summary', '', `**${head.join(' · ')}**`, ''];
   let n = 0;
   if (questions.length) {
     out.push(`${++n}. **Ask your team:**`);
-    for (const r of questions) {
+    // Likely bugs first: they matter most.
+    for (const r of [...questions.filter((x) => x.bug), ...questions.filter((x) => !x.bug)]) {
       const q = r.cells.at(-1) || r.ticket;
       // The question alone ("Which wording is correct?") says nothing: give both sides with it.
-      out.push(`   - Ticket: ${short(r.ticket, 120)} **App:** ${short(r.app || 'nothing seen', 120)} **→ ${short(q)}**`);
+      out.push(`   - ${r.bug ? '**May be a bug.** ' : ''}Ticket: ${short(r.ticket, 120)} **App:** ${short(r.app || 'nothing seen', 120)} **→ ${short(q)}**`);
     }
   }
-  if (bugs.length) { out.push(`${++n}. **Look at these first, they may be bugs:**`); for (const b of bugs) out.push(`   - ${short(b)}`); }
+  if (bugs.length) { out.push(`${++n}. **Also look at these, they may be bugs:**`); for (const b of bugs) out.push(`   - ${short(b)}`); }
   if (update) out.push(`${++n}. **Update ${plural(update, 'old case')}:** see "Already covered".`);
   out.push(`${++n}. **Run the test cases** with \`/reconqa:run-cases\`.`, '', END);
   return out.join('\n');
