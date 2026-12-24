@@ -60,8 +60,8 @@ test('break tests: critical first, minor counted, the newest per area; an older 
 });
 
 test('verify: confirmed problems and what was noticed on the way are on the page, closed ones are not', () => {
-  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001']), 'qa/reports/verify-list.md': '# Verify: list.md (2026-12-24)\nChecked live: 2026-12-24.\n\n| # | Item | Verdict | What I did | What the app showed | Next |\n|---|---|---|---|---|---|\n| V1 | total is wrong | confirmed | x (2 of 2) | y | z |\n| V2 | logo is cut | not reproduced | x (2 of 2) | y | z |\n\n## Also seen\n- wrong greeting\n' });
-  assert.match(md, /Confirmed from a list of suspected bugs \(verify-list\.md\): total is wrong/); assert.match(md, /Noticed while checking a list \(verify-list\.md\): wrong greeting/); assert.doesNotMatch(md, /logo is cut/);
+  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001']), 'qa/reports/verify-list.md': '# Verify: list.md (2026-12-24)\nChecked live: 2026-12-24.\n\n| # | Item | Verdict | What I did | What the app showed | Next |\n|---|---|---|---|---|---|\n| V1 | total is wrong | confirmed | x (2 of 2) | "Total: 0" [src: atlas:cart#M3] | z |\n| V2 | logo is cut | not reproduced | x (2 of 2) | y | z |\n\n## Also seen\n- wrong greeting [src: atlas:cart#M1]\n' });
+  assert.match(md, /Confirmed from a list of suspected bugs \(verify-list\.md\): total is wrong/); assert.match(md, /Noticed while checking a list \(verify-list\.md\): wrong greeting\n/); assert.doesNotMatch(md, /logo is cut/);
 });
 
 test('--since keeps older bugs that are still open; more than 20 points are all on the page', () => {

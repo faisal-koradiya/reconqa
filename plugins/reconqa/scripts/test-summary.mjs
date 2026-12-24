@@ -12,7 +12,7 @@ import { kbContext } from './lib/kb.mjs';
 import { sensitive } from './lib/import.mjs';
 import { parseCases, mismatchRows } from './check-cases.mjs';
 import { parseRun } from './check-run.mjs';
-import { checkReport } from './verify.mjs';
+import { verdictRows } from './verify.mjs';
 import { readText } from './lib/text-file.mjs';
 import { findings } from './summary.mjs';
 import { stripSummary } from './lib/summary-block.mjs';
@@ -21,7 +21,7 @@ import { today } from './lib/today.mjs';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 // "(see mismatch 2)" points into the cases file: it says nothing to the reader of this page.
-const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s*\((?:see )?mismatch(?: row)? \d+\)/gi, '').replace(/\((?:see )?mismatch(?: row)? \d+, /gi, '(').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
+const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s*\[src:[^\]]*\]/g, '').replace(/\s*\((?:see )?mismatch(?: row)? \d+\)/gi, '').replace(/\((?:see )?mismatch(?: row)? \d+, /gi, '(').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
 const listed = (text, name) => (text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im'))?.[1] ?? '').split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, '').trim());
 
 // What the app showed, from the mismatch row a case points to ("mismatch row 4"): fuller than the words in its Expected cell.
@@ -52,7 +52,7 @@ function breakTests(files) {
 }
 // Suspected problems that /reconqa:verify confirmed, and what it noticed on the way.
 function verified(files) {
-  return files.flatMap(({ file, text }) => { const t = text.replace(/\r\n?/g, '\n'); return checkReport(t, {}).rows.filter((r) => /^confirmed/.test(r.verdict)).map((r) => ({ file, id: r.id, text: r.item })).concat(listed(t, 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l)).map((l) => ({ file, id: '', text: l }))); });
+  return files.flatMap(({ file, text }) => { const t = text.replace(/\r\n?/g, '\n'); return verdictRows(t).rows.filter((r) => /^confirmed/.test(r.verdict)).map((r) => ({ file, id: r.id, text: r.item })).concat(listed(t, 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l)).map((l) => ({ file, id: '', text: l }))); });
 }
 // files: [{ file, text }] for cases, runs and bugs; fixed: Set of bug files the known-issues lists call fixed.
 // missed: missed-bug reports (/reconqa:missed-bug); the ones that are still in the app count as open.

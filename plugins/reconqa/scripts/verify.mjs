@@ -76,8 +76,8 @@ export function splitList(text, name = 'list') {
 // ---- check ------------------------------------------------------------------------------
 // The report: a table | # | Item | Verdict | What I did | What the app showed | Next |
 // with one row per item (V1, V2, …).
-export function checkReport(text, ctx, work = null) {
-  const problems = [];
+// The rows of the verdict table, without judging them.
+export function verdictRows(text) {
   const rows = [];
   let header = null;
   text.split('\n').forEach((line, i) => {
@@ -88,6 +88,10 @@ export function checkReport(text, ctx, work = null) {
     const get = (n) => cells[header.indexOf(n)] ?? '';
     rows.push({ line: i + 1, id: get('#'), item: get('item'), verdict: get('verdict').toLowerCase(), did: get('what i did'), saw: get('what the app showed'), next: get('next') });
   });
+  return { header, rows };
+}
+export function checkReport(text, ctx, work = null) {
+  const problems = [], { header, rows } = verdictRows(text);
   if (!header) return { rows, problems: [{ line: null, message: 'no verdict table found (needs the columns # | Item | Verdict | What I did | What the app showed | Next)' }] };
   for (const need of ['#', 'item', 'verdict', 'what i did', 'what the app showed', 'next']) if (!header.includes(need)) problems.push({ line: null, message: `the verdict table is missing the "${need}" column` });
   for (const r of rows) {
