@@ -499,6 +499,9 @@ knowledge base" instead of being asked again.
 for each, and asks: go on with these guesses, or wait for answers? If you wait, it saves the questions
 to a file you can send to your team. To skip the question, add `--go`.
 
+**One difference, one test case.** If the ticket and the app disagree in three places, you get three cases, each with the exact data that shows the
+difference. So one problem can't hide the next one. Such a case says "currently fails" until the app or the ticket is changed.
+
 **When you correct the cases.** Change what you like and say what was wrong. If your correction is a
 general rule ("never write *should work*"), ReconQA offers to save it as a team rule, shows it first,
 and from then on checks every case against it.
@@ -525,11 +528,17 @@ converts the ones that match (after you say yes) and lists the ones that changed
 
 ReconQA runs each case in the browser, step by step, and writes down what the app actually did. Each
 step gets **pass**, **fail**, **blocked** (it couldn't be done, for example a step that would need a
-payment) or **not run** (it wasn't possible any more, because an earlier step failed). Every failure gets a screenshot. You get a report
+payment) or **not run** (it wasn't possible any more, because an earlier step failed). After a failed step ReconQA carries on with the steps
+that can still be done, so one run can show several problems in the same case. Every failure gets a screenshot. You get a report
 in `qa/runs/` and a CSV you can import into a test tool.
 
 If the app answers with a server error, ReconQA repeats that action once, so the report says whether it happens every time.
 Other odd things it notices on the way are listed under "Also seen".
+
+**A known problem suddenly passes?** ReconQA tries it again with the data that showed the problem. Only then does the step count as passed. If a case
+failed before and passes now on the same app version, the summary names it, so that you can take a look.
+
+**It stops before it does harm.** If a step shows the wrong record, person or number, ReconQA doesn't go on to a step that deletes, sends, confirms or pays.
 
 To run only some cases, add their IDs: `/reconqa:run-cases qa/cases/my-story.md TC-REG-001 TC-REG-004`.
 
@@ -554,9 +563,18 @@ it: very long and strange text, emoji, text that only looks empty, double clicks
 saving, wrong types on an API, and on Android a random "monkey" that taps around inside your app (it asks you
 first). The values come from a fixed list.
 
+It begins with the odd things that explore already saw. When the app saves a strange value, ReconQA opens that record again, saves it again, loads the
+lists that show it. Then it clicks the buttons of that record twice, for example "Renew", because some values only break the second time. It doesn't
+click buttons that send something to other people, such as Invite, Share or Send.
+
 Everything it finds goes into `qa/breaks/<area>-<date>.md` with steps to repeat it, and
 `/reconqa:draft-bug qa/breaks/<file>.md #1` turns a finding into a bug report. The "Coverage" table in the same file
 shows for every field which values were tried, and which were not and why.
+
+**Plan some time for it.** In our tests, the small form of the practice shop took about 3 minutes ($0.70), and larger ones 7 to 19 minutes ($1.60 to $3.51). Two runs don't find exactly the same problems, so run it again on
+an important screen.
+
+If a test case already checks the same problem, the finding ends with `(same as TC-…)`, and the test summary ([6.13](#613-a-test-summary-for-your-manager)) shows it only once.
 
 It only works on a test server where creating test data is allowed, and it never tries to log in
 as someone else or see other people's data: that is security testing, which needs separate
@@ -637,7 +655,8 @@ It is about the tests, not about people: the report names nobody.
 ```
 
 makes one page: the numbers in a small table, what to look at first, results by ticket, open bug reports and questions, and what was not tested. Problems found with
-`/reconqa:break`, `/reconqa:verify` and `/reconqa:missed-bug` are on it too. ([See it](COMMANDS.md#6-test-summary).) You find it in
+`/reconqa:break`, `/reconqa:verify` and `/reconqa:missed-bug` are on it too. The most serious problems come first, for example a failed case whose bug report says Critical.
+If no case has been run yet, the page says so. If you changed a summary by hand, ReconQA doesn't overwrite it. ([See it](COMMANDS.md#6-test-summary).) You find it in
 `qa/reports/` as text and as a web page (`.html`) that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release":
 that is your team's decision. Read it before you send it, because names in the texts are not checked.
 
@@ -783,6 +802,7 @@ Saying no is always safe. Claude will stop or try another way.
 On a Claude subscription (the usual case at work) there's no charge per run. Each run uses part
 of your plan's usage allowance, like a chat does. If you use it up, Claude Code tells you, and you
 wait until it resets (usually a few hours). Nothing breaks and nothing is billed extra.
+The dollar prices below are for people who pay per use (with an API key). On a subscription you don't pay them; they only show which command uses more.
 
 ### Tokens
 
@@ -805,7 +825,10 @@ Prices for Claude Sonnet 5.5, the model we measured with (Anthropic list prices,
 
 ### What each command uses
 
-Measured runs (from the examples in this project):
+**Today, test cases for one ticket cost about $2.50 to $5 and take 10 to 25 minutes** in our tests, because ReconQA looks a second time. With `--quick` it's less.
+`/reconqa:break` on one form: about $0.70 to $3.51 and 3 to 19 minutes, depending on the number of fields.
+
+The table shows runs with a version from before 1.0, so your numbers can be higher:
 
 | Command | Requests | Read from cache | New input | Output | Cost | Per request |
 |---|---|---|---|---|---|---|
@@ -817,11 +840,6 @@ Measured runs (from the examples in this project):
 | Import 100 old cases | 14 | 585,554 | 73,798 | 7,962 | $0.43 | $0.031 |
 | Import a short manual | 12 | 327,758 | 33,576 | 4,755 | $0.21 | $0.018 |
 
-These numbers are from before 1.0. Since 1.0, writing cases checks more and looks a second time: about $2.50 to $5 and 10 to 25 minutes per ticket in our tests. `--quick` skips that.
-
-With a large team history (thousands of old cases and bugs), writing cases for one ticket cost about $1 with 0.99:
-ReconQA searches the history and writes a check for each past bug that fits.
-
 Example: the 14-case run cost 4,123,397 × $0.0000001 + 89,625 × $0.000004 + 19,643 × $0.00001 =
 $0.41 + $0.36 + $0.20 = $0.97. Input that wasn't cached was a few hundred tokens, under a cent.
 
@@ -832,12 +850,11 @@ session files (`~/.claude/projects/<your project>/`).
 
 You explore an area once and reuse its atlas for every ticket in that area, so the expensive step
 doesn't repeat. Every ticket is one `/reconqa:write-cases` run: it checks the criteria in the app and
-reuses what the atlas already observed, so a later ticket on the same screens costs less. Running a full explore before every ticket costs about as much
-as the first ticket (our benchmark measured this). Explore again after the app changes: it then
-re-checks only what changed. Reconciling a cases file with the real screen
-cost about $0.22 (12 requests); writing cases with the knowledge base costs about the same as
-without it, because only the feature's decisions and known issues are read (capped by
-`kb.token_cap`).
+reuses what the atlas already observed, so a later ticket on the same screens costs less. So don't run explore before every ticket: that costs about as much as a first ticket each time. Run it
+again after the app changed; it then re-checks only what changed.
+
+Checking the expected texts of one cases file on the real screen (`/reconqa:reconcile`) cost about $0.22. Your team's saved answers add almost nothing, because ReconQA
+reads only those for the feature.
 
 ## 11. When something goes wrong
 
@@ -852,7 +869,9 @@ without it, because only the feature's decisions and known issues are read (capp
 | Explore stops at a login page | No saved login, or it expired. Run `/reconqa:login` again. (If `allow_create: true`, the environment is labelled `local`, `test` or `staging`, and the app has its own sign-up page, explore signs up its own test user instead of stopping.) |
 | Explore stops at a code from your phone (MFA) | That's on purpose. Use a test account without MFA, or save a session after logging in yourself. |
 | "not grounded" while writing cases | A case used app text that isn't in the atlas. ReconQA fixes this itself; if it keeps happening, explore the area again. |
-| A write was refused by "ReconQA:" | The gate blocked something unsafe. The message says why. |
+| A write was refused by "ReconQA:" | ReconQA's safety check stopped an unsafe action. The message says why. If you think the action is fine, ask your lead first. |
+| Doctor says "Screenshots are not ignored by git" | Your project was set up before 1.0.1. Pictures of your test system could end up in a shared repository. Add the line `qa/**/shots/` to the file `.gitignore`, or ask Claude to do it. |
+| The report says "step limit" | The break test reached its limit. The "Coverage" table shows what is left. Run it again for a smaller area. |
 | Something else | Copy the message, then ask Claude in the same window "what does this mean?" |
 
 ## 12. Questions people ask
@@ -912,7 +931,7 @@ The full list, for when you need more ([see each one in a short clip or picture]
 | `/reconqa:login` | `/reconqa:login` | Opens Chrome so you can log in with a test account, then keeps the session |
 | `/reconqa:explore` | `/reconqa:explore login and sign-up` | Looks at that part of the app and writes the app notes |
 | `/reconqa:write-cases` | `/reconqa:write-cases tickets/sign-up.md` | Asks about unclear points, then writes test cases and a list of differences between the ticket and the app. Add `--go` (don't ask), `--quick` (one light pass) or `--pre-ui` (screen not built yet) |
-| `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step |
+| `/reconqa:run-cases` | `/reconqa:run-cases qa/cases/sign-up.md` | Runs the cases and gives pass or fail for each step; carries on after a failed step where it can |
 | `/reconqa:draft-bug` | `/reconqa:draft-bug TC-004 step 2` | Writes a full bug report for a failed step |
 | `/reconqa:onboard` | `/reconqa:onboard` | Guided start: brings in your old cases, past bugs, decisions and review comments, and shows what ReconQA knows |
 | `/reconqa:kb add` | `/reconqa:kb add cases old-cases.csv` | Adds an export (`cases`, `bugs`, `decisions` or `notes`) that every ticket is checked against |
@@ -923,7 +942,7 @@ The full list, for when you need more ([see each one in a short clip or picture]
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |
 | `/reconqa:reconcile` | `/reconqa:reconcile qa/cases/sign-up.md` | Checks cases written before the screen existed against the real screen |
-| `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area and writes a report |
+| `/reconqa:break` | `/reconqa:break sign-up form` | Extreme mode: tries hard to break an area, and writes a report with every value it tried and didn't try |
 | `/reconqa:verify` | `/reconqa:verify findings.md --ticket tickets/sign-up.md` | Tries each item of a list of suspected bugs in the app and says which are real |
 | `/reconqa:upload` | `/reconqa:upload qa/cases/sign-up.md` | Adds cases or run results to TestRail after showing you a preview |
 | `/reconqa:connect` | `/reconqa:connect zephyr` | Finds the right way to connect another team tool and guides you through it |
