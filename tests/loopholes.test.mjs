@@ -150,8 +150,8 @@ test('test summary: a serious problem seen while writing the case comes before a
   const text = '# Test cases: A\n\n### TC-A-001 Wording\n**Priority:** Low\n| 1 | a | b |\n\n### TC-A-002 Archive\n**Priority:** High\n| 1 | a | b (per ticket, currently fails: the app shows «None», mismatch row 4) |\n\n## Mismatches / questions\n| # | Ticket says | App shows | Kind | Question |\n|---|---|---|---|---|\n| 4 | only shown | All orders are archived | mismatch | Bug? |\n';
   const run = '# Test run\n\n**Cases:** qa/cases/a.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-A-001 | failed | 1 | wrong word |\n| TC-A-002 | blocked | 1 | would remove others\' data |\n';
   const md = toMarkdown(collect({ cases: [{ file: 'qa/cases/a.md', text }], bugs: [], runs: [{ file: 'a.md', text: run }] }), { date: '2026-12-24' });
-  assert.match(md, /this first\n\n- Seen in the app when the case was written, could not be run again: TC-A-002 Archive \(A\): All orders are archived \[not run again: would remove others' data\]\n- Failed: TC-A-001/);
-  assert.match(md, /Not in the failed count: 1 case/); assert.doesNotMatch(md, /Could not be tested: TC-A-002/);
+  assert.match(md, /this first\n\n- \*\*All orders are archived\*\* · seen when the case was written, could not be run again \(would remove others' data\) · TC-A-002 Archive \(A\)\n[\s\S]*### Low\n\n- \*\*Wrong word\*\* · failed · TC-A-001/);
+  assert.match(md, /not in the failed count \| 1 case \|/); assert.doesNotMatch(md, /### Could not be tested/);
   assert.match(md, /- A: All orders are archived → Bug\?/);
 });
 
@@ -165,6 +165,6 @@ test('test summary: tickets with other priority words share one order; no pointe
   const file = (n, p) => ({ file: `qa/cases/${n}.md`, text: `# Test cases: ${n}\n\n### TC-${n}-001 Case ${n}\n**Priority:** ${p}\n| 1 | a | b |\n` });
   const run = (n) => ({ file: `${n}.md`, text: `# Test run\n\n**Cases:** qa/cases/${n}.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-${n}-001 | failed | 1 | wrong (see mismatch 2) |\n` });
   const md = toMarkdown(collect({ cases: [file('A', 'P3'), file('B', 'Medium'), file('C', 'P1'), file('D', 'High')], bugs: [], runs: ['A', 'B', 'C', 'D'].map(run) }), { date: '2026-12-24', priorities: ['P1', 'P2', 'P3'] });
-  assert.deepEqual([...md.matchAll(/^- Failed: TC-(.)/gm)].map((m) => m[1]), ['C', 'D', 'B', 'A']);
+  assert.deepEqual([...md.matchAll(/^- .*failed · TC-(.)/gm)].map((m) => m[1]), ['C', 'D', 'B', 'A']);
   assert.doesNotMatch(md, /mismatch 2/); assert.match(toHtml(md), /th\{[^}]*overflow-wrap:normal/);
 });

@@ -90,7 +90,8 @@ Path: `qa/breaks/<area-slug>-<date>.md`. Layout:
 
 "What I did" is a numbered list of steps someone else can follow (values written out, or "the
 300-character value from the catalogue"). "Evidence" is a screenshot path, a status code and body
-excerpt, or the crash lines from the log (no personal data).
+excerpt, or the crash lines from the log (no personal data). "What happened" starts with one plain sentence a manager understands
+("One saved item stops the whole list from loading."); status codes and technical words come after it.
 
 **Coverage:** one row for every field on the atlas page and one `actions` row. Type is `text`, `number`, `email`, `date`, `choice` (lists and
 checkboxes, no values needed), `json` (one row for each API request) or `actions`. Use the catalogue's ids, plus `limits` for text and number.
