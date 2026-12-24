@@ -6,7 +6,8 @@
 //            different  - not on the screen, but a close atlas text exists (a finding)
 //            not_found  - nothing close on the screen
 // review:  the model may move items between different and not_found (e.g. "Create account" is the
-//          "Register" button) and add a note; it can never make an item confirmed.
+//          "Register" button) and add a note; it can never make an item confirmed. It may take one out of confirmed
+//          (the same words, but on another screen or for another trigger).
 // apply(): turns only confirmed items into «atlas text», points the header at the atlas, and
 //          writes a report. Nothing else in the cases file changes.
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,6 +35,7 @@ export function screenTexts(atlasDir, pages) {
     let screen = null;
     const add = (t, ref) => { t = t.trim(); if (t && !out.some((x) => x.text === t && x.page === page)) out.push({ text: t, page, ref }); };
     for (const line of text.split('\n')) {
+      if (/^##\s/.test(line)) { screen = null; continue; } // Messages, Rules, …: no longer the last screen's part
       const h = line.match(/^###\s+(.+?)(?:\s+—\s+\S+)?\s*$/);
       if (h) { screen = h[1].trim(); add(screen, `atlas:${page}#${screen}`); continue; }
       const m = line.match(/^\|\s*(M\d+)\s*\|\s*([^|]+?)\s*\|/);
@@ -45,6 +47,14 @@ export function screenTexts(atlasDir, pages) {
     out.push({ page, full: text });
   }
   return out;
+}
+
+// Screen and trigger of a confirmed text: the same words can belong to another message.
+function whereSeen(i, atlasDir, pages) {
+  const id = i.atlas_ref?.match(/#(M\d+)$/)?.[1], page = i.atlas_ref?.match(/^atlas:([^#]+)/)?.[1];
+  if (!id || !atlasDir || !pages.includes(page)) return i.atlas_ref ?? '?';
+  const row = readFileSync(join(atlasDir, `${page}.md`), 'utf8').split('\n').find((l) => new RegExp(`^\\|\\s*${id}\\s*\\|`).test(l));
+  return row ? `${i.atlas_ref}, ${row.split(/(?<!\\)\|/).slice(3, -1).map((c) => c.trim()).filter(Boolean).join(', ')}` : i.atlas_ref;
 }
 
 export function plan(casesText, atlasDir, pages) {
@@ -84,7 +94,7 @@ export function checkPlan(p, atlasDir) {
     if (!r) continue;
     const where = `item ${i.n} (${i.text})`;
     if (!['different', 'not_found'].includes(r.group)) { problems.push(`${where}: a review can only set group to different or not_found`); continue; }
-    if (i.group === 'confirmed') { problems.push(`${where}: confirmed items come from the script and cannot be changed by a review`); continue; }
+    if (i.group === 'confirmed' && !r.note) { problems.push(`${where}: a confirmed item may be taken out only with a note: where the text really appears, and what this screen shows instead`); continue; }
     if (r.group === 'different') {
       if (!r.atlas_text) problems.push(`${where}: a different item needs atlas_text, the text the screen shows instead`);
       else if (!texts.some((x) => x.text === r.atlas_text) && !fulls.includes(norm(r.atlas_text))) problems.push(`${where}: atlas_text "${r.atlas_text}" is not in the atlas`);
@@ -112,7 +122,7 @@ export function apply(casesText, p, { skip = [], atlasPaths, date, casesPath, at
     if (i.group !== 'confirmed' || skip.includes(i.n)) { kept.push(i); continue; }
     const at = i.line - 1;
     if (!lines[at]?.includes(i.raw)) { kept.push({ ...i, stale: true }); continue; }
-    lines[at] = lines[at].replace(i.raw, `«${i.atlas_text}»`);
+    lines[at] = lines[at].replace(i.raw, () => `«${i.atlas_text}»`);
     applied.push(i);
   }
   const open = kept.length;
@@ -142,7 +152,7 @@ export function apply(casesText, p, { skip = [], atlasPaths, date, casesPath, at
     ...(missing.length ? missing.map((i) => `- ${i.n}. "${i.text}" [src: ${i.src}]${i.note ? `: ${i.note}` : ''}`) : ['None.']),
     '',
     '## Confirmed and converted',
-    ...(applied.length ? applied.map((i) => `- ${i.n}. "${i.text}" → «${i.atlas_text}»${i.how === 'normalised' ? ' (same text apart from case or punctuation)' : ''}`) : ['None.']),
+    ...(applied.length ? applied.map((i) => `- ${i.n}. "${i.text}" → «${i.atlas_text}» (seen: ${whereSeen(i, atlasDir, p.pages)})${i.how === 'normalised' ? ' (same text apart from case or punctuation)' : ''}`) : ['None.']),
     ...(skip.length ? ['', '## Skipped by the user', ...skip.map((n) => `- ${n}`)] : []),
     ...(kept.some((i) => i.stale) ? ['', '## Not converted: the line changed since the plan', ...kept.filter((i) => i.stale).map((i) => `- ${i.n}. ${i.raw}`)] : []),
     '',

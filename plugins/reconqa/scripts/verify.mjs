@@ -11,6 +11,7 @@ import { basename, join, resolve } from 'node:path';
 import { load } from './lib/kit.mjs';
 import { kbContext, parseRefs, quotes, resolveRef, norm } from './lib/kb.mjs';
 import { csvRecords } from './lib/csv.mjs';
+import { readText } from './lib/text-file.mjs';
 import { commandLike } from './lib/import.mjs';
 import { isMain, relPath } from './lib/paths.mjs';
 
@@ -33,22 +34,34 @@ export function splitList(text, name = 'list') {
   } else {
     const lines = text.replace(/\r\n?/g, '\n').split('\n');
     let heading = '', cur = null, para = null;
-    const flush = () => { if (cur) items.push(cur); cur = null; if (para) items.push(para); para = null; };
+    const real = (l) => /^(?:[-*+]|\d+[.)])\s+/.test(l) || /^\s*\|/.test(l), anyList = lines.some(real);
+    // Pasted lines without bullets: each line that starts like a sentence is an item, unless the text is wrapped prose.
+    const starts = (l) => /^[\p{Lu}\p{N}"“«'(]/u.test(l.trim());
+    const plainLines = !anyList && (() => { const t = lines.filter((l) => l.trim() && !/^#/.test(l)); return t.length > 1 && t.every(starts); })();
+    // "I found these:" right above a list is its title, not a problem. Every other paragraph counts.
+    const intro = (p, i) => /:\**\s*$/.test(p.text) && real(lines.slice(i).find((l) => l.trim()) ?? '');
+    // "Suspected problems on the sign-up page" as the first line above a list is a title too. It stays visible as the items' heading.
+    const TITLE = /^(?:the )?(?:list of )?(?:(?:suspected|possible|known|open|new|found|reported) )*(?:problems|issues|bugs|findings|defects)(?: (?:on|in|from|for) [^.!?]*)?$/i;
+    const title = (p, i) => !items.length && !cur && TITLE.test(p.text) && real(lines.slice(i).find((l) => l.trim()) ?? '');
+    const flush = (i = lines.length) => { if (para && title(para, i)) { heading ||= para.text; para = null; } if (para && intro(para, i)) para = null; if (cur) items.push(cur); cur = null; if (para) items.push(para); para = null; };
     lines.forEach((l, i) => {
       const h = l.match(/^#{1,6}\s+(.*)$/);
-      if (h) { flush(); heading = h[1].trim(); return; }
+      if (h) { flush(i); heading = h[1].trim(); return; }
       const li = l.match(/^(?:[-*+]|\d+[.)])\s+(.*)$/);
+      if (/^\s*\|[\s:|-]+\|?\s*$/.test(l)) { flush(i); return; } // the line under a table's header
       const row = /^\s*\|/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l);
-      if (li || row) { flush(); cur = { text: (li ? li[1] : l.trim()), line: i + 1, heading }; return; }
+      if (row && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] ?? '')) { flush(i); return; } // a table's header row
+      if (li || row) { flush(i); cur = { text: (li ? li[1] : l.trim()), line: i + 1, heading }; return; }
+      // "Login page:" with its own bullets: each bullet is a problem of its own. Numbered lines under an item are its steps.
+      const sub = l.match(/^\s+[-*+]\s+(.*)$/);
+      if (sub && cur && (cur.parent || /:\s*$/.test(cur.text))) { const parent = cur.parent ?? cur.text.replace(/:\s*$/, ''); if (cur.parent) items.push(cur); cur = { text: `${parent}: ${sub[1]}`, line: i + 1, heading, parent }; return; }
       if (cur && /^\s+\S/.test(l)) { cur.text += ' ' + l.trim(); return; }
-      if (!l.trim()) { flush(); return; }
+      if (!l.trim()) { flush(i); return; }
       if (cur) { cur.text += ' ' + l.trim(); return; }
+      if (plainLines) { items.push({ text: l.trim(), line: i + 1, heading }); return; }
       if (para) para.text += ' ' + l.trim(); else para = { text: l.trim(), line: i + 1, heading };
     });
     flush();
-    // A table's header row is not an item.
-    const firstRow = items.findIndex((x) => x.text.startsWith('|'));
-    if (firstRow >= 0 && lines[items[firstRow].line] !== undefined && /^\s*\|[\s:|-]+\|\s*$/.test(lines[items[firstRow].line])) items.splice(firstRow, 1);
   }
   return items.map((x, n) => ({
     id: `V${n + 1}`,
@@ -63,8 +76,8 @@ export function splitList(text, name = 'list') {
 // ---- check ------------------------------------------------------------------------------
 // The report: a table | # | Item | Verdict | What I did | What the app showed | Next |
 // with one row per item (V1, V2, …).
-export function checkReport(text, ctx, work = null) {
-  const problems = [];
+// The rows of the verdict table, without judging them.
+export function verdictRows(text) {
   const rows = [];
   let header = null;
   text.split('\n').forEach((line, i) => {
@@ -75,6 +88,10 @@ export function checkReport(text, ctx, work = null) {
     const get = (n) => cells[header.indexOf(n)] ?? '';
     rows.push({ line: i + 1, id: get('#'), item: get('item'), verdict: get('verdict').toLowerCase(), did: get('what i did'), saw: get('what the app showed'), next: get('next') });
   });
+  return { header, rows };
+}
+export function checkReport(text, ctx, work = null) {
+  const problems = [], { header, rows } = verdictRows(text);
   if (!header) return { rows, problems: [{ line: null, message: 'no verdict table found (needs the columns # | Item | Verdict | What I did | What the app showed | Next)' }] };
   for (const need of ['#', 'item', 'verdict', 'what i did', 'what the app showed', 'next']) if (!header.includes(need)) problems.push({ line: null, message: `the verdict table is missing the "${need}" column` });
   for (const r of rows) {
@@ -125,7 +142,9 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   if (cmd === 'split') {
     if (!file || !existsSync(resolve(project, file))) { err('usage: verify.mjs split <list file> [--ticket <file>] --project <dir>'); return 2; }
     const path = resolve(project, file);
-    const items = splitList(readFileSync(path, 'utf8'), path);
+    let raw;
+    try { raw = readText(path); } catch (e) { err(`${e.message}.`); return 2; }
+    const items = splitList(raw, path);
     if (!items.length) { err(`${file}: no items found (use one list item or paragraph per suspected problem)`); return 1; }
     const name = basename(path).replace(/\.[^.]+$/, '');
     const workDir = join(project, '.reconqa', 'work');
@@ -145,7 +164,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
     const f = resolve(project, file);
     const wf = workOpt ? resolve(project, workOpt) : join(project, '.reconqa', 'work', basename(f).replace(/\.md$/, '.json'));
     const work = existsSync(wf) ? JSON.parse(readFileSync(wf, 'utf8')) : null;
-    if (!work) out(`NOTE: no items file ${relPath(project, wf)}; skipped the check that every item has a row.`);
+    if (!work && workOpt !== 'none') { err(`No items file ${relPath(project, wf)}, so nobody can say whether an item was dropped. Name the report like the items file (verify-<name>.md), or give --work <file>.`); return 1; }
     const r = checkReport(readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'), ctx, work);
     for (const p of r.problems) out(`ERROR ${file}${p.line ? `:${p.line}` : ''}  ${p.message}`);
     const s = summary(r.rows);

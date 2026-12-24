@@ -89,9 +89,17 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     const exp = s.earliestExpiry ? ` Earliest expiry: ${s.earliestExpiry.toISOString().slice(0, 16).replace('T', ' ')} UTC.` : '';
     if (s.ok) add('ok', 'Saved login found', `${s.cookies} cookie(s) and ${s.storage} storage item(s) for the app.${exp}`);
     else add('fail', 'Saved login is not usable', s.problems.join('; ') + '.', 'Run /reconqa:login to save a fresh one.');
+    if (s.ok && s.partly) add('warn', 'Part of the saved login has expired', 'It may still work.', 'If a page asks you to sign in, run /reconqa:login.');
     if (s.worldReadable) add('warn', 'Saved login can be read by other users of this computer', statePath, `chmod 600 ${statePath}`);
     const ig = spawnSync('git', ['check-ignore', '-q', statePath], { cwd: project });
     if (ig.status === 1) add('fail', 'Saved login is not ignored by git', 'It could be committed and shared.', 'Add the line  .reconqa/auth/  to .gitignore');
+  }
+
+  // Screenshots of failed steps and bugs can show other people's data: they stay out of git unless the team wants them there.
+  if (!config.output?.commit_screenshots) {
+    const o = config.output ?? {}, open = [['atlas', 'qa/atlas'], ['runs', 'qa/runs'], ['bugs', 'qa/bugs'], ['breaks', 'qa/breaks']].map(([k, d]) => o[k] ?? d)
+      .filter((d) => spawnSync('git', ['check-ignore', '-q', join(d, 'shots', 'x', 'a.png')], { cwd: project }).status === 1);
+    if (open.length) add('warn', 'Screenshots are not ignored by git', `${open.join(', ')}: they can show data of your test server and could be committed.`, 'Add the line  qa/**/shots/  to .gitignore');
   }
 
   // Browser helper

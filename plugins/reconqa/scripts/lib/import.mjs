@@ -10,7 +10,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { relPath } from './paths.mjs';
-import { csvRecords, mapColumns } from './csv.mjs';
+import { csvRecords, mapColumns, shiftedRows } from './csv.mjs';
+import { readText } from './text-file.mjs';
 import { looksSecret } from './kit.mjs';
 import { norm, observedAtlas, parseIndex, parseRefs, quotes, resolveRef, looseQuotes } from './kb.mjs';
 
@@ -50,15 +51,16 @@ export function sensitive(text, testDomain = 'example.test') {
 function caseUnits(text, rel) {
   const { header, records } = csvRecords(text);
   const col = mapColumns(header);
-  const problems = [];
+  const problems = shiftedRows(records);
   if (!col.id) problems.push(`no ID column found (looked for: id, case id, test id, key, …); found: ${header.join(', ')}`);
   if (!col.title && !col.step && !col.expected) problems.push('no title, step or expected column found');
-  if (problems.length) return { units: [], problems, columns: col };
+  if (!col.id || (!col.title && !col.step && !col.expected)) return { units: [], problems, columns: col };
   const units = [];
   let cur = null;
   for (const r of records) {
     const v = r.values;
-    if (v[col.id]) {
+    const again = cur && v[col.id] === cur.id && (!col.title || !v[col.title] || v[col.title] === cur.title); // some exports repeat the ID on every step row
+    if (v[col.id] && !again) {
       cur = { kind: 'case', id: v[col.id], title: v[col.title] ?? '', area: col.area ? v[col.area] : '', priority: col.priority ? v[col.priority] : '',
         preconditions: col.preconditions ? v[col.preconditions] : '', steps: [], rows: [r.row], ref: `import:${rel}#${v[col.id]}` };
       units.push(cur);
@@ -180,7 +182,8 @@ export function prepare(file, ctx, { rel } = {}) {
   const ext = extname(file).toLowerCase();
   const kind = IMPORT_KINDS[ext];
   if (!kind) return { error: `${basename(file)}: only CSV (old test cases) and Markdown or text files (manuals) can be imported today. Save PDFs, Word or HTML pages as Markdown or text first.` };
-  const text = readFileSync(file, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  let text;
+  try { text = readText(file); } catch (e) { return { error: `${e.message}. Nothing was copied.` }; }
   rel = rel ?? relPath(ctx.project, file);
   const secrets = text.split('\n').map((l, i) => (looksSecret(l) ? i + 1 : 0)).filter(Boolean);
   if (secrets.length) return { error: `${basename(file)} contains something that looks like a password, token or key (line${secrets.length > 1 ? 's' : ''} ${secrets.slice(0, 5).join(', ')}). Remove it from the file, then import again. Nothing was copied.` };

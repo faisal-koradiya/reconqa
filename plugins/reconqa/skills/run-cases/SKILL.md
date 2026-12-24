@@ -22,7 +22,9 @@ or redirects.
 2. `node "${CLAUDE_PLUGIN_ROOT}/scripts/preflight.mjs" --project .` If it fails, show its message
    and stop.
 3. Read the cases file. If the user named case ids, run only those; otherwise run all cases in file
-   order. Ignore the "Mismatches / questions" section, but keep it in mind for notes.
+   order. Write them in the report's `Selected` line (`all`, or the ids). Every selected case gets a section, also one that was not run. Ignore the "Mismatches / questions" section, but keep it in mind for notes.
+   Read section A (Safety) of `${CLAUDE_PLUGIN_ROOT}/skills/explore/app-rules.md` too: it says what may go into a file. From a failed request only the method, the path
+   without the part after "?", and the status; never a body, a token or other people's data.
 4. If more cases than `run.max_cases` would run, say how many and ask before starting.
 5. Read the atlas file(s) the cases file names, to know screens and messages.
 6. Read the app-driver guide (the pre-flight JSON's `driver_guide`, i.e. `${CLAUDE_PLUGIN_ROOT}/adapters/app/<capabilities.app_driver.tool>.md`)
@@ -86,19 +88,40 @@ For each case, in order:
      blur, so leave the field when the step says so.
 3. **Result per step.** `pass` when everything in Expected holds. Otherwise, if
    `run.recheck_failures` is true, look again once (re-read the page; redo the step only if it has no
-   side effects). Still wrong: `fail`. The Actual cell says what the app did, with exact text
+   side effects). Still wrong: `fail`. Right the second time: `pass`, but Actual says "first: <what went wrong>; second try: <what it shows>", and it gets a summary Note
+   and a line under `## Also seen`: a fault that comes and goes is a finding, not a success.
+   **An action that failed and changed nothing** (a server error, "something went wrong", and the record isn't there): do it once more with new test data, so the
+   report can say whether it happens every time. The step stays `fail` either way; Actual gives both results ("first: …; second try: saved"), and the Note says
+   "comes and goes" if the second one worked. The Actual cell says what the app did, with exact text
    marked; for a fail, say what differs.
 4. **After a fail or blocked step**, take one screenshot into the shots folder named
-   `<case id>-step<n>.png`, check the file exists, mark the remaining steps `not run`, and move on.
+   `<case id>-step<n>.png` and check the file exists. **Blocked:** mark the remaining steps `not run` and move on.
+   **Failed:** one problem must not hide the next. If a following step can still be done exactly as written (only a text, number or order was wrong, the
+   record is there), do it and give it its own result; the Note then says what went wrong at every failed step. Mark `not run` only what can't be done any more, with
+   the reason in Actual (nothing was saved, the screen didn't open). **Never go on to a step that deletes, sends, confirms or pays when the failed step was about which
+   record, person, number or amount it concerns.**
    `run.screenshots: every-step` means one screenshot after every step.
 5. **Write the case section to the report now**, before the next case, and update the summary
    table and Result line. Tell the user one line, e.g. `3/14 TC-REG-003: passed`.
+
+The Note starts with what it means for a user ("a member can delete other people's loans", not "Delete is shown"): it is the line a manager reads.
+
+**Notice more than the case asks.** An error in the console, a failed request, a wrong word, something missing or broken on a screen you pass: one line
+under `## Also seen` (case, screen, exact text). It does not change the case's result.
+
+**The login ended?** If a sign-in page or "session expired" appears where the case doesn't expect it, that is not a failed case: take one screenshot, mark
+this case and all later ones `not run` with the note `login expired`, and tell the user to run `/reconqa:login` and then the remaining ids. The same
+when the app stops answering (`app unreachable`). Never log in yourself. (If logging out is what the case is about, or the app threw the user out by mistake, judge it.)
 
 Stop early when `run.stop_after_failures` failed cases is reached (if not 0), when the app stops
 answering, or when the user asks. Mark the remaining cases `not run` with the reason.
 
 A failure caused by a ticket-vs-app mismatch that the cases file lists is still a fail; add the
 mismatch row number in the summary Note (for example "see mismatch 1").
+
+**A step that "currently fails" and now looks right** is not a pass yet: your data may just miss the problem (28 rows instead of 21). Read its mismatch row, set
+up the data named there and do the step once more. Wrong again: `fail`. Right: `pass`, and Actual says "tried with the data of row <n>: <what it shows>".
+If that data can't be made, the step is `blocked`.
 
 ## 4. Check and finish
 1. Read the live app version if the app shows it; otherwise write "not shown by the app". On Android,

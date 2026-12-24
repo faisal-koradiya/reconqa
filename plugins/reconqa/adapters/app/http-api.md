@@ -73,7 +73,7 @@ never a real one.
 | Read the team's spec (endpoints, required fields, limits) | `api_spec` |
 | Log in with the test account | `api_login` |
 | Read: GET, HEAD, OPTIONS | `api_get` (`path` like `/users/1`, optional `query`) |
-| Create or change: POST, PUT, PATCH | `api_send` (`method`, `path`, JSON `body`) |
+| Create or change: POST, PUT, PATCH | `api_send` (`method`, `path`, JSON `body`; `{{repeat:x:5000}}` in a text becomes 5000 x's) |
 | Delete a record this run created with the prefix (asked when `cleanup: keep`) | `api_delete` |
 | What this run created | `api_created` |
 

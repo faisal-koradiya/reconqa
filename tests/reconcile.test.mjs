@@ -52,7 +52,7 @@ test('review: may move different <-> not_found with an exact atlas text; may nev
   assert.match(checkPlan(p, ATLAS).join('\n'), /can only set group to different or not_found/);
   const conf = p.items.find((i) => i.group === 'confirmed');
   conf.review = { group: 'not_found' };
-  assert.match(checkPlan(p, ATLAS).join('\n'), /confirmed items come from the script/);
+  assert.match(checkPlan(p, ATLAS).join('\n'), /may be taken out only with a note/);
 });
 
 test('apply: converts only confirmed items, respects skips, updates the header, cases stay grounded', () => {
@@ -118,4 +118,13 @@ test('screen texts in «angle quotes» in the atlas are found too (button labels
   assert.equal(p.items[0].atlas_text, 'Change');
   const r = apply(cases, p, { atlasPaths: ['qa/atlas/pw.md'], casesPath: 'qa/cases/x.md', date: '2026-11-27' });
   assert.match(r.report, /Borrowed from similar features: 1, of which 1 confirmed/);
+});
+
+test('a text that only the Rules or Messages name is not credited to the last screen above them', async () => {
+  const { screenTexts } = await import('../plugins/reconqa/scripts/lib/reconcile.mjs');
+  const { mkdtempSync, writeFileSync } = await import('node:fs'); const { tmpdir } = await import('node:os'); const { join } = await import('node:path');
+  const d = mkdtempSync(join(tmpdir(), 'rec-'));
+  writeFileSync(join(d, 'loans.md'), '# Loans (atlas)\n\n## Screens\n\n### Loans — /\n- "Renew"\n\n### New loan form — /\n- "Save loan"\n\n## Rules\n- R1 "Open fines" adds up the rows shown. (observed)\n');
+  const ref = (t) => screenTexts(d, ['loans']).find((x) => x.text === t)?.ref;
+  assert.equal(ref('Save loan'), 'atlas:loans#New loan form'); assert.equal(ref('Open fines'), 'atlas:loans');
 });

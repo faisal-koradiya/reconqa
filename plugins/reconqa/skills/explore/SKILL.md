@@ -30,8 +30,8 @@ Read and list files with Read and Glob, not `ls`/`cat`; check the app with the b
    anything a person added under "Notes". **Update mode:** for each screen already on the page,
    read the live screen once (one snapshot) and compare it with the page. Probe only what is
    missing, marked inferred, listed under "Open questions", or different from the page (a changed
-   label, a new field or button). Don't repeat probes whose result is recorded as observed and still
-   matches. Write "Re-checked: <date>" under the screen and note what changed. Screens not on the
+   label, a new field or button). Don't repeat probes of a text or a limit that is recorded as observed and still
+   shows. Anything that needs an action to see (saving, a message, what a filter gives) can have changed without the screen looking different: do its main case once. Write "Re-checked: <date>" under the screen and note what changed. Screens not on the
    page yet are explored in full.
 
 If the app-driver tools are missing, stop and tell the user to run `/reconqa:doctor`, which prints
@@ -74,8 +74,10 @@ rest of this section, then clean up as in section 3b. If a point needs a forbidd
    when it goes away.
 8. Do the happy path once (only if allowed to create), and record the success message and where
    the app goes next.
-9. Write the atlas page after each screen, so a crash loses little.
-10. Keep within `explore.max_steps` and `explore.token_budget` (best effort: count your tool calls).
+9. **Something looks wrong?** A lost value, an odd date, a button that does nothing, an error in the console, a wrong label: try it once more, then
+   write it under "Looks wrong", also when it has nothing to do with the point you were checking. Never file it as a normal rule.
+10. Write the atlas page after each screen, so a crash loses little.
+11. Keep within `explore.max_steps` and `explore.token_budget` (best effort: count your tool calls).
    After each action that changes the page, wait about `explore.settle_ms` before reading it. If you run low, stop, write what you
    have and list what's left under "Open questions".
 
@@ -93,6 +95,8 @@ Path: `<output.atlas>/<area-slug>.md`. Layout:
     | # | Exact text | Screen | Where shown | Trigger |
     ## Rules
     - R1 … (observed | inferred: say how)
+    ## Looks wrong
+    - <where>: <what you did> → <what it showed> (seen <n> times)      ← or "- none"
     ## Open questions
     ## Notes            ← people may write here; keep it on updates
 
@@ -107,4 +111,5 @@ Re-read the page and fix it:
 - Each Messages row has one screen; a message seen on two screens has two rows.
 - Every rule says observed or inferred. Test-data notes are not rules.
 - No passwords, tokens or personal data in the page.
-Then report: screens, messages, rules, open questions, test data (deleted, and left behind with why), and the path.
+Then run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-atlas.mjs" --project . <atlas page>` and fix every listed problem (in focus mode only those about what you added).
+Report what looks wrong first, then: screens, messages, rules, open questions, test data (deleted, and left behind with why), and the path.

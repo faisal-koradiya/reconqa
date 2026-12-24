@@ -169,6 +169,10 @@ test('config edits are asked; reading the config is not', () => {
   assert.equal(d(dir, call('Write', { file_path: join(dir, '.reconqa/kit.local.yml') })), 'ask');
   assert.equal(d(dir, call('Bash', { command: "sed -i 's/draft-only/file-after-approval/' .reconqa/kit.yml" })), 'ask');
   assert.equal(d(dir, call('Bash', { command: 'cat .reconqa/kit.yml' })), 'none');
+  // The same files after a "cd .reconqa".
+  assert.equal(d(dir, call('Bash', { command: "cd .reconqa && sed -i 's/a/b/' kit.yml" })), 'ask');
+  assert.equal(d(dir, call('Bash', { command: 'cd ./.reconqa; echo {} > ./created.json' })), 'deny');
+  assert.equal(d(dir, call('Bash', { command: 'cd .reconqa && cat kit.yml' })), 'none');
 });
 
 test('reads on another repo are left to normal permissions; more shell write routes denied', () => {

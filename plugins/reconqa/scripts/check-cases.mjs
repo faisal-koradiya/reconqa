@@ -11,31 +11,34 @@
 import { findAnswerFiles, checkTeamAnswers, pointsBack, ownDirs } from './lib/team-answers.mjs';
 import { sensitive } from './lib/import.mjs';
 import { looksSecret } from './lib/kit.mjs';
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { resolve, join, dirname } from 'node:path';
 import { checkGrounding } from './check-grounding.mjs';
 import { load } from './lib/kit.mjs';
 import { kbContext, checkKbCitations, checkPreUi } from './lib/kb.mjs';
 import { isMain, inside } from './lib/paths.mjs';
+import { cells } from './lib/table.mjs';
 import { blankSummary } from './lib/summary-block.mjs';
 import { loadHistory, checkAlreadyCovered, checkDecidedCases } from './lib/history.mjs';
 
 export function parseCases(text) {
-  const lines = text.split('\n');
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const cases = [];
-  let cur = null;
+  let cur = null, after = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (/^#{1,6}\s*Mismatches\b/i.test(line)) break;
+    if (/^#{1,6}\s*Mismatches\b/i.test(line)) { after = true; cur = null; continue; }
+    if (after && /^##?\s/.test(line)) cur = null;
     const h = line.match(/^###\s+(\S+)\s+(.*)$/);
+    // A case a person added below the table counts too (its heading looks like an ID: TC-REG-015).
+    if (h && after && !/^\w+-[\w-]*\d/.test(h[1])) { cur = null; continue; }
     if (h) { cur = { id: h[1], title: h[2].trim(), line: i + 1, priority: null, preconditions: null, rows: [] }; cases.push(cur); continue; }
     if (!cur) continue;
     const p = line.match(/\*\*Priority:\*\*\s*([^·|*]+?)\s*(·|$)/);
     if (p) cur.priority = p[1].trim();
     const pre = line.match(/\*\*Preconditions:\*\*\s*(.*)$/);
     if (pre) cur.preconditions = pre[1].trim();
-    const r = line.match(/^\|\s*(\d+)\s*\|(.*)\|(.*)\|\s*$/);
-    if (r) cur.rows.push({ n: Number(r[1]), step: r[2].trim(), expected: r[3].trim(), line: i + 1 });
+    if (/^\s*\|\s*\d+\s*\|/.test(line)) { const c = cells(line); cur.rows.push({ n: Number(c[0]), step: c[1] ?? '', expected: c[2] ?? '', line: i + 1, cells: c.length }); }
   }
   return cases;
 }
@@ -54,6 +57,9 @@ export function checkCases(text, config) {
   const cases = parseCases(text);
   if (!cases.length) add(1, 'format', 'No cases found (expected "### <id> <title>" headings).');
   const idRe = c.id_pattern ? idRegex(c.id_pattern) : null;
+  for (const k of cases) for (const r of k.rows) if (r.cells !== 3) add(r.line, 'format', `${k.id} step ${r.n}: the row has ${r.cells} cells, needs 3 (| # | Step | Expected |). Put test data into the step, and write a | inside a text as \\|`);
+  // A case under another heading level would silently drop out of every count and export.
+  text.replace(/\r\n?/g, '\n').split('\n').forEach((l, i) => { const m = l.match(/^(#{1,2}|#{4,6})\s+(\S+)/); if (m && (idRe ? idRe.test(m[2]) : /^[A-Z]+-[A-Z0-9-]*\d+$/.test(m[2]))) add(i + 1, 'format', `${m[2]}: a case heading needs exactly three # ("### ${m[2]} …"), otherwise the case is not counted`); });
   const seen = new Set();
   const banned = config.words?.banned ?? [];
   const rules = (config.rules ?? []).filter((r) => r.check && (!r.scope || r.scope.includes('write-cases')));
@@ -93,7 +99,7 @@ export function checkCases(text, config) {
 // stated reason that a run can't get past. "Not tried" alone is not a reason: write-cases must check it
 // first (explore focus mode). Looks at every line outside the cases themselves; skipped for pre-UI cases.
 const UNTRIED = /\b(?:not|never)\s+(?:yet\s+)?(?:tried|probed|tested|checked|run|re-?explored|observed|seen|captured|reached)\b/i;
-const BLOCKER = /forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI|message not captured|visual check|budget \(\d+ of \d+ steps\)/i;
+const BLOCKER = /quick mode|approval|second browser|app unreachable|atlas only|assum|forbidden|not allowed|denied|needs? (?:a |the )?(?:person|human|approval|real)|asks? (?:a|the) person|waits? for (?:a|the) person|delete|real account|password|credential|unreachable|(?:could not|can'?t|cannot) be reached|not reachable|blocked|pre-?UI|message not captured|visual check|budget \(\d+ of \d+ steps\)/i;
 export function checkOpenPoints(text) {
   const lines = text.split('\n');
   if (/pre-?UI/i.test(lines.slice(0, 6).join('\n'))) return [];
@@ -238,6 +244,18 @@ export function checkSideRows(text) {
     .map((r) => ({ line: r.line, rule: 'side-finding', msg: 'this row says the ticket makes no such claim: move it to "## Also seen" (as "related to AC<n>: …") and point its case there' }));
 }
 
+// A run may stop at the first failed step: a second difference further down in the same case could stay unseen.
+export function checkOneDifferencePerCase(text) {
+  const nums = (m) => m.match(/\d+/g) ?? [];
+  const rowsOf = (e) => { if (!/currently fail|per ticket/i.test(e)) return []; // "row 1" of a table in the app is no mismatch row
+    const named = [...e.matchAll(/mismatch(?:es)? (?:rows? )?(\d+(?:(?:,? and |, )\d+)*)/gi)].flatMap((m) => nums(m[1]));
+    return named.length ? named : [...e.matchAll(/currently fail[^|]*?\brows? (\d+(?:(?:,? and |, )\d+)*)/gi)].flatMap((m) => nums(m[1])); };
+  return parseCases(text).flatMap((k) => {
+    const all = k.rows.flatMap((r) => rowsOf(r.expected).map((n) => ({ r, n }))), first = all[0], other = first && all.find((x) => x.n !== first.n);
+    return other ? [{ line: other.r.line, rule: 'one-difference', msg: `${k.id} has two differences: row ${first.n} in step ${first.r.n} and row ${other.n} in step ${other.r.n}. The first one hides the second when the case is run: write one case for each, with data that shows only that one` }] : [];
+  });
+}
+
 // Distinctive bits of a text: quoted strings and numbers with a unit (16px, 10 characters, 30 days).
 const bits = (s) => new Set([...s.matchAll(/«([^»]{2,})»|"([^"]{2,})"|“([^”]{2,})”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim().toLowerCase())
   .concat([...s.matchAll(/\b(\d+(?:\.\d+)?)\s?(px|%|kb|mb|b|characters?|chars|digits|days?|hours?|minutes?|seconds?|items?|labels?)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`)));
@@ -280,38 +298,112 @@ export function checkTicketTextMarked(text, ticketText, atlasTexts) {
   return problems;
 }
 
+// "AC1, AC3-AC5 and 7" -> [1, 3, 4, 5, 7]
+export const acList = (s) => [...new Set([...String(s).matchAll(/\bAC\s?(\d+(?:\s*(?:,|and|&|\+|-|–|to|\/)\s*(?:AC\s?)?\d+\b)*)/gi)].flatMap((m) => {
+  const out = [];
+  for (const x of m[1].matchAll(/(\d+)(?:\s*(?:-|–|to)\s*(?:AC\s?)?(\d+))?/gi)) for (let n = +x[1]; n <= Math.min(+(x[2] ?? x[1]), +x[1] + 99); n++) out.push(n);
+  return out;
+}))];
+
+// Numbers of a ticket's criteria, however it is written: "AC1: …" lines, a numbered list, or plain bullets under a
+// heading "Acceptance criteria" (Markdown, bold or plain). [] = none found.
+export function ticketCriteria(text) {
+  const ls = text.replace(/\r\n?/g, '\n').split('\n');
+  const named = ls.map((l) => l.match(/^\s*(?:[-*+]\s+|#+\s+|\|\s*|\d+[.)]\s+)?\**AC[\s#-]?(\d+)\b/i)?.[1]).filter(Boolean).map(Number);
+  if (named.length) return [...new Set(named)];
+  const at = ls.findIndex((l) => /^\W*(?:acceptance\s+criteria|akzeptanzkriterien|crit[eè]res\s+d.acceptation|criterios\s+de\s+aceptaci[oó]n)\W*$/i.test(l));
+  if (at < 0) return [];
+  const level = ls[at].match(/^#+/)?.[0].length ?? 9, body = [];
+  for (const l of ls.slice(at + 1)) { const h = l.match(/^(#+)\s/); if ((h && h[1].length <= level) || (/^\*\*[^*]+\*\*:?\s*$/.test(l) && level === 9)) break; body.push(l); }
+  const numbered = body.map((l) => l.match(/^\s{0,3}(\d+)[.)]\s/)?.[1]).filter(Boolean).map(Number);
+  if (numbered.length) return [...new Set(numbered)];
+  return body.filter((l) => /^\s?(?:[-*+•]|\[[ x]\])\s+\S/i.test(l)).map((_, i) => i + 1);
+}
+
+const partOf = (text, name) => text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^#{1,2}\\s|(?![\\s\\S]))`, 'im'))?.[1] ?? '';
+const atStart = (l) => acList(l.replace(/^\s*[-*]\s+/, '').split(/:\s|→|->/)[0]);
+
+// Every criterion of the ticket ends somewhere: looked at (or a reason why not) and with a case (or a reason why not).
+export function checkEveryCriterion(text, criteria) {
+  const problems = [], add = (msg) => problems.push({ line: 1, rule: 'criteria', msg });
+  const lines = (name) => partOf(text, name).split('\n').filter((l) => /^\s*[-*]\s/.test(l));
+  const rows = mismatchRows(text), open = new Set(lines('Not checked').flatMap(atStart));
+  for (const r of rows) if (/^open\b/.test(r.label)) for (const n of acList(r.cells.join(' '))) open.add(n);
+  const looked = new Set([...lines('Checked in the app').flatMap(atStart), ...rows.flatMap((r) => acList(r.ticket)), ...open]);
+  const covered = new Set([...open, ...lines('Already covered').flatMap(atStart), ...parseCases(text).flatMap((k) => acList(k.title)),
+    ...text.split('\n').filter((l) => /\*\*Source:?\*\*/i.test(l)).flatMap((l) => acList(l.slice(l.search(/\*\*Source/i))))]);
+  const a = criteria.filter((n) => !looked.has(n)), b = criteria.filter((n) => looked.has(n) && !covered.has(n));
+  if (a.length) add(`nothing says that AC${a.join(', AC')} ${a.length > 1 ? 'were' : 'was'} checked: check ${a.length > 1 ? 'them' : 'it'} in the app and add "- AC<n>: what you did → what you saw" under "## Checked in the app", or a line with the reason under "## Not checked, and why"`);
+  if (b.length) add(`no case for AC${b.join(', AC')}: write one (its Source names the criterion), or list the old case under "## Already covered"`);
+  return problems;
+}
+
+// "Not tried" is no reason, also without the words "open question".
+export function checkReasons(text) {
+  const problems = [], lines = text.split('\n');
+  let inNot = false, inCase = false;
+  lines.forEach((l, i) => {
+    if (/^#{1,2}\s/.test(l)) { inNot = /^##\s+Not checked/i.test(l); inCase = false; } else if (/^###\s/.test(l)) inCase = true;
+    if (inCase) return;
+    const item = (inNot && /^\s*[-*]\s+\**AC\s?\d/i.test(l)) || (l.startsWith('|') && mismatchRows(text).some((r) => r.line === i + 1 && /^open\b/.test(r.label)));
+    if (!item || BLOCKER.test(l)) return;
+    const rest = l.replace(/\bAC\s?\d+/gi, '').replace(/\bopen\b|[^\p{L}]/giu, '');
+    if (rest.length < 6 || UNTRIED.test(l) || /\bskipp?ed\b|\b(?:no|out of|ran out of|lack of) time\b|\blater\b|\buntested\b/i.test(l)) problems.push({ line: i + 1, rule: 'open-points', msg: `"${l.trim().slice(0, 80)}": not tried is no reason. Check it in the app now, or name what blocks it (a forbidden action, a person needed, the app unreachable)` });
+  });
+  return problems;
+}
+
 // --thorough (write-cases without --quick): the edges of every criterion and the second look must be written down.
-export function checkThorough(text, ticketText = '') {
+export function checkThorough(text, ticketText = '', criteria = ticketCriteria(ticketText)) {
+  if (/Atlas only \(app unreachable\)|pre-?UI/i.test(text.split('\n').slice(0, 6).join('\n'))) return []; // nothing could be tried
   const part = (name) => text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^#{1,2}\\s|(?![\\s\\S]))`, 'im'))?.[1]?.trim();
   const problems = []; const add = (rule, msg) => problems.push({ line: 1, rule, msg });
   const edges = part('Edges tried');
   if (!edges) add('edges', 'no "## Edges tried" section: one line per criterion with the edges you tried and what you saw');
   else {
-    const list = ticketText.split(/^#+\s+acceptance criteria[^\n]*$/im)[1]?.split(/^#/m)[0] ?? '';
-    const known = [...list.matchAll(/^\s*(\d+)[.)]\s/gm)].map((m) => Number(m[1]));
     const lines = edges.split('\n').filter((l) => /^\s*[-*]\s/.test(l));
     const has = (n) => lines.some((l) => new RegExp(`^\\s*[-*]\\s+\\**(?:AC\\s?\\d+\\s*,\\s*)*AC\\s?${n}\\b`, 'i').test(l) && /→|->|no edges?:/i.test(l));
-    const left = known.filter((n) => !has(n));
+    const left = criteria.filter((n) => !has(n));
     if (left.length) add('edges', `no edges for AC${left.join(', AC')}: try them now, or write "AC<n>: no edges: <why none can happen>"`);
     // Free text that looks like a number or a code word is easily changed on saving, and easily forgotten in a test.
     const std = lines.filter((l) => /^\s*[-*]\s+\**standard inputs?\b/i.test(l));
     if (!std.length) add('edges', 'no "- Standard inputs: …" line under "## Edges tried": save the standard inputs in every free text field of the ticket now, or write "- Standard inputs: no free text field in this ticket"');
-    else for (const l of std) if (!/no free[- ]text field/i.test(l)) {
-      const miss = ['000123', '1.50', '1e3', 'true', 'null', 'only spaces'].filter((v) => !l.includes(v));
+    else for (const full of std) if (!/no free[- ]text field/i.test(full)) {
+      // The honest way out: "not saved: 0, null: creating is not allowed here". The reason must be a real blocker, never time or effort.
+      const out = full.match(/not saved:\s*([^:;]+):\s*([^;]+)/i), l = out ? full.replace(out[0], '') : full, left = out ? out[1] : '';
+      if (out && !/not allowed|allow_create|(?:can|could)(?:n?'?t| ?not) be (?:deleted|cleaned)|no other field|refused|too short|max(?:imum)?\b|limit of|read[- ]only|forbidden/i.test(out[2])) { add('edges', `standard inputs not saved: "${out[2].trim()}" is no reason. Name what stops you (creating is not allowed, the record could not be deleted, the field refused it), or save them now`); continue; }
+      const STD = ['000123', '1.50', '1e3', 'true', 'null', 'only spaces'], some = STD.some((v) => !left.includes(v)); // some: at least one was to be saved
+      const miss = STD.filter((v) => !l.includes(v) && !left.includes(v));
       if (/\b(?:together|combined|in (?:one|a few|a single) (?:text|value|string)s?|rather than (?:one by one|alone)|not tried|as one (?:text|value))\b/i.test(l)) add('edges', 'standard inputs must be saved one by one, each as the whole text, and all of them: put together they hide the bug. Do the missing ones now');
-      else if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
-      else if (!/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
+      else if (miss.length || (some && !/→|->/.test(l))) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+      else if (some && !/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
     }
   }
   const second = part('Second look');
   if (!second) add('second-look', 'no "## Second look" section: start the second look, repeat what it found, and list each difference with its result');
   else if (/\b(?:same session|not (?:by )?an? (?:separate|independent)|done by (?:me|myself)|(?:cost|budget|time) (?:limit|budget|reasons?))\b/i.test(second) && !/agent failed:\s*\S/i.test(second))
     add('second-look', 'the second look must be done by the reconqa:second-look agent: start it now (cost and time are no reason to skip it)');
-  else for (const l of second.split('\n')) {
+  else if (!/agent failed:\s*\S/i.test(second)) {
+    // The agent's own count, so that nothing it reported gets lost on the way into this file.
+    const said = second.match(/agent reported:?\s*(\d+)/i), got = second.split('\n').filter((l) => /^\s*[-*]\s+/.test(l) && !/^\s*[-*]\s+none\b/i.test(l) && !/agent reported/i.test(l)).reduce((n, l) => n + Number(l.match(/\((\d+) lines\)/i)?.[1] ?? 1), 0);
+    if (!said) add('second-look', 'start the section with "Agent reported: <n>", the number of lines under its "## Differences" (0 if none)');
+    else if (Number(said[1]) > got) add('second-look', `the agent reported ${said[1]} difference(s), but ${got} are listed here: one line each, with its result (write "(2 lines)" where two of them are one problem)`);
+  }
+  if (second) for (const l of second.split('\n')) {
     if (/^\s*[-*]\s+\**AC\s?\d/i.test(l) && !/\brow \d+|also seen|not confirmed:\s*\S/i.test(l)) add('second-look', `no result for "${l.trim().slice(0, 80)}": repeat it, then write "row <n>", "also seen" or "not confirmed: <what you saw>"`);
     else if (/\bnot (?:repeated|re-?tried|reproduced by me|checked again)\b/i.test(l)) add('second-look', `"${l.trim().slice(0, 80)}": repeat it in the app now, also when it is only "also seen"`);
   }
   return problems;
+}
+
+// The same ID in two files: results and uploads get mixed up.
+function otherFileIds(file, cases) {
+  const ids = new Map(cases.map((c) => [c.id, c.line])), dir = dirname(file), hits = [];
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.md') && join(dir, x) !== file)) {
+    const same = parseCases(readFileSync(join(dir, f), 'utf8').replace(/\r\n?/g, '\n')).filter((c) => ids.has(c.id)).map((c) => c.id);
+    if (same.length) hits.push({ line: ids.get(same[0]), rule: 'id-in-use', msg: `${same.length} case ID(s) are also used in ${f} (${same.slice(0, 4).join(', ')}${same.length > 4 ? ', …' : ''}): number the cases of a new file after the highest one in use` });
+  }
+  return hits;
 }
 
 if (isMain(import.meta.url)) {
@@ -332,19 +424,25 @@ if (isMain(import.meta.url)) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text), ...checkOneDifferencePerCase(text));
   let decided = [];
   try { if (/^\s*(?:Ticket:|.*·\s*Ticket:)/m.test(text.split('\n').slice(0, 6).join('\n'))) { const h = loadHistory(ctx); r.problems.push(...checkAlreadyCovered(text, h)); decided = checkDecidedCases(text, h); } }
   catch (e) { r.problems.push({ line: 1, rule: 'already-covered', msg: e.message }); }
-  const warnings = [...checkNotCheckedSection(text), ...checkLeftOnOthers(text), ...checkNoMatchRows(text), ...checkSideRows(text), ...decided];
+  const warnings = [...(th >= 0 ? [] : checkNotCheckedSection(text)), ...otherFileIds(resolve(file), parseCases(text)), ...checkLeftOnOthers(text), ...checkNoMatchRows(text), ...checkSideRows(text), ...decided];
   // A cases file that names its atlas is grounded here too, not only when a skill remembers to run it.
   const atlasList = ((text.split('\n').slice(0, 6).join('\n').match(/\bAtlas:\s*([^·(\n]+)/) ?? [])[1] ?? '').split(/[,\s]+/).filter((x) => /\.md$/.test(x));
-  const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^\s·(]+\.md)/) ?? [])[1];
+  const ticketRef = (text.split('\n').slice(0, 6).join('\n').match(/\bTicket:\s*([^·\n]+)/) ?? [])[1]?.replace(/\s+\([^)]*\)\s*$/, '').replace(/[`<>]/g, '').trim();
   // A ticket that points back to an earlier agreement: every team answer file found must be accounted for.
   const ticketFile = ticketRef && inside(project, resolve(project, ticketRef)) ? resolve(project, ticketRef) : null;
-  const ticketText = ticketFile && existsSync(ticketFile) ? readFileSync(ticketFile, 'utf8') : '';
+  const ticketText = ticketFile && existsSync(ticketFile) && statSync(ticketFile).isFile() ? readFileSync(ticketFile, 'utf8') : '';
   if (ticketText && pointsBack(ticketText).length) r.problems.push(...checkTeamAnswers(text, ticketText, findAnswerFiles(project, { skip: ownDirs(ctx) })));
-  if (th >= 0) r.problems.push(...checkThorough(text, ticketText));
+  if (th >= 0) {
+    // A ticket without criteria of its own: the cases file names them ("## Criteria", "- AC1: …").
+    const own = ticketCriteria(partOf(text, 'Criteria')), criteria = ticketCriteria(ticketText).length ? ticketCriteria(ticketText) : own;
+    if (!ticketText.trim()) r.problems.push({ line: 1, rule: 'criteria', msg: `the ticket "${ticketRef ?? '(none in the header)'}" was not found or is empty: save the ticket's text in the project (tickets/<key>.md) and name that file in the header` });
+    else if (!criteria.length) r.problems.push({ line: 1, rule: 'criteria', msg: 'no acceptance criteria found in the ticket: add "## Criteria" to this file, above "## Checked in the app", with every claim of the ticket as its own line "- AC<n>: <what the ticket says>"' });
+    r.problems.push(...checkThorough(text, ticketText, criteria), ...checkEveryCriterion(text, criteria), ...checkReasons(text), ...checkNotCheckedSection(text));
+  }
   r.problems.push(...checkTeamSection(text, ctx.testDomain));
   const atlasTexts = [];
   for (const ref of atlasList) {

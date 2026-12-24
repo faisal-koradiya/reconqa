@@ -47,14 +47,15 @@ For each item, in the plan's order:
 - Do the item's steps with ordinary test data (app-rules A); create what the step needs, never touch
   items that were already there. Read every snapshot before the next call. Messages and looks as
   app-rules D says (wait, one re-try; element screenshot for looks).
-- Do it **twice** before saying `confirmed`. Keep a short note: what you did, what you saw.
-- At most 6 actions per item. Out of budget: `needs info (budget)`.
+- Do it **twice** before saying `confirmed`, and also before saying `not reproduced`: the second time with other data, or right after a reload.
+  Seen once and not the other time: three more tries, then `confirmed` with "2 of 2" is not true, so write `needs info (unclear where or what)` and the count ("seen 1 of 5: intermittent"). Keep a short note: what you did, what you saw.
+- About 6 actions settle most items; use more when an item needs them. `needs info (budget)` only when the user set a limit.
 
 **Verdict** (one per item):
 - **confirmed**: the app does what the item says, and that differs from the reference in a way a
   user or tester would notice (another message, limit, state, result). Seen 2 of 2.
 - **not a difference**: the app does what the item says, but that still meets the reference, read
-  the way a product owner would: wording that means the same, a capital letter, a detail the
+  the way a product owner would: wording that means the same (but text the reference **quotes** is compared letter by letter, capitals too, as in write-cases), a detail the
   reference doesn't fix, behaviour the reference doesn't mention (then also note it under Also seen
   if it is worth a case).
 - **not reproduced**: you did the item's steps and the app did what the reference expects, not what

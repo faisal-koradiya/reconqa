@@ -160,6 +160,19 @@ export function summariseSpec(spec) {
 // ---- the driver -------------------------------------------------------------
 
 // fetchImpl(url, init) -> Response; readSpec(ref) -> object (parsed spec); env: process.env
+// "{{repeat:x:5000}}" in a body text becomes 5000 x's here, so that nobody has to write them out (slow and costly for an AI).
+export const MAX_REPEAT = 200000;
+export function expandRepeats(v) {
+  let left = MAX_REPEAT;
+  const text = (s) => s.replace(/\{\{repeat:([\s\S]{1,20}?):(\d{1,7})\}\}/g, (_, c, n) => {
+    left -= c.length * Number(n);
+    if (left < 0) throw new DriverError(`{{repeat:…}}: at most ${MAX_REPEAT} characters in one request.`);
+    return c.repeat(Number(n));
+  });
+  const walk = (x) => (typeof x === 'string' ? text(x) : Array.isArray(x) ? x.map(walk) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, walk(y)])) : x);
+  return walk(v);
+}
+
 export function createDriver({ config, fetchImpl = fetch, readSpec = null, env = process.env, timeoutMs = 15000 }) {
   const created = new Set();   // paths of records created in this run
   const tagged = new Set();    // of those, the ones whose create request carried the test-data prefix
@@ -248,7 +261,7 @@ export function createDriver({ config, fetchImpl = fetch, readSpec = null, env =
         if (isIdSegment(segs.at(-1) ?? '')) throw new DriverError(`POST ${url.pathname} names one existing record, not a collection. ReconQA only creates new records in collections.`);
         if (!parent && segs.some(isIdSegment)) throw new DriverError(`POST ${url.pathname} acts on an existing record (the path names one). ReconQA only creates new records in collections, under records this run created, or under a record you own listed in app.test_data.parents.`);
       }
-      const r = await readResponse(await send(st, method, url, args.body), undefined, secrets());
+      const r = await readResponse(await send(st, method, url, expandRepeats(args.body)), undefined, secrets());
       let note = '';
       if (method === 'POST') {
         const p = remember(st, url, r);
@@ -304,7 +317,7 @@ const PATHQ = { path: { type: 'string', description: 'Path relative to the API b
 export const TOOL_LIST = [
   ['api_spec', 'Endpoints from the team\'s API spec (app.api.spec): methods, paths, required fields, limits and documented responses.', {}],
   ['api_get', 'Send a GET (or HEAD/OPTIONS) request and read status, key headers and body. Secrets are hidden.', { ...PATHQ, method: { type: 'string', enum: ['GET', 'HEAD', 'OPTIONS'] } }, ['path']],
-  ['api_send', 'Send POST, PUT or PATCH with a JSON body. Only with allow_create on a test server; PUT/PATCH only on records this run created.', { ...PATHQ, method: { type: 'string', enum: ['POST', 'PUT', 'PATCH'] }, body: {} }, ['method', 'path']],
+  ['api_send', 'Send POST, PUT or PATCH with a JSON body. Only with allow_create on a test server; PUT/PATCH only on records this run created. For a long text write {{repeat:x:5000}} in the value: the driver sends 5000 x\'s.', { ...PATHQ, method: { type: 'string', enum: ['POST', 'PUT', 'PATCH'] }, body: {} }, ['method', 'path']],
   ['api_delete', 'Delete a record this run created.', { path: PATHQ.path }, ['path']],
   ['api_login', 'Log in with the test account from environment variables (app.api.login). The password is never shown.', {}],
   ['api_created', 'List the records created in this run (for the atlas and clean-up).', {}],

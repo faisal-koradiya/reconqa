@@ -20,6 +20,9 @@ Driver words: *open/click/type/snapshot* mean the matching tools in the driver g
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/test-data.mjs" created add <kind> <name> --where <screen> --project .`
   (add `--env <name>` to `test-data.mjs` calls when the user gave one).
   Never edit or delete data that is not on that list.
+  **When the name itself must be odd** (`0`, `null`, spaces, an invisible character), it can't go on the list. Put a `test-data.mjs` name in another field of the
+  same record and add that one; with no other field, make it only **inside** a record you created (a line, a sub-item) and don't convert, copy or move it
+  out, so it goes when that record is deleted. If neither works, try the value where you can cancel, or leave it and say so.
 - **The test login's own settings** (its profile name, language, theme, default view, notification
   choices) are not on that list, but checking a case sometimes needs a Save there. `app.test_data.own_settings`:
   `no` → never (the check is not checked, reason `own settings not allowed`); `yes` → allowed; `ask` (default) →

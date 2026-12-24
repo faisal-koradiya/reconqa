@@ -102,6 +102,7 @@ test('already covered: section required with old cases, IDs must exist, reuse or
 test('already covered: no new case for a covered criterion, unless its Source names a past bug', () => {
   const recs = [{ id: 'C1', kind: 'case' }, { id: 'B-12', kind: 'bug' }];
   const f = (src, sec = '- AC3: C1: reuse') => checkAlreadyCovered(`Ticket: t.md\n\n### TC-1 Check x\n**Priority:** High · **Source:** ${src}\n\n## Already covered\n${sec}\n`, recs);
+  assert.deepEqual(f('T-1 AC3 + atlas a.md · mismatch row 2'), []);
   assert.match(f('T-1 AC3 + atlas a.md')[0].msg, /AC3 is already covered by C1/); assert.equal(f('T-1 AC3 + atlas a.md')[0].line, 4);
   assert.equal(f('T-1 AC2, AC3 + atlas a.md').length, 1); assert.equal(f('T-1 AC 1 and 3').length, 1);
   for (const ok of ['T-1 AC3 + atlas a.md, bug B-12', 'T-1 AC2 + atlas a.md', 'T-1 AC30', 'AC4, decision 3']) assert.deepEqual(f(ok), []);
@@ -119,4 +120,18 @@ test('the history folder is not taken for a feature by check-kb', () => {
   const d = dir(); kb(d, 'init'); kb(d, 'add', 'cases', put(d, 'c.csv', EXPORTS['xray.csv']));
   assert.doesNotMatch(kb(d, 'check').text, /_history/);
   assert.equal(loadHistory({ root: join(d, 'qa/kb') }).length, 2);
+});
+
+test('history --id: one old record in full from the command line, also with a space in the ID; an unknown ID is named', () => {
+  const long = `start ${'step text '.repeat(150)}the very end`;
+  const d = dir(), f = put(d, 'old.csv', `ID,Title,Steps,Expected\nC 77,Long case,${long},Saved\nC78,Short,Click,Done\n`);
+  assert.equal(kb(d, 'add', 'cases', f).code, 0);
+  const r = kb(d, 'history', '--id', 'C 77'); assert.equal(r.code, 0); assert.match(r.text, /the very end/); assert.doesNotMatch(r.text, /C78/);
+  const no = kb(d, 'history', '--id', 'C99'); assert.equal(no.code, 1); assert.match(no.text, /not found: C99/);
+});
+
+test('kb.mjs reads every option it uses', () => {
+  const src = readFileSync(new URL('../plugins/reconqa/scripts/kb.mjs', import.meta.url), 'utf8');
+  const known = src.match(/\^--\(([a-z|]+)\)\$/)[1].split('|');
+  assert.deepEqual([...new Set([...src.matchAll(/\bnamed\.([a-z]+)/g)].map((m) => m[1]))].filter((x) => !known.includes(x)), []);
 });

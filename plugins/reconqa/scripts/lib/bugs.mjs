@@ -4,7 +4,7 @@
 //   - Emails in kept text are masked; a line that looks like a password, token or key is dropped.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { csvRecords } from './csv.mjs';
+import { csvRecords, shiftedRows } from './csv.mjs';
 import { looksSecret } from './kit.mjs';
 import { parseIndex } from './kb.mjs';
 import { relPath } from './paths.mjs';
@@ -39,7 +39,7 @@ export const cleanText = (s) => String(s ?? '').split('\n').filter((l) => !looks
 // { columns, bugs: [{ id, title, text, area, severity, status, created, prod }], problems }
 export function parseBugs(text) {
   const { header, records } = csvRecords(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'));
-  const columns = bugColumns(header), problems = [];
+  const columns = bugColumns(header), problems = shiftedRows(records);
   if (!columns.title) throw new Error(`no title column (looked for: ${BUG_COLUMNS.title.join(', ')}); columns found: ${header.join(', ')}`);
   const seen = new Set(), bugs = [];
   for (const r of records) {
@@ -135,4 +135,4 @@ export function checkRisks(ctx, { known = knownBugIds(ctx.project), testDomain =
   return { files: files.map((f) => relPath(ctx.project, f)), problems };
 }
 
-export const workName = (file) => `bugs-${basename(file).replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9._-]+/g, '-')}`;
+export const workName = (file) => `bugs-${basename(file).replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}._-]+/gu, '-')}`;

@@ -19,7 +19,7 @@
 //   node test-data.mjs created deleted <name>
 //   node test-data.mjs created left <name> --why <reason>
 import { randomBytes } from 'node:crypto';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync, rmSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { load } from './lib/kit.mjs';
 import { preflight } from './preflight.mjs';
@@ -93,7 +93,12 @@ if (isMain(import.meta.url) && process.argv[2] === 'created') {
   if (errors.length) { console.error('Settings have errors; run the doctor.'); process.exit(2); }
   const prefix = config.app?.test_data?.prefix ?? 'reconqa';
   const file = join(project, '.reconqa', 'created.json');
-  const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { records: [] };
+  const readState = () => {
+    if (!existsSync(file)) return { records: [] };
+    try { const s = JSON.parse(readFileSync(file, 'utf8')); if (Array.isArray(s.records)) return s; } catch { /* below */ }
+    console.error('.reconqa/created.json is damaged, so ReconQA no longer knows what it created. Do not delete or rewrite it: tell the user, who can repair the file or restore a backup.'); process.exit(1);
+  };
+  let state = readState();
   const [, , , cmd, a, b] = process.argv;
   if (cmd === 'app-named') {
     const pre = await preflight(project, arg('--env'));
@@ -115,6 +120,23 @@ if (isMain(import.meta.url) && process.argv[2] === 'created') {
       process.exit(1);
     }
   }
+  // Two commands at the same time: the second one waits, reads the first one's result, then adds its own.
+  const lock = `${file}.lock`, BUSY = new Set(['EEXIST', 'EPERM', 'EACCES', 'EBUSY']), pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+  if (cmd !== 'list') {
+    mkdirSync(join(project, '.reconqa'), { recursive: true });
+    for (let n = 0; ; n++) {
+      try { mkdirSync(lock); break; } catch (e) {
+        // Windows answers EPERM or EBUSY while another command is just removing the folder.
+        if (!BUSY.has(e.code)) throw e;
+        let old = false; try { old = Date.now() - statSync(lock).mtimeMs > 10000; } catch { /* just released */ }
+        if (old) { rmSync(lock, { recursive: true, force: true, maxRetries: 5 }); continue; }
+        if (n > 400) { console.error('The created list is in use by another command. Try again.'); process.exit(1); }
+        pause();
+      }
+    }
+    process.on('exit', () => rmSync(lock, { recursive: true, force: true, maxRetries: 5 }));
+    state = readState();
+  }
   try {
     if (cmd === 'add') addCreated(state, { kind: a, name: b, where: arg('--where'), on: arg('--on') }, prefix);
     else if (cmd === 'app-named') addAppNamed(state, { kind: a, name: b, why: arg('--why') });
@@ -122,7 +144,7 @@ if (isMain(import.meta.url) && process.argv[2] === 'created') {
     else if (cmd === 'left') markCreated(state, a, 'left', arg('--why'));
     else if (cmd !== 'list') throw new Error('usage: created add|app-named|list|deleted|left …');
   } catch (e) { console.error(e.message); process.exit(1); }
-  if (cmd !== 'list') { mkdirSync(join(project, '.reconqa'), { recursive: true }); writeFileSync(file, JSON.stringify(state, null, 1) + '\n'); }
+  if (cmd !== 'list') { writeFileSync(`${file}.tmp`, JSON.stringify(state, null, 1) + '\n'); for (let n = 0; ; n++) { try { renameSync(`${file}.tmp`, file); break; } catch (e) { if (!BUSY.has(e.code) || n > 80) throw e; pause(); } } }
   const open = state.records.filter((r) => r.status === 'open');
   console.log(cmd === 'list' ? JSON.stringify({ cleanup: config.app?.test_data?.cleanup ?? 'own', open }, null, 1) : `ok (${open.length} open on the created list)`);
   process.exit(0);

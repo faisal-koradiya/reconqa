@@ -25,7 +25,7 @@ other words: an AI doesn't write the same text twice.
 
 **Did you do the short first try in the user guide already?** Then delete the folder `qa` in `examples/first-try` first, so you start fresh like we did.
 
-1. Open a **new** terminal and go into the practice folder:
+1. Open a **new** terminal (Windows: press the Windows key, type `PowerShell`, press Enter) and type these two lines, one at a time:
    ```
    cd Documents/reconqa/examples/first-try
    claude
@@ -47,8 +47,8 @@ And this is your ticket, in `tickets/sign-up.md`:
 
 **Try it yourself first:** while Claude Code is running, open Chrome and go to `http://localhost:4173`. The app breaks this ticket in three places. One of them is already visible in the picture. Can you see it?
 
-**When Claude Code asks for permission,** say yes to `playwright` (the browser), to saving files in `qa/` and `.reconqa/`, and to `node` commands that have both `reconqa` and `scripts`
-in them. For anything else you're not sure about, say no. Nothing breaks. If a step below needs one more yes, it tells you.
+**When Claude Code asks for permission,** say yes to `playwright` (the browser), to saving files in `qa/` and `.reconqa/`, and to commands that start with `node` and have
+both words `reconqa` and `scripts` in the line (ReconQA's own checks). For anything else you're not sure about, say no. Nothing breaks. If a step below needs one more yes, it tells you.
 
 ## Step 1: Check that everything works
 
@@ -152,7 +152,7 @@ ReconQA does the steps again before it writes anything, so you don't report some
 /reconqa:test-summary
 ```
 
-<img src="media/hands-on/summary.png" width="700" alt="Web page Test summary: 12 of 12 test cases run, 5 passed, 7 failed, 1 written-up bug open, 3 questions for the team, then a list of the failures">
+<img src="media/hands-on/summary.png" width="700" alt="Web page Test summary: a small table with 12 of 12 test cases run, 5 passed, 7 failed, then what to look at first, starting with a bug that reached users">
 
 **What you get:** a page in `qa/reports/` that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release". That is your team's decision.
 

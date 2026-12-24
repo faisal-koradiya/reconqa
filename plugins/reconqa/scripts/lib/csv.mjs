@@ -12,6 +12,16 @@ export function delimiterOf(text) {
   return n[';'] > n[','] && n[';'] >= n['\t'] ? ';' : n['\t'] > n[','] ? '\t' : ',';
 }
 
+function closes(s, i, sep) {
+  for (let j = i + 1; j < s.length; j++) {
+    if (s[j] !== '"') continue;
+    if (s[j + 1] === '"') { j++; continue; }
+    j++; while (s[j] === ' ') j++;
+    return j >= s.length || s[j] === sep || s[j] === '\n' || s[j] === '\r';
+  }
+  return false;
+}
+
 export function parseCsv(text) {
   const sep = delimiterOf(text);
   const rows = [];
@@ -29,7 +39,8 @@ export function parseCsv(text) {
       if (c === '\n') line++;
       field += c; i++; continue;
     }
-    if (c === '"' && field === '') { quoted = true; i++; continue; }
+    // Also after a space (`a, "b, c"`), but only when the closing quote ends the cell: ` "Save" button` stays as it is.
+    if (c === '"' && (field === '' || (!field.trim() && closes(s, i, sep)))) { field = ''; quoted = true; i++; continue; }
     if (c === sep) { endField(); i++; continue; }
     if (c === '\r' && s[i + 1] === '\n') { i++; continue; }
     if (c === '\n') { endRow(); line++; rowLine = line; i++; continue; }
@@ -49,9 +60,15 @@ export function csvRecords(text) {
     // Some trackers repeat a column (one "Labels" or "Component/s" column per value): keep every value.
     const values = {};
     header.forEach((h, k) => { const v = r[k] ?? ''; values[h] = Object.hasOwn(values, h) ? [values[h], v].filter(Boolean).join(', ') : v; });
-    return { row: n + 1, line: r.line, values };
+    return { row: n + 1, line: r.line, values, extra: r.slice(header.length).filter((x) => x.trim()).length };
   }) };
 }
+
+// Rows with more cells than the header: a comma inside a text without quotes moved everything after it one column on.
+export const shiftedRows = (records) => {
+  const odd = records.filter((r) => r.extra);
+  return odd.length ? [`${odd.length} row(s) have more cells than the header, so their texts are in the wrong columns (line ${odd.slice(0, 8).map((r) => r.line).join(', ')}${odd.length > 8 ? ', …' : ''}): a comma inside a text needs quotes around the text. Fix the file and import it again`] : [];
+};
 
 // Column names test-management exports use (CSV from spreadsheets, TestRail, Xray, Zephyr and others).
 export const COLUMN_NAMES = {

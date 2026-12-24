@@ -62,9 +62,10 @@ export function casePayloads(text, { priorities = {}, refs = null } = {}) {
 // run report → results per ReconQA case id.
 export function runResults(text) {
   const run = parseRun(text.replace(/\r\n?/g, '\n'));
+  const only = new Set(run.sections.filter((s) => s.rows.some((x) => x.result === 'observed')).map((s) => s.id));
   return run.summary.filter((r) => STATUS[r.result]).map((r) => ({
     reconqa_id: r.id, status_id: STATUS[r.result],
-    comment: [`ReconQA run: ${r.result}`, r.step ? `step ${r.step}` : '', r.note].filter(Boolean).join(' · ').slice(0, 1000),
+    comment: [`ReconQA run: ${r.result}`, r.result === 'passed' && only.has(r.id) ? 'a person should look at it' : '', r.step ? `step ${r.step}` : '', r.note].filter(Boolean).join(' · ').slice(0, 1000),
   }));
 }
 
@@ -130,14 +131,19 @@ export function createDriver({ config, fetchImpl = fetch, env = process.env, rea
       const refs = args.refs ? String(args.refs).slice(0, 250) : null;
       const built = casePayloads(text, { priorities: pr, refs });
       if (!built.length) throw new DriverError(`No cases found in ${file}.`);
-      const there = new Map();
+      const there = new Map(), titles = new Map();
       for (const c of await all(st, `get_cases/${st.project}${suiteQ(st)}&section_id=${st.section}`, 'cases')) {
-        const rid = String(c.title ?? '').split(' ')[0]; if (!there.has(rid)) there.set(rid, c.id);
+        const rid = String(c.title ?? '').split(' ')[0]; if (!there.has(rid)) there.set(rid, c.id); titles.set(rid, [...(titles.get(rid) ?? []), String(c.title ?? '')]);
       }
       const skip = built.filter((c) => there.has(c.reconqa_id));
       const items = built.filter((c) => !there.has(c.reconqa_id));
       // A new computer or a lost mapping file: link the cases already in TestRail again, so results can be sent.
-      const map = await readMap(file), relink = skip.filter((c) => there.get(c.reconqa_id) && !map[c.reconqa_id]);
+      const map = await readMap(file);
+      // The same ID with another title is another case (two tickets that both start at 001): never link results to it.
+      const same = (a, b) => a.replace(/\W+/g, '').toLowerCase() === b.replace(/\W+/g, '').toLowerCase();
+      const clash = skip.filter((c) => !map[c.reconqa_id] && !titles.get(c.reconqa_id).some((t) => same(t, c.payload.title)));
+      if (clash.length) throw new DriverError(`Nothing prepared: ${clash.length} case ID(s) in ${file} already belong to other cases in TestRail section ${st.section}: ${clash.slice(0, 5).map((c) => `${c.reconqa_id} is "${titles.get(c.reconqa_id)[0].slice(0, 80)}" there`).join('; ')}. Give the cases in this file new numbers (after the highest one in use), or, if it is the same case with a new title, use the old title.`);
+      const relink = skip.filter((c) => there.get(c.reconqa_id) && !map[c.reconqa_id]);
       if (relink.length) await writeMap(file, { ...map, ...Object.fromEntries(relink.map((c) => [c.reconqa_id, there.get(c.reconqa_id)])) });
       const linked = relink.length ? ` Linked ${relink.length} of them to this file again, so results can be uploaded.` : '';
       if (!items.length) return `Nothing to send: all ${built.length} case(s) in ${file} are already in TestRail section ${st.section}.${linked}`;
@@ -156,7 +162,7 @@ export function createDriver({ config, fetchImpl = fetch, env = process.env, rea
       const st = s();
       const file = String(args.file ?? '');
       if (!/^[\w./-]+\.md$/.test(file) || file.includes('..')) throw new DriverError('file must be a run report .md path in the project, e.g. qa/runs/sign-up-2026-11-27.md');
-      const results = runResults(await readText(file));
+      const report = await readText(file), results = runResults(report), notRun = parseRun(report.replace(/\r\n?/g, '\n')).summary.filter((r) => !STATUS[r.result]).map((r) => r.id);
       const casesFile = String(args.cases ?? '');
       const map = await readMap(casesFile);
       if ((map._runs ?? []).includes(file)) throw new DriverError(`${file} was already uploaded as a test run. Uploading it again would create a second run.`);
@@ -169,7 +175,7 @@ export function createDriver({ config, fetchImpl = fetch, env = process.env, rea
       await keep(id, { kind: 'results', name, items: mapped, file, casesFile },
         { what: `create test run "${name}" with ${mapped.length} result(s)`, file, results: mapped.slice(0, 12).map((r) => `${r.reconqa_id}=${Object.keys(STATUS).find((k) => STATUS[k] === r.status_id)}`) });
       return [
-        `Preview ${id}: a new test run "${name}" in project ${st.project} with ${mapped.length} result(s)${missing.length ? `; ${missing.length} case(s) not in TestRail, left out (${missing.join(', ')})` : ''}.`,
+        `Preview ${id}: a new test run "${name}" in project ${st.project} with ${mapped.length} result(s)${missing.length ? `; ${missing.length} case(s) not in TestRail, left out (${missing.join(', ')})` : ''}${notRun.length ? `; ${notRun.length} case(s) were not run and get no result (${notRun.join(', ')})` : ''}.`,
         ...mapped.map((r) => `- ${r.reconqa_id} → C${r.case_id}: ${Object.keys(STATUS).find((k) => STATUS[k] === r.status_id)}${r.comment.includes('·') ? ` (${r.comment.split(' · ').slice(1).join(' · ')})` : ''}`),
         '', `Show this to the user. If they agree, call testrail_upload with batch "${id}" (the gate asks them again).`,
       ].join('\n');

@@ -12,8 +12,9 @@ import { isMain } from './lib/paths.mjs';
 const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 // Atlas text that was not observed (open questions, people's notes) does not ground anything.
+// A screen can be called "Notes" ("### Notes — /notes"): only the page's own section "## Notes" is left out.
 export const observedAtlas = (text) => text.split(/^(?=#{1,6}\s)/m)
-  .filter((sec) => !/^#{1,6}\s*(Open questions|Notes)\b/i.test(sec)).join('');
+  .filter((sec) => !/^(?:#{1,6}\s*Open questions\b|##\s*Notes\s*(?:\([^)\n]*\))?\s*:?\s*$)/im.test(sec)).join('');
 
 const PATTERNS = { guillemets: /«([^»\n]{2,})»/g, 'double-quotes': /"([^"\n]{2,})"/g };
 
