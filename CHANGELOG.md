@@ -2,7 +2,7 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
-## [1.0.1] - not released yet
+## [1.0.1] - 2026-12-24
 
 ### Added
 - **[See every command](docs/COMMANDS.md):** eight short clips and a picture for most of the others, all from real runs on the practice shop.
