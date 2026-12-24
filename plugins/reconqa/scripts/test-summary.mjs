@@ -50,7 +50,8 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
       checked: text.match(/Checked live:\s*([\d-]+)/)?.[1] ?? null, cases: ks.length, n,
       failed: ks.filter((k) => last.get(k.id)?.result === 'failed').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
       look: ks.filter((k) => last.get(k.id)?.result === 'passed' && last.get(k.id).note).map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
-      seen: mine.length ? listed(mine.at(-1).lines.join('\n'), 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l)) : [],
+      // From every run, newest first: a later run that stopped early must not hide what an earlier one noticed.
+      seen: [...new Set([...mine].reverse().flatMap((r) => listed(r.lines.join('\n'), 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l))))],
       blocked: ks.filter((k) => last.get(k.id)?.result === 'blocked').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
       expected: ks.filter((k) => !['failed', 'passed'].includes(last.get(k.id)?.result) && k.rows.some((r) => /currently fails/i.test(r.expected))).map((k) => ({ id: k.id, title: k.title })),
       runs: [...new Set([...last.values()].filter((x) => x.result !== 'not run').map((x) => `${x.date}${x.version && !/not shown/i.test(x.version) ? `, version ${x.version}` : ''}`))],

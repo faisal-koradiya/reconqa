@@ -13,6 +13,7 @@ import { observedAtlas as observedKb } from '../plugins/reconqa/scripts/lib/kb.m
 import { readHistory, historyLines, checkAlreadyCovered } from '../plugins/reconqa/scripts/lib/history.mjs';
 import { csvRecords, shiftedRows, parseCsv } from '../plugins/reconqa/scripts/lib/csv.mjs';
 import { evidenceFiles, checkRun, toCsv } from '../plugins/reconqa/scripts/check-run.mjs';
+import { collect } from '../plugins/reconqa/scripts/test-summary.mjs';
 import { splitList } from '../plugins/reconqa/scripts/verify.mjs';
 import { checkAtlas } from '../plugins/reconqa/scripts/check-atlas.mjs';
 import { checkBreak } from '../plugins/reconqa/scripts/check-break.mjs';
@@ -134,4 +135,11 @@ test('atlas page: what looks wrong has its own place; a message needs place and 
   assert.match(m(ok.replace(' (observed)', '')), /R1: say "observed"/);
   assert.match(m(ok.replace('How to reach: «Add»\n', '')), /New task — \/new: add "How to reach/);
   assert.match(checkBreak('# Break report: x\n## Coverage\n## Seen while exploring\n- none\n', { atlas: ok }).problems.map((p) => p.message).join('\n'), /cannot be "none"/);
+});
+
+test('test summary: a later run that stopped early hides nothing an earlier run found or noticed', () => {
+  const run = (date, res, seen) => `# Test run\n\n**Cases:** qa/cases/a.md · **Environment:** local · **Version:** 1 · **Date:** ${date}\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-A-001 | ${res} | | |\n\n## Also seen\n- ${seen}\n`;
+  const d = collect({ cases: [{ file: 'qa/cases/a.md', text: '# Test cases: A\n\n### TC-A-001 One\n| 1 | a | b |\n' }], bugs: [],
+    runs: [{ file: 'qa/runs/a-2026-12-24-2.md', text: run('2026-12-24', 'not run', 'none') }, { file: 'qa/runs/a-2026-12-24.md', text: run('2026-12-24', 'failed', 'console error on every page') }] });
+  assert.deepEqual([d.tickets[0].n.failed, d.tickets[0].seen], [1, ['console error on every page']]);
 });
