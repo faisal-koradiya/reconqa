@@ -56,8 +56,8 @@ Run each script command exactly as written: one `node` command per Bash call, no
    (`events` from the user's `--events`, default 200; it asks the user first). Repeat any crash it
    reports with its seed. Record "left the app" counts too.
 5. **API only**: send each catalogue value to each field of a create request (POST to the
-   collection only), wrong JSON types, missing body, very large body (the long value repeated in
-   every field), and the same create twice. Note status codes: anything 5xx is a finding.
+   collection only), wrong JSON types, missing body, very large body (`{{repeat:x:5000}}` in
+   every text field: the driver fills it in, never write it out), and the same create twice. Note status codes: anything 5xx is a finding.
 
 ## 3. What counts as a finding
 | Severity | What |

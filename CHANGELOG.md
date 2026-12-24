@@ -22,6 +22,10 @@ All notable changes to ReconQA. Versions follow semver.
 - `/reconqa:reconcile` shows where each confirmed text was seen, so the same words on another screen can't confirm a case by accident.
 - `/reconqa:test-summary` also lists passed cases that need a look and odd things noticed during runs, and never overwrites a summary you edited.
 - Old test cases are no longer cut after 600 characters.
+- A difference found now always gets its own test case, also when an old case covers the same criterion.
+- `/reconqa:run-cases` repeats an action once after a server error, so the report says whether it happens every time. The summary names cases that failed and then passed
+  on the same version.
+- `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
 
 ### Fixed
 - **A step row with an extra column, or a `|` in its text, lost its expected result** in the checks and the CSV. It is reported now.

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { settings, resolvePath, redact, summariseSpec, createDriver, TOOL_LIST, DriverError } from '../plugins/reconqa/drivers/api/core.mjs';
+import { settings, resolvePath, redact, summariseSpec, createDriver, TOOL_LIST, DriverError, expandRepeats } from '../plugins/reconqa/drivers/api/core.mjs';
 import { loadAppMaps } from '../plugins/reconqa/scripts/lib/app-maps.mjs';
 import { compile, load } from '../plugins/reconqa/scripts/lib/kit.mjs';
 import { decide } from '../plugins/reconqa/hooks/lib/gate-core.mjs';
@@ -306,4 +306,10 @@ test('spec summary keeps the claims in prose: query parameters, defaults and des
   assert.match(s, /GET \/old params: page \(query required integer default 1\)/);
   const long = summariseSpec({ paths: { '/a': { get: { description: 'x'.repeat(500) } } } });
   assert.ok(long.length < 260, 'long prose is cut');
+});
+
+test('a long value is written short and filled in by the driver, up to a limit', () => {
+  assert.deepEqual(expandRepeats({ name: 'reconqa {{repeat:x:5}}', n: 1, tags: ['{{repeat:ab:2}}'], z: null }), { name: 'reconqa xxxxx', n: 1, tags: ['abab'], z: null });
+  assert.equal(expandRepeats('{"a":"{{repeat:x:3}}"}'), '{"a":"xxx"}');
+  assert.throws(() => expandRepeats({ a: '{{repeat:x:9999999}}' }), /at most/);
 });

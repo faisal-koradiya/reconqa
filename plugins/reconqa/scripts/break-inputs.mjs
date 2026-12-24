@@ -8,7 +8,7 @@ import { isMain } from './lib/paths.mjs';
 
 export function catalogue(prefix = 'reconqa') {
   return {
-    note: 'Use one value per field and attempt. "codes" names characters you cannot see. Long values: type or send the repeat as written. On Android only plain ASCII can be typed.',
+    note: 'Use one value per field and attempt. "codes" names characters you cannot see. Never write a long value out yourself. API: put {{repeat:x:5000}} in the body, the driver fills it in. Browser: type 50 characters, then select all, copy, and paste as often as needed. On Android only plain ASCII can be typed.',
     text: [
       { id: 'empty', value: '' }, { id: 'spaces', value: '   ' }, { id: 'padded', value: `  ${prefix} padded  ` },
       { id: 'long-256', value: 'x'.repeat(256), repeat: 'x × 256' }, { id: 'long-5000', value: null, repeat: 'x × 5000' },
