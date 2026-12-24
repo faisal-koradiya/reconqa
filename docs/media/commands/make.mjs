@@ -1,4 +1,4 @@
-// Builds the clips of docs/COMMANDS.md from real runs: the typed command, the browser (sped up, nothing left out) and the file or answer.
+// Builds the clips of docs/COMMANDS.md from real runs: the typed command, the browser (sped up; a recording can lose its last moments when the browser closes) and the file or answer.
 // node make.mjs <playwright-core dir> <chrome> <film folder> [clip ...]
 // The film folder has out/<name>.json (claude -p --output-format json), video/<name>/*.webm and shop/ (the project after the runs).
 import { createRequire } from 'node:module';
@@ -16,16 +16,16 @@ function md(t) {
   for (const l of t.replace(/<!--[\s\S]*?-->/g, '').split('\n')) {
     if (/^\s*```/.test(l)) { pre = !pre; h += pre ? '<pre>' : '</pre>'; continue; }
     if (pre) { h += `${esc(l)}\n`; continue; }
-    if (/^\|/.test(l)) { if (/^\|[-| :]+\|$/.test(l)) continue; const c = l.slice(1, -1).split(/(?<!\\)\|/).map((x) => inl(x.trim())); h += (table ? '' : '<table>') + `<tr>${c.map((x) => (table ? `<td>${x}</td>` : `<th>${x}</th>`)).join('')}</tr>`; table = true; continue; }
+    if (/^\|/.test(l)) { if (/^\|[-| :]+\|$/.test(l)) continue; const c = l.slice(1, -1).split(/(?<!\\)\|/).map((x) => inl(x.trim())); h += (table ? '' : '<table>') + `<tr>${c.map((x) => (table ? `<td${/[^\s<>]{25,}/.test(x) ? ' class="long"' : ''}>${x}</td>` : `<th>${x}</th>`)).join('')}</tr>`; table = true; continue; }
     if (table) { h += '</table>'; table = false; }
     const m = l.match(/^(\s*)([-*]|\d+\.)\s+(.*)/), g = l.match(/^(#+)\s+(.*)/);
-    h += m ? `<div class="li" style="margin-left:${8 + m[1].length * 9}px"><span>${/\d/.test(m[2]) ? m[2] : '•'}</span><div>${inl(m[3])}</div></div>` : g ? `<h${Math.min(g[1].length, 3)}>${inl(g[2])}</h${Math.min(g[1].length, 3)}>` : l.trim() ? `<p>${inl(l)}</p>` : '';
+    h += m ? `<div class="li" style="margin-left:${8 + m[1].length * 9}px"><span>${/\d/.test(m[2]) ? m[2] : '•'}</span><div>${inl(m[3])}</div></div>` : g ? `<h${Math.min(g[1].length, 3)}>${inl(g[2])}</h${Math.min(g[1].length, 3)}>` : /^---+$/.test(l) ? '<hr>' : l.trim() ? `<p>${inl(l.replace(/^\*(?!\*)(.+)\*$/, '$1'))}</p>` : '';
   }
   return h + (table ? '</table>' : '');
 }
 const css = (dark) => `*{box-sizing:border-box}body{margin:0;width:${W}px;min-height:${H}px;padding:26px 34px 60px;font:19px/1.5 system-ui,'Noto Sans',sans-serif;background:${dark ? '#14171f' : '#fff'};color:${dark ? '#dfe4ee' : '#1f2328'}}
 h1{font-size:28px;margin:0 0 12px}h2{font-size:23px;margin:22px 0 8px}h3{font-size:20px;margin:18px 0 6px}p{margin:8px 0}code,pre{font:16px/1.5 'DejaVu Sans Mono',monospace;background:${dark ? '#252a36' : '#eef1f4'};border-radius:5px;padding:1px 5px}pre{padding:10px 14px;white-space:pre-wrap}
-table{border-collapse:collapse;margin:10px 0;font-size:16px;width:100%}th,td{border:1px solid ${dark ? '#3a4152' : '#cfd6dd'};padding:6px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:${dark ? '#222735' : '#f3f5f7'}}.li{display:flex;gap:9px;margin:5px 0}.you{margin:22px 0 12px;color:#f2b84b;font:600 21px 'DejaVu Sans Mono',monospace}.file{font:15px 'DejaVu Sans Mono',monospace;color:#5b6572;border-bottom:1px solid #d5dbe1;padding-bottom:10px;margin-bottom:14px}`;
+table{border-collapse:collapse;margin:10px 0;font-size:16px;width:100%}th,td{border:1px solid ${dark ? '#3a4152' : '#cfd6dd'};padding:6px 9px;text-align:left;vertical-align:top}.long{overflow-wrap:anywhere;min-width:150px}th{background:${dark ? '#222735' : '#f3f5f7'}}.li{display:flex;gap:9px;margin:5px 0}.you{margin:22px 0 12px;color:#f2b84b;font:600 21px 'DejaVu Sans Mono',monospace}.file{font:15px 'DejaVu Sans Mono',monospace;color:#5b6572;border-bottom:1px solid #d5dbe1;padding-bottom:10px;margin-bottom:14px}`;
 const answer = (n) => JSON.parse(readFileSync(join(film, 'out', `${n}.json`), 'utf8')).result;
 const newest = (dir, re = /\.md$/) => { const d = join(shop, 'qa', dir), f = readdirSync(d).filter((x) => re.test(x)).sort((a, b) => statSync(join(d, b)).mtimeMs - statSync(join(d, a)).mtimeMs)[0]; return `qa/${dir}/${f}`; };
 const file = (f, from) => { let t = readFileSync(join(shop, f), 'utf8'); if (from) t = t.slice(Math.max(0, t.search(from))); return `<style>${css(false)}</style><div class="file">${f}</div>${md(t)}`; };
@@ -40,10 +40,13 @@ const CLIPS = {
   break: { cmd: '/reconqa:break sign-up form', browser: 'It tries odd, long and wrong values', does: 'You get every problem with the steps to repeat it', page: () => file(newest('breaks')) },
   'missed-bug': { film: 'missed', cmd: '/reconqa:missed-bug tickets/bug-101.md', browser: 'It checks whether the bug is still there', does: 'You learn why testing missed it, and get a new test case', page: () => file(newest('reports', /^missed-.*\.md$/)) },
 };
+// One picture each for the commands that mostly answer in words: node make.mjs ... stills
+const STILLS = { onboard: '/reconqa:onboard', connect: '/reconqa:connect zephyr', verify: '/reconqa:verify findings.md --ticket tickets/sign-up.md', reconcile: '/reconqa:reconcile qa/cases/sign-up.md' };
 const work = join(film, 'cut'); mkdirSync(work, { recursive: true });
 const b = await chromium.launch({ executablePath: chrome }), p = await b.newPage({ viewport: { width: W, height: H } });
 const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { cwd: work }), enc = ['-r', '25', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23'];
 const secsOf = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
+if (!only.length || only.includes('stills')) for (const [n, cmd] of Object.entries(STILLS)) { await p.setContent(talk([[cmd, n]]) + '<style>body{min-height:0;padding-bottom:26px}</style>'); await p.setViewportSize({ width: W, height: 100 }); await p.screenshot({ path: join(here, `${n}.png`), fullPage: true }); await p.setViewportSize({ width: W, height: H }); console.log(n); }
 for (const [name, c] of Object.entries(CLIPS)) {
   if (only.length && !only.includes(name)) continue;
   const src = c.film ?? name, t = join(work, name); rmSync(t, { recursive: true, force: true }); mkdirSync(t);

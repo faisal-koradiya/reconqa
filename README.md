@@ -17,6 +17,8 @@ Built for manual testers. It works inside [Claude Code](https://claude.com/claud
 &nbsp;·&nbsp;
 **🚀 [Start here: install (20 min)](docs/USER-GUIDE.md#4-install-step-by-step)**
 &nbsp;·&nbsp;
+**🎬 [See every command (short clips)](docs/COMMANDS.md)**
+&nbsp;·&nbsp;
 **🙋 [Then: hands-on tour with pictures](docs/HANDS-ON.md)**
 &nbsp;·&nbsp;
 **📊 [Results](docs/RESULTS.md)**
@@ -241,7 +243,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, four MCP servers written from
-scratch, 401 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
+scratch, 402 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

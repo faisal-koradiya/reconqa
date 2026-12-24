@@ -4,6 +4,9 @@ All notable changes to ReconQA. Versions follow semver.
 
 ## [1.0.1] - not released yet
 
+### Added
+- **[See every command](docs/COMMANDS.md):** eight short clips and a picture for most of the others, all from real runs on the practice shop.
+
 ### Changed
 - **`/reconqa:break` no longer skips values without telling you.** The report has a new "Coverage" table: for every field, which values of the
   fixed list were tried, and which were not and why. A script refuses a report with a gap. Before, a run could stop when "the area looks robust".
@@ -29,6 +32,8 @@ All notable changes to ReconQA. Versions follow semver.
 - `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
 
 ### Fixed
+- `/reconqa:verify` counted the title above a list ("Suspected problems on the sign-up page") as a problem of its own.
+- Reports no longer say "the app has no login" when ReconQA started already signed in.
 - **A step row with an extra column, or a `|` in its text, lost its expected result** in the checks and the CSV. It is reported now.
 - A screen called "Notes" was ignored, so correct cases for it were refused.
 - Decision lists: a line that starts with a date or a number keeps its text and date.

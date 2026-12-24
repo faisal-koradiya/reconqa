@@ -339,6 +339,9 @@ end it deletes the test records it created, one by one, and never accounts: test
 report lists anything it left behind and why. To keep everything instead, set
 `app.test_data.cleanup: keep`.
 
+**Look at "Looks wrong" first.** It's the part of the atlas that lists what looked broken on the way, for example a
+saved value that changed. Nobody has checked these against a ticket yet, so decide which ones are worth a bug report.
+
 Read the atlas once. If something is wrong, fix it in the file: it's your notes, and the next steps
 trust it.
 
@@ -484,6 +487,9 @@ to a file you can send to your team. To skip the question, add `--go`.
 general rule ("never write *should work*"), ReconQA offers to save it as a team rule, shows it first,
 and from then on checks every case against it.
 
+**The ticket changed, or there's a new version?** Run the same command again. ReconQA updates the file and keeps the case IDs and
+what you changed or added yourself.
+
 **Just one small ticket?** Add `--quick` for one light pass: fewer steps, lower cost, and no second check.
 
 **The screen isn't built yet?** Add `--pre-ui`:
@@ -505,6 +511,9 @@ ReconQA runs each case in the browser, step by step, and writes down what the ap
 step gets **pass**, **fail**, **blocked** (it couldn't be done, for example a step that would need a
 payment) or **not run** (an earlier step failed). Every failure gets a screenshot. You get a report
 in `qa/runs/` and a CSV you can import into a test tool.
+
+If the app answers with a server error, ReconQA repeats that action once, so the report says whether it happens every time.
+Other odd things it notices on the way are listed under "Also seen".
 
 To run only some cases, add their IDs: `/reconqa:run-cases qa/cases/my-story.md TC-REG-001 TC-REG-004`.
 
@@ -876,7 +885,7 @@ Type these inside Claude Code, replacing the example words with your own.
 3. `/reconqa:run-cases` runs them.
 4. `/reconqa:draft-bug` writes up what failed.
 
-The full list, for when you need more:
+The full list, for when you need more ([see each one in a short clip or picture](COMMANDS.md)):
 
 | Command | Example | What it does |
 |---|---|---|
@@ -891,7 +900,7 @@ The full list, for when you need more:
 | `/reconqa:kb add` | `/reconqa:kb add cases old-cases.csv` | Adds an export (`cases`, `bugs`, `decisions` or `notes`) that every ticket is checked against |
 | `/reconqa:kb style` | `/reconqa:kb style` | Learns how your team writes cases and proposes rules |
 | `/reconqa:kb level` | `/reconqa:kb level` | Shows what ReconQA knows about your product and the next best step |
-| `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions |
+| `/reconqa:kb history` | `/reconqa:kb history duplicate email` | Searches your old cases, bugs and decisions. Add `--id C1571` to read one old case in full |
 | `/reconqa:kb compare` | `/reconqa:kb compare old-cases.csv` | Compares old test cases or a manual with the app, one by one, and lists what no longer matches (its old name, `kb import`, still works) |
 | `/reconqa:kb answer` | `/reconqa:kb answer min password length` | Saves your team's answer so it isn't asked again |
 | `/reconqa:kb risks` | `/reconqa:kb risks bugs.csv` | Turns past bugs into a short risk list per feature that new cases check |

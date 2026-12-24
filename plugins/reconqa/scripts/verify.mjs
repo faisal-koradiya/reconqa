@@ -40,7 +40,10 @@ export function splitList(text, name = 'list') {
     const plainLines = !anyList && (() => { const t = lines.filter((l) => l.trim() && !/^#/.test(l)); return t.length > 1 && t.every(starts); })();
     // "I found these:" right above a list is its title, not a problem. Every other paragraph counts.
     const intro = (p, i) => /:\**\s*$/.test(p.text) && real(lines.slice(i).find((l) => l.trim()) ?? '');
-    const flush = (i = lines.length) => { if (para && intro(para, i)) para = null; if (cur) items.push(cur); cur = null; if (para) items.push(para); para = null; };
+    // "Suspected problems on the sign-up page" as the first line above a list is a title too. It stays visible as the items' heading.
+    const TITLE = /^(?:the )?(?:list of )?(?:(?:suspected|possible|known|open|new|found|reported) )*(?:problems|issues|bugs|findings|defects)(?: (?:on|in|from|for) [^.!?]*)?$/i;
+    const title = (p, i) => !items.length && !cur && TITLE.test(p.text) && real(lines.slice(i).find((l) => l.trim()) ?? '');
+    const flush = (i = lines.length) => { if (para && title(para, i)) { heading ||= para.text; para = null; } if (para && intro(para, i)) para = null; if (cur) items.push(cur); cur = null; if (para) items.push(para); para = null; };
     lines.forEach((l, i) => {
       const h = l.match(/^#{1,6}\s+(.*)$/);
       if (h) { flush(i); heading = h[1].trim(); return; }

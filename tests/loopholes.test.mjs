@@ -154,3 +154,9 @@ test('test summary: a serious problem seen while writing the case comes before a
   assert.match(md, /Not in the failed count: 1 case/); assert.doesNotMatch(md, /Could not be tested: TC-A-002/);
   assert.match(md, /- A: All orders are archived → Bug\?/);
 });
+
+test('verify: a title above the list is no suspected problem, a real first sentence is', () => {
+  const v = splitList('Suspected problems on the sign-up page\n\n- a\n- b\n');
+  assert.deepEqual(v.map((x) => [x.text, x.heading]), [['a', 'Suspected problems on the sign-up page'], ['b', 'Suspected problems on the sign-up page']]);
+  for (const first of ['Login is broken', 'Bugs appear twice in the list', 'Problems with saving the form']) assert.equal(splitList(`${first}\n\n- a\n`).length, 2, first);
+});
