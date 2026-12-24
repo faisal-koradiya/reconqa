@@ -134,6 +134,15 @@ flowchart LR
 | `/reconqa:test-summary Release 4.2` | **New in 1.0.** One page for your manager, counted from your files |
 | `/reconqa:connect zephyr` | **New in 1.0.** Your team's tool connected, step by step |
 
+<details>
+<summary><b>Watch <code>/reconqa:break</code> on a real form (51 seconds)</b></summary>
+
+<p align="center"><img src="docs/media/break-kanboard.gif" alt="A real run on Kanboard's new task form. A title of only spaces is accepted and makes a card without a name. Script code is shown as plain text. The estimate 1e309 is saved as INF hours, and that task can't be saved again. A very long word makes the page too wide. At the end ReconQA deletes its own test tasks." width="800"></p>
+
+This run found 5 problems in 3 minutes, and we repeated all 5 by hand. It also missed two, so 1.0.1 has to account for every value it did not try: 6 problems in 19 minutes. [Both reports and what they missed](docs/media/break/)
+
+</details>
+
 Also new in 1.0: a second, independent check on every ticket, the page for your team, a practice app, and a setup that asks one question at a time.
 [All 16 commands](docs/USER-GUIDE.md#13-all-commands) · [changelog](CHANGELOG.md)
 
