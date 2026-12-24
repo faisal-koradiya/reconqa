@@ -209,7 +209,7 @@ claude plugin update reconqa@reconqa
 ```
 
 The last line says from which version to which, or that you already have the newest. Then start Claude Code again. `claude plugin list` shows the version you have.
-Your own files (`qa/`, `.reconqa/`, `tickets/`) stay as they are. Did you download the ZIP? Then download it again, replace the folder `reconqa`, and type the last two lines.
+Your own files (`qa/`, `.reconqa/`, `tickets/`) stay as they are. Did you install it straight from GitHub (`/plugin marketplace add faisal-koradiya/reconqa`)? Then leave out the first two lines. Did you download the ZIP? Then download it again, replace the folder `reconqa`, and type the last two lines.
 
 ## 5. Your first try (10 minutes, practice app included)
 

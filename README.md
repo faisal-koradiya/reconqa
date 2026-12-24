@@ -248,15 +248,21 @@ Trust the folder (press the down arrow to "Yes"), say yes to both helpers (`prac
 the browser, to saving files in this folder, and to `node` commands (ReconQA's own checks on its files). You need Google Chrome.
 
 **What you should see:** a browser window in which ReconQA tries the sign-up form, and after a few minutes `qa/cases/sign-up.md` and
-`qa/reports/sign-up-questions.html`. The ticket has three mistakes ([answers](docs/FIRST-TRY-ANSWERS.md)). To install for good, start `claude` in the folder that contains `reconqa`: `/plugin marketplace add ./reconqa`, then
-`/plugin install reconqa@reconqa`.
+`qa/reports/sign-up-questions.html`. The ticket has three mistakes ([answers](docs/FIRST-TRY-ANSWERS.md)).
+
+**To install it for your own projects** you don't need the folder. In Claude Code, one line at a time, then restart it:
+
+```
+/plugin marketplace add faisal-koradiya/reconqa
+/plugin install reconqa@reconqa
+```
 </details>
 
 ## Help
 
 Something not working? Type `/reconqa:doctor`, or see
 [When something goes wrong](docs/USER-GUIDE.md#11-when-something-goes-wrong). Any question is
-welcome, even "what does this word mean?": [open an issue](https://github.com/faisal-koradiya/reconqa/issues).
+welcome, even "what does this word mean?": [open an issue](https://github.com/faisal-koradiya/reconqa/issues). [How to help](CONTRIBUTING.md).
 
 ---
 

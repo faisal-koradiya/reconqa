@@ -59,8 +59,8 @@ and reconcile plans, scoring. The model is used only where judgment is needed.
 
 ## How it was tested
 
-- **427 automated tests**, set up in CI for Windows, macOS and Linux with Node 20 and 22 (0.99
-  passed on Windows and Linux; no macOS machine was free). The drivers
+- **427 automated tests**, run in CI on Windows and Linux with Node 20 and 22. macOS has its own
+  workflow, because no GitHub Mac was free since 0.5. The drivers
   are tested with a fake adb and a fake HTTP server, so CI needs no phone and no network.
 - **Evals with hidden mistakes.** For each test I wrote an answer key before any AI run: outdated
   cases hidden among 100 old ones, wrong lines in a manual, mistakes in tickets and an API spec,

@@ -1,0 +1,28 @@
+# The same checks on macOS, on its own: GitHub often has no free Mac for this project, and a job that never starts would
+# mark every CI run as failed. Started by hand (Actions > Mac > Run workflow) and once a month.
+name: Mac
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 1 * *'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm run check

@@ -7,6 +7,7 @@ All notable changes to ReconQA. Versions follow semver.
 ### Added
 - **[See every command](docs/COMMANDS.md):** eight short clips and a picture for most of the others, all from real runs on the practice shop.
 - **[Checks before this release](evals/release-checks/1.0.1.md):** five exercises, what they found, and what went wrong in ReconQA. The practice app of the first one is included.
+- How to update, how to install straight from GitHub in two lines, and [how to help](CONTRIBUTING.md).
 
 ### Changed
 - **`/reconqa:break` no longer skips values without telling you.** The report has a new "Coverage" table: for every field, which values of the

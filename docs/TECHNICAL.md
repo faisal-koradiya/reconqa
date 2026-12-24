@@ -621,8 +621,8 @@ outdated cases and 7 of 7 manual statements with no false conflicts; reconcile s
 texts; with the knowledge base, 33 of 33 settled points were cited and 2 of 33 asked again (10 of
 11 without it). Details in `evals/kb/README.md` and `evals/reconcile/README.md`.
 
-`.github/workflows/ci.yml` runs `npm test` and `npm run check` on Linux, macOS and Windows with
-Node 20 and 22. `.gitattributes` forces LF line endings so frontmatter parsing is the same on
+`.github/workflows/ci.yml` runs `npm test` and `npm run check` on Linux and Windows with Node 20 and
+22. `mac.yml` runs the same on macOS, by hand and once a month, because a free GitHub Mac is rare. `.gitattributes` forces LF line endings so frontmatter parsing is the same on
 Windows.
 
 ## 12. Tests and spikes
