@@ -87,7 +87,10 @@ For each case, in order:
 3. **Result per step.** `pass` when everything in Expected holds. Otherwise, if
    `run.recheck_failures` is true, look again once (re-read the page; redo the step only if it has no
    side effects). Still wrong: `fail`. Right the second time: `pass`, but Actual says "first: <what went wrong>; second try: <what it shows>", and it gets a summary Note
-   and a line under `## Also seen`: a fault that comes and goes is a finding, not a success. The Actual cell says what the app did, with exact text
+   and a line under `## Also seen`: a fault that comes and goes is a finding, not a success.
+   **An action that failed and changed nothing** (a server error, "something went wrong", and the record isn't there): do it once more with new test data, so the
+   report can say whether it happens every time. The step stays `fail` either way; Actual gives both results ("first: …; second try: saved"), and the Note says
+   "comes and goes" if the second one worked. The Actual cell says what the app did, with exact text
    marked; for a fail, say what differs.
 4. **After a fail or blocked step**, take one screenshot into the shots folder named
    `<case id>-step<n>.png`, check the file exists, mark the remaining steps `not run`, and move on.

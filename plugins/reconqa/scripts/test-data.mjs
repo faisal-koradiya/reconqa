@@ -121,19 +121,20 @@ if (isMain(import.meta.url) && process.argv[2] === 'created') {
     }
   }
   // Two commands at the same time: the second one waits, reads the first one's result, then adds its own.
-  const lock = `${file}.lock`;
+  const lock = `${file}.lock`, BUSY = new Set(['EEXIST', 'EPERM', 'EACCES', 'EBUSY']), pause = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
   if (cmd !== 'list') {
     mkdirSync(join(project, '.reconqa'), { recursive: true });
     for (let n = 0; ; n++) {
       try { mkdirSync(lock); break; } catch (e) {
-        if (e.code !== 'EEXIST') throw e;
+        // Windows answers EPERM or EBUSY while another command is just removing the folder.
+        if (!BUSY.has(e.code)) throw e;
         let old = false; try { old = Date.now() - statSync(lock).mtimeMs > 10000; } catch { /* just released */ }
-        if (old) { rmSync(lock, { recursive: true, force: true }); continue; }
+        if (old) { rmSync(lock, { recursive: true, force: true, maxRetries: 5 }); continue; }
         if (n > 400) { console.error('The created list is in use by another command. Try again.'); process.exit(1); }
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25);
+        pause();
       }
     }
-    process.on('exit', () => rmSync(lock, { recursive: true, force: true }));
+    process.on('exit', () => rmSync(lock, { recursive: true, force: true, maxRetries: 5 }));
     state = readState();
   }
   try {
@@ -143,7 +144,7 @@ if (isMain(import.meta.url) && process.argv[2] === 'created') {
     else if (cmd === 'left') markCreated(state, a, 'left', arg('--why'));
     else if (cmd !== 'list') throw new Error('usage: created add|app-named|list|deleted|left …');
   } catch (e) { console.error(e.message); process.exit(1); }
-  if (cmd !== 'list') { writeFileSync(`${file}.tmp`, JSON.stringify(state, null, 1) + '\n'); renameSync(`${file}.tmp`, file); }
+  if (cmd !== 'list') { writeFileSync(`${file}.tmp`, JSON.stringify(state, null, 1) + '\n'); for (let n = 0; ; n++) { try { renameSync(`${file}.tmp`, file); break; } catch (e) { if (!BUSY.has(e.code) || n > 80) throw e; pause(); } } }
   const open = state.records.filter((r) => r.status === 'open');
   console.log(cmd === 'list' ? JSON.stringify({ cleanup: config.app?.test_data?.cleanup ?? 'own', open }, null, 1) : `ok (${open.length} open on the created list)`);
   process.exit(0);
