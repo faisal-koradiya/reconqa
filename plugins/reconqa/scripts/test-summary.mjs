@@ -12,9 +12,11 @@ import { kbContext } from './lib/kb.mjs';
 import { sensitive } from './lib/import.mjs';
 import { parseCases, mismatchRows } from './check-cases.mjs';
 import { parseRun } from './check-run.mjs';
+import { checkReport } from './verify.mjs';
+import { readText } from './lib/text-file.mjs';
 import { findings } from './summary.mjs';
 import { stripSummary } from './lib/summary-block.mjs';
-import { isMain, inside, relPath } from './lib/paths.mjs';
+import { isMain, inside, relPath, realPath } from './lib/paths.mjs';
 import { today } from './lib/today.mjs';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -31,14 +33,37 @@ function rowText(text, k) {
 const nth = (f) => Number(f.match(/\d{4}-\d{2}-\d{2}-(\d+)\.md$/)?.[1] ?? 1);
 // "`qa/cases/my notes.md` (first 5)" -> "my notes.md"
 const fileOf = (x) => { const t = String(x ?? '').replace(/[`[\]<>]/g, ''); return (t.match(/^(.*?\.md)\b/i)?.[1] ?? t.split(/[\s(]/)[0]).split('/').pop().trim(); };
+// Results somebody typed by hand ("Failed", "skipped") count too; an unknown word is never dropped without a word.
+const resultOf = (s) => { const r = String(s.result ?? '').replace(/[*_`]/g, '').trim().toLowerCase();
+  if (/^pass/.test(r)) return { ...s, result: 'passed' }; if (/^fail/.test(r)) return { ...s, result: 'failed' }; if (/^block/.test(r)) return { ...s, result: 'blocked' };
+  return /^(not run|skip.*|-|–|)$/.test(r) ? { ...s, result: 'not run' } : { ...s, result: 'blocked', note: [`the run report says "${short(r, 40)}"`, s.note].filter(Boolean).join('; ') }; };
+const pathOf = (x) => String(x ?? '').replace(/[`[\]<>]/g, '').replace(/\\/g, '/').replace(/^(.*?\.md)\b.*$/i, '$1').replace(/^\.\//, '').trim();
+// Findings of /reconqa:break. The newest report of an area counts; what only an older one lists is named, not dropped.
+function breakTests(files) {
+  const all = files.map(({ file, text }) => {
+    const t = text.replace(/\r\n?/g, '\n'), head = t.match(/^#\s+Break report:\s*(.+?)(?:\s*\((\d{4}-\d{2}-\d{2})\))?\s*$/m); if (!head) return null;
+    const part = t.match(/^##\s+Findings\b[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/mi)?.[1] ?? '';
+    const rows = part.split('\n').filter((l) => /^\|/.test(l) && !/^\|\s*#\s*\|/.test(l) && !/^\|[\s:|-]+$/.test(l)).map((l) => l.replace(/^\||\|\s*$/g, '').split(/(?<!\\)\|/).map((c) => c.trim()));
+    return { file, area: head[1], date: head[2] ?? file.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? '', findings: rows.map((c) => ({ n: c[0], severity: (c[1] ?? '').toLowerCase(), what: c[3] || c[2] || '', once: /seen once|^no\b/i.test(c[5] ?? '') })) };
+  }).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date) || nth(b.file) - nth(a.file));
+  const newest = new Map();
+  for (const r of all) { const k = r.area.toLowerCase(), top = newest.get(k); if (!top) newest.set(k, { ...r, older: [] }); else { const n = r.findings.filter((f) => f.severity !== 'minor').length; if (n) top.older.push({ date: r.date, file: r.file, n }); } }
+  return [...newest.values()];
+}
+// Suspected problems that /reconqa:verify confirmed, and what it noticed on the way.
+function verified(files) {
+  return files.flatMap(({ file, text }) => { const t = text.replace(/\r\n?/g, '\n'); return checkReport(t, {}).rows.filter((r) => /^confirmed/.test(r.verdict)).map((r) => ({ file, id: r.id, text: r.item })).concat(listed(t, 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l)).map((l) => ({ file, id: '', text: l }))); });
+}
 // files: [{ file, text }] for cases, runs and bugs; fixed: Set of bug files the known-issues lists call fixed.
 // missed: missed-bug reports (/reconqa:missed-bug); the ones that are still in the app count as open.
-export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
-  const parsed = runs.map((r) => ({ file: r.file, ...parseRun(r.text) })).sort((a, b) => (a.header.date ?? '').localeCompare(b.header.date ?? '') || nth(a.file) - nth(b.file) || a.file.localeCompare(b.file));
+export function collect({ cases, runs, bugs, missed = [], breaks = [], verifies = [], atlas = [], names = cases.map((c) => c.file), fixed = new Set() }) {
+  const parsed = runs.map((r) => { const p = parseRun(r.text); return { file: r.file, ...p, summary: p.summary.map(resultOf) }; }).sort((a, b) => (a.header.date ?? '').localeCompare(b.header.date ?? '') || nth(a.file) - nth(b.file) || a.file.localeCompare(b.file));
   const used = new Set();
+  // Two files with one name in different folders: only the full path says which one was run.
+  const twice = (f) => names.filter((c) => fileOf(c) === fileOf(f)).length > 1; // names: every cases file of the project, also those not asked for
   const tickets = cases.map(({ file, text: raw }) => {
     const text = stripSummary(raw.replace(/\r\n?/g, '\n')), ks = parseCases(text), f = findings(text);
-    const mine = parsed.filter((r) => r.header.cases && fileOf(r.header.cases) === fileOf(file));
+    const mine = parsed.filter((r) => r.header.cases && fileOf(r.header.cases) === fileOf(file) && (!twice(file) || pathOf(r.header.cases) === pathOf(file)));
     const last = new Map();
     // A try that could not judge the case (not run, blocked) never hides what an earlier run found.
     for (const r of mine) {
@@ -63,6 +88,7 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
       blocked: ks.filter((k) => last.get(k.id)?.result === 'blocked').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
       expected: ks.filter((k) => !['failed', 'passed'].includes(last.get(k.id)?.result) && k.rows.some((r) => /currently fails/i.test(r.expected))).map((k) => ({ id: k.id, title: k.title, priority: k.priority, again: last.get(k.id)?.result === 'blocked' ? last.get(k.id).note || 'blocked' : '',
         shows: rowText(text, k) || k.rows.map((r) => r.expected.match(/currently fails:?\s*(?:the app (?:shows|does)\s*)?(.*?)(?:,?\s*(?:see )?mismatch row.*)?\)?\s*$/i)?.[1]).find(Boolean) || '' })),
+      gone: [...last.values()].filter((x) => ['failed', 'blocked'].includes(x.result) && !ks.some((k) => k.id === x.id)).map((x) => ({ id: x.id, result: x.result, note: x.note, date: x.date })),
       runs: [...new Set([...last.values()].filter((x) => x.result !== 'not run').map((x) => `${x.date}${x.version && !/not shown/i.test(x.version) ? `, version ${x.version}` : ''}`))],
       versions: [...new Set([...last.values()].map((x) => x.version).filter((v) => v && !/not shown/i.test(v)))],
       questions: f.questions.filter((q) => !q.bug), likely: [...f.questions.filter((q) => q.bug).map((q) => q.app || q.ticket), ...f.bugs],
@@ -74,7 +100,8 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
   }));
   const escaped = missed.filter((m) => /^Still there:/m.test(m.text)).map((m) => ({ id: m.text.match(/\*\*Bug:\*\*\s*([^\s·]+)/)?.[1] ?? '?', title: (m.text.match(/^#\s+(?:Missed bug:\s*)?(.+)$/m)?.[1] ?? m.file).trim() }));
   const lost = parsed.filter((r) => !used.has(r.file) && r.summary.length).map((r) => ({ file: r.file, cases: r.header.cases ?? '?', failed: r.summary.filter((s) => s.result === 'failed').map((s) => s.id) }));
-  return { tickets, lost, bugs: open, escaped, fixed: bugs.length - open.length };
+  const looks = atlas.map((a) => ({ file: a.file, n: listed(a.text.replace(/\r\n?/g, '\n'), 'Looks wrong').filter((l) => !/^(none|nothing)\b/i.test(l)).length })).filter((a) => a.n);
+  return { tickets, lost, bugs: open, escaped, fixed: bugs.length - open.length, breaks: breakTests(breaks), verified: verified(verifies), looks };
 }
 
 export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Critical', 'High', 'Medium', 'Low'] } = {}) {
@@ -87,6 +114,9 @@ export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Cri
     `**${ran} of ${cases} test cases run: ${sum((t) => t.n.passed)} passed, ${sum((t) => t.n.failed)} failed, ${sum((t) => t.n.blocked)} blocked. ${cases - ran} not run yet.**`,
     `**${plural(bugs.length, 'written-up bug')} open, ${plural(sum((t) => t.likely.length), 'more finding')} that may be ${sum((t) => t.likely.length) === 1 ? 'a bug' : 'bugs'}, ${plural(sum((t) => t.questions.length), 'question')} for the team.${d.escaped?.length ? ` ${plural(d.escaped.length, 'bug')} that reached users ${d.escaped.length === 1 ? 'is' : 'are'} still in the app.` : ''}**`,
     ...(sum((t) => t.expected.length) ? [`**Not in the failed count: ${plural(sum((t) => t.expected.length), 'case')} whose problem was already seen in the app when the case was written.**`] : []), ''];
+  const br = d.breaks ?? [], bf = br.flatMap((b) => b.findings), vf = d.verified ?? [];
+  if (bf.length) out.splice(-1, 0, `**${plural(bf.length, 'problem')} from break tests (odd and extreme input): ${['critical', 'major', 'minor'].map((s) => `${bf.filter((f) => f.severity === s).length} ${s}`).join(', ')}.**`);
+  if (vf.length) out.splice(-1, 0, `**${plural(vf.length, 'problem')} confirmed or noticed while checking lists of suspected bugs.**`);
   const first = [];
   for (const e of d.escaped ?? []) first.push(`Reached users and still in the app when last checked: ${e.id} ${short(e.title, 140)}`);
   // A problem seen while the cases were written counts as much as a failed run, and the most important one comes first.
@@ -95,6 +125,9 @@ export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Cri
   const pr = (f) => { const w = String(f.priority ?? '').trim().toLowerCase(), i = priorities.findIndex((x) => x.toLowerCase() === w); return i >= 0 ? i / Math.max(1, priorities.length - 1) : USUAL[w] ?? 0.5; };
   const broken = T.flatMap((t) => [...t.failed.map((f) => ({ p: pr(f), l: `Failed: ${f.id} ${short(f.title, 90)} (${t.title})${f.note ? `: ${short(f.note, 140)}` : ''}` })),
     ...t.expected.map((f) => ({ p: pr(f), l: `Seen in the app when the case was written, ${f.again ? 'could not be run again' : 'not run yet'}: ${f.id} ${short(f.title, 90)} (${t.title})${f.shows ? `: ${short(f.shows, 160)}` : ''}${f.again ? ` [not run again: ${short(f.again, 110)}]` : ''}` }))]);
+  for (const b of br) for (const f of b.findings.filter((x) => x.severity !== 'minor')) broken.push({ p: f.severity === 'critical' ? -1 : 0.1, l: `Break test, ${f.severity || 'no severity'} (${b.area}): ${short(f.what)}${f.once ? ' [seen once]' : ''}` });
+  for (const v of vf) broken.push({ p: 0.2, l: `${v.id ? 'Confirmed from a list of suspected bugs' : 'Noticed while checking a list'} (${v.file.split('/').pop()}): ${short(v.text)}` });
+  for (const t of T) for (const g of t.gone ?? []) broken.push({ p: 0.1, l: `${g.result === 'failed' ? 'Failed' : 'Could not be tested'} on ${g.date}, but the case is no longer in its file: ${g.id} (${t.title})${g.note ? `: ${short(g.note, 140)}` : ''}` });
   first.push(...broken.sort((a, b) => a.p - b.p).map((x) => x.l));
   for (const r of (d.lost ?? []).filter((x) => x.failed.length)) first.push(`Failed in a run that belongs to no cases file here: ${r.failed.join(', ')} (${r.file.split('/').pop()})`);
   for (const t of T) for (const l of t.likely) first.push(`May be a bug (${t.title}): ${short(l)}`);
@@ -104,17 +137,21 @@ export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Cri
   out.push('## Look at this first', '');
   if (!first.length && bugs.length) first.push('No failed or blocked case; see the open bugs below.');
   out.push(...(first.length ? first.slice(0, 20).map((l) => `- ${l}`) : ['- The test files show no failed or blocked case and no open bug.']));
-  if (first.length > 20) out.push(`- … and ${first.length - 20} more in the cases files and run reports.`);
+  if (first.length > 20) out.push(`- … and ${first.length - 20} more under "More to look at" below.`);
   out.push('', '## By ticket', '', '| Ticket | Cases | Passed | Failed | Blocked | Not run | Questions | Last run |', '|---|---|---|---|---|---|---|---|',
     ...T.map((t) => `| ${cell(t.title)} | ${t.cases} | ${t.n.passed} | ${t.n.failed} | ${t.n.blocked} | ${t.n['not run']} | ${t.questions.length} | ${t.runs.at(-1) ? cell(t.runs.at(-1)) : 'never'} |`));
   const mixed = T.filter((t) => t.versions.length > 1);
   if (mixed.length) out.push('', `Results come from different app versions for: ${mixed.map((t) => `${t.title} (${t.versions.join(', ')})`).join('; ')}. An older pass may no longer be true.`);
   if (bugs.length) out.push('', '## Open bugs', '', '| Severity | Bug | In the tracker |', '|---|---|---|', ...bugs.map((b) => `| ${cell(b.severity)} | ${cell(b.title)} | ${b.filed ? 'yes' : 'not yet'} |`));
+  if (br.length) out.push('', '## Break tests', '', '| Area | Date | Critical | Major | Minor |', '|---|---|---|---|---|', ...br.map((b) => `| ${cell(b.area)} | ${b.date} | ${['critical', 'major', 'minor'].map((s) => b.findings.filter((f) => f.severity === s).length).join(' | ')} |`),
+    ...br.filter((b) => b.older.length).flatMap((b) => ['', `An earlier break test of ${b.area} (${b.older.map((o) => `${o.date}: ${o.n} critical or major`).join('; ')}) isn't counted here. Check that its problems are gone.`]));
+  if (first.length > 20) out.push('', '## More to look at', '', ...first.slice(20).map((l) => `- ${l}`));
   if (d.fixed) out.push('', `${plural(d.fixed, 'earlier bug')} marked as fixed.`);
   const qs = T.flatMap((t) => t.questions.map((q) => `- ${t.title}: ${q.app ? `${short(q.app, 110)} → ` : ''}${short(q.cells.at(-1) || q.ticket)}`));
   if (qs.length) out.push('', '## Questions the team has to answer', '', ...qs, '', 'Some may be answered already; the files don\'t show that.');
   const gaps = [...T.filter((t) => t.n['not run']).map((t) => `- ${t.title}: ${t.n['not run'] === t.cases ? `none of its ${plural(t.cases, 'case')} was run` : `${plural(t.n['not run'], 'case')} not run`}`), ...T.flatMap((t) => t.notChecked.map((l) => `- ${t.title}: ${short(l)}`))];
   if (d.lost?.length) gaps.push(...d.lost.map((r) => `- Not counted: ${r.file.split('/').pop()} is a run of ${r.cases}, which is not among the files of this summary (renamed or left out?)`));
+  for (const a of d.looks ?? []) gaps.push(`- ${plural(a.n, 'thing')} looked wrong while exploring (${a.file}); nobody has compared ${a.n === 1 ? 'it' : 'them'} with a ticket here`);
   out.push('', '## Not tested', '', ...(gaps.length ? gaps : ['- Nothing listed in the test files.']), '- Anything that has no cases file here.');
   out.push('', '---', '*Counted by ReconQA from the test files. It gives no verdict: whether to release is the team\'s decision.*', '');
   return out.join('\n');
@@ -165,24 +202,27 @@ if (isMain(import.meta.url)) {
   const { config, errors } = load(project);
   if (errors.length) { console.error('Config has errors; run the validator first.'); process.exit(2); }
   const o = config.output ?? {}, dirOf = (k, d) => resolve(project, o[k] ?? d);
-  const read = (f) => ({ file: relPath(project, f), text: readFileSync(f, 'utf8') });
-  const all = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => read(join(dir, f))) : []);
+  const read = (f) => ({ file: relPath(project, f), text: readText(f) });
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => (e.isDirectory() && !/^(shots|\..*)$/.test(e.name) ? walk(join(dir, e.name)) : e.isFile() && e.name.endsWith('.md') ? [read(join(dir, e.name))] : []));
+  const all = (dir) => { try { return existsSync(dir) ? walk(dir) : []; } catch (e) { console.error(`refused: ${e.message}`); process.exit(1); } };
   for (const a of args) if (!inside(project, resolve(a)) || !existsSync(a)) { console.error(`not found in the project: ${a}`); process.exit(2); }
   const day = (t, re) => t.match(re)?.[1] ?? null, late = (d) => !since || !d || d >= since;
   const runs = all(dirOf('runs', 'qa/runs')).filter((f) => late(day(f.text, /\*\*Date:\*\*\s*(\d{4}-\d{2}-\d{2})/)));
   // A ticket checked earlier but run since then belongs in the summary too.
   const base1 = fileOf, ranSince = new Set(runs.map((r) => base1(parseRun(r.text).header.cases)));
-  const every = args.length ? args.map((a) => read(resolve(a))) : all(dirOf('cases', 'qa/cases'));
+  const every = args.length ? [...new Set(args.map((a) => realPath(resolve(a)) ?? resolve(a)))].map((a) => read(a)) : all(dirOf('cases', 'qa/cases'));
   const cases = every.filter((f) => late(day(f.text, /Checked live:\s*(\d{4}-\d{2}-\d{2})/)) || ranSince.has(base1(f.file)));
-  const bugs = all(dirOf('bugs', 'qa/bugs')).filter((f) => late(day(f.text, /Reproduced:[^\n]*?(\d{4}-\d{2}-\d{2})/)));
+  const bugs = all(dirOf('bugs', 'qa/bugs')); // also with --since: an older bug that is still open is still open
   const missed = all(dirOf('reports', 'qa/reports')).filter((f) => /(^|\/)missed-[^/]*\.md$/.test(f.file));
+  const reports = all(dirOf('reports', 'qa/reports')), verifies = reports.filter((f) => /^#\s+Verify:/m.test(f.text) && late(day(f.text, /Checked live:\s*(\d{4}-\d{2}-\d{2})/)));
+  const breaks = all(dirOf('breaks', 'qa/breaks')).filter((f) => late(day(f.text, /^#\s+Break report:.*\((\d{4}-\d{2}-\d{2})\)/m))), atlas = all(dirOf('atlas', 'qa/atlas'));
   const ctx = kbContext(project, config), fixed = new Set();
   if (existsSync(ctx.root)) for (const d of readdirSync(ctx.root, { withFileTypes: true }).filter((x) => x.isDirectory())) {
     const f = join(ctx.root, d.name, 'known-issues.md'); if (!existsSync(f)) continue;
     for (const e of readFileSync(f, 'utf8').split(/^## /m)) { const b = e.match(/\[src: bug:([^\]\s]+)\]/)?.[1]; if (b && /^- Status:\s*(fixed|wont-fix)/m.test(e)) fixed.add(b); }
   }
   const asked = new Set(every.map((f) => base1(f.file)));
-  const d = collect({ cases, runs: args.length ? runs.filter((r) => asked.has(base1(parseRun(r.text).header.cases))) : runs, bugs, missed, fixed });
+  const d = collect({ cases, runs: args.length ? runs.filter((r) => asked.has(base1(parseRun(r.text).header.cases))) : runs, bugs, missed, breaks, verifies, atlas, fixed, names: [...new Set([...every, ...all(dirOf('cases', 'qa/cases'))].map((f) => f.file))] });
   if (!d.tickets.length) { console.error('No cases files to report on. Write some with /reconqa:write-cases.'); process.exit(1); }
   const date = today(), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [], ...(config.cases?.priority_scale?.length ? { priorities: config.cases.priority_scale } : {}) });
   // Meant to be passed on, so it is checked like anything that leaves the computer.

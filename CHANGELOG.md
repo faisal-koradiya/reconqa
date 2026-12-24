@@ -30,6 +30,8 @@ All notable changes to ReconQA. Versions follow semver.
   on the same version.
 - `/reconqa:test-summary` puts the most important problems first, also those seen while the cases were written and never run again. Questions say what the app shows. The order
   also works when tickets use different priority names, and the page no longer points to rows of files a manager doesn't have.
+- **`/reconqa:test-summary` leaves nothing serious out.** It now also has the problems found by `/reconqa:break` and `/reconqa:verify`, failed cases that were later
+  deleted from their file, older bugs that are still open, cases in subfolders, and everything beyond the first 20 points. Results typed by hand ("Failed") count.
 - `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
 
 ### Fixed

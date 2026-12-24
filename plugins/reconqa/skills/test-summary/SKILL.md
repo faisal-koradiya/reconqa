@@ -7,7 +7,7 @@ allowed-tools: Bash(node:*), Read, Glob
 
 # Test summary
 
-A script counts everything from the cases files, run reports and bug drafts, so nothing is invented. Don't add numbers or a verdict of your own: whether to
+A script counts everything from the cases files, run reports, bug drafts, break tests, checked bug lists and missed bugs, so nothing is invented. Don't add numbers or a verdict of your own: whether to
 release is the team's decision.
 
 1. Which tickets? The user named a release or files: use those. More than five cases files and no hint: show the list once and ask which belong to it. Otherwise take all.
