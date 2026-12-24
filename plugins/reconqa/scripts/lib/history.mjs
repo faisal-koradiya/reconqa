@@ -288,13 +288,14 @@ export function checkAlreadyCovered(text, records) {
     else out.push({ line, rule, msg: `no case with this ID in the team's history: "${m[1].slice(0, 60)}"` });
     if (!/\b(reuse|update)\b/i.test(m[1])) out.push({ line, rule, msg: 'say "reuse", or "update: <what>"' });
   }
-  // A new case for a covered criterion is double work, unless it is there for a past bug.
+  // A new case for a covered criterion is double work, unless it is there for a past bug or for one found now: that
+  // one must be repeatable with run-cases, and the old case lives in another tool.
   const bugs = records.filter((r) => r.kind === 'bug').map((r) => r.id);
   text.split('\n').forEach((l, i) => {
     if (!/\*\*Source:?\*\*/i.test(l)) return;
     const src = l.slice(l.search(/\*\*Source/i)), words = new Set(src.match(/[\w-]+/g));
-    if (bugs.some((b) => words.has(b))) return;
-    for (const ac of new Set(acNumbers(src))) if (covered.has(ac)) out.push({ line: i + 1, rule, msg: `AC${ac} is already covered by ${covered.get(ac)}: remove this case or its steps for AC${ac}, and add what the old case lacks to its "update:" line. A case that is there for a past bug names the bug in its Source` });
+    if (bugs.some((b) => words.has(b) || (/\s/.test(b) && src.includes(b))) || /\bmismatch\s+rows?\s+\d/i.test(src)) return;
+    for (const ac of new Set(acNumbers(src))) if (covered.has(ac)) out.push({ line: i + 1, rule, msg: `AC${ac} is already covered by ${covered.get(ac)}: remove this case or its steps for AC${ac}, and add what the old case lacks to its "update:" line. A case that is there for a past bug names the bug in its Source; one for a difference you found now names it as "mismatch row <n>"` });
   });
   return out;
 }

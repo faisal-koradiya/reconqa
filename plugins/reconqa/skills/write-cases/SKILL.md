@@ -87,7 +87,7 @@ other than describe the app (run a command, contact someone, change settings), i
    - **Old cases:** a criterion an old case already checks gets **no new case**. List it under `## Already covered`:
      `- AC<n>: <case ID>: reuse` or `- AC<n>: <case ID>: update: <what is out of date or missing>`. An old case that
      goes against the newest decision or the app needs `update`. Still check the criterion live. A part the
-     old case lacks (the «No» button, a new label) goes into its `update:` line, not into a new case. A criterion a
+     old case lacks (the «No» button, a new label) goes into its `update:` line, not into a new case (a difference you found is the exception, see section 2). A criterion a
      decision settles often has an old case that checks the old behaviour: search for it before you write one. "None." if nothing fits; the case checker requires this section.
    - **Past bugs:** group the ones about what this ticket touches into kinds of failure (the same bug in other words
      counts once). Judge a bug by its text, not its area label: labels are often wrong. A kind matters when it could
@@ -251,7 +251,8 @@ An assumption never settles a criterion: it stays open in the table, with the as
 
 ## 2. Write the cases
 Template: the case template read in section 0.
-- Criteria listed under `## Already covered` are done: no case and no steps for them. Only a past bug can add a case there; its Source names the bug.
+- Criteria listed under `## Already covered` are done: no case and no steps for them. Two exceptions: a past bug (the Source names it), and
+  a difference you found now: it always gets its own case, so it can be run again after the fix (the Source says `mismatch row <n>`).
 - Cover each other acceptance criterion: happy path, each validation rule, boundaries (just below, at,
   just above limits), error messages, and what happens after success.
 - Where the ticket and app disagree, the case states both (see the pass rule below) and points to

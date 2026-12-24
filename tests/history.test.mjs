@@ -102,6 +102,7 @@ test('already covered: section required with old cases, IDs must exist, reuse or
 test('already covered: no new case for a covered criterion, unless its Source names a past bug', () => {
   const recs = [{ id: 'C1', kind: 'case' }, { id: 'B-12', kind: 'bug' }];
   const f = (src, sec = '- AC3: C1: reuse') => checkAlreadyCovered(`Ticket: t.md\n\n### TC-1 Check x\n**Priority:** High · **Source:** ${src}\n\n## Already covered\n${sec}\n`, recs);
+  assert.deepEqual(f('T-1 AC3 + atlas a.md · mismatch row 2'), []);
   assert.match(f('T-1 AC3 + atlas a.md')[0].msg, /AC3 is already covered by C1/); assert.equal(f('T-1 AC3 + atlas a.md')[0].line, 4);
   assert.equal(f('T-1 AC2, AC3 + atlas a.md').length, 1); assert.equal(f('T-1 AC 1 and 3').length, 1);
   for (const ok of ['T-1 AC3 + atlas a.md, bug B-12', 'T-1 AC2 + atlas a.md', 'T-1 AC30', 'AC4, decision 3']) assert.deepEqual(f(ok), []);
