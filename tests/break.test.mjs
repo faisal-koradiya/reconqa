@@ -65,3 +65,10 @@ test('break: every atlas field needs a row, and a likely defect in the atlas can
   assert.match(m, /cannot be "none"/);
   assert.equal(msgs(report([row('Title', 'text'), row('Time spent', 'number'), save], '- Negative hours are saved: finding #2'), { atlas }), '');
 });
+
+test('a screenshot named in a break report must be in the project', () => {
+  const report = (p) => `# Break report: F (2026-12-24)\nActions used: 1 of 9\n\n## Findings\n| # | Severity | What I did | What happened | Evidence | Repeated |\n|---|---|---|---|---|---|\n| 1 | major | 1. Save | Two records | ${p} | yes |\n`;
+  const found = (p, o) => checkBreak(report(p), o).problems.some((x) => /screenshot not found/.test(x.message));
+  assert.ok(found('qa/breaks/shots/gone.png', { projectDir: '.' })); assert.ok(found('/home/x/qa/a.png', { projectDir: '.' }));
+  assert.ok(!found('docs/media/stats.png', { projectDir: '.' })); assert.ok(!found('POST /api/loans → 500', { projectDir: '.' }));
+});

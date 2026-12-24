@@ -51,6 +51,7 @@ All notable changes to ReconQA. Versions follow semver.
 - **A step could pass although the app showed another message,** when the expected text had a word like "not" in it. The text is now compared there too.
 - A run report keeps every failed step in its CSV, not only the first, and is refused when it holds something like a token.
 - Setup now keeps the screenshots of failed steps and bugs out of git, not only those of the atlas. `/reconqa:doctor` warns in existing projects.
+- A break report whose screenshot isn't in the project is refused, like run reports and bug drafts already were.
 - The safety check also sees changes to ReconQA's settings after a `cd .reconqa`.
 - `/reconqa:verify` counted the title above a list ("Suspected problems on the sign-up page") as a problem of its own.
 - `/reconqa:reconcile` named the wrong screen for a text that only the "Rules" part of an atlas page mentions.
