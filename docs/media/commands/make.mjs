@@ -29,6 +29,7 @@ table{border-collapse:collapse;margin:10px 0;font-size:16px;width:100%}th,td{bor
 const answer = (n) => JSON.parse(readFileSync(join(film, 'out', `${n}.json`), 'utf8')).result;
 const newest = (dir, re = /\.md$/) => { const d = join(shop, 'qa', dir), f = readdirSync(d).filter((x) => re.test(x)).sort((a, b) => statSync(join(d, b)).mtimeMs - statSync(join(d, a)).mtimeMs)[0]; return `qa/${dir}/${f}`; };
 const file = (f, from) => { let t = readFileSync(join(shop, f), 'utf8'); if (from) t = t.slice(Math.max(0, t.search(from))); return `<style>${css(false)}</style><div class="file">${f}</div>${md(t)}`; };
+const summaryPage = () => { const d = '../release/qa/reports', f = readdirSync(join(shop, d)).find((x) => /^test-summary.*\.html$/.test(x)); return `${d}/${f}`; };
 const talk = (parts) => `<style>${css(true)}</style>${parts.map(([you, n]) => `<div class="you">&gt; ${esc(you)}</div>${n ? md(answer(n)) : ''}`).join('')}`;
 const CLIPS = {
   setup: { cmd: '/reconqa:setup', does: 'It asks one question at a time and writes your settings', page: () => talk([['/reconqa:setup', 'setup-1'], ['yes, local', 'setup-2'], ['no login', 'setup-3'], ['yes', 'setup-4'], ['none', null], ['…', null], ['yes', null]]) + md(`…\n\n${answer('setup-8').match(/\*\*Written\*\*[\s\S]*?(?=\*\*To fix)/)[0]}\n…`), screens: 6 },
@@ -36,7 +37,8 @@ const CLIPS = {
   'write-cases': { film: 'cases', cmd: '/reconqa:write-cases tickets/sign-up.md --go', browser: 'It checks every point of the ticket in the app', does: 'You get test cases, and a page of questions for your team', url: () => newest('reports', /questions\.html$/) },
   'run-cases': { film: 'run', cmd: '/reconqa:run-cases qa/cases/sign-up.md', browser: 'It does the steps of every test case', does: 'You get pass or fail for each step', page: () => file(newest('runs')) },
   'draft-bug': { film: 'bug', cmd: '/reconqa:draft-bug the first mismatch in qa/cases/sign-up.md', browser: 'It repeats the problem and takes a picture', does: 'You get a bug report. Nothing is sent without your yes', page: () => file(newest('bugs')) },
-  'test-summary': { film: 'summary', cmd: '/reconqa:test-summary', does: 'You get one page for your manager, counted from your files', page: () => file(newest('reports', /^test-summary.*\.md$/)) },
+  // Two tickets, two break tests, a checked bug list and a missed bug of the plant shop, in film/release. The page a manager opens.
+  'test-summary': { cmd: '/reconqa:test-summary Release 2.0', does: 'You get one page for your manager, counted from your files', url: () => summaryPage(), screens: 5 },
   break: { cmd: '/reconqa:break sign-up form', browser: 'It tries odd, long and wrong values', does: 'You get every problem with the steps to repeat it', page: () => file(newest('breaks')) },
   'missed-bug': { film: 'missed', cmd: '/reconqa:missed-bug tickets/bug-101.md', browser: 'It checks whether the bug is still there', does: 'You learn why testing missed it, and get a new test case', page: () => file(newest('reports', /^missed-.*\.md$/)) },
 };
@@ -46,6 +48,7 @@ const work = join(film, 'cut'); mkdirSync(work, { recursive: true });
 const b = await chromium.launch({ executablePath: chrome }), p = await b.newPage({ viewport: { width: W, height: H } });
 const ff = (...a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { cwd: work }), enc = ['-r', '25', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '23'];
 const secsOf = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]));
+if (!only.length || only.includes('stills')) { await p.goto(pathToFileURL(join(shop, summaryPage())).href); await p.setViewportSize({ width: W, height: 1120 }); await p.screenshot({ path: join(here, 'manager-page.png') }); await p.setViewportSize({ width: W, height: H }); }
 if (!only.length || only.includes('stills')) for (const [n, cmd] of Object.entries(STILLS)) { await p.setContent(talk([[cmd, n]]) + '<style>body{min-height:0;padding-bottom:26px}</style>'); await p.setViewportSize({ width: W, height: 100 }); await p.screenshot({ path: join(here, `${n}.png`), fullPage: true }); await p.setViewportSize({ width: W, height: H }); console.log(n); }
 for (const [name, c] of Object.entries(CLIPS)) {
   if (only.length && !only.includes(name)) continue;

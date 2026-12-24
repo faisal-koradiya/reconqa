@@ -67,9 +67,13 @@ The time and cost under each clip are from that run, on a very small app. **Your
 
 **When:** somebody asks "how is testing going?". It counts from your files and gives no verdict: the release decision stays with your team.
 
-<img src="media/commands/test-summary.gif" width="720" alt="The summary page: how many cases passed and failed, what to look at first, open bugs, questions for the team and what was not tested.">
+<img src="media/commands/test-summary.gif" width="720" alt="The web page for a manager: a small table with the numbers, what to look at first, results by ticket, bug reports, break tests, and everything else that was found, grouped by importance.">
 
-[Clearer video](media/commands/test-summary.mp4) · 11 seconds, $0.07
+[Clearer video](media/commands/test-summary.mp4) · 17 seconds, $0.05
+
+This one covers a small made-up release: two tickets, two break tests, a checked bug list and a bug that reached users, all from real runs on our practice apps. The top of the page:
+
+<img src="media/commands/manager-page.png" width="640" alt="Test summary for Release 2.0: 24 of 24 test cases run, 10 passed, 12 failed, 2 blocked; one bug reached users; 17 problems from break tests, 2 of them critical. Below, what to look at first, starting with the bug that reached users and the critical ones.">
 
 ## Two more for looking deeper
 

@@ -152,7 +152,7 @@ ReconQA does the steps again before it writes anything, so you don't report some
 /reconqa:test-summary
 ```
 
-<img src="media/hands-on/summary.png" width="700" alt="Web page Test summary: 12 of 12 test cases run, 5 passed, 7 failed, 1 written-up bug open, 3 questions for the team, then a list of the failures">
+<img src="media/hands-on/summary.png" width="700" alt="Web page Test summary: a small table with 12 of 12 test cases run, 5 passed, 7 failed, then what to look at first, starting with a bug that reached users">
 
 **What you get:** a page in `qa/reports/` that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release". That is your team's decision.
 

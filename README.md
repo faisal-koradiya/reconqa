@@ -145,6 +145,15 @@ This run found 5 problems in 3 minutes, and we repeated all 5 by hand. It also m
 
 </details>
 
+<details>
+<summary><b>See the page <code>/reconqa:test-summary</code> makes for your manager</b></summary>
+
+<p align="center"><img src="docs/media/commands/manager-page.png" alt="Test summary for Release 2.0: a small table with the numbers (24 of 24 test cases run, 10 passed, 12 failed, 2 blocked), then what to look at first, starting with a bug that reached users and the critical problems." width="700"></p>
+
+Two tickets and two break tests on our practice apps. A script counts the numbers, so the AI can't make them up, and it never says "ready to release": that is your team's decision. [Watch it as a clip](docs/COMMANDS.md#6-test-summary)
+
+</details>
+
 Also new in 1.0: a second, independent check on every ticket, the page for your team, a practice app, and a setup that asks one question at a time.
 [All 16 commands](docs/USER-GUIDE.md#13-all-commands) · [changelog](CHANGELOG.md)
 

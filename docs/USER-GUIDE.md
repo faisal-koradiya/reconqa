@@ -620,7 +620,8 @@ It is about the tests, not about people: the report names nobody.
 /reconqa:test-summary Release 4.2
 ```
 
-makes one page with the number of cases that passed, failed or were never run, the open bugs and questions, and what was not tested. You find it in
+makes one page: the numbers in a small table, what to look at first, results by ticket, open bug reports and questions, and what was not tested. Problems found with
+`/reconqa:break`, `/reconqa:verify` and `/reconqa:missed-bug` are on it too. ([See it](COMMANDS.md#6-test-summary).) You find it in
 `qa/reports/` as text and as a web page (`.html`) that you can open, print or send. The numbers are counted from your files, not written by the AI. It never says "ready to release":
 that is your team's decision. Read it before you send it, because names in the texts are not checked.
 
