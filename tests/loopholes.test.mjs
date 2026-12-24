@@ -13,7 +13,7 @@ import { observedAtlas as observedKb } from '../plugins/reconqa/scripts/lib/kb.m
 import { readHistory, historyLines, checkAlreadyCovered } from '../plugins/reconqa/scripts/lib/history.mjs';
 import { csvRecords, shiftedRows, parseCsv } from '../plugins/reconqa/scripts/lib/csv.mjs';
 import { evidenceFiles, checkRun, toCsv } from '../plugins/reconqa/scripts/check-run.mjs';
-import { collect, toMarkdown } from '../plugins/reconqa/scripts/test-summary.mjs';
+import { collect, toMarkdown, toHtml } from '../plugins/reconqa/scripts/test-summary.mjs';
 import { splitList } from '../plugins/reconqa/scripts/verify.mjs';
 import { checkAtlas } from '../plugins/reconqa/scripts/check-atlas.mjs';
 import { checkBreak } from '../plugins/reconqa/scripts/check-break.mjs';
@@ -159,4 +159,12 @@ test('verify: a title above the list is no suspected problem, a real first sente
   const v = splitList('Suspected problems on the sign-up page\n\n- a\n- b\n');
   assert.deepEqual(v.map((x) => [x.text, x.heading]), [['a', 'Suspected problems on the sign-up page'], ['b', 'Suspected problems on the sign-up page']]);
   for (const first of ['Login is broken', 'Bugs appear twice in the list', 'Problems with saving the form']) assert.equal(splitList(`${first}\n\n- a\n`).length, 2, first);
+});
+
+test('test summary: tickets with other priority words share one order; no pointers into the cases file; whole words in headings', () => {
+  const file = (n, p) => ({ file: `qa/cases/${n}.md`, text: `# Test cases: ${n}\n\n### TC-${n}-001 Case ${n}\n**Priority:** ${p}\n| 1 | a | b |\n` });
+  const run = (n) => ({ file: `${n}.md`, text: `# Test run\n\n**Cases:** qa/cases/${n}.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-${n}-001 | failed | 1 | wrong (see mismatch 2) |\n` });
+  const md = toMarkdown(collect({ cases: [file('A', 'P3'), file('B', 'Medium'), file('C', 'P1'), file('D', 'High')], bugs: [], runs: ['A', 'B', 'C', 'D'].map(run) }), { date: '2026-12-24', priorities: ['P1', 'P2', 'P3'] });
+  assert.deepEqual([...md.matchAll(/^- Failed: TC-(.)/gm)].map((m) => m[1]), ['C', 'D', 'B', 'A']);
+  assert.doesNotMatch(md, /mismatch 2/); assert.match(toHtml(md), /th\{[^}]*overflow-wrap:normal/);
 });

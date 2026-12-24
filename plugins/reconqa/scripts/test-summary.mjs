@@ -18,7 +18,8 @@ import { isMain, inside, relPath } from './lib/paths.mjs';
 import { today } from './lib/today.mjs';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
+// "(see mismatch 2)" points into the cases file: it says nothing to the reader of this page.
+const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s*\((?:see )?mismatch(?: row)? \d+\)/gi, '').replace(/\((?:see )?mismatch(?: row)? \d+, /gi, '(').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
 const listed = (text, name) => (text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im'))?.[1] ?? '').split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, '').trim());
 
 // What the app showed, from the mismatch row a case points to ("mismatch row 4"): fuller than the words in its Expected cell.
@@ -89,7 +90,9 @@ export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Cri
   const first = [];
   for (const e of d.escaped ?? []) first.push(`Reached users and still in the app when last checked: ${e.id} ${short(e.title, 140)}`);
   // A problem seen while the cases were written counts as much as a failed run, and the most important one comes first.
-  const pr = (f) => { const i = priorities.findIndex((x) => x.toLowerCase() === String(f.priority ?? '').toLowerCase()); return i < 0 ? priorities.length : i; };
+  // Files of several teams can use other words than the settings: the usual ones are placed on the same scale, 0 (first) to 1.
+  const USUAL = { critical: 0, highest: 0, blocker: 0, p0: 0, high: 0, p1: 0, major: 0, medium: 0.5, normal: 0.5, p2: 0.5, low: 1, lowest: 1, minor: 1, trivial: 1, p3: 1, p4: 1 };
+  const pr = (f) => { const w = String(f.priority ?? '').trim().toLowerCase(), i = priorities.findIndex((x) => x.toLowerCase() === w); return i >= 0 ? i / Math.max(1, priorities.length - 1) : USUAL[w] ?? 0.5; };
   const broken = T.flatMap((t) => [...t.failed.map((f) => ({ p: pr(f), l: `Failed: ${f.id} ${short(f.title, 90)} (${t.title})${f.note ? `: ${short(f.note, 140)}` : ''}` })),
     ...t.expected.map((f) => ({ p: pr(f), l: `Seen in the app when the case was written, ${f.again ? 'could not be run again' : 'not run yet'}: ${f.id} ${short(f.title, 90)} (${t.title})${f.shows ? `: ${short(f.shows, 160)}` : ''}${f.again ? ` [not run again: ${short(f.again, 110)}]` : ''}` }))]);
   first.push(...broken.sort((a, b) => a.p - b.p).map((x) => x.l));
@@ -146,7 +149,7 @@ export function toHtml(md) {
 @media (prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#e8ecf1;--soft:#a3aebc;--line:#303946;--head:#1b212a}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:900px;margin:0 auto;padding:32px 16px 56px;overflow-wrap:anywhere}
 h1{font-size:1.7rem;line-height:1.25;margin:0 0 4px}h1+p{color:var(--soft);margin:0 0 20px}h2{font-size:1.15rem;margin:32px 0 8px}p{margin:6px 0}ul{margin:0;padding-left:20px}li{margin:4px 0}
-.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--head);font-weight:600}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--head);font-weight:600;overflow-wrap:normal}
 hr{border:0;border-top:1px solid var(--line);margin:32px 0 12px}hr+p{color:var(--soft);font-size:.9rem}
 @media print{:root{--bg:#fff;--ink:#000;--soft:#444;--line:#bbb;--head:#eee}main{padding:0;max-width:none}h2{break-after:avoid}tr,li{break-inside:avoid}}
 </style></head><body><main>
