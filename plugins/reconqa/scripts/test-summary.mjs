@@ -73,12 +73,14 @@ export function collect({ cases, runs, bugs, missed = [], breaks = [], verifies 
         const was = last.get(s.id), judged = ['passed', 'failed'].includes(was?.result);
         if (judged && s.result === 'blocked') { was.note = `${was.note ? `${was.note}; ` : ''}${was.result} on ${was.date}, blocked on ${r.header.date}${s.note ? `: ${s.note}` : ''}`; was.stale = true; continue; }
         // Failed and then passed on the same version: nobody fixed it in between, so it comes and goes.
-        const back = s.result === 'passed' && was && was.version === r.header.version && (was.result === 'failed' || was.flaky) ? `failed on ${was.flaky ?? was.date}, passed on ${r.header.date}, same version: it may come and go` : '';
+        const back = s.result === 'passed' && was && was.version === r.header.version && (was.result === 'failed' || was.flaky) ? `failed on ${was.flaky ?? was.date}, passed on ${r.header.date}, ${/not shown/i.test(was.version ?? 'not shown') ? 'the app shows no version: fixed, or it comes and goes' : 'same version: it may come and go'}` : '';
         if (s.result !== 'not run' || !was) last.set(s.id, { ...s, note: [s.note, back].filter(Boolean).join('; '), flaky: back ? was.flaky ?? was.date : undefined, date: r.header.date, version: r.header.version, observed: (r.sections.find((x) => x.id === s.id)?.rows ?? []).some((x) => x.result === 'observed') });
       }
     }
     const n = { passed: 0, failed: 0, blocked: 0, 'not run': 0 };
     for (const k of ks) n[last.get(k.id)?.result ?? 'not run']++;
+    // Differences that a failed (or expected to fail) case already shows on the page: not a second time as "may be a bug".
+    const shown = new Set(ks.filter((k) => last.get(k.id)?.result !== 'passed').flatMap((k) => [rowOf(last.get(k.id)?.note), ...(k.rows.some((r) => /currently fails/i.test(r.expected)) ? [rowOf(k.rows.map((r) => r.expected).join(' '))] : [])]).filter(Boolean));
     return {
       file, title: (text.match(/^#\s+(?:Test cases:\s*)?(.+)$/m)?.[1] ?? file.split('/').pop().replace(/\.md$/, '')).trim(),
       checked: text.match(/Checked live:\s*([\d-]+)/)?.[1] ?? null, cases: ks.length, n,
@@ -92,7 +94,7 @@ export function collect({ cases, runs, bugs, missed = [], breaks = [], verifies 
       gone: [...last.values()].filter((x) => ['failed', 'blocked'].includes(x.result) && !ks.some((k) => k.id === x.id)).map((x) => ({ id: x.id, result: x.result, note: x.note, date: x.date })),
       runs: [...new Set([...last.values()].filter((x) => x.result !== 'not run').map((x) => `${x.date}${x.version && !/not shown/i.test(x.version) ? `, version ${x.version}` : ''}`))],
       versions: [...new Set([...last.values()].map((x) => x.version).filter((v) => v && !/not shown/i.test(v)))],
-      questions: f.questions.filter((q) => !q.bug), likely: [...f.questions.filter((q) => q.bug).map((q) => q.app || q.ticket), ...f.bugs],
+      questions: f.questions.filter((q) => !q.bug), likely: [...f.questions.filter((q) => q.bug && !shown.has(q.cells?.[0])).map((q) => q.app || q.ticket), ...f.bugs],
       notChecked: listed(text, 'Not checked').filter((l) => !/^(none|nothing)\b/i.test(l)),
     };
   }).filter((t) => t.cases);
@@ -130,13 +132,16 @@ export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Cri
   const worst = (t, id) => T.filter((x) => [...x.failed, ...x.expected].some((k) => k.id === id)).length === 1 && bugs.some((b) => b.severity && (rank(b) === 0 || /^(critical|blocker)$/i.test(b.severity)) && b.from.split(/[\s,;`]+/).includes(id));
   const group = (p) => (p < 0.34 ? 1 : p < 0.67 ? 2 : 3);
   for (const e of esc_) items.push({ g: 0, p: 0, l: `${lead(e.title)} · reached users, still in the app when last checked · ${e.id}` });
-  for (const b of br) for (const f of b.findings.filter((x) => x.severity !== 'minor')) items.push({ g: 1, p: f.severity === 'critical' ? -1 : 0.1, l: `${lead(f.what)} · break test, ${f.severity || 'no severity'}${f.once ? ', seen once' : ''} · ${b.area}` });
+  // "(same as TC-A-004)" in a break report: one line on this page, with the higher severity.
+  const onPage = new Set(T.flatMap((t) => [...t.failed, ...t.expected].map((k) => k.id))), twin = new Map();
+  for (const b of br) for (const f of b.findings) { f.same = (f.what.match(/\bsame as ([A-Z][\w-]*\d)\b/)?.[1]); if (f.same && onPage.has(f.same)) twin.set(f.same, f.severity === 'critical' ? -1 : f.severity === 'major' ? 0 : 1); else f.same = null; }
+  for (const b of br) for (const f of b.findings.filter((x) => x.severity !== 'minor' && !x.same)) items.push({ g: 1, p: f.severity === 'critical' ? -1 : 0.1, l: `${lead(f.what)} · break test, ${f.severity || 'no severity'}${f.once ? ', seen once' : ''} · ${b.area}` });
   // Cases of one ticket that point to the same difference are one problem: one line, every case named.
   const joined = (list, t, how) => { const by = new Map();
-    for (const f of list) { const row = f.row ?? rowOf(f.note), k = row ? `r${row}` : f.id, x = by.get(k), p = worst(t, f.id) ? -1 : pr(f); if (x) { x.fs.push(f); x.p = Math.min(x.p, p); } else by.set(k, { p, fs: [f] }); }
+    for (const f of list) { const row = f.row ?? rowOf(f.note), k = row ? `r${row}` : f.id, x = by.get(k), p = worst(t, f.id) ? -1 : Math.min(pr(f), twin.get(f.id) ?? 1); if (x) { x.fs.push(f); x.p = Math.min(x.p, p); } else by.set(k, { p, fs: [f] }); }
     for (const { p, fs } of by.values()) { const parts = fs.map((f) => short(f.shows ?? f.note).match(/^(.*?)(?:(?:^|; )((?:failed|passed) on \d{4}-.*))?$/)); // what is wrong, and what other runs said
       const what = [...new Set(parts.map((m) => m[1]).filter(Boolean))].join('; '), hist = [...new Set(parts.map((m) => m[2]).filter(Boolean))].join('; ');
-      items.push({ g: group(p), p, l: `${what ? `${lead(what, 400)} · ` : ''}${how(fs)}${hist ? ` (${hist})` : ''} · ${fs.map((f) => `${f.id} ${short(f.title, 90)}`).join('; ')} (${t.title})` }); } };
+      items.push({ g: group(p), p, l: `${what ? `${lead(what, 400)} · ` : ''}${how(fs)}${fs.some((f) => twin.has(f.id)) ? ', also in a break test' : ''}${hist ? ` (${hist})` : ''} · ${fs.map((f) => `${f.id} ${short(f.title, 90)}`).join('; ')} (${t.title})` }); } };
   for (const t of T) {
     joined(t.expected, t, (fs) => { const why = [...new Set(fs.map((f) => short(f.again, 110)).filter(Boolean))]; return `seen when the case was written, ${why.length ? `could not be run again (${why.join('; ')})` : 'not run yet'}`; });
     joined(t.failed, t, () => 'failed');

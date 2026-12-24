@@ -11,7 +11,7 @@
 // Exit 0 = clean, 1 = problems (with line numbers), 2 = usage/config error.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { load } from './lib/kit.mjs';
+import { load, looksSecret, looksAssignedSecret } from './lib/kit.mjs';
 import { parseCases } from './check-cases.mjs';
 import { cells, csvCell, BOM } from './lib/table.mjs';
 import { isMain } from './lib/paths.mjs';
@@ -105,11 +105,13 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
       if (['fail', 'blocked'].includes(row.result)) stopped = true;
       if (row.result === 'not run' && !stopped && s.rows.some((x) => x.result !== 'not run')) bad(row.line, `${s.id} step ${row.n}: "not run" although no step before it failed: run it, or mark it blocked with the reason`);
       const want = src?.rows[idx]?.expected ?? '';
-      if (!old && row.result === 'pass' && !EXCUSED.test(want)) {
+      if (!old && row.result === 'pass' && !EXCUSED.test(want.replace(/«[^»]*»/g, '«»'))) { // a "not" inside the app's own text excuses nothing
         const gone = [...want.matchAll(/«([^»]+)»/g)].map((m) => sameText(m[1])).filter((q) => !sameText(row.actual).includes(q));
         if (gone.length) bad(row.line, `${s.id} step ${row.n}: "pass", but Actual does not show ${gone.map((q) => `«${q}»`).join(', ')}. Look at the page again: write the exact text it shows, or mark the step fail`);
       }
       if (!old && row.result === 'pass' && /currently fails/i.test(want) && !/\bdata of (?:mismatch )?row \d+/i.test(row.actual)) bad(row.line, `${s.id} step ${row.n}: "pass", but the case says this currently fails. Try it once more with the data that showed the problem (the mismatch row). Still wrong: mark it fail. Right: write "tried with the data of row <n>: <what it shows>" in Actual`);
+      if (!old && row.result === 'observed' && /currently fails/i.test(want)) bad(row.line, `${s.id} step ${row.n}: this step says what is right ("currently fails"), so "observed" would hide a known problem: mark it pass, fail or blocked`);
+      if (!old && row.result === 'not run' && !held && stopped && !row.actual) bad(row.line, `${s.id} step ${row.n}: run it if it can still be done as written after the failed step, or say in Actual why it can't ("no record was saved")`);
       if (row.result !== 'not run' && !row.actual) bad(row.line, `${s.id} step ${row.n}: Actual is empty; say what the app did`);
     });
     const expected = caseResult(s.rows);
@@ -138,10 +140,13 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
     if (got.result !== 'passed' && !r.note) bad(r.line, `summary: ${r.id} is ${got.result}; add a short note why`);
     if (got.result === 'passed' && got.section.rows.some((x) => x.result === 'observed') && !r.note) bad(r.line, `summary: ${r.id} has an observed step; add a short note saying what to look at`);
     const firstBad = got.section.rows.find((x) => ['fail', 'blocked'].includes(x.result))?.n;
+    const failed = got.section.rows.filter((x) => x.result === 'fail').map((x) => x.n);
+    if (!old && failed.length > 1 && failed.some((n) => !new RegExp(`\\b${n}\\b`).test(r.note ?? ''))) bad(r.line, `summary: ${r.id} failed at steps ${failed.join(', ')}: the note says what went wrong at each ("step ${failed[0]}: …; step ${failed[1]}: …")`);
     if (firstBad && String(r.step) !== String(firstBad)) bad(r.line, `summary: ${r.id} failed or blocked step should be ${firstBad}`);
   }
   for (const id of results.keys()) if (!seen.has(id)) bad(results.get(id).section.line, `${id}: missing from the summary table`);
   if (run.totals) for (const k of CASE) if (run.totals[k] !== counts[k]) bad(run.totals.line, `Result line says ${run.totals[k]} ${k}, the sections give ${counts[k]}`);
+  run.lines.forEach((l, i) => { if (looksSecret(l) || looksAssignedSecret(l) || /[?&](?:\w*token|code|key|api_?key|secret|sig(?:nature)?|session\w*|password)=[^\s&"'»)]{4,}/i.test(l)) bad(i + 1, 'something like a token or key is written here: remove it, and write addresses without the part after "?"'); });
   // Passwords don't belong in a run report, even throwaway ones.
   let inData = false;
   run.lines.forEach((l, i) => {
@@ -154,8 +159,8 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
 export function toCsv(results) {
   const rows = [['case_id', 'title', 'result', 'failed_or_blocked_step', 'actual', 'evidence']];
   for (const [id, { section, result }] of results) {
-    const badRow = section.rows.find((r) => ['fail', 'blocked'].includes(r.result));
-    rows.push([id, section.title, result, badRow ? String(badRow.n) : '', badRow?.actual ?? '', section.evidence?.text ?? '']);
+    const badRows = section.rows.filter((r) => ['fail', 'blocked'].includes(r.result));
+    rows.push([id, section.title, result, badRows.map((r) => r.n).join(', '), badRows.length > 1 ? badRows.map((r) => `step ${r.n}: ${r.actual}`).join(' / ') : badRows[0]?.actual ?? '', section.evidence?.text ?? '']);
   }
   return rows.map((r) => r.map((c) => csvCell(c.replace(/«|»/g, '"'))).join(',')).join('\n') + '\n';
 }

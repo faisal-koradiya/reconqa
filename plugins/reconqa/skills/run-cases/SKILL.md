@@ -23,6 +23,8 @@ or redirects.
    and stop.
 3. Read the cases file. If the user named case ids, run only those; otherwise run all cases in file
    order. Write them in the report's `Selected` line (`all`, or the ids). Every selected case gets a section, also one that was not run. Ignore the "Mismatches / questions" section, but keep it in mind for notes.
+   Read section A (Safety) of `${CLAUDE_PLUGIN_ROOT}/skills/explore/app-rules.md` too: it says what may go into a file. From a failed request only the method, the path
+   without the part after "?", and the status; never a body, a token or other people's data.
 4. If more cases than `run.max_cases` would run, say how many and ask before starting.
 5. Read the atlas file(s) the cases file names, to know screens and messages.
 6. Read the app-driver guide (the pre-flight JSON's `driver_guide`, i.e. `${CLAUDE_PLUGIN_ROOT}/adapters/app/<capabilities.app_driver.tool>.md`)
@@ -95,11 +97,14 @@ For each case, in order:
 4. **After a fail or blocked step**, take one screenshot into the shots folder named
    `<case id>-step<n>.png` and check the file exists. **Blocked:** mark the remaining steps `not run` and move on.
    **Failed:** one problem must not hide the next. If a following step can still be done exactly as written (only a text, number or order was wrong, the
-   record is there), do it and give it its own result; the Note then names every failed step. Mark `not run` only what can't be done any more
-   (nothing was saved, the screen didn't open).
+   record is there), do it and give it its own result; the Note then says what went wrong at every failed step. Mark `not run` only what can't be done any more, with
+   the reason in Actual (nothing was saved, the screen didn't open). **Never go on to a step that deletes, sends, confirms or pays when the failed step was about which
+   record, person, number or amount it concerns.**
    `run.screenshots: every-step` means one screenshot after every step.
 5. **Write the case section to the report now**, before the next case, and update the summary
    table and Result line. Tell the user one line, e.g. `3/14 TC-REG-003: passed`.
+
+The Note starts with what it means for a user ("a member can delete other people's loans", not "Delete is shown"): it is the line a manager reads.
 
 **Notice more than the case asks.** An error in the console, a failed request, a wrong word, something missing or broken on a screen you pass: one line
 under `## Also seen` (case, screen, exact text). It does not change the case's result.

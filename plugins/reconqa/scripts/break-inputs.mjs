@@ -30,7 +30,7 @@ export function catalogue(prefix = 'reconqa') {
     date: [['not-a-leap-day', '2026-02-29'], ['leap-day', '2024-02-29'], ['year-1900', '1900-01-01'], ['year-9999', '9999-12-31'], ['month-13', '2026-13-01'], ['other-order', '31/12/2026'], ['empty', '']].map(([id, value]) => ({ id, value })),
     json: [{ id: 'string', value: 'text', for: 'number fields' }, { id: 'number', value: 123, for: 'string fields' }, { id: 'true', value: true }, { id: 'null', value: null }, { id: 'array', value: [] }, { id: 'object', value: {} }],
     actions: [['submit-twice', 'submit twice quickly'], ['create-3-times', 'repeat the same create 3 times'], ['back-during-save', 'back during save'], ['reload-during-save', 'reload during save'],
-      ['change-after-error', 'change a field after its error appeared'], ['leave-and-return', 'leave and come back']].map(([id, what]) => ({ id, what })),
+      ['change-after-error', 'change a field after its error appeared'], ['leave-and-return', 'leave and come back'], ['actions-twice', 'use every harmless action of a saved record twice in a row, also on the records with the largest and smallest value, then reload']].map(([id, what]) => ({ id, what })),
   };
 }
 

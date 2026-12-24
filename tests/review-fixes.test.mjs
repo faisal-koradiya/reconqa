@@ -115,7 +115,7 @@ test('decisions: no quoted screen text; feature folders must be plain names', ()
 
 test('import refuses real email addresses unless --allow-personal; reworded injections are flagged', () => {
   const dir = copy();
-  writeFileSync(join(dir, 'team.md'), '# Login\nAsk jane.doe@company.com if login fails.\n');
+  writeFileSync(join(dir, 'team.md'), '# Login\nAsk jane.doe@company.example if login fails.\n');
   assert.equal(kb(['import', join(dir, 'team.md'), '--project', dir], quiet), 1);
   assert.ok(!existsSync(join(dir, 'qa/sources/team.md')));
   assert.equal(kb(['import', join(dir, 'team.md'), '--allow-personal', '--project', dir], quiet), 0);
@@ -160,7 +160,7 @@ test('break reports may not hold real email addresses; crash text is redacted', 
   const { checkBreak } = await import('../plugins/reconqa/scripts/check-break.mjs');
   const { findCrashes } = await import('../plugins/reconqa/drivers/android/core.mjs');
   const row = (x) => `# Break report: A (d)\nActions used: 1 of 2\n## Findings\n| # | Severity | What I did | What happened | Evidence | Repeated |\n|---|---|---|---|---|---|\n| 1 | minor | 1. Do it | ${x} | log | yes |\n## Held up well\n## Test data left behind\n`;
-  assert.match(checkBreak(row('mail to jane.doe@realcompany.com'), { old: true }).problems.map((p) => p.message).join(), /real-looking email/);
+  assert.match(checkBreak(row('mail to jane.doe@realcompany.example'), { old: true }).problems.map((p) => p.message).join(), /real-looking email/);
   assert.deepEqual(checkBreak(row('mail to qa1@example.test'), { old: true }).problems, []);
   const c = findCrashes('FATAL EXCEPTION: main\nProcess: a.b, PID: 1\njava.lang.X: token=abc123 password: hunter2 Bearer xyz.abc', 'a.b')[0].text;
   assert.doesNotMatch(c, /abc123|hunter2|xyz\.abc/);

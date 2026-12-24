@@ -297,8 +297,10 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
   }
   if (tool === 'Bash' || tool === 'PowerShell') {
     const cmd = String(args.command ?? '');
-    if (PENDING.test(cmd)) return deny('shell access to .reconqa/pending/ is blocked.');
-    if (CREATED_LIST.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
+    // "cd .reconqa && sed -i … kit.yml": the file rules below look for the whole path.
+    const full = /\b(?:cd|pushd|Set-Location)\s+["']?[^;&|\n]*\.reconqa\b/i.test(cmd) ? cmd.replace(/(^|[\s"'=<>])(?:\.[\\/])?(kit(?:\.local)?\.ya?ml|created\.json|pending|connectors|test-files)\b/g, '$1.reconqa/$2') : cmd;
+    if (PENDING.test(full)) return deny('shell access to .reconqa/pending/ is blocked.');
+    if (CREATED_LIST.test(full) && SHELL_FILE_WRITE.test(cmd)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
     const plain = unquote(cmd);
     if (SHELL_WRITES.some((re) => re.test(cmd) || re.test(plain))) return deny('writes to an external tool through the shell are blocked. Use the tracker tool so the write can be checked and approved.');
     if (DEVICE_WRITES.some((re) => re.test(cmd))) return deny('writes to a device through the shell (adb, MQTT publish, serial port) are blocked. ReconQA drives devices only through a driver tool that the gate checks.');
@@ -312,9 +314,9 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     }
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };
-    if (CONNECTOR_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: CONNECTOR_ASK };
-    if (TEST_FILES_RE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: files in .reconqa/test-files/ may be uploaded to the test app without a question. Make them with `test-file.mjs` instead; approve only if this copies nothing private.' };
-    if (KIT_FILE.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: this shell command may change the ReconQA config. Check it before approving.' };
+    if (CONNECTOR_FILE.test(full) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: CONNECTOR_ASK };
+    if (TEST_FILES_RE.test(full) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: files in .reconqa/test-files/ may be uploaded to the test app without a question. Make them with `test-file.mjs` instead; approve only if this copies nothing private.' };
+    if (KIT_FILE.test(full) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: 'ReconQA: this shell command may change the ReconQA config. Check it before approving.' };
     return none();
   }
   if (!tool.startsWith('mcp__')) return none();

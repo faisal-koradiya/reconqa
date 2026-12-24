@@ -7,7 +7,7 @@
 Test cases, test runs and bug reports for **websites, Android apps and REST APIs**.<br>
 Built for manual testers. It works inside [Claude Code](https://claude.com/claude-code), Anthropic's AI tool (paid Claude plan needed). No coding: you type short commands there, and the guide gives you every line.
 
-<sub>Tested on old versions of Grafana and Kanboard with bugs real users reported: the same known bugs as Claude alone (7 of 8), and 24 other real problems against 18, at about 4 times the cost. [Results](#proof-real-apps-real-bugs)</sub>
+<sub>In our tests on two real apps it found the same known bugs as Claude without ReconQA, and more other problems. It also costs more. [Results](#proof-real-apps-real-bugs)</sub>
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-1.0.1-blue)
@@ -98,9 +98,9 @@ did know. Goals written down before the runs: 5 of 5 met on Grafana, 3 of 5 on K
 - **An early test of 0.5** met only 4 of its 10 goals. It is why ReconQA works the way it does today. [Results](evals/benchmark/v8/RESULTS.md)
 </details>
 
-**Before 1.0.1 we tried to break ReconQA itself:** five stories, among them a new practice app with 8 hidden bugs and a messy list of 9 reports from support. It found all 8 bugs and judged
-all 9 reports correctly. The same runs showed us weak spots: a bug could stay hidden behind another one in the same test case. That is fixed. These are our own checks, scored by us, without a
-comparison. [What we ran and what went wrong](evals/release-checks/1.0.1.md)
+**Before 1.0.1 we tested ReconQA itself with five exercises.** In one, we hid 8 bugs in a small practice app, and ReconQA found all 8. In another, it judged all 9 reports of a messy bug list
+correctly. We also found weak spots and fixed them. We planted most of these bugs and scored the results ourselves, so this proves less than the tests above.
+[What we ran and what went wrong](evals/release-checks/1.0.1.md)
 
 [All tests and what they don't show](docs/RESULTS.md) · <sub>Grafana, Moodle, Nextcloud and Kanboard belong to their owners. ReconQA is not affiliated with or endorsed by them.</sub>
 
@@ -136,16 +136,17 @@ flowchart LR
 | `/reconqa:draft-bug TC-004 step 2` | A bug report. It is sent only if you say yes |
 | `/reconqa:kb answer …` | Your team's decision, saved, so nobody has to ask again |
 | `/reconqa:break sign-up form` | "Monkey testing" with a plan: odd inputs, double clicks, reloads while saving. Steps to repeat every problem, and a list of what was tried |
-| `/reconqa:missed-bug tickets/bug-101.md` | **New in 1.0.** Why testing missed a customer's bug, and a check for next time |
-| `/reconqa:test-summary Release 4.2` | **New in 1.0.** One page for your manager, counted from your files |
-| `/reconqa:connect zephyr` | **New in 1.0.** Your team's tool connected, step by step |
+| `/reconqa:missed-bug tickets/bug-101.md` | Why testing missed a customer's bug, and a check for next time |
+| `/reconqa:test-summary Release 4.2` | One page for your manager, counted from your files |
+| `/reconqa:connect zephyr` | Your team's tool connected, step by step |
 
 <details>
 <summary><b>Watch <code>/reconqa:break</code> on a real form (51 seconds)</b></summary>
 
 <p align="center"><img src="docs/media/break-kanboard.gif" alt="A real run on Kanboard's new task form. A title of only spaces is accepted and makes a card without a name. Script code is shown as plain text. The estimate 1e309 is saved as INF hours, and that task can't be saved again. A very long word makes the page too wide. At the end ReconQA deletes its own test tasks." width="800"></p>
 
-This run found 5 problems in 3 minutes, and we repeated all 5 by hand. It also missed two, so 1.0.1 has to account for every value it did not try: 6 problems in 19 minutes. [Both reports and what they missed](docs/media/break/)
+This run with 1.0.0 found 5 problems in 3 minutes ($0.96), and all 5 were real. It missed two others. So 1.0.1 must list every value it did not try. A test version of it found 6 problems, with the two
+missed ones among them, but needed 19 minutes and $3.51. [Both reports and what they missed](docs/media/break/)
 
 </details>
 
@@ -158,12 +159,11 @@ Two tickets and two break tests on our practice apps. A script counts the number
 
 </details>
 
-**New in 1.0.1:** it is much harder for a problem to get lost between a check and its report.
-- Every difference gets its own test case, and a run carries on after a failed step where it can, so one bug can't hide the next.
-- A known problem that suddenly "passes" is tried again with the data that showed it.
+**New in 1.0.1:** it is harder for a problem to get lost between a check and its report. ([How to update](docs/USER-GUIDE.md#45-update-to-a-new-version))
+- Every difference gets its own test case, and a run carries on after a failed step where it can. So one bug is less likely to hide the next.
+- If a known bug suddenly passes, ReconQA tests it again with the data that showed the bug.
 - The page for your manager also has the problems from `/reconqa:break` and `/reconqa:verify`, with the most serious first.
 
-New in 1.0: a second, independent check on every ticket, the page for your team, a practice app, and a setup that asks one question at a time.
 [All 16 commands](docs/USER-GUIDE.md#13-all-commands) · [changelog](CHANGELOG.md)
 
 ## Is this for me?
@@ -244,7 +244,7 @@ cd reconqa/examples/first-try
 claude --plugin-dir ../../plugins/reconqa
 ```
 
-Say yes to both helpers (`practice-app` and `playwright`), then type `/reconqa:write-cases tickets/sign-up.md --go`. Say yes to
+Trust the folder (press the down arrow to "Yes"), say yes to both helpers (`practice-app` and `playwright`), then type `/reconqa:write-cases tickets/sign-up.md --go`. Say yes to
 the browser, to saving files in this folder, and to `node` commands (ReconQA's own checks on its files). You need Google Chrome.
 
 **What you should see:** a browser window in which ReconQA tries the sign-up form, and after a few minutes `qa/cases/sign-up.md` and
@@ -261,7 +261,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, four MCP servers written from
-scratch, 421 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
+scratch, 426 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

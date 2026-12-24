@@ -163,7 +163,8 @@ Claude account. If it asks whether you trust the folder, the first choice may be
 
 ### 4.3 Get ReconQA
 
-If you don't have Git: on Mac, typing `git` in the terminal offers to install it; on Windows,
+If you don't have Git: on a Mac, type `git --version`. If a window offers to install the command line developer tools, click **Install**, wait until
+it has finished (it can take several minutes), and go on. On Windows,
 download it from [git-scm.com](https://git-scm.com). On Windows, don't skip this: ReconQA's safety check needs it. Then, in a new terminal:
 
 ```
@@ -196,6 +197,20 @@ Each line should finish with a short success message. If you see an error instea
 Restart Claude Code (type `/exit`, then `claude` again). Type `/reconqa` and you should see the
 ReconQA commands in the list. Type `/exit` to leave.
 
+### 4.5 Update to a new version
+
+In a new terminal (not inside Claude Code), one line at a time:
+
+```
+cd Documents/reconqa
+git pull
+claude plugin marketplace update reconqa
+claude plugin update reconqa@reconqa
+```
+
+The last line says from which version to which, or that you already have the newest. Then start Claude Code again. `claude plugin list` shows the version you have.
+Your own files (`qa/`, `.reconqa/`, `tickets/`) stay as they are. Did you download the ZIP? Then download it again, replace the folder `reconqa`, and type the last two lines.
+
 ## 5. Your first try (10 minutes, practice app included)
 
 ReconQA comes with a tiny practice app: the sign-up page of a made-up plant shop. It runs only on your computer.
@@ -225,7 +240,8 @@ You need Google Chrome, and the install steps from [section 4](#4-install-step-b
    Claude may ask permission first, with a question like "Do you want to proceed?". Say **yes** to:
    - `playwright` (the browser)
    - saving files in this practice folder (`qa/` and `.reconqa/`)
-   - `node` commands with both `reconqa` and `scripts` in the path (ReconQA's own checks)
+   - commands that start with `node` and have both words `reconqa` and `scripts` in the line. These are ReconQA's own checks, for example
+     `node "/…/plugins/reconqa/scripts/check-cases.mjs" --project . qa/cases/sign-up.md`
 
    If it asks for anything else and you're not sure, pick **No**. Nothing breaks.
 5. Usually after 3 to 10 minutes it tells you where it saved its work. Open these two files, in
@@ -743,10 +759,11 @@ Claude Code asks before doing things. Here is what you'll see with ReconQA:
 
 | Question about | What it is | Usual answer |
 |---|---|---|
-| Running `node` with `reconqa` and `scripts` in the path | ReconQA's own checks | Yes. You can choose "don't ask again". |
+| A command that starts with `node` and has the words `reconqa` and `scripts` in it | ReconQA's own checks | Yes. You can choose "don't ask again". |
 | Browser actions (`playwright`) | Clicking and typing in your app | Yes, while exploring. |
 | Writing files in `qa/` | Saving the atlas, cases or bugs | Yes. |
 | Changing `.reconqa/kit.yml` | Changing your settings | Read what changes first. |
+| Changing `.claude/settings.local.json` | Claude Code will stop asking for the things listed there, for example the browser | Yes for the practice app. On a real project, read the list first. |
 | "this changes a connector description" | Which tools of a connected program may be used, and where your key is sent | Read it. Yes only while you are setting up that connector. |
 | "ReconQA write to … (also WHERE it goes)" | Sending something to a connected tool | Read the text and the project it goes to. Yes only if both are right. |
 | "this changes the knowledge base" | Saving a decision, known issue or feature note in `qa/kb/` | Read it first: what's there steers future test cases. |

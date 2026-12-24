@@ -309,7 +309,7 @@ All checks are scripts with exit codes, so the model can't talk its way past the
 | `check-grounding.mjs` | Every marked UI string in a cases file exists in the atlas, case-sensitive. Atlas "Open questions" and "Notes" don't count as evidence. `--markup guillemets` or `double-quotes` |
 | `check-cases.mjs` | Kit rules: required fields, ID pattern, priority values, step and expected limits, banned words, no step numbers in expected results, no two mismatch rows in one case, and the rest of `cases.*` |
 | `check-atlas.mjs` | Atlas page: all parts there, "How to reach" per screen, place and trigger per message, "observed" or "inferred" per rule, "Looks wrong" filled in, no secrets or real emails |
-| `check-run.mjs` | Run report: header fields; every case of the cases file is there (or the `Selected:` line says which), with the same number of steps; a passed step shows the exact text its Expected quotes; "Also seen" filled in; valid step results; steps after a blocked one are `not run`; a step that "currently fails" passes only when Actual says it was tried with the data of its mismatch row; every ran step has an Actual; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
+| `check-run.mjs` | Run report: header fields; every case of the cases file is there (or the `Selected:` line says which), with the same number of steps; a passed step shows the exact text its Expected quotes; "Also seen" filled in; valid step results; steps after a blocked one are `not run`; a step that "currently fails" passes only when Actual says it was tried with the data of its mismatch row; every ran step has an Actual; no token or key; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
 | `check-bug.mjs` | Required sections and header fields, severity from the kit's scale, evidence, no assignee, no secrets or real email addresses |
 | `check-kb.mjs` | Knowledge base: every `[src: …]` resolves (file inside the project, anchor found); quoted text appears word for word in a cited source; `index.md` rows and feature folders agree; no secrets or real emails; decisions have question, decision, who, date, a source, no «UI text», and atlas facts cited by ID with a fingerprint (a changed fact makes the decision **stale**); known issues have a status and a bug file or link; `kb.token_cap`; `coverage.md` matches what `kb.mjs coverage` generates |
 | `verify.mjs` | `split`: a list of suspected bugs (bullets, paragraphs, table rows or CSV) into numbered items with their AC numbers, command-like text flagged. `check`: the verify report has one row per item, an allowed verdict (confirmed, not a difference, not reproduced, needs info with a reason), "2 of 2" for confirmed, and quoted app text word for word in the cited atlas fact |
@@ -380,11 +380,10 @@ a model edit adds `«»` to a pre-UI file (Write, Edit, MultiEdit, or a shell wr
 
 `reconcile.mjs plan <cases> --atlas <pages>` sorts every `‹expected›`: **confirmed** when the text
 equals an atlas screen text (message, field, screen name, quoted label), or does after normalising
-case, spacing, quote style and end punctuation (the atlas's exact text is used), or appears word for
-word in the observed atlas; **different** when a close atlas text exists (word overlap; much shorter
-candidates are penalised for sentences); otherwise **not found**. The model reviews only different
-and not-found items, adding `review: {group, atlas_text, atlas_ref, note}`; `check-plan` refuses a
-review that confirms anything, touches a confirmed item, or names an `atlas_text` that isn't in the
+case, spacing, quote style and end punctuation (the atlas's exact text is used); **different** when a close atlas text exists (word overlap; much shorter
+candidates are penalised for sentences); otherwise **not found**. The model reviews the plan
+and adds `review: {group, atlas_text, atlas_ref, note}`; `check-plan` refuses a
+review that confirms anything, takes out a confirmed item without a note that says where the text really appears, or names an `atlas_text` that isn't in the
 atlas. `apply` (after the user approves; `--skip` for items they reject, `--dry-run` to preview)
 replaces only confirmed items with `«atlas text»`, changes the header to
 `Atlas: <page> (reconciled <date>; N expected texts still open)` and writes
@@ -629,7 +628,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (421 tests)
+npm test        # unit tests, node:test, no installs (426 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

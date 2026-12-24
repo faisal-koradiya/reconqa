@@ -25,7 +25,7 @@ other words: an AI doesn't write the same text twice.
 
 **Did you do the short first try in the user guide already?** Then delete the folder `qa` in `examples/first-try` first, so you start fresh like we did.
 
-1. Open a **new** terminal and go into the practice folder:
+1. Open a **new** terminal (Windows: press the Windows key, type `PowerShell`, press Enter) and type these two lines, one at a time:
    ```
    cd Documents/reconqa/examples/first-try
    claude
@@ -47,8 +47,8 @@ And this is your ticket, in `tickets/sign-up.md`:
 
 **Try it yourself first:** while Claude Code is running, open Chrome and go to `http://localhost:4173`. The app breaks this ticket in three places. One of them is already visible in the picture. Can you see it?
 
-**When Claude Code asks for permission,** say yes to `playwright` (the browser), to saving files in `qa/` and `.reconqa/`, and to `node` commands that have both `reconqa` and `scripts`
-in them. For anything else you're not sure about, say no. Nothing breaks. If a step below needs one more yes, it tells you.
+**When Claude Code asks for permission,** say yes to `playwright` (the browser), to saving files in `qa/` and `.reconqa/`, and to commands that start with `node` and have
+both words `reconqa` and `scripts` in the line (ReconQA's own checks). For anything else you're not sure about, say no. Nothing breaks. If a step below needs one more yes, it tells you.
 
 ## Step 1: Check that everything works
 

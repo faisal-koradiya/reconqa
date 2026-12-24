@@ -6,11 +6,12 @@ All notable changes to ReconQA. Versions follow semver.
 
 ### Added
 - **[See every command](docs/COMMANDS.md):** eight short clips and a picture for most of the others, all from real runs on the practice shop.
-- **[Checks before this release](evals/release-checks/1.0.1.md):** five stories, what they found, and what went wrong in ReconQA. The practice app of the first one is included.
+- **[Checks before this release](evals/release-checks/1.0.1.md):** five exercises, what they found, and what went wrong in ReconQA. The practice app of the first one is included.
 
 ### Changed
 - **`/reconqa:break` no longer skips values without telling you.** The report has a new "Coverage" table: for every field, which values of the
   fixed list were tried, and which were not and why. A script refuses a report with a gap. Before, a run could stop when "the area looks robust".
+  This takes longer and costs more: on one form 19 minutes and $3.51 instead of 3 minutes and $0.96.
 - `/reconqa:break` starts with the odd things that `/reconqa:explore` already saw on that screen, and tries them again.
 - After a strange value was saved, it opens and saves that record again and loads the lists that show it.
 - New value on the list: a text of only an invisible character, which looks empty.
@@ -31,7 +32,7 @@ All notable changes to ReconQA. Versions follow semver.
   on the same version.
 - `/reconqa:test-summary` puts the most important problems first, also those seen while the cases were written and never run again. Questions say what the app shows. The order
   also works when tickets use different priority names, and the page no longer points to rows of files a manager doesn't have.
-- **`/reconqa:test-summary` leaves nothing serious out.** It now also has the problems found by `/reconqa:break` and `/reconqa:verify`, failed cases that were later
+- **`/reconqa:test-summary` shows more of what was found.** It now also has the problems found by `/reconqa:break` and `/reconqa:verify`, failed cases that were later
   deleted from their file, older bugs that are still open, cases in subfolders, and everything beyond the first 20 points. Results typed by hand ("Failed") count.
   The page is easier to scan: the numbers in one small table, each line starts with what is wrong, grouped by importance, and one problem seen by two cases is one line.
 - `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
@@ -39,10 +40,18 @@ All notable changes to ReconQA. Versions follow semver.
   with two. `/reconqa:run-cases` carries on after a failed step when the next steps can still be done. A step that was known to fail and now looks right passes only
   after a second try with the data that showed the problem.
 - `/reconqa:test-summary` says plainly when no case has been run yet, and puts a failed case first when its bug report is Critical.
-- `/reconqa:break` uses every action twice on a record that was saved with an extreme value: some values break only the second time.
+- `/reconqa:break` uses every harmless action twice on a record that was saved with an extreme value: some values break only the second time. It leaves out actions that
+  reach other people (invite, share, send) and copies it couldn't clean up.
+- A run never goes on to a step that deletes, sends or confirms when the step before showed the wrong record, person or number.
+- When a break test and a test case find the same problem, the manager's page can show it as one line.
+- Standard inputs (`000123`, `null`, …) that may not be saved on your server can be listed with the reason. Before, the script insisted on them.
 - Test records with an odd name (`0`, `null`, an invisible character) are made so that ReconQA can delete them again.
 
 ### Fixed
+- **A step could pass although the app showed another message,** when the expected text had a word like "not" in it. The text is now compared there too.
+- A run report keeps every failed step in its CSV, not only the first, and is refused when it holds something like a token.
+- Setup now keeps the screenshots of failed steps and bugs out of git, not only those of the atlas. `/reconqa:doctor` warns in existing projects.
+- The safety check also sees changes to ReconQA's settings after a `cd .reconqa`.
 - `/reconqa:verify` counted the title above a list ("Suspected problems on the sign-up page") as a problem of its own.
 - `/reconqa:reconcile` named the wrong screen for a text that only the "Rules" part of an atlas page mentions.
 - Reports no longer say "the app has no login" when ReconQA started already signed in.

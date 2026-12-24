@@ -246,11 +246,13 @@ export function checkSideRows(text) {
 
 // A run may stop at the first failed step: a second difference further down in the same case could stay unseen.
 export function checkOneDifferencePerCase(text) {
-  const rowsOf = (e) => (/currently fail|per ticket/i.test(e) ? [...e.matchAll(/\brow (\d+)/gi)].map((m) => m[1]) : []);
+  const nums = (m) => m.match(/\d+/g) ?? [];
+  const rowsOf = (e) => { if (!/currently fail|per ticket/i.test(e)) return []; // "row 1" of a table in the app is no mismatch row
+    const named = [...e.matchAll(/mismatch(?:es)? (?:rows? )?(\d+(?:(?:,? and |, )\d+)*)/gi)].flatMap((m) => nums(m[1]));
+    return named.length ? named : [...e.matchAll(/currently fail[^|]*?\brows? (\d+(?:(?:,? and |, )\d+)*)/gi)].flatMap((m) => nums(m[1])); };
   return parseCases(text).flatMap((k) => {
-    const all = k.rows.map((r) => ({ r, rows: rowsOf(r.expected) })).filter((x) => x.rows.length), first = all[0];
-    const other = first && all.find((x) => x.rows.some((n) => !first.rows.includes(n)));
-    return other ? [{ line: other.r.line, rule: 'one-difference', msg: `${k.id} has two differences: row ${first.rows[0]} in step ${first.r.n} and row ${other.rows.find((n) => !first.rows.includes(n))} in step ${other.r.n}. The first one hides the second when the case is run: write one case for each, with data that shows only that one` }] : [];
+    const all = k.rows.flatMap((r) => rowsOf(r.expected).map((n) => ({ r, n }))), first = all[0], other = first && all.find((x) => x.n !== first.n);
+    return other ? [{ line: other.r.line, rule: 'one-difference', msg: `${k.id} has two differences: row ${first.n} in step ${first.r.n} and row ${other.n} in step ${other.r.n}. The first one hides the second when the case is run: write one case for each, with data that shows only that one` }] : [];
   });
 }
 
@@ -366,11 +368,15 @@ export function checkThorough(text, ticketText = '', criteria = ticketCriteria(t
     // Free text that looks like a number or a code word is easily changed on saving, and easily forgotten in a test.
     const std = lines.filter((l) => /^\s*[-*]\s+\**standard inputs?\b/i.test(l));
     if (!std.length) add('edges', 'no "- Standard inputs: …" line under "## Edges tried": save the standard inputs in every free text field of the ticket now, or write "- Standard inputs: no free text field in this ticket"');
-    else for (const l of std) if (!/no free[- ]text field/i.test(l)) {
-      const miss = ['000123', '1.50', '1e3', 'true', 'null', 'only spaces'].filter((v) => !l.includes(v));
+    else for (const full of std) if (!/no free[- ]text field/i.test(full)) {
+      // The honest way out: "not saved: 0, null: creating is not allowed here". The reason must be a real blocker, never time or effort.
+      const out = full.match(/not saved:\s*([^:;]+):\s*([^;]+)/i), l = out ? full.replace(out[0], '') : full, left = out ? out[1] : '';
+      if (out && !/not allowed|allow_create|(?:can|could)(?:n?'?t| ?not) be (?:deleted|cleaned)|no other field|refused|too short|max(?:imum)?\b|limit of|read[- ]only|forbidden/i.test(out[2])) { add('edges', `standard inputs not saved: "${out[2].trim()}" is no reason. Name what stops you (creating is not allowed, the record could not be deleted, the field refused it), or save them now`); continue; }
+      const STD = ['000123', '1.50', '1e3', 'true', 'null', 'only spaces'], some = STD.some((v) => !left.includes(v)); // some: at least one was to be saved
+      const miss = STD.filter((v) => !l.includes(v) && !left.includes(v));
       if (/\b(?:together|combined|in (?:one|a few|a single) (?:text|value|string)s?|rather than (?:one by one|alone)|not tried|as one (?:text|value))\b/i.test(l)) add('edges', 'standard inputs must be saved one by one, each as the whole text, and all of them: put together they hide the bug. Do the missing ones now');
-      else if (miss.length || !/→|->/.test(l)) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
-      else if (!/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
+      else if (miss.length || (some && !/→|->/.test(l))) add('edges', `standard inputs not done: ${miss.length ? `try ${miss.join(', ')}` : 'write what you saw after "→"'}`);
+      else if (some && !/\bused in:\s*\S/i.test(l)) add('edges', 'standard inputs: add "used in: …". Search, filter, list or link by each saved value wherever the ticket uses that field, and write what you got (or "used in: nowhere else")');
     }
   }
   const second = part('Second look');

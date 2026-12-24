@@ -7,6 +7,7 @@
 // Coverage: every catalogue value is listed as tried, or as not tried with the reason. No silent gaps.
 import { readFileSync } from 'node:fs';
 import { isMain } from './lib/paths.mjs';
+import { looksSecret } from './lib/kit.mjs';
 import { requiredIds } from './break-inputs.mjs';
 
 const SEV = ['critical', 'major', 'minor'];
@@ -68,6 +69,7 @@ export function checkBreak(text, { atlas = null, old = false } = {}) {
   const problems = [];
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const add = (line, message) => problems.push({ line, message });
+  lines.forEach((l, i) => { if (looksSecret(l)) add(i + 1, 'something like a token or key is written here: remove it'); });
   if (!/^#\s+Break report:/m.test(text)) add(1, 'title must be "# Break report: <Area> (<date>)"');
   if (!/Actions used:\s*\d+/i.test(text)) add(2, 'header must say "Actions used: <n> of <max>"');
   for (const h of ['Findings', 'Held up well', 'Test data left behind']) if (!new RegExp(`^##\\s+${h}\\b`, 'mi').test(text)) add(0, `missing section "## ${h}"`);

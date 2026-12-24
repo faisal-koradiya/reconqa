@@ -120,3 +120,15 @@ test('a pointer to a mismatch row without brackets is dropped too', () => {
   const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001', 'TC-A-002']), 'qa/runs/a.md': runFile('qa/cases/a.md', '2026-12-20', [['TC-A-001', 'failed', 'Steps 1 and 3 fail; step 2 observed. See mismatch 5.'], ['TC-A-002', 'failed', 'Wrong total; see mismatches 6 and 7']]) });
   assert.match(md, /\*\*Steps 1 and 3 fail; step 2 observed\.\*\* · failed/); assert.match(md, /\*\*Wrong total\*\* · failed/);
 });
+
+test('one problem found by a break test and by a case is one line, with the higher severity', () => {
+  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001', 'TC-A-002'], 'Low'), 'qa/runs/a.md': runFile('qa/cases/a.md', '2026-12-20', [['TC-A-001', 'failed', 'Double click saves two'], ['TC-A-002', 'failed', 'Small thing']]), 'qa/breaks/f-2026-12-20.md': breakFile('Form', '2026-12-20', [['major', 'Two records appear. (same as TC-A-001)'], ['major', 'Other. (same as TC-Z-009)']]) });
+  assert.match(md, /this first\n\n- \*\*Double click saves two\*\* · failed, also in a break test · TC-A-001/); assert.doesNotMatch(md, /Two records appear/);
+  assert.match(md, /Other\./, 'a case that is not on the page hides nothing');
+});
+
+test('failed and then passed without a version: says that it is unknown', () => {
+  const none = 'not shown by the app';
+  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001']), 'qa/runs/a-1.md': runFile('qa/cases/a.md', '2026-12-20', [['TC-A-001', 'failed', 'x']], none), 'qa/runs/a-2.md': runFile('qa/cases/a.md', '2026-12-21', [['TC-A-001', 'passed']], none) });
+  assert.match(md, /the app shows no version: fixed, or it comes and goes/i); assert.doesNotMatch(md, /same version/);
+});

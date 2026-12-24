@@ -95,6 +95,13 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     if (ig.status === 1) add('fail', 'Saved login is not ignored by git', 'It could be committed and shared.', 'Add the line  .reconqa/auth/  to .gitignore');
   }
 
+  // Screenshots of failed steps and bugs can show other people's data: they stay out of git unless the team wants them there.
+  if (!config.output?.commit_screenshots) {
+    const o = config.output ?? {}, open = [['atlas', 'qa/atlas'], ['runs', 'qa/runs'], ['bugs', 'qa/bugs'], ['breaks', 'qa/breaks']].map(([k, d]) => o[k] ?? d)
+      .filter((d) => spawnSync('git', ['check-ignore', '-q', join(d, 'shots', 'x', 'a.png')], { cwd: project }).status === 1);
+    if (open.length) add('warn', 'Screenshots are not ignored by git', `${open.join(', ')}: they can show data of your test server and could be committed.`, 'Add the line  qa/**/shots/  to .gitignore');
+  }
+
   // Browser helper
   const servers = findServers(project, { home });
   const driver = config.capabilities?.app_driver?.tool ?? 'playwright';

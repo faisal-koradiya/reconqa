@@ -136,7 +136,8 @@ even a simple sum, counts), or would touch admin pages, security, payment or oth
     `äß 日本 😀` · two lines (where the field allows them) · a very long text. A value may be refused with a message; it may never be changed silently.
     **Then use each saved value wherever the ticket uses that field:** search for it, pick it in the filter or list, sort by it, open its link, look as the other user. A name can be saved correctly and still never be found.
     Write one line under `## Edges tried`: `- Standard inputs: <field>, new and edited: only spaces, 000123, 1.50, 1e3, true, null, … → <all kept | what changed>; used in: <search, filter, list … → what each value gave | nowhere else>`, or
-    `- Standard inputs: no free text field in this ticket`;
+    `- Standard inputs: no free text field in this ticket`. A value you may not or can't save: `not saved: <values>: <what stops you>` in the same line
+    (creating is not allowed; the record could not be deleted again; the field refused it), never time or effort;
   - a list or parts: none, one, the first, the **last**, one that is hidden or removed;
   - options: each option of a filter, list or switch the criterion covers, with and without results;
   - dates: past, future, equal to the limit;
@@ -263,6 +264,10 @@ Template: the case template read in section 0.
   `missing in ticket` behaviour) expects what the app does.
 - **One difference, one case.** Never put two mismatch rows in the steps of one case: the first failure hides the second. The preconditions name the exact
   data that showed the difference ("exactly 21 loans", not "more than 10"), chosen so that no other difference shows first.
+- **Every problem you saw** gets "currently fails" in its case, also one the ticket doesn't mention (`currently fails: a double click saves two`). Something that
+  doesn't happen every time: the step says how often to try ("do this 3 times").
+- A total or a count is a number the tester can compare with: the preconditions create the records, Expected gives the exact result. Never "a sum is noted".
+- A case for a role names the test account, and tries the forbidden action on a record made for the test, not only whether the button is there.
 - Expected results are checked in the UI a tester sees: what shows on screen, the URL, a list entry.
   Network status codes and console lines are evidence for your verdict, never a case's Expected.
 - Steps say how: "click the file name in the list", not "open the file". Data a step assumes

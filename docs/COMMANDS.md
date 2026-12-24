@@ -5,7 +5,7 @@ One small story, from the first setup to the page for your manager. The app is t
 **New here?** [Install ReconQA first](USER-GUIDE.md#4-install-step-by-step) (about 20 minutes). Then type the lines below in Claude Code, with your own file names.
 
 Every clip is from a real run. The browser part is sped up (the clip says how much), and waiting time is cut. Some browser parts stop a little early; no results are missing.
-The time and cost under each clip are from that run, on a very small app. **Your own app will take longer and cost more:** see [what each command uses](USER-GUIDE.md#what-each-command-uses).
+The time and cost under each clip are from that run, on a very small app. **Your own app will take longer and cost more:** see [what each command uses](USER-GUIDE.md#what-each-command-uses). On a Claude subscription you don't pay these prices extra: a run uses up part of your limit.
 
 **Jump to:** [setup](#1-setup) · [explore](#2-explore) · [write-cases](#3-write-cases) · [run-cases](#4-run-cases) · [draft-bug](#5-draft-bug) · [test-summary](#6-test-summary) · [break](#7-break) · [missed-bug](#8-missed-bug) · [the other commands](#the-other-commands)
 

@@ -26,9 +26,9 @@ $('f').onsubmit=async(e)=>{e.preventDefault();$('e').textContent='';try{const r=
 const fine = (l) => { const late = Math.round((day0() - new Date(`${l.due}T00:00`)) / DAY), f = late > 0 ? late * 0.25 : 0; return MODE === 'fixed' ? Math.min(10, f) : f; };
 createServer(async (q, s) => {
   const send = (c, b, t = 'application/json') => { s.writeHead(c, { 'content-type': `${t}; charset=utf-8` }); s.end(t === 'application/json' ? JSON.stringify(b) : b); };
-  const me = USERS[(q.headers.cookie ?? '').match(/sid=([\w-]+)/)?.[1]], u = q.url.split('?')[0];
+  const sid = (q.headers.cookie ?? '').match(/sid=([\w-]+)/)?.[1], me = Object.hasOwn(USERS, sid ?? '') ? USERS[sid] : undefined, u = q.url.split('?')[0];
   if (u === '/') return send(200, me ? APP : LOGIN, 'text/html'); if (!me) return send(401, { error: 'Please sign in.' });
-  let b = ''; for await (const c of q) b += c; let j = {}; try { j = b ? JSON.parse(b) : {}; } catch { return send(400, { error: 'Bad request.' }); }
+  let b = ''; for await (const c of q) b += c; let j = {}; try { j = (b && JSON.parse(b)) || {}; } catch { return send(400, { error: 'Bad request.' }); }
   if (u === '/api/loans' && q.method === 'GET') return send(200, { me, loans: loans.map((l) => ({ ...l, fine: fine(l) })) });
   if (u === '/api/loans' && q.method === 'POST') { const book = String(j.book ?? '').trim(), member = String(j.member ?? '').trim(); if (!book) return send(422, { error: 'Enter a book.' }); if (!member) return send(422, { error: 'Enter a member.' }); if (!/^\d{4}-\d\d-\d\d$/.test(j.due ?? '')) return send(422, { error: 'Choose a due date.' }); loans.push({ id: ++n, book, member, due: j.due, renewed: 0 }); return send(201, { message: 'Loan saved.' }); }
   const m = u.match(/^\/api\/loans\/(\d+)(\/renew)?$/), l = m && loans.find((x) => x.id === +m[1]); if (!l) return send(404, { error: 'Not found.' });
