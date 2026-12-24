@@ -35,6 +35,7 @@ export function screenTexts(atlasDir, pages) {
     let screen = null;
     const add = (t, ref) => { t = t.trim(); if (t && !out.some((x) => x.text === t && x.page === page)) out.push({ text: t, page, ref }); };
     for (const line of text.split('\n')) {
+      if (/^##\s/.test(line)) { screen = null; continue; } // Messages, Rules, …: no longer the last screen's part
       const h = line.match(/^###\s+(.+?)(?:\s+—\s+\S+)?\s*$/);
       if (h) { screen = h[1].trim(); add(screen, `atlas:${page}#${screen}`); continue; }
       const m = line.match(/^\|\s*(M\d+)\s*\|\s*([^|]+?)\s*\|/);

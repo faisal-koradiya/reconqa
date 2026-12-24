@@ -4,7 +4,7 @@
 // --old: a report from before 1.0.1 (no "Also seen" section, no exact-text check).
 // Checks: header fields; every case of the cases file (or of the "Selected" line) is in the report, and every case in
 // the report exists in the cases file with the same number of
-// steps; step results are valid; steps after the first fail/blocked are "not run"; ran steps have an
+// steps; step results are valid; steps after a blocked one are "not run"; ran steps have an
 // Actual; the case result follows from its steps; summary table and counts agree; failed and
 // blocked cases have evidence files that exist; failed cases point to draft-bug.
 // --csv writes one row per case for import into a test management tool (only when clean).
@@ -96,11 +96,12 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
     const src = cases?.get(s.id);
     if (cases && !src) bad(s.line, `${s.id}: not in the cases file`);
     if (src && src.rows.length !== s.rows.length) bad(s.line, `${s.id}: ${s.rows.length} step result(s), the case has ${src.rows.length} step(s)`);
-    let stopped = false;
+    let stopped = false, held = false;
     s.rows.forEach((row, idx) => {
       if (row.n !== idx + 1) bad(row.line, `${s.id}: step numbers must run 1, 2, 3...`);
       if (!STEP.includes(row.result)) { bad(row.line, `${s.id} step ${row.n}: result "${row.result}" must be one of ${STEP.join(', ')}`); return; }
-      if (stopped && row.result !== 'not run') bad(row.line, `${s.id} step ${row.n}: steps after a fail or blocked step must be "not run"`);
+      if (held && row.result !== 'not run') bad(row.line, `${s.id} step ${row.n}: steps after a blocked step must be "not run"`);
+      if (row.result === 'blocked') held = true;
       if (['fail', 'blocked'].includes(row.result)) stopped = true;
       if (row.result === 'not run' && !stopped && s.rows.some((x) => x.result !== 'not run')) bad(row.line, `${s.id} step ${row.n}: "not run" although no step before it failed: run it, or mark it blocked with the reason`);
       const want = src?.rows[idx]?.expected ?? '';
@@ -108,6 +109,7 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
         const gone = [...want.matchAll(/«([^»]+)»/g)].map((m) => sameText(m[1])).filter((q) => !sameText(row.actual).includes(q));
         if (gone.length) bad(row.line, `${s.id} step ${row.n}: "pass", but Actual does not show ${gone.map((q) => `«${q}»`).join(', ')}. Look at the page again: write the exact text it shows, or mark the step fail`);
       }
+      if (!old && row.result === 'pass' && /currently fails/i.test(want) && !/\bdata of (?:mismatch )?row \d+/i.test(row.actual)) bad(row.line, `${s.id} step ${row.n}: "pass", but the case says this currently fails. Try it once more with the data that showed the problem (the mismatch row). Still wrong: mark it fail. Right: write "tried with the data of row <n>: <what it shows>" in Actual`);
       if (row.result !== 'not run' && !row.actual) bad(row.line, `${s.id} step ${row.n}: Actual is empty; say what the app did`);
     });
     const expected = caseResult(s.rows);
@@ -123,8 +125,7 @@ export function checkRun(text, { casesText, projectDir = '.', old = false, targe
       for (const f of files) if (!existsSync(join(projectDir, f))) bad(s.evidence.line, `${s.id}: evidence file not found: ${f}`);
     }
     if (expected === 'failed') {
-      const step = s.rows.find((r) => r.result === 'fail')?.n;
-      if (!s.next || !s.next.text.includes(`draft-bug ${s.id} step ${step}`)) bad(s.next?.line ?? s.line, `${s.id}: add "**Next:** /reconqa:draft-bug ${s.id} step ${step}"`);
+      for (const { n: step } of s.rows.filter((r) => r.result === 'fail')) if (!new RegExp(`draft-bug ${s.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} step ${step}\\b`).test(s.next?.text ?? '')) bad(s.next?.line ?? s.line, `${s.id}: add "**Next:** /reconqa:draft-bug ${s.id} step ${step}" (every failed step, on one line)`);
     }
   }
   if (!old && !/^##\s+Also seen\b[^\n]*\n+\s*[-*]\s+\S/im.test(run.lines.join('\n'))) bad(1, 'add "## Also seen": everything odd you noticed that no case checks (an error in the console, a wrong label, a failure that went away on the second try), or "- none"');

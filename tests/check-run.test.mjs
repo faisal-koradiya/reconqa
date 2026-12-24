@@ -82,8 +82,11 @@ test('pass claimed over a failed step is caught', () => {
   assert.ok(check(t).some((m) => /result "passed" but its steps make it "failed"/.test(m)));
 });
 
-test('steps after a fail must be not run; ran steps need an Actual', () => {
-  assert.ok(check(good.replace('| 2 | not run | |', '| 2 | pass | ok |')).some((m) => /must be "not run"/.test(m)));
+test('after a failed step the next ones may still be run, after a blocked one not; ran steps need an Actual', () => {
+  const third = (r) => check(good.replace('| 2 | not run | |', r));
+  assert.ok(!third('| 2 | fail | wrong too |').some((m) => /must be "not run"/.test(m)));
+  assert.ok(third('| 2 | fail | wrong too |').some((m) => /draft-bug TC-A-002 step 2/.test(m)), 'every failed step gets its next command');
+  assert.ok(check(good.replace('| 1 | fail | No', '| 1 | blocked | No').replace('| 2 | not run | |', '| 2 | pass | ok |')).some((m) => /after a blocked step must be "not run"/.test(m)));
   assert.ok(check(good.replace('| 1 | pass | The page opened. |', '| 1 | pass | |')).some((m) => /Actual is empty/.test(m)));
 });
 
@@ -123,4 +126,12 @@ test('test data: prefixed, unique, from real randomness', async () => {
   assert.equal(new Set(d.emails).size, 20);
   assert.ok(d.emails.every((e) => /^reconqa-[0-9a-f]{8}@example\.test$/.test(e)));
   assert.deepEqual(freshData('qa', 'x.test', 1, () => 'abc').emails, ['qa-abc@x.test']);
+});
+
+test('a step that "currently fails" passes only after a try with the data that showed the problem', () => {
+  const cases = CASES.replace(/(### TC-A-001[\s\S]*?\| 1 \|[^|]*\|)[^|\n]*\|/, '$1 All rows are reachable (per ticket, currently fails: one is missing, mismatch row 5) |');
+  assert.notEqual(cases, CASES);
+  const run = (t) => checkRun(t, { casesText: cases, projectDir: project }).problems.map((p) => p.msg);
+  assert.ok(run(good).some((m) => /currently fails\. Try it once more/.test(m)));
+  assert.deepEqual(run(good.replace('The page opened.', 'Tried with the data of row 5 (21 rows): all 21 are listed.')), []);
 });

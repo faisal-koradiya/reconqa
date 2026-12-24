@@ -93,7 +93,10 @@ For each case, in order:
    "comes and goes" if the second one worked. The Actual cell says what the app did, with exact text
    marked; for a fail, say what differs.
 4. **After a fail or blocked step**, take one screenshot into the shots folder named
-   `<case id>-step<n>.png`, check the file exists, mark the remaining steps `not run`, and move on.
+   `<case id>-step<n>.png` and check the file exists. **Blocked:** mark the remaining steps `not run` and move on.
+   **Failed:** one problem must not hide the next. If a following step can still be done exactly as written (only a text, number or order was wrong, the
+   record is there), do it and give it its own result; the Note then names every failed step. Mark `not run` only what can't be done any more
+   (nothing was saved, the screen didn't open).
    `run.screenshots: every-step` means one screenshot after every step.
 5. **Write the case section to the report now**, before the next case, and update the summary
    table and Result line. Tell the user one line, e.g. `3/14 TC-REG-003: passed`.
@@ -110,6 +113,10 @@ answering, or when the user asks. Mark the remaining cases `not run` with the re
 
 A failure caused by a ticket-vs-app mismatch that the cases file lists is still a fail; add the
 mismatch row number in the summary Note (for example "see mismatch 1").
+
+**A step that "currently fails" and now looks right** is not a pass yet: your data may just miss the problem (28 rows instead of 21). Read its mismatch row, set
+up the data named there and do the step once more. Wrong again: `fail`. Right: `pass`, and Actual says "tried with the data of row <n>: <what it shows>".
+If that data can't be made, the step is `blocked`.
 
 ## 4. Check and finish
 1. Read the live app version if the app shows it; otherwise write "not shown by the app". On Android,

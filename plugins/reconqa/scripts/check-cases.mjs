@@ -244,6 +244,16 @@ export function checkSideRows(text) {
     .map((r) => ({ line: r.line, rule: 'side-finding', msg: 'this row says the ticket makes no such claim: move it to "## Also seen" (as "related to AC<n>: …") and point its case there' }));
 }
 
+// A run may stop at the first failed step: a second difference further down in the same case could stay unseen.
+export function checkOneDifferencePerCase(text) {
+  const rowsOf = (e) => (/currently fail|per ticket/i.test(e) ? [...e.matchAll(/\brow (\d+)/gi)].map((m) => m[1]) : []);
+  return parseCases(text).flatMap((k) => {
+    const all = k.rows.map((r) => ({ r, rows: rowsOf(r.expected) })).filter((x) => x.rows.length), first = all[0];
+    const other = first && all.find((x) => x.rows.some((n) => !first.rows.includes(n)));
+    return other ? [{ line: other.r.line, rule: 'one-difference', msg: `${k.id} has two differences: row ${first.rows[0]} in step ${first.r.n} and row ${other.rows.find((n) => !first.rows.includes(n))} in step ${other.r.n}. The first one hides the second when the case is run: write one case for each, with data that shows only that one` }] : [];
+  });
+}
+
 // Distinctive bits of a text: quoted strings and numbers with a unit (16px, 10 characters, 30 days).
 const bits = (s) => new Set([...s.matchAll(/«([^»]{2,})»|"([^"]{2,})"|“([^”]{2,})”/g)].map((m) => (m[1] ?? m[2] ?? m[3]).trim().toLowerCase())
   .concat([...s.matchAll(/\b(\d+(?:\.\d+)?)\s?(px|%|kb|mb|b|characters?|chars|digits|days?|hours?|minutes?|seconds?|items?|labels?)\b/gi)].map((m) => `${m[1]}${m[2].toLowerCase()}`)));
@@ -408,7 +418,7 @@ if (isMain(import.meta.url)) {
   const pre = checkPreUi(text, ctx);
   for (const p of pre.problems) r.problems.push({ line: p.line, rule: 'pre-ui', msg: p.message });
   r.problems.push(...checkOpenPoints(text));
-  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text));
+  r.problems.push(...checkTriedNothing(text), ...checkMismatchObserved(text), ...checkBudgetReason(text), ...checkSignedOut(text), ...checkMovingTime(text), ...checkSecondUserSetup(text), ...checkOneDifferencePerCase(text));
   let decided = [];
   try { if (/^\s*(?:Ticket:|.*·\s*Ticket:)/m.test(text.split('\n').slice(0, 6).join('\n'))) { const h = loadHistory(ctx); r.problems.push(...checkAlreadyCovered(text, h)); decided = checkDecidedCases(text, h); } }
   catch (e) { r.problems.push({ line: 1, rule: 'already-covered', msg: e.message }); }

@@ -80,3 +80,12 @@ test('a side finding in the Mismatches table is refused; a rule the ticket misse
   assert.equal(checkSideRows(t('AC4: shows "saved"')).length, 0);
   assert.equal(checkSideRows(t('AC2 does not name a limit')).length, 0);
 });
+
+test('two differences in one case are refused: the first failure would hide the second', async () => {
+  const { checkOneDifferencePerCase } = await import('../plugins/reconqa/scripts/check-cases.mjs');
+  const c = (a, b) => `### TC-A-001 Fine\n**Priority:** High\n\n| # | Step | Expected |\n|---|---|---|\n| 1 | Look at A | ${a} |\n| 2 | Look at B | ${b} |\n`;
+  const limit = 'The fine is 10.00 € (per ticket, currently fails: the app shows «10.25 €», mismatch row 1)';
+  assert.match(checkOneDifferencePerCase(c('The fine is 10.00 € (per ticket; two decimals currently fail, row 2)', limit))[0].msg, /row 2 in step 1 and row 1 in step 2/);
+  assert.deepEqual(checkOneDifferencePerCase(c(limit, limit)), []);
+  assert.deepEqual(checkOneDifferencePerCase(c('The table has a row 2 with the fine', limit)), []);
+});

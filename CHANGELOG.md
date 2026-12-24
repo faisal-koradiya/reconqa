@@ -34,9 +34,15 @@ All notable changes to ReconQA. Versions follow semver.
   deleted from their file, older bugs that are still open, cases in subfolders, and everything beyond the first 20 points. Results typed by hand ("Failed") count.
   The page is easier to scan: the numbers in one small table, each line starts with what is wrong, grouped by importance, and one problem seen by two cases is one line.
 - `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
+- **One problem no longer hides the next one.** `/reconqa:write-cases` gives every difference its own case, with the exact data that shows it, and a script refuses a case
+  with two. `/reconqa:run-cases` carries on after a failed step when the next steps can still be done. A step that was known to fail and now looks right passes only
+  after a second try with the data that showed the problem.
+- `/reconqa:test-summary` says plainly when no case has been run yet, and puts a failed case first when its bug report is Critical.
+- Test records with an odd name (`0`, `null`, an invisible character) are made so that ReconQA can delete them again.
 
 ### Fixed
 - `/reconqa:verify` counted the title above a list ("Suspected problems on the sign-up page") as a problem of its own.
+- `/reconqa:reconcile` named the wrong screen for a text that only the "Rules" part of an atlas page mentions.
 - Reports no longer say "the app has no login" when ReconQA started already signed in.
 - **A step row with an extra column, or a `|` in its text, lost its expected result** in the checks and the CSV. It is reported now.
 - A screen called "Notes" was ignored, so correct cases for it were refused.

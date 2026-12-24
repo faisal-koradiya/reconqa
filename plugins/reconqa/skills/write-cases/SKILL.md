@@ -261,6 +261,8 @@ Template: the case template read in section 0.
   ticket's requirement, written `… (per ticket, currently fails: the app shows <what it showed>,
   mismatch row <n>)`, so a tester never confirms a defect as correct. Everything else (matches,
   `missing in ticket` behaviour) expects what the app does.
+- **One difference, one case.** Never put two mismatch rows in the steps of one case: the first failure hides the second. The preconditions name the exact
+  data that showed the difference ("exactly 21 loans", not "more than 10"), chosen so that no other difference shows first.
 - Expected results are checked in the UI a tester sees: what shows on screen, the URL, a list entry.
   Network status codes and console lines are evidence for your verdict, never a case's Expected.
 - Steps say how: "click the file name in the list", not "open the file". Data a step assumes

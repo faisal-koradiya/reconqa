@@ -101,3 +101,17 @@ test('two cases about the same difference are one line, both named; the groups c
   assert.match(md, /this first\n\n- \*\*Wrong limit; wrong text\*\* · failed · TC-A-001 Case TC-A-001; TC-A-002 Case TC-A-002 \(A\)\n\n/);
   assert.match(md, /### Medium\n\n- \*\*Middle\*\*[^\n]*\n\n### Low\n\n- \*\*Small\*\*/); assert.deepEqual(counts(md), [4, 4, 0, 4, 0, 0]);
 });
+
+test('nothing run yet is said plainly, and things that looked wrong are not hidden behind "no failed case"', () => {
+  const r = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001']), 'qa/atlas/a.md': '# A (atlas)\n\n## Looks wrong\n- one\n- two\n' });
+  assert.match(r.md, /this first\n\n- \*\*No test case has been run yet, so this page can't say whether the app works\.\*\* 2 things already looked wrong/);
+  assert.doesNotMatch(r.md, /no failed or blocked case/);
+});
+
+test('a failed case whose bug report is Critical comes before the other failures; a known problem that passed is not at the bottom', () => {
+  const run = runFile('qa/cases/a.md', '2026-12-20', [['TC-A-001', 'failed', 'Wrong count'], ['TC-A-002', 'failed', 'A member can delete'], ['TC-A-003', 'passed', 'Only right with 28 rows (403, no text; mismatch 5)']]);
+  const bug = '# A member can delete\n\n**Severity:** Critical · **Environment:** local\n**Found by:** TC-A-002 step 2 · **Atlas:** a.md\n';
+  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001', 'TC-A-002', 'TC-A-003']), 'qa/runs/a-2026-12-20.md': run, 'qa/bugs/a.md': bug });
+  const top = md.split('## Look at this first')[1].split('\n## ')[0];
+  assert.ok(top.indexOf('A member can delete') < top.indexOf('Wrong count')); assert.match(top, /Only right with 28 rows \(403, no text\)\*\* · passed, but look at it/);
+});
