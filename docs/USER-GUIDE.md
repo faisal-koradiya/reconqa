@@ -524,11 +524,14 @@ version and writes `qa/bugs/<name>.md`.
 
 ### 6.10 Extreme mode: try to break it
 
-Once an area is explored, `/reconqa:break <area>` spends a set number of steps trying to break
-it: very long and strange text, emoji, double clicks on Save, Back in the middle of saving, wrong
-types on an API, and on Android a random "monkey" that taps around inside your app (it asks you
-first). Everything it finds goes into `qa/breaks/<area>-<date>.md` with steps to repeat it, and
-`/reconqa:draft-bug qa/breaks/<file>.md #1` turns a finding into a bug report.
+Testers often call this monkey testing. Once an area is explored, `/reconqa:break <area>` tries to break
+it: very long and strange text, emoji, text that only looks empty, double clicks on Save, Back in the middle of
+saving, wrong types on an API, and on Android a random "monkey" that taps around inside your app (it asks you
+first). The values come from a fixed list.
+
+Everything it finds goes into `qa/breaks/<area>-<date>.md` with steps to repeat it, and
+`/reconqa:draft-bug qa/breaks/<file>.md #1` turns a finding into a bug report. The "Coverage" table in the same file
+shows for every field which values were tried, and which were not and why.
 
 It only works on a test server where creating test data is allowed, and it never tries to log in
 as someone else or see other people's data: that is security testing, which needs separate

@@ -8,7 +8,7 @@ import { isMain } from './lib/paths.mjs';
 
 export function catalogue(prefix = 'reconqa') {
   return {
-    note: 'Use one value per attempt. Long values: type or send the repeat as written. On Android only plain ASCII can be typed.',
+    note: 'Use one value per field and attempt. "codes" names characters you cannot see. Long values: type or send the repeat as written. On Android only plain ASCII can be typed.',
     text: [
       { id: 'empty', value: '' }, { id: 'spaces', value: '   ' }, { id: 'padded', value: `  ${prefix} padded  ` },
       { id: 'long-256', value: 'x'.repeat(256), repeat: 'x × 256' }, { id: 'long-5000', value: null, repeat: 'x × 5000' },
@@ -19,15 +19,25 @@ export function catalogue(prefix = 'reconqa') {
       { id: 'null-word', value: 'null' }, { id: 'undefined-word', value: 'undefined' },
       { id: 'emoji', value: `${prefix} 😀👍`, nonAscii: true }, { id: 'accents', value: `${prefix} Zoë Ångström`, nonAscii: true },
       { id: 'right-to-left', value: `${prefix} مرحبا`, nonAscii: true }, { id: 'chinese', value: `${prefix} 测试`, nonAscii: true },
-      { id: 'zero-width', value: `${prefix}​`, nonAscii: true, why: 'looks empty-ish: is it treated as filled?' },
+      { id: 'zero-width', codes: 'the prefix, then U+200B', value: `${prefix}​`, nonAscii: true, why: 'a hidden character after the name: found by search, seen as a duplicate?' },
+      { id: 'invisible-only', value: '\u200b', codes: 'U+200B', nonAscii: true, why: 'looks empty: does a required field accept it?' },
       { id: 'newline', value: `${prefix}\nsecond line`, nonAscii: true },
     ],
-    number: ['0', '-1', '-0', '0.1', '1.005', '1e3', '1e309', '99999999999999999999', 'NaN', 'Infinity', '1,000', ' 5 ', '٣'].map((value) => ({ value })),
-    email: [`${prefix}@example.test`, `${prefix}+tag@example.test`, `${prefix}@example`, `${prefix}@@example.test`, `${prefix}.@example.test`, `${prefix}@example.test `, `${'a'.repeat(65)}@example.test`].map((value) => ({ value })),
-    date: ['2026-02-29', '2024-02-29', '1900-01-01', '9999-12-31', '2026-13-01', '31/12/2026', ''].map((value) => ({ value })),
-    api_types: [{ value: 'string instead of number' }, { value: 123, for: 'string fields' }, { value: true }, { value: null }, { value: [] }, { value: {} }],
-    actions: ['submit twice quickly', 'repeat the same create 3 times', 'back during save', 'reload during save', 'change a field after its error appeared', 'leave and come back', 'Android: rotate is not offered; use the monkey tool'],
+    number: [['zero', '0'], ['negative', '-1'], ['minus-zero', '-0'], ['decimal', '0.1'], ['three-decimals', '1.005'], ['exponent', '1e3'], ['infinite', '1e309'],
+      ['huge', '99999999999999999999'], ['nan', 'NaN'], ['infinity-word', 'Infinity'], ['comma', '1,000'], ['spaced', ' 5 '], ['arabic-digit', '٣']].map(([id, value]) => ({ id, value })),
+    email: [['plain', `${prefix}@example.test`], ['plus', `${prefix}+tag@example.test`], ['no-dot', `${prefix}@example`], ['two-ats', `${prefix}@@example.test`],
+      ['dot-before-at', `${prefix}.@example.test`], ['trailing-space', `${prefix}@example.test `], ['long-name', `${'a'.repeat(65)}@example.test`]].map(([id, value]) => ({ id, value })),
+    date: [['not-a-leap-day', '2026-02-29'], ['leap-day', '2024-02-29'], ['year-1900', '1900-01-01'], ['year-9999', '9999-12-31'], ['month-13', '2026-13-01'], ['other-order', '31/12/2026'], ['empty', '']].map(([id, value]) => ({ id, value })),
+    json: [{ id: 'string', value: 'text', for: 'number fields' }, { id: 'number', value: 123, for: 'string fields' }, { id: 'true', value: true }, { id: 'null', value: null }, { id: 'array', value: [] }, { id: 'object', value: {} }],
+    actions: [['submit-twice', 'submit twice quickly'], ['create-3-times', 'repeat the same create 3 times'], ['back-during-save', 'back during save'], ['reload-during-save', 'reload during save'],
+      ['change-after-error', 'change a field after its error appeared'], ['leave-and-return', 'leave and come back']].map(([id, what]) => ({ id, what })),
   };
+}
+
+/** The ids a report must account for, per field type. 'limits' = the field's own limit -1, exact and +1. */
+export function requiredIds() {
+  const c = catalogue(), ids = (k) => c[k].map((x) => x.id);
+  return { text: [...ids('text'), 'limits'], number: [...ids('number'), 'limits'], email: ids('email'), date: ids('date'), json: ids('json'), actions: ids('actions'), choice: [] };
 }
 
 if (isMain(import.meta.url)) {

@@ -2,6 +2,15 @@
 
 All notable changes to ReconQA. Versions follow semver.
 
+## [1.0.1] - not released yet
+
+### Changed
+- **`/reconqa:break` no longer skips values without telling you.** The report has a new "Coverage" table: for every field, which values of the
+  fixed list were tried, and which were not and why. A script refuses a report with a gap. Before, a run could stop when "the area looks robust".
+- `/reconqa:break` starts with the odd things that `/reconqa:explore` already saw on that screen, and tries them again.
+- After a strange value was saved, it opens and saves that record again and loads the lists that show it.
+- New value on the list: a text of only an invisible character, which looks empty.
+
 ## [1.0.0] - 2026-12-24
 
 Easier to start, easier to share.

@@ -147,9 +147,9 @@ test('extreme mode: input catalogue is fixed and prefixed; break reports need st
   assert.ok(c.text.find((x) => x.id === 'apostrophe').value.startsWith('qa1'));
   assert.ok(c.text.some((x) => x.nonAscii) && c.number.length > 5);
   const good = '# Break report: Sign up (2026-11-27)\nApp version: 1 · Environment: local · Actions used: 40 of 60 · Monkey seed: none\n## Findings\n| # | Severity | What I did | What happened | Evidence | Repeated |\n|---|---|---|---|---|---|\n| 1 | major | 1. Open sign up 2. Type the 5000-character value in Name 3. Submit | HTTP 500 page | 500, body "Internal Server Error" | yes |\n## Held up well\n- emoji in names\n## Test data left behind\n- qa1-user-1\n';
-  assert.deepEqual(checkBreak(good).problems, []);
+  assert.deepEqual(checkBreak(good, { old: true }).problems, []);
   const bad = good.replace('| 1 | major | 1. Open sign up', '| 1 | huge | Open sign up').replace('| yes |', '| maybe |').replace('Actions used: 40 of 60', '');
-  const msgs = checkBreak(bad).problems.map((p) => p.message).join('\n');
+  const msgs = checkBreak(bad, { old: true }).problems.map((p) => p.message).join('\n');
   assert.match(msgs, /severity must be/);
   assert.match(msgs, /numbered steps/);
   assert.match(msgs, /Repeated/);
@@ -160,8 +160,8 @@ test('break reports may not hold real email addresses; crash text is redacted', 
   const { checkBreak } = await import('../plugins/reconqa/scripts/check-break.mjs');
   const { findCrashes } = await import('../plugins/reconqa/drivers/android/core.mjs');
   const row = (x) => `# Break report: A (d)\nActions used: 1 of 2\n## Findings\n| # | Severity | What I did | What happened | Evidence | Repeated |\n|---|---|---|---|---|---|\n| 1 | minor | 1. Do it | ${x} | log | yes |\n## Held up well\n## Test data left behind\n`;
-  assert.match(checkBreak(row('mail to jane.doe@realcompany.com')).problems.map((p) => p.message).join(), /real-looking email/);
-  assert.deepEqual(checkBreak(row('mail to qa1@example.test')).problems, []);
+  assert.match(checkBreak(row('mail to jane.doe@realcompany.com'), { old: true }).problems.map((p) => p.message).join(), /real-looking email/);
+  assert.deepEqual(checkBreak(row('mail to qa1@example.test'), { old: true }).problems, []);
   const c = findCrashes('FATAL EXCEPTION: main\nProcess: a.b, PID: 1\njava.lang.X: token=abc123 password: hunter2 Bearer xyz.abc', 'a.b')[0].text;
   assert.doesNotMatch(c, /abc123|hunter2|xyz\.abc/);
 });

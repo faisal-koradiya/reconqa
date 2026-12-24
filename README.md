@@ -10,7 +10,7 @@ Built for manual testers. It works inside [Claude Code](https://claude.com/claud
 <sub>Tested on old versions of Grafana and Kanboard with bugs real users reported: the same known bugs as Claude alone (7 of 8), and 24 other real problems against 18, at about 4 times the cost. [Results](#proof-real-apps-real-bugs)</sub>
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.0.0-blue)
+![version](https://img.shields.io/badge/version-1.0.1-blue)
 ![licence](https://img.shields.io/badge/licence-MIT-green)
 
 **👀 [See real output](docs/SAMPLE-REPORT.md)**
@@ -129,7 +129,7 @@ flowchart LR
 | `/reconqa:run-cases qa/cases/sign-up.md` | Pass or fail for each step, with screenshots |
 | `/reconqa:draft-bug TC-004 step 2` | A bug report. It is sent only if you say yes |
 | `/reconqa:kb answer …` | Your team's decision, saved, so nobody has to ask again |
-| `/reconqa:break sign-up form` | Odd inputs and double clicks, with steps to repeat every crash |
+| `/reconqa:break sign-up form` | "Monkey testing" with a plan: odd inputs, double clicks, reloads while saving. Steps to repeat every problem, and a list of what was tried |
 | `/reconqa:missed-bug tickets/bug-101.md` | **New in 1.0.** Why testing missed a customer's bug, and a check for next time |
 | `/reconqa:test-summary Release 4.2` | **New in 1.0.** One page for your manager, counted from your files |
 | `/reconqa:connect zephyr` | **New in 1.0.** Your team's tool connected, step by step |
