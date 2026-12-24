@@ -13,7 +13,7 @@ import { observedAtlas as observedKb } from '../plugins/reconqa/scripts/lib/kb.m
 import { readHistory, historyLines, checkAlreadyCovered } from '../plugins/reconqa/scripts/lib/history.mjs';
 import { csvRecords, shiftedRows, parseCsv } from '../plugins/reconqa/scripts/lib/csv.mjs';
 import { evidenceFiles, checkRun, toCsv } from '../plugins/reconqa/scripts/check-run.mjs';
-import { collect } from '../plugins/reconqa/scripts/test-summary.mjs';
+import { collect, toMarkdown } from '../plugins/reconqa/scripts/test-summary.mjs';
 import { splitList } from '../plugins/reconqa/scripts/verify.mjs';
 import { checkAtlas } from '../plugins/reconqa/scripts/check-atlas.mjs';
 import { checkBreak } from '../plugins/reconqa/scripts/check-break.mjs';
@@ -144,4 +144,13 @@ test('test summary: a later run that stopped early hides nothing an earlier run 
   assert.deepEqual([d.tickets[0].n.failed, d.tickets[0].seen], [1, ['console error on every page']]);
   const two = (v) => collect({ cases: [{ file: 'qa/cases/a.md', text: '# Test cases: A\n\n### TC-A-001 One\n| 1 | a | b |\n' }], bugs: [], runs: [{ file: 'a-2026-12-23.md', text: run('2026-12-23', 'failed', 'none') }, { file: 'a-2026-12-24.md', text: run('2026-12-24', 'passed', 'none').replace('**Version:** 1', `**Version:** ${v}`) }] }).tickets[0].look;
   assert.match(two(1)[0].note, /failed on 2026-12-23, passed on 2026-12-24, same version: it may come and go/); assert.deepEqual(two(2), []);
+});
+
+test('test summary: a serious problem seen while writing the case comes before a small failed one', () => {
+  const text = '# Test cases: A\n\n### TC-A-001 Wording\n**Priority:** Low\n| 1 | a | b |\n\n### TC-A-002 Archive\n**Priority:** High\n| 1 | a | b (per ticket, currently fails: the app shows «None», mismatch row 4) |\n\n## Mismatches / questions\n| # | Ticket says | App shows | Kind | Question |\n|---|---|---|---|---|\n| 4 | only shown | All orders are archived | mismatch | Bug? |\n';
+  const run = '# Test run\n\n**Cases:** qa/cases/a.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-A-001 | failed | 1 | wrong word |\n| TC-A-002 | blocked | 1 | would remove others\' data |\n';
+  const md = toMarkdown(collect({ cases: [{ file: 'qa/cases/a.md', text }], bugs: [], runs: [{ file: 'a.md', text: run }] }), { date: '2026-12-24' });
+  assert.match(md, /this first\n\n- Seen in the app when the case was written, could not be run again: TC-A-002 Archive \(A\): All orders are archived \[not run again: would remove others' data\]\n- Failed: TC-A-001/);
+  assert.match(md, /Not in the failed count: 1 case/); assert.doesNotMatch(md, /Could not be tested: TC-A-002/);
+  assert.match(md, /- A: All orders are archived → Bug\?/);
 });

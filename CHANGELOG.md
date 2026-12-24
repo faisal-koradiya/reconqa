@@ -25,6 +25,7 @@ All notable changes to ReconQA. Versions follow semver.
 - A difference found now always gets its own test case, also when an old case covers the same criterion.
 - `/reconqa:run-cases` repeats an action once after a server error, so the report says whether it happens every time. The summary names cases that failed and then passed
   on the same version.
+- `/reconqa:test-summary` puts the most important problems first, also those seen while the cases were written and never run again. Questions say what the app shows.
 - `/reconqa:break` on an API is faster and cheaper: the API helper makes the very long texts itself.
 
 ### Fixed

@@ -73,6 +73,9 @@ export async function prepare(project, { ticket, env, preUi = false } = {}, deps
     lines.push('== app');
     if (pre.ok) {
       pre.driver_guide = driverGuide(config); pre.max_steps = config.explore?.max_steps ?? 80;
+      // A saved login is loaded before the first page: without this line reports said "the app has no login".
+      const state = config.app?.auth?.browser_state;
+      if (config.app?.target !== 'api' && state && existsSync(resolve(project, state))) pre.signed_in = `the browser starts with the saved login${config.app.auth.test_accounts?.[0] ? ` of ${config.app.auth.test_accounts[0]}` : ''}; the app does have a sign-in`;
       lines.push(JSON.stringify(pre));
     } else {
       // The app or device is down → 3 (an atlas-only run is possible); anything else (production, config) → 1.

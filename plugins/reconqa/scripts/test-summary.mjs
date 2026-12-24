@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { load, looksSecret, looksAssignedSecret } from './lib/kit.mjs';
 import { kbContext } from './lib/kb.mjs';
 import { sensitive } from './lib/import.mjs';
-import { parseCases } from './check-cases.mjs';
+import { parseCases, mismatchRows } from './check-cases.mjs';
 import { parseRun } from './check-run.mjs';
 import { findings } from './summary.mjs';
 import { stripSummary } from './lib/summary-block.mjs';
@@ -21,6 +21,11 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const short = (s, max = 180) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= max ? t : `${t.slice(0, max).replace(/\s+\S*$/, '')} …`; };
 const listed = (text, name) => (text.match(new RegExp(`^##\\s+${name}[^\\n]*\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'im'))?.[1] ?? '').split('\n').filter((l) => /^\s*[-*]\s+\S/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, '').trim());
 
+// What the app showed, from the mismatch row a case points to ("mismatch row 4"): fuller than the words in its Expected cell.
+function rowText(text, k) {
+  const n = k.rows.map((r) => r.expected.match(/mismatch\s+row\s+(\d+)/i)?.[1]).find(Boolean);
+  return n ? mismatchRows(text).find((r) => r.cells[0] === n)?.app ?? '' : '';
+}
 // Second and third run of a day: "…-2.md", "…-3.md" come after "….md".
 const nth = (f) => Number(f.match(/\d{4}-\d{2}-\d{2}-(\d+)\.md$/)?.[1] ?? 1);
 // "`qa/cases/my notes.md` (first 5)" -> "my notes.md"
@@ -50,12 +55,13 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
     return {
       file, title: (text.match(/^#\s+(?:Test cases:\s*)?(.+)$/m)?.[1] ?? file.split('/').pop().replace(/\.md$/, '')).trim(),
       checked: text.match(/Checked live:\s*([\d-]+)/)?.[1] ?? null, cases: ks.length, n,
-      failed: ks.filter((k) => last.get(k.id)?.result === 'failed').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
+      failed: ks.filter((k) => last.get(k.id)?.result === 'failed').map((k) => ({ id: k.id, title: k.title, priority: k.priority, note: last.get(k.id).note })),
       look: ks.filter((k) => last.get(k.id)?.result === 'passed' && last.get(k.id).note).map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
       // From every run, newest first: a later run that stopped early must not hide what an earlier one noticed.
       seen: [...new Set([...mine].reverse().flatMap((r) => listed(r.lines.join('\n'), 'Also seen').filter((l) => !/^(none|nothing)\b/i.test(l))))],
       blocked: ks.filter((k) => last.get(k.id)?.result === 'blocked').map((k) => ({ id: k.id, title: k.title, note: last.get(k.id).note })),
-      expected: ks.filter((k) => !['failed', 'passed'].includes(last.get(k.id)?.result) && k.rows.some((r) => /currently fails/i.test(r.expected))).map((k) => ({ id: k.id, title: k.title })),
+      expected: ks.filter((k) => !['failed', 'passed'].includes(last.get(k.id)?.result) && k.rows.some((r) => /currently fails/i.test(r.expected))).map((k) => ({ id: k.id, title: k.title, priority: k.priority, again: last.get(k.id)?.result === 'blocked' ? last.get(k.id).note || 'blocked' : '',
+        shows: rowText(text, k) || k.rows.map((r) => r.expected.match(/currently fails:?\s*(?:the app (?:shows|does)\s*)?(.*?)(?:,?\s*(?:see )?mismatch row.*)?\)?\s*$/i)?.[1]).find(Boolean) || '' })),
       runs: [...new Set([...last.values()].filter((x) => x.result !== 'not run').map((x) => `${x.date}${x.version && !/not shown/i.test(x.version) ? `, version ${x.version}` : ''}`))],
       versions: [...new Set([...last.values()].map((x) => x.version).filter((v) => v && !/not shown/i.test(v)))],
       questions: f.questions.filter((q) => !q.bug), likely: [...f.questions.filter((q) => q.bug).map((q) => q.app || q.ticket), ...f.bugs],
@@ -70,7 +76,7 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
   return { tickets, lost, bugs: open, escaped, fixed: bugs.length - open.length };
 }
 
-export function toMarkdown(d, { title = '', date, scale = [] } = {}) {
+export function toMarkdown(d, { title = '', date, scale = [], priorities = ['Critical', 'High', 'Medium', 'Low'] } = {}) {
   const sum = (f) => d.tickets.reduce((s, t) => s + f(t), 0), T = d.tickets;
   const cases = sum((t) => t.cases), ran = cases - sum((t) => t.n['not run']);
   const cell = (s) => short(s, 120).replace(/\|/g, '/');
@@ -78,16 +84,20 @@ export function toMarkdown(d, { title = '', date, scale = [] } = {}) {
   const bugs = [...d.bugs].sort((a, b) => rank(a) - rank(b));
   const out = [`# Test summary${title ? `: ${title}` : ''}`, '', `${date} · ${plural(T.length, 'ticket')} · made from the team's test files, nothing added`, '',
     `**${ran} of ${cases} test cases run: ${sum((t) => t.n.passed)} passed, ${sum((t) => t.n.failed)} failed, ${sum((t) => t.n.blocked)} blocked. ${cases - ran} not run yet.**`,
-    `**${plural(bugs.length, 'written-up bug')} open, ${plural(sum((t) => t.likely.length), 'more finding')} that may be ${sum((t) => t.likely.length) === 1 ? 'a bug' : 'bugs'}, ${plural(sum((t) => t.questions.length), 'question')} for the team.${d.escaped?.length ? ` ${plural(d.escaped.length, 'bug')} that reached users ${d.escaped.length === 1 ? 'is' : 'are'} still in the app.` : ''}**`, ''];
+    `**${plural(bugs.length, 'written-up bug')} open, ${plural(sum((t) => t.likely.length), 'more finding')} that may be ${sum((t) => t.likely.length) === 1 ? 'a bug' : 'bugs'}, ${plural(sum((t) => t.questions.length), 'question')} for the team.${d.escaped?.length ? ` ${plural(d.escaped.length, 'bug')} that reached users ${d.escaped.length === 1 ? 'is' : 'are'} still in the app.` : ''}**`,
+    ...(sum((t) => t.expected.length) ? [`**Not in the failed count: ${plural(sum((t) => t.expected.length), 'case')} whose problem was already seen in the app when the case was written.**`] : []), ''];
   const first = [];
   for (const e of d.escaped ?? []) first.push(`Reached users and still in the app when last checked: ${e.id} ${short(e.title, 140)}`);
-  for (const t of T) for (const f of t.failed) first.push(`Failed: ${f.id} ${short(f.title, 90)} (${t.title})${f.note ? `: ${short(f.note, 140)}` : ''}`);
+  // A problem seen while the cases were written counts as much as a failed run, and the most important one comes first.
+  const pr = (f) => { const i = priorities.findIndex((x) => x.toLowerCase() === String(f.priority ?? '').toLowerCase()); return i < 0 ? priorities.length : i; };
+  const broken = T.flatMap((t) => [...t.failed.map((f) => ({ p: pr(f), l: `Failed: ${f.id} ${short(f.title, 90)} (${t.title})${f.note ? `: ${short(f.note, 140)}` : ''}` })),
+    ...t.expected.map((f) => ({ p: pr(f), l: `Seen in the app when the case was written, ${f.again ? 'could not be run again' : 'not run yet'}: ${f.id} ${short(f.title, 90)} (${t.title})${f.shows ? `: ${short(f.shows, 160)}` : ''}${f.again ? ` [not run again: ${short(f.again, 110)}]` : ''}` }))]);
+  first.push(...broken.sort((a, b) => a.p - b.p).map((x) => x.l));
   for (const r of (d.lost ?? []).filter((x) => x.failed.length)) first.push(`Failed in a run that belongs to no cases file here: ${r.failed.join(', ')} (${r.file.split('/').pop()})`);
-  for (const t of T) for (const f of t.expected) first.push(`Expected to fail, not run yet: ${f.id} ${short(f.title, 90)} (${t.title})`);
   for (const t of T) for (const l of t.likely) first.push(`May be a bug (${t.title}): ${short(l)}`);
   for (const t of T) for (const f of t.look ?? []) first.push(`Passed, but look at it: ${f.id} ${short(f.title, 90)}: ${short(f.note, 140)}`);
   for (const t of T) for (const l of t.seen ?? []) first.push(`Noticed during the run (${t.title}): ${short(l)}`);
-  for (const t of T) for (const f of t.blocked) first.push(`Could not be tested: ${f.id} ${short(f.title, 90)}${f.note ? `: ${short(f.note, 140)}` : ''}`);
+  for (const t of T) for (const f of t.blocked.filter((x) => !t.expected.some((e) => e.id === x.id))) first.push(`Could not be tested: ${f.id} ${short(f.title, 90)}${f.note ? `: ${short(f.note, 140)}` : ''}`);
   out.push('## Look at this first', '');
   if (!first.length && bugs.length) first.push('No failed or blocked case; see the open bugs below.');
   out.push(...(first.length ? first.slice(0, 20).map((l) => `- ${l}`) : ['- The test files show no failed or blocked case and no open bug.']));
@@ -98,7 +108,7 @@ export function toMarkdown(d, { title = '', date, scale = [] } = {}) {
   if (mixed.length) out.push('', `Results come from different app versions for: ${mixed.map((t) => `${t.title} (${t.versions.join(', ')})`).join('; ')}. An older pass may no longer be true.`);
   if (bugs.length) out.push('', '## Open bugs', '', '| Severity | Bug | In the tracker |', '|---|---|---|', ...bugs.map((b) => `| ${cell(b.severity)} | ${cell(b.title)} | ${b.filed ? 'yes' : 'not yet'} |`));
   if (d.fixed) out.push('', `${plural(d.fixed, 'earlier bug')} marked as fixed.`);
-  const qs = T.flatMap((t) => t.questions.map((q) => `- ${t.title}: ${short(q.cells.at(-1) || q.ticket)}`));
+  const qs = T.flatMap((t) => t.questions.map((q) => `- ${t.title}: ${q.app ? `${short(q.app, 110)} → ` : ''}${short(q.cells.at(-1) || q.ticket)}`));
   if (qs.length) out.push('', '## Questions the team has to answer', '', ...qs, '', 'Some may be answered already; the files don\'t show that.');
   const gaps = [...T.filter((t) => t.n['not run']).map((t) => `- ${t.title}: ${t.n['not run'] === t.cases ? `none of its ${plural(t.cases, 'case')} was run` : `${plural(t.n['not run'], 'case')} not run`}`), ...T.flatMap((t) => t.notChecked.map((l) => `- ${t.title}: ${short(l)}`))];
   if (d.lost?.length) gaps.push(...d.lost.map((r) => `- Not counted: ${r.file.split('/').pop()} is a run of ${r.cases}, which is not among the files of this summary (renamed or left out?)`));
@@ -171,7 +181,7 @@ if (isMain(import.meta.url)) {
   const asked = new Set(every.map((f) => base1(f.file)));
   const d = collect({ cases, runs: args.length ? runs.filter((r) => asked.has(base1(parseRun(r.text).header.cases))) : runs, bugs, missed, fixed });
   if (!d.tickets.length) { console.error('No cases files to report on. Write some with /reconqa:write-cases.'); process.exit(1); }
-  const date = today(), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [] });
+  const date = today(), md = toMarkdown(d, { title, date, scale: config.bugs?.severity_scale ?? [], ...(config.cases?.priority_scale?.length ? { priorities: config.cases.priority_scale } : {}) });
   // Meant to be passed on, so it is checked like anything that leaves the computer.
   const bad = md.split('\n').find((s) => looksSecret(s) || looksAssignedSecret(s) || sensitive(s, ctx.testDomain).length);
   if (bad) { console.error('refused: a text in the test files holds something like a password, a token or a real email address. Remove it there first.'); process.exit(1); }
