@@ -40,7 +40,9 @@ export function collect({ cases, runs, bugs, missed = [], fixed = new Set() }) {
       for (const s of r.summary) {
         const was = last.get(s.id), judged = ['passed', 'failed'].includes(was?.result);
         if (judged && s.result === 'blocked') { was.note = `${was.note ? `${was.note}; ` : ''}${was.result} on ${was.date}, blocked on ${r.header.date}${s.note ? `: ${s.note}` : ''}`; was.stale = true; continue; }
-        if (s.result !== 'not run' || !was) last.set(s.id, { ...s, date: r.header.date, version: r.header.version, observed: (r.sections.find((x) => x.id === s.id)?.rows ?? []).some((x) => x.result === 'observed') });
+        // Failed and then passed on the same version: nobody fixed it in between, so it comes and goes.
+        const back = s.result === 'passed' && was && was.version === r.header.version && (was.result === 'failed' || was.flaky) ? `failed on ${was.flaky ?? was.date}, passed on ${r.header.date}, same version: it may come and go` : '';
+        if (s.result !== 'not run' || !was) last.set(s.id, { ...s, note: [s.note, back].filter(Boolean).join('; '), flaky: back ? was.flaky ?? was.date : undefined, date: r.header.date, version: r.header.version, observed: (r.sections.find((x) => x.id === s.id)?.rows ?? []).some((x) => x.result === 'observed') });
       }
     }
     const n = { passed: 0, failed: 0, blocked: 0, 'not run': 0 };

@@ -142,4 +142,6 @@ test('test summary: a later run that stopped early hides nothing an earlier run 
   const d = collect({ cases: [{ file: 'qa/cases/a.md', text: '# Test cases: A\n\n### TC-A-001 One\n| 1 | a | b |\n' }], bugs: [],
     runs: [{ file: 'qa/runs/a-2026-12-24-2.md', text: run('2026-12-24', 'not run', 'none') }, { file: 'qa/runs/a-2026-12-24.md', text: run('2026-12-24', 'failed', 'console error on every page') }] });
   assert.deepEqual([d.tickets[0].n.failed, d.tickets[0].seen], [1, ['console error on every page']]);
+  const two = (v) => collect({ cases: [{ file: 'qa/cases/a.md', text: '# Test cases: A\n\n### TC-A-001 One\n| 1 | a | b |\n' }], bugs: [], runs: [{ file: 'a-2026-12-23.md', text: run('2026-12-23', 'failed', 'none') }, { file: 'a-2026-12-24.md', text: run('2026-12-24', 'passed', 'none').replace('**Version:** 1', `**Version:** ${v}`) }] }).tickets[0].look;
+  assert.match(two(1)[0].note, /failed on 2026-12-23, passed on 2026-12-24, same version: it may come and go/); assert.deepEqual(two(2), []);
 });
