@@ -6,6 +6,7 @@ All notable changes to ReconQA. Versions follow semver.
 
 ### Added
 - **[See every command](docs/COMMANDS.md):** eight short clips and a picture for most of the others, all from real runs on the practice shop.
+- **[Checks before this release](evals/release-checks/1.0.1.md):** five stories, what they found, and what went wrong in ReconQA. The practice app of the first one is included.
 
 ### Changed
 - **`/reconqa:break` no longer skips values without telling you.** The report has a new "Coverage" table: for every field, which values of the
@@ -38,6 +39,7 @@ All notable changes to ReconQA. Versions follow semver.
   with two. `/reconqa:run-cases` carries on after a failed step when the next steps can still be done. A step that was known to fail and now looks right passes only
   after a second try with the data that showed the problem.
 - `/reconqa:test-summary` says plainly when no case has been run yet, and puts a failed case first when its bug report is Critical.
+- `/reconqa:break` uses every action twice on a record that was saved with an extreme value: some values break only the second time.
 - Test records with an odd name (`0`, `null`, an invisible character) are made so that ReconQA can delete them again.
 
 ### Fixed

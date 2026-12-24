@@ -98,6 +98,10 @@ did know. Goals written down before the runs: 5 of 5 met on Grafana, 3 of 5 on K
 - **An early test of 0.5** met only 4 of its 10 goals. It is why ReconQA works the way it does today. [Results](evals/benchmark/v8/RESULTS.md)
 </details>
 
+**Before 1.0.1 we tried to break ReconQA itself:** five stories, among them a new practice app with 8 hidden bugs and a messy list of 9 reports from support. It found all 8 bugs and judged
+all 9 reports correctly. The same runs showed us weak spots: a bug could stay hidden behind another one in the same test case. That is fixed. These are our own checks, scored by us, without a
+comparison. [What we ran and what went wrong](evals/release-checks/1.0.1.md)
+
 [All tests and what they don't show](docs/RESULTS.md) · <sub>Grafana, Moodle, Nextcloud and Kanboard belong to their owners. ReconQA is not affiliated with or endorsed by them.</sub>
 
 ## What you get
@@ -154,7 +158,12 @@ Two tickets and two break tests on our practice apps. A script counts the number
 
 </details>
 
-Also new in 1.0: a second, independent check on every ticket, the page for your team, a practice app, and a setup that asks one question at a time.
+**New in 1.0.1:** it is much harder for a problem to get lost between a check and its report.
+- Every difference gets its own test case, and a run carries on after a failed step where it can, so one bug can't hide the next.
+- A known problem that suddenly "passes" is tried again with the data that showed it.
+- The page for your manager also has the problems from `/reconqa:break` and `/reconqa:verify`, with the most serious first.
+
+New in 1.0: a second, independent check on every ticket, the page for your team, a practice app, and a setup that asks one question at a time.
 [All 16 commands](docs/USER-GUIDE.md#13-all-commands) · [changelog](CHANGELOG.md)
 
 ## Is this for me?
@@ -252,7 +261,7 @@ welcome, even "what does this word mean?": [open an issue](https://github.com/fa
 ---
 
 <sub>**For developers and reviewers:** built with Claude Code: skills, a safety hook, four MCP servers written from
-scratch, 420 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
+scratch, 421 automated tests on Linux and Windows (macOS last passed with 0.5; no GitHub Mac was free since), and an eval harness with pre-registered benchmarks.
 [The full story](docs/BUILT-WITH-CLAUDE-CODE.md) · [technical guide](docs/TECHNICAL.md) · [changelog](CHANGELOG.md) · MIT [licence](LICENSE).<br>
 **Topics:** AI testing agent · agentic testing · manual testing · exploratory testing · test case generation ·
 shift-left testing · human-in-the-loop · Claude Code plugin · MCP · Playwright · Jira · TestRail · LLM evals · eval harness</sub>

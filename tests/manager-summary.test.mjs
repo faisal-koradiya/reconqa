@@ -115,3 +115,8 @@ test('a failed case whose bug report is Critical comes before the other failures
   const top = md.split('## Look at this first')[1].split('\n## ')[0];
   assert.ok(top.indexOf('A member can delete') < top.indexOf('Wrong count')); assert.match(top, /Only right with 28 rows \(403, no text\)\*\* · passed, but look at it/);
 });
+
+test('a pointer to a mismatch row without brackets is dropped too', () => {
+  const { md } = page({ 'qa/cases/a.md': casesFile('A', ['TC-A-001', 'TC-A-002']), 'qa/runs/a.md': runFile('qa/cases/a.md', '2026-12-20', [['TC-A-001', 'failed', 'Steps 1 and 3 fail; step 2 observed. See mismatch 5.'], ['TC-A-002', 'failed', 'Wrong total; see mismatches 6 and 7']]) });
+  assert.match(md, /\*\*Steps 1 and 3 fail; step 2 observed\.\*\* · failed/); assert.match(md, /\*\*Wrong total\*\* · failed/);
+});

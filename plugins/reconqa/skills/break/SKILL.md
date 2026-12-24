@@ -49,6 +49,8 @@ Run each script command exactly as written: one `node` command per Bash call, no
    Try the values that look empty (`spaces`, `invisible-only`) alone in every required field.
    **After an odd value was saved,** look where it is used: open the record, open its edit form and save it unchanged, and load the list, search or
    export that shows it. One strange record must not break the page for all the others.
+   Then use **every action the record offers** (renew, copy, change status, move …) on it **twice in a row**, reload, and read all its values again: a value at the
+   edge often survives the first change and breaks at the second. Do this at least for the largest and smallest number or date that was saved.
 2. **Double and rapid actions**: press the submit button twice quickly; repeat the same create
    three times (duplicates?); press Back or reload during a save; navigate away and back.
 3. **Order**: fill fields in an unusual order; change a field after an error appeared; leave a

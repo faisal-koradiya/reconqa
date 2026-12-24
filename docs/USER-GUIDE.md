@@ -509,7 +509,7 @@ converts the ones that match (after you say yes) and lists the ones that changed
 
 ReconQA runs each case in the browser, step by step, and writes down what the app actually did. Each
 step gets **pass**, **fail**, **blocked** (it couldn't be done, for example a step that would need a
-payment) or **not run** (an earlier step failed). Every failure gets a screenshot. You get a report
+payment) or **not run** (it wasn't possible any more, because an earlier step failed). Every failure gets a screenshot. You get a report
 in `qa/runs/` and a CSV you can import into a test tool.
 
 If the app answers with a server error, ReconQA repeats that action once, so the report says whether it happens every time.

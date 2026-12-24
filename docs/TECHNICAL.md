@@ -206,7 +206,8 @@ Runs a cases file (or chosen case IDs) in the browser and writes `qa/runs/<cases
 - Per step: do it, read the page, compare with Expected. Marked UI text must match exactly;
   unmarked expectations are judged by meaning; "record what the app does" gives `observed`.
 - A wrong result is checked once more (`run.recheck_failures`) before it becomes `fail`. A
-  screenshot is taken, and the case's remaining steps are `not run`.
+  screenshot is taken. Steps that can still be done as written are run too; the others, and all steps after a `blocked` one, are `not run`.
+- A step whose Expected says "currently fails" passes only after a second try with the data of its mismatch row.
 - Steps that would break a safety rule, or preconditions that can't be set up, are `blocked`.
 - `check-run.mjs` then validates the report against the cases file and writes the CSV.
 
@@ -306,9 +307,9 @@ All checks are scripts with exit codes, so the model can't talk its way past the
 | `doctor.mjs` | Whole-setup check with exact fixes (see the doctor skill above) |
 | `preflight.mjs` | App reachable; environment is not `production`; creating test data allowed only on local, test or staging (or loopback) |
 | `check-grounding.mjs` | Every marked UI string in a cases file exists in the atlas, case-sensitive. Atlas "Open questions" and "Notes" don't count as evidence. `--markup guillemets` or `double-quotes` |
-| `check-cases.mjs` | Kit rules: required fields, ID pattern, priority values, step and expected limits, banned words, no step numbers in expected results, and the rest of `cases.*` |
+| `check-cases.mjs` | Kit rules: required fields, ID pattern, priority values, step and expected limits, banned words, no step numbers in expected results, no two mismatch rows in one case, and the rest of `cases.*` |
 | `check-atlas.mjs` | Atlas page: all parts there, "How to reach" per screen, place and trigger per message, "observed" or "inferred" per rule, "Looks wrong" filled in, no secrets or real emails |
-| `check-run.mjs` | Run report: header fields; every case of the cases file is there (or the `Selected:` line says which), with the same number of steps; a passed step shows the exact text its Expected quotes; "Also seen" filled in; valid step results; steps after a fail or blocked are `not run`; every ran step has an Actual; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
+| `check-run.mjs` | Run report: header fields; every case of the cases file is there (or the `Selected:` line says which), with the same number of steps; a passed step shows the exact text its Expected quotes; "Also seen" filled in; valid step results; steps after a blocked one are `not run`; a step that "currently fails" passes only when Actual says it was tried with the data of its mismatch row; every ran step has an Actual; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
 | `check-bug.mjs` | Required sections and header fields, severity from the kit's scale, evidence, no assignee, no secrets or real email addresses |
 | `check-kb.mjs` | Knowledge base: every `[src: …]` resolves (file inside the project, anchor found); quoted text appears word for word in a cited source; `index.md` rows and feature folders agree; no secrets or real emails; decisions have question, decision, who, date, a source, no «UI text», and atlas facts cited by ID with a fingerprint (a changed fact makes the decision **stale**); known issues have a status and a bug file or link; `kb.token_cap`; `coverage.md` matches what `kb.mjs coverage` generates |
 | `verify.mjs` | `split`: a list of suspected bugs (bullets, paragraphs, table rows or CSV) into numbered items with their AC numbers, command-like text flagged. `check`: the verify report has one row per item, an allowed verdict (confirmed, not a difference, not reproduced, needs info with a reason), "2 of 2" for confirmed, and quoted app text word for word in the cited atlas fact |
@@ -628,7 +629,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (420 tests)
+npm test        # unit tests, node:test, no installs (421 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 
