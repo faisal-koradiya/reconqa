@@ -121,3 +121,17 @@ test('the history folder is not taken for a feature by check-kb', () => {
   assert.doesNotMatch(kb(d, 'check').text, /_history/);
   assert.equal(loadHistory({ root: join(d, 'qa/kb') }).length, 2);
 });
+
+test('history --id: one old record in full from the command line, also with a space in the ID; an unknown ID is named', () => {
+  const long = `start ${'step text '.repeat(150)}the very end`;
+  const d = dir(), f = put(d, 'old.csv', `ID,Title,Steps,Expected\nC 77,Long case,${long},Saved\nC78,Short,Click,Done\n`);
+  assert.equal(kb(d, 'add', 'cases', f).code, 0);
+  const r = kb(d, 'history', '--id', 'C 77'); assert.equal(r.code, 0); assert.match(r.text, /the very end/); assert.doesNotMatch(r.text, /C78/);
+  const no = kb(d, 'history', '--id', 'C99'); assert.equal(no.code, 1); assert.match(no.text, /not found: C99/);
+});
+
+test('kb.mjs reads every option it uses', () => {
+  const src = readFileSync(new URL('../plugins/reconqa/scripts/kb.mjs', import.meta.url), 'utf8');
+  const known = src.match(/\^--\(([a-z|]+)\)\$/)[1].split('|');
+  assert.deepEqual([...new Set([...src.matchAll(/\bnamed\.([a-z]+)/g)].map((m) => m[1]))].filter((x) => !known.includes(x)), []);
+});

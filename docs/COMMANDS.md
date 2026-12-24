@@ -2,7 +2,9 @@
 
 One small story, from the first setup to the page for your manager. The app is the practice shop that comes with ReconQA: its sign-up page doesn't do everything its ticket says.
 
-Every clip is from a real run. The browser part is sped up (the clip says how much), and waiting time is cut. Some recordings lost their last moments when the browser closed; the files shown at the end are complete.
+**New here?** [Install ReconQA first](USER-GUIDE.md#4-install-step-by-step) (about 20 minutes). Then type the lines below in Claude Code, with your own file names.
+
+Every clip is from a real run. The browser part is sped up (the clip says how much), and waiting time is cut. Some browser parts stop a little early; no results are missing.
 The time and cost under each clip are from that run, on a very small app. **Your own app will take longer and cost more:** see [what each command uses](USER-GUIDE.md#what-each-command-uses).
 
 **Jump to:** [setup](#1-setup) · [explore](#2-explore) · [write-cases](#3-write-cases) · [run-cases](#4-run-cases) · [draft-bug](#5-draft-bug) · [test-summary](#6-test-summary) · [break](#7-break) · [missed-bug](#8-missed-bug) · [the other commands](#the-other-commands)
@@ -10,6 +12,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 ## The main way: from ticket to summary
 
 ### 1. setup
+
+**Type in Claude Code:** `/reconqa:setup`
 
 **When:** once per project. It asks one question at a time, shows you the settings, and saves them after your yes.
 
@@ -19,6 +23,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 
 ### 2. explore
 
+**Type in Claude Code:** `/reconqa:explore the whole shop`
+
 **When:** you want ReconQA to know a part of your app before the first ticket. This step is optional: `write-cases` looks at the app by itself.
 
 <img src="media/commands/explore.gif" width="720" alt="A browser in which ReconQA fills in the sign-up form in different ways, then the notes it wrote: fields, limits, exact messages, and things that look wrong.">
@@ -26,6 +32,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 [Clearer video](media/commands/explore.mp4) · 1.5 minutes, $0.40
 
 ### 3. write-cases
+
+**Type in Claude Code:** `/reconqa:write-cases tickets/sign-up.md`
 
 **When:** you get a ticket. It tries every point of the ticket in the app, then writes test cases and a page of questions you can send to your team.
 
@@ -35,6 +43,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 
 ### 4. run-cases
 
+**Type in Claude Code:** `/reconqa:run-cases qa/cases/sign-up.md`
+
 **When:** the app has a new version, or you want to know what works today.
 
 <img src="media/commands/run-cases.gif" width="720" alt="A browser in which ReconQA does the steps of the test cases, then the run report with passed and failed cases and what the app showed.">
@@ -43,13 +53,17 @@ The time and cost under each clip are from that run, on a very small app. **Your
 
 ### 5. draft-bug
 
-**When:** something failed and a developer needs a good report. It repeats the problem first. Nothing is sent to your tracker without your yes.
+**Type in Claude Code:** `/reconqa:draft-bug the first mismatch in qa/cases/sign-up.md`
+
+**When:** something failed and a developer needs a good report. First it does the steps again, to check that the bug still happens. Nothing is sent to your tracker without your yes.
 
 <img src="media/commands/draft-bug.gif" width="720" alt="A browser in which ReconQA signs up with a password that is too short, then the bug report with steps, expected, actual and evidence.">
 
 [Clearer video](media/commands/draft-bug.mp4) · half a minute, $0.21
 
 ### 6. test-summary
+
+**Type in Claude Code:** `/reconqa:test-summary`
 
 **When:** somebody asks "how is testing going?". It counts from your files and gives no verdict: the release decision stays with your team.
 
@@ -61,6 +75,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 
 ### 7. break
 
+**Type in Claude Code:** `/reconqa:break sign-up form`
+
 **When:** a form or screen is important and you want to know what odd, long and wrong values do to it. Only for test systems.
 
 <img src="media/commands/break.gif" width="720" alt="A browser in which ReconQA puts very long and odd values into the sign-up form, one of which runs out of its box, then the report with seven findings and everything that held up well.">
@@ -68,6 +84,8 @@ The time and cost under each clip are from that run, on a very small app. **Your
 [Clearer video](media/commands/break.mp4) · 2.7 minutes, $0.70 · [The same on a real open-source app](media/break/)
 
 ### 8. missed-bug
+
+**Type in Claude Code:** `/reconqa:missed-bug tickets/bug-101.md`
 
 **When:** a customer found a bug before you did. It checks whether the bug is still there, finds out why testing missed it, and writes the test case that would have caught it.
 
@@ -81,11 +99,15 @@ These mostly answer in words, so one picture is enough.
 
 ### doctor
 
+**Type in Claude Code:** `/reconqa:doctor`
+
 Checks that everything is ready, and tells you how to fix what isn't.
 
 <img src="media/hands-on/doctor.png" width="640" alt="Answer of the doctor command: ReconQA is ready, no failures, one warning and how to remove it">
 
 ### onboard
+
+**Type in Claude Code:** `/reconqa:onboard`
 
 Brings in what your team already has: old test cases, past bugs, decisions. It shows what ReconQA knows and the best next step.
 
@@ -93,11 +115,15 @@ Brings in what your team already has: old test cases, past bugs, decisions. It s
 
 ### kb answer
 
-Saves what your team decided, so the same question isn't asked again. The other `kb` commands are in the [full list](USER-GUIDE.md#13-all-commands).
+**Type in Claude Code:** `/reconqa:kb answer`
+
+Saves what your team decided, so the same question isn't asked again. `kb` means knowledge base: ReconQA's notes about your product. The other `kb` commands are in the [full list](USER-GUIDE.md#13-all-commands).
 
 <img src="media/hands-on/answer.png" width="640" alt="A table with three decisions of the product owner, where each comes from, and which test cases are affected">
 
 ### verify
+
+**Type in Claude Code:** `/reconqa:verify findings.md --ticket tickets/sign-up.md`
 
 Somebody gave you a list of suspected bugs? It tries each one and says which are real.
 
@@ -105,13 +131,17 @@ Somebody gave you a list of suspected bugs? It tries each one and says which are
 
 ### reconcile
 
-You wrote test cases before the screen existed. This compares their texts with the real screen.
+**Type in Claude Code:** `/reconqa:reconcile qa/cases/sign-up.md`
+
+You wrote test cases from the design, before the page was built. This checks that the button names and messages in your cases match the real page. It changes nothing until you say yes.
 
 <img src="media/commands/reconcile.png" width="640" alt="A preview: nine texts match the screen, one differs, with a question for the team, and nothing is changed before the yes">
 
 ### connect
 
-Your team uses another tool, such as Zephyr or Bugzilla. It looks for a safe way to connect it and asks about your company's rules first.
+**Type in Claude Code:** `/reconqa:connect zephyr`
+
+Your team uses another tool, such as Zephyr or Bugzilla. This helps you link ReconQA to that tool. First it asks whether your company allows it.
 
 <img src="media/commands/connect.png" width="640" alt="The first answer for Zephyr: the maker has its own connector, and the first question is whether your company allows it">
 

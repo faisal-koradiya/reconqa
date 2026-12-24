@@ -50,7 +50,7 @@ export function run(argv, { out = console.log, err = console.error } = {}) {
   const dry = args.includes('--dry-run');
   const named = {};
   for (let i = 0; i < args.length; i++) {
-    const m = args[i].match(/^--(feature|title|question|decision|who|date|src|bug|link|status|screens|pages|words|ticket|exclude|kind|what|check)$/);
+    const m = args[i].match(/^--(feature|title|question|decision|who|date|src|bug|link|status|screens|pages|words|ticket|exclude|kind|what|check|id)$/);
     if (m) { named[m[1]] = args[i + 1]; args.splice(i, 2); i--; }
   }
   const rest = args.filter((a) => !['--all', '--replace', '--dry-run', '--allow-personal'].includes(a));
