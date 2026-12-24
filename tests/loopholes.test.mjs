@@ -163,8 +163,8 @@ test('verify: a title above the list is no suspected problem, a real first sente
 
 test('test summary: tickets with other priority words share one order; no pointers into the cases file; whole words in headings', () => {
   const file = (n, p) => ({ file: `qa/cases/${n}.md`, text: `# Test cases: ${n}\n\n### TC-${n}-001 Case ${n}\n**Priority:** ${p}\n| 1 | a | b |\n` });
-  const run = (n) => ({ file: `${n}.md`, text: `# Test run\n\n**Cases:** qa/cases/${n}.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-${n}-001 | failed | 1 | wrong (see mismatch 2) |\n` });
+  const run = (n) => ({ file: `${n}.md`, text: `# Test run\n\n**Cases:** qa/cases/${n}.md · **Environment:** local · **Version:** 1 · **Date:** 2026-12-24\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n| TC-${n}-001 | failed | 1 | wrong (see mismatch 2)${n === 'A' ? ' (mismatches 6 and 7)' : ''} |\n` });
   const md = toMarkdown(collect({ cases: [file('A', 'P3'), file('B', 'Medium'), file('C', 'P1'), file('D', 'High')], bugs: [], runs: ['A', 'B', 'C', 'D'].map(run) }), { date: '2026-12-24', priorities: ['P1', 'P2', 'P3'] });
   assert.deepEqual([...md.matchAll(/^- .*failed · TC-(.)/gm)].map((m) => m[1]), ['C', 'D', 'B', 'A']);
-  assert.doesNotMatch(md, /mismatch 2/); assert.match(toHtml(md), /th\{[^}]*overflow-wrap:normal/);
+  assert.doesNotMatch(md, /mismatch/); assert.match(toHtml(md), /th\{[^}]*overflow-wrap:normal/);
 });
