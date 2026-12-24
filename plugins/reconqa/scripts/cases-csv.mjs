@@ -6,12 +6,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { looksSecret } from './lib/kit.mjs';
+import { cells, csvCell, BOM } from './lib/table.mjs';
 import { isMain, inside, realPath, relPath } from './lib/paths.mjs';
 
 const HEADER = ['id', 'title', 'priority', 'area', 'preconditions', 'step_no', 'step', 'expected', 'source'];
-// A cell starting with = + - @ (or a tab/CR) runs as a formula in spreadsheets: prefix it with '.
-const q = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+const q = csvCell;
 
 export function casesToCsv(md) {
   const text = md.replace(/\r\n?/g, '\n');
@@ -28,7 +27,9 @@ export function casesToCsv(md) {
     if (!m) continue;
     const [, id, title] = m;
     const field = (name) => (b.match(new RegExp(`\\*\\*${name}:\\*\\*\\s*([^·\\n]+)`))?.[1] ?? '').trim();
-    const steps = b.split('\n').filter((l) => /^\|\s*\d+\s*\|/.test(l)).map(cells);
+    const steps = b.split('\n').filter((l) => /^\s*\|\s*\d+\s*\|/.test(l)).map(cells);
+    const odd = steps.find((c) => c.length !== 3);
+    if (odd) { problems.push(`${id}: step ${odd[0]} has ${odd.length} cells, needs 3 (| # | Step | Expected |); run check-cases first`); continue; }
     if (!steps.length) { problems.push(`${id}: no step rows (| 1 | step | expected |)`); continue; }
     const secret = [title, field('Preconditions'), ...steps.flat()].find((c) => looksSecret(c) || /\b(password|passwd|token|secret)\s*[:=]\s*\S/i.test(c));
     if (secret) { problems.push(`${id}: a cell looks like a password or token; remove it from the cases file first`); continue; }
@@ -55,7 +56,6 @@ if (isMain(import.meta.url)) {
   }
   const r = casesToCsv(readFileSync(file, 'utf8'));
   if (r.problems.length) { for (const p of r.problems) console.error(p); process.exit(1); }
-  // The mark at the start tells Excel the file is UTF-8; without it «» and accents come out wrong.
-  writeFileSync(dest, `\uFEFF${r.csv}`);
+  writeFileSync(dest, BOM + r.csv);
   console.log(`wrote ${dest} (${r.cases} cases)`);
 }

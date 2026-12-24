@@ -22,7 +22,7 @@ or redirects.
 2. `node "${CLAUDE_PLUGIN_ROOT}/scripts/preflight.mjs" --project .` If it fails, show its message
    and stop.
 3. Read the cases file. If the user named case ids, run only those; otherwise run all cases in file
-   order. Ignore the "Mismatches / questions" section, but keep it in mind for notes.
+   order. Write them in the report's `Selected` line (`all`, or the ids). Every selected case gets a section, also one that was not run. Ignore the "Mismatches / questions" section, but keep it in mind for notes.
 4. If more cases than `run.max_cases` would run, say how many and ask before starting.
 5. Read the atlas file(s) the cases file names, to know screens and messages.
 6. Read the app-driver guide (the pre-flight JSON's `driver_guide`, i.e. `${CLAUDE_PLUGIN_ROOT}/adapters/app/<capabilities.app_driver.tool>.md`)
@@ -86,13 +86,21 @@ For each case, in order:
      blur, so leave the field when the step says so.
 3. **Result per step.** `pass` when everything in Expected holds. Otherwise, if
    `run.recheck_failures` is true, look again once (re-read the page; redo the step only if it has no
-   side effects). Still wrong: `fail`. The Actual cell says what the app did, with exact text
+   side effects). Still wrong: `fail`. Right the second time: `pass`, but Actual says "first: <what went wrong>; second try: <what it shows>", and it gets a summary Note
+   and a line under `## Also seen`: a fault that comes and goes is a finding, not a success. The Actual cell says what the app did, with exact text
    marked; for a fail, say what differs.
 4. **After a fail or blocked step**, take one screenshot into the shots folder named
    `<case id>-step<n>.png`, check the file exists, mark the remaining steps `not run`, and move on.
    `run.screenshots: every-step` means one screenshot after every step.
 5. **Write the case section to the report now**, before the next case, and update the summary
    table and Result line. Tell the user one line, e.g. `3/14 TC-REG-003: passed`.
+
+**Notice more than the case asks.** An error in the console, a failed request, a wrong word, something missing or broken on a screen you pass: one line
+under `## Also seen` (case, screen, exact text). It does not change the case's result.
+
+**The login ended?** If a sign-in page or "session expired" appears where the case doesn't expect it, that is not a failed case: take one screenshot, mark
+this case and all later ones `not run` with the note `login expired`, and tell the user to run `/reconqa:login` and then the remaining ids. The same
+when the app stops answering (`app unreachable`). Never log in yourself. (If logging out is what the case is about, or the app threw the user out by mistake, judge it.)
 
 Stop early when `run.stop_after_failures` failed cases is reached (if not 0), when the app stops
 answering, or when the user asks. Mark the remaining cases `not run` with the reason.

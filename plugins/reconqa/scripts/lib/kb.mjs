@@ -114,7 +114,7 @@ export function looseQuotes(text) {
 }
 
 // Atlas text that was observed (open questions and notes ground nothing).
-export const observedAtlas = (text) => text.split(/^(?=#{1,6}\s)/m).filter((s) => !/^#{1,6}\s*(Open questions|Notes)\b/i.test(s)).join('');
+export const observedAtlas = (text) => text.split(/^(?=#{1,6}\s)/m).filter((s) => !/^(?:#{1,6}\s*Open questions\b|##\s*Notes\s*(?:\([^)\n]*\))?\s*:?\s*$)/im.test(s)).join('');
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function section(lines, i) {

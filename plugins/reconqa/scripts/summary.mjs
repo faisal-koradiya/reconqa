@@ -6,7 +6,7 @@
 // Exit 0 = written or up to date, 1 = no cases, or (--check) missing or out of date, 2 = usage.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { parseCases, mismatchRows } from './check-cases.mjs';
+import { acList, parseCases, mismatchRows } from './check-cases.mjs';
 import { isMain, inside, realPath, relPath } from './lib/paths.mjs';
 import { START, END, stripSummary } from './lib/summary-block.mjs';
 
@@ -41,8 +41,10 @@ export function buildSummary(md) {
   const reuse = covered.filter((l) => /:\s*reuse\b/i.test(l)).length;
   const old = [reuse && `${reuse} to reuse`, update && `${update} to update`].filter(Boolean).join(', ');
 
+  const notChecked = new Set([...items(section(text, 'Not checked')).flatMap((l) => acList(l.split(/:\s/)[0])), ...mismatchRows(text).filter((r) => /^open\b/.test(r.label)).flatMap((r) => acList(r.ticket))]).size;
   const head = [questions.length ? plural(questions.length, 'question') + ' for the team' : 'No open questions', likely ? plural(likely, 'likely bug') : null,
     plural(cases.length, 'test case') + (failing ? ` (${failing} expected to fail today)` : ''),
+    notChecked ? `${plural(notChecked, 'criterion', 'criteria')} not checked` : null,
     reuse + update ? `${plural(reuse + update, 'old case')} (${old})` : null].filter(Boolean);
   const out = [START, '## Summary', '', `**${head.join(' · ')}**`, ''];
   let n = 0;
@@ -56,6 +58,7 @@ export function buildSummary(md) {
     }
   }
   if (bugs.length) { out.push(`${++n}. **Also look at these, they may be bugs:**`); for (const b of bugs) out.push(`   - ${short(b)}`); }
+  if (notChecked) out.push(`${++n}. **Not checked:** ${plural(notChecked, 'criterion', 'criteria')}. The reasons are under "Not checked, and why".`);
   if (update) out.push(`${++n}. **Update ${plural(update, 'old case')}:** see "Already covered".`);
   out.push(`${++n}. **Run the test cases** with \`/reconqa:run-cases\`.`, '', END);
   return out.join('\n');

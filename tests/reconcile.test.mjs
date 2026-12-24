@@ -52,7 +52,7 @@ test('review: may move different <-> not_found with an exact atlas text; may nev
   assert.match(checkPlan(p, ATLAS).join('\n'), /can only set group to different or not_found/);
   const conf = p.items.find((i) => i.group === 'confirmed');
   conf.review = { group: 'not_found' };
-  assert.match(checkPlan(p, ATLAS).join('\n'), /confirmed items come from the script/);
+  assert.match(checkPlan(p, ATLAS).join('\n'), /may be taken out only with a note/);
 });
 
 test('apply: converts only confirmed items, respects skips, updates the header, cases stay grounded', () => {

@@ -42,15 +42,16 @@ function checkCoverage(lines, atlas, add) {
     names.push(plain(field));
     if (!need[t]) { add(at, `Coverage: type of ${field} must be one of ${Object.keys(need).join(', ')}`); continue; }
     if (t === 'actions') actions = true;
+    const everything = /^all$/i.test(plain(tried).trim());
     const done = new Set(plain(tried).split(/[\s,;]+/)), why = new Map();
     // "newline, chinese: one-line field; huge: step limit" → each id with its reason
     for (const part of plain(not).split(';')) {
       const [ids, ...reason] = part.split(':');
       for (const id of ids.split(/[\s,]+/).filter(Boolean)) why.set(id, reason.join(':').trim());
     }
-    const silent = need[t].filter((id) => !done.has(id) && !done.has('all') && !why.has(id));
+    const silent = need[t].filter((id) => !done.has(id) && !everything && !why.has(id));
     if (silent.length) add(at, `Coverage: ${field}: say for ${silent.join(', ')} whether you tried it; if not, why`);
-    const bare = need[t].filter((id) => !done.has(id) && why.has(id) && why.get(id).length < 5);
+    const bare = need[t].filter((id) => !done.has(id) && !everything && why.has(id) && why.get(id).length < 5);
     if (bare.length) add(at, `Coverage: ${field}: no reason given for not trying ${bare.join(', ')} (write "<id>, <id>: <reason>")`);
   }
   if (cov && !actions) add(cov.at, 'Coverage needs a row of type "actions" (double submit, back and reload during a save, …)');
@@ -59,7 +60,8 @@ function checkCoverage(lines, atlas, add) {
   if (!atlas) return;
   const gone = atlasFields(atlas).filter((f) => !names.includes(f));
   if (cov && gone.length) add(cov.at, `Coverage has no row for these fields of the atlas page: ${gone.join(', ')}`);
-  if (/likely (a )?defects?|likely (a )?bugs?/i.test(atlas) && items.length === 1 && /^\s*[-*]\s+none\b/i.test(items[0])) add(seen.at, 'the atlas page names a likely defect, so "Seen while exploring" cannot be "none"');
+  const wrong = /^\s*[-*]\s+(?!none\b)\S/im.test(section(atlas.split('\n'), 'Looks wrong')?.body.join('\n') ?? '');
+  if ((wrong || /likely (a )?defects?|likely (a )?bugs?/i.test(atlas)) && items.length === 1 && /^\s*[-*]\s+none\b/i.test(items[0])) add(seen.at, 'the atlas page names a likely defect, so "Seen while exploring" cannot be "none"');
 }
 
 export function checkBreak(text, { atlas = null, old = false } = {}) {

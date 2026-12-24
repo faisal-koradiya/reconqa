@@ -44,7 +44,9 @@ evidence: use them as the starting point, and still reproduce it before writing 
    `<output.bugs>/shots/`, note console errors, and read the live app version if the app shows it.
    On Android: app version, Android version and device from the driver's app-info tool, and the
    app's own errors from its logcat tool (quote only the lines that match the failure).
-4. Try twice. If it doesn't reproduce, say so and stop: write no bug.
+4. Try twice; if the two tries differ, three times more. It happened at least once: draft it, with the honest count ("Reproduced: 2 of 5") and the word
+   "intermittent". It never happened: write no bug. Say so, and offer to keep it as a note under `## Also seen` of the run report it came from
+   ("seen once on <date>, not repeated"), so it isn't lost.
 
 ## 2. Draft
 Template: `${CLAUDE_PLUGIN_ROOT}/templates/bug.md`. Fill every field in `bugs.fields`; severity from
@@ -67,4 +69,4 @@ then without `--dry-run` after the user agrees.
   exactly as it will be sent (the draft, including the footer). Then make **one** write call with
   exactly that payload. The ReconQA gate asks the user to approve it; never try another route
   (shell, other tools) if it is denied, and never retry the same payload.
-- After it is filed, add the issue link to the top of the draft.
+- After it is filed, add the line `Filed: <issue link>` under the draft's title. The test summary looks for exactly that.

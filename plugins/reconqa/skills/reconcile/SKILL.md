@@ -28,8 +28,10 @@ It writes `.reconqa/work/reconcile-<name>.json` with every expectation in one gr
 `confirmed` (on the screen exactly, or apart from case and end punctuation), `different` (a close
 screen text exists; `atlas_text` is the best guess, `near` lists others) or `not_found`.
 
-## 3. Review `different` and `not_found` (you)
-Read the plan and the atlas page. **Never change a `confirmed` item, and never make one.** For
+## 3. Review (you)
+Read the plan and the atlas page. **Never make an item `confirmed`.** Look at each `confirmed` item once: the script only knows that these words are
+somewhere on the page. Is it the same element, or the message for the same trigger? If the words belong to something else (the login error, while the case is
+about a duplicate email), add a review with `different` and what the screen really shows there, and a note that says so. For
 each `different` or `not_found` item decide which element of the screen it is about:
 - The screen has the same element with other text (the button that sends the form, the message for
   the same error, the same switch): it is `different`, with the screen's text **copied exactly** from
@@ -45,7 +47,7 @@ Fix every problem until it passes.
 
 ## 4. Show, then apply (only after the user agrees)
 Dry run: `node "${CLAUDE_PLUGIN_ROOT}/scripts/reconcile.mjs" apply <plan file> --dry-run --project .`
-Show the user the three groups: what will be converted to «screen text», what differs (with the
+Show the user the three groups: what will be converted to «screen text» (with the screen and trigger it was seen at), what differs (with the
 question), and what is not on the screen. Ask which conversions to apply (all, or all except some
 numbers). Write nothing before they answer.
 

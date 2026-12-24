@@ -42,6 +42,8 @@ test('missed-bug report: complete only with one known reason, a real case and a 
   assert.match(check(REPORT), /cross-area\/R1 is not in the knowledge base/);
   const r = addRisk(ctx, 'cross-area', { what: 'A value is changed when it is saved', check: 'type digits, zeros and signs, reload, compare', bug: 'SHOP-42' });
   assert.equal(r.problem, undefined); writeFileSync(r.file, r.text);
+  assert.match(check(REPORT), /screenshot not found/);
+  mkdirSync(join(dir, 'qa', 'bugs', 'shots'), { recursive: true }); writeFileSync(join(dir, 'qa', 'bugs', 'shots', 'zeros.png'), 'x');
   assert.equal(check(REPORT), '');
   for (const [a, b, re] of [['case existed, too weak', 'the tester forgot', /Reason/], ['TC-REG-001 in', 'TC-NOPE-1 in', /TC-NOPE-1 is not in/], ['Screenshot: qa/bugs/shots/zeros.png', '', /screenshot/],
     ['Still there:', 'It is', /Still there/], ['- Risk: cross-area/R1\n', '', /needs "- Risk/], ['A comment', 'anna@corp.example.com: a comment', /privacy/]]) assert.match(check(REPORT.replace(a, b)), re);
@@ -68,7 +70,7 @@ test('add-risk: next number, bad input refused, accepted by check-risks through 
 });
 
 const CASES = (n) => `# Test cases: Ticket ${n}\nTicket: tickets/t${n}.md · Checked live: 2026-12-2${n}\n\n### TC-A-00${n} One\n**Priority:** P1\n\n| # | Step | Expected |\n|---|---|---|\n| 1 | Do | See |\n\n### TC-A-01${n} Two\n**Priority:** P1\n\n| # | Step | Expected |\n|---|---|---|\n| 1 | Do | See |\n`;
-const RUN = (file, date, v, r) => `# Test run\n\n**Cases:** ${file} · **Environment:** local · **Version:** ${v} · **Date:** ${date}\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n${r.map(([id, x]) => `| ${id} | ${x} | | note |`).join('\n')}\n`;
+const RUN = (file, date, v, r, note = 'note') => `# Test run\n\n**Cases:** ${file} · **Environment:** local · **Version:** ${v} · **Date:** ${date}\n\n| Case | Result | Failed or blocked step | Note |\n|---|---|---|---|\n${r.map(([id, x]) => `| ${id} | ${x} | | ${note} |`).join('\n')}\n`;
 
 test('test summary: the newest result counts, a "not run" never hides one, similar file names are kept apart', () => {
   const d = collect({ cases: [{ file: 'qa/cases/login.md', text: CASES(1) }, { file: 'qa/cases/old-login.md', text: CASES(2) }],
@@ -87,7 +89,9 @@ test('test summary: a missed bug that is still there and a case that fails today
   const md = toMarkdown(collect(files), { date: '2026-12-23' });
   assert.match(md, /1 bug that reached users is still in the app/); assert.match(md, /this first\n\n- Reached users and still in the app when last checked: SHOP-42 Comment loses/); assert.match(md, /- Expected to fail, not run yet: TC-A-001/);
   const ran = toMarkdown(collect({ ...files, missed: [], runs: [{ file: 'a', text: RUN('qa/cases/a.md', '2026-12-22', '2.0', [['TC-A-001', 'passed'], ['TC-A-011', 'passed']]) }] }), { date: '2026-12-23' });
-  assert.match(ran, /no failed or blocked case and no open bug/);
+  assert.match(ran, /Passed, but look at it: TC-A-001 One: note/);
+  const clean = toMarkdown(collect({ ...files, missed: [], runs: [{ file: 'a', text: RUN('qa/cases/a.md', '2026-12-22', '2.0', [['TC-A-001', 'passed'], ['TC-A-011', 'passed']], '') }] }), { date: '2026-12-23' });
+  assert.match(clean, /no failed or blocked case and no open bug/);
 });
 
 test('test summary page: safe HTML, written next to the text, refused when a text holds an email', () => {

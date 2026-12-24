@@ -29,9 +29,13 @@ export function summariseState(file, appUrl, { now = Date.now(), text } = {}) {
   if (expiries.length) {
     out.earliestExpiry = new Date(Math.min(...expiries));
     out.expired = expiries.every((e) => e <= now);
+    // One of several is over: it may be the login itself (the one a page script can't read), with a cookie banner still valid.
+    const over = mine.filter((c) => typeof c.expires === 'number' && c.expires > 0 && c.expires * 1000 <= now);
+    out.partly = !out.expired && over.length > 0; out.loginOver = !out.expired && over.some((c) => c.httpOnly);
   }
   if (out.cookies + out.storage === 0) out.problems.push(`nothing saved for ${host ?? appUrl}; the login may not have finished`);
   if (out.expired) out.problems.push('every saved cookie for the app has expired');
+  if (out.loginOver) out.problems.push('a cookie that can be the login has expired');
   out.ok = out.problems.length === 0;
   return out;
 }

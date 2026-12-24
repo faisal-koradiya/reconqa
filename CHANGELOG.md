@@ -10,6 +10,28 @@ All notable changes to ReconQA. Versions follow semver.
 - `/reconqa:break` starts with the odd things that `/reconqa:explore` already saw on that screen, and tries them again.
 - After a strange value was saved, it opens and saves that record again and loads the lists that show it.
 - New value on the list: a text of only an invisible character, which looks empty.
+- **Nothing gets lost between a check and its report.** Three reviews looked for ways a real problem could disappear without a word. The scripts now refuse:
+  - test cases in which a criterion of the ticket is neither checked nor explained, or has no case; "skipped" and "no time" as a reason; findings of the second
+    look that are not listed;
+  - a run report that leaves out a case, passes a step whose exact text was not seen, or says nothing about other odd things that were noticed;
+  - a bug draft whose screenshot doesn't exist, or that nobody could reproduce;
+  - an atlas page without its new part "Looks wrong". `/reconqa:explore` now names what looks broken first.
+- Criteria are found however the ticket is written: numbered, bullets, `AC1:` lines, a bold heading. A ticket without any gets a numbered list you can check.
+- Running `write-cases` again for the same ticket updates the file and keeps what you changed or added.
+- `/reconqa:verify` tries a suspected problem a second time, with other data, before it says "not reproduced", and reads pasted lines without bullets one by one.
+- `/reconqa:reconcile` shows where each confirmed text was seen, so the same words on another screen can't confirm a case by accident.
+- `/reconqa:test-summary` also lists passed cases that need a look and odd things noticed during runs, and never overwrites a summary you edited.
+- Old test cases are no longer cut after 600 characters.
+
+### Fixed
+- **A step row with an extra column, or a `|` in its text, lost its expected result** in the checks and the CSV. It is reported now.
+- A screen called "Notes" was ignored, so correct cases for it were refused.
+- Decision lists: a line that starts with a date or a number keeps its text and date.
+- Excel's plain "CSV" format turned accents into `�`. Such a file is refused with the way to save it; Excel's Unicode format is read.
+- `/reconqa:kb compare` counted every step as a case when the export repeats the ID on each row. Rows with a comma too many are named.
+- The safety gate blocked commands that only contained the word "environment", and let some spellings of `curl` and `gh` writes through.
+- Several commands at once no longer lose entries of the list of created test data.
+- Blocked cases no longer hide an earlier pass or fail in the test summary, and the newest of two runs on one day counts.
 
 ## [1.0.0] - 2026-12-24
 

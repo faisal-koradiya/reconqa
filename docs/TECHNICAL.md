@@ -307,7 +307,8 @@ All checks are scripts with exit codes, so the model can't talk its way past the
 | `preflight.mjs` | App reachable; environment is not `production`; creating test data allowed only on local, test or staging (or loopback) |
 | `check-grounding.mjs` | Every marked UI string in a cases file exists in the atlas, case-sensitive. Atlas "Open questions" and "Notes" don't count as evidence. `--markup guillemets` or `double-quotes` |
 | `check-cases.mjs` | Kit rules: required fields, ID pattern, priority values, step and expected limits, banned words, no step numbers in expected results, and the rest of `cases.*` |
-| `check-run.mjs` | Run report: header fields; every case exists in the cases file with the same number of steps; valid step results; steps after a fail or blocked are `not run`; every ran step has an Actual; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
+| `check-atlas.mjs` | Atlas page: all parts there, "How to reach" per screen, place and trigger per message, "observed" or "inferred" per rule, "Looks wrong" filled in, no secrets or real emails |
+| `check-run.mjs` | Run report: header fields; every case of the cases file is there (or the `Selected:` line says which), with the same number of steps; a passed step shows the exact text its Expected quotes; "Also seen" filled in; valid step results; steps after a fail or blocked are `not run`; every ran step has an Actual; the case result follows from its steps; summary table and counts agree; failures have screenshots that exist and point to draft-bug. `--csv` writes one row per case |
 | `check-bug.mjs` | Required sections and header fields, severity from the kit's scale, evidence, no assignee, no secrets or real email addresses |
 | `check-kb.mjs` | Knowledge base: every `[src: …]` resolves (file inside the project, anchor found); quoted text appears word for word in a cited source; `index.md` rows and feature folders agree; no secrets or real emails; decisions have question, decision, who, date, a source, no «UI text», and atlas facts cited by ID with a fingerprint (a changed fact makes the decision **stale**); known issues have a status and a bug file or link; `kb.token_cap`; `coverage.md` matches what `kb.mjs coverage` generates |
 | `verify.mjs` | `split`: a list of suspected bugs (bullets, paragraphs, table rows or CSV) into numbered items with their AC numbers, command-like text flagged. `check`: the verify report has one row per item, an allowed verdict (confirmed, not a difference, not reproduced, needs info with a reason), "2 of 2" for confirmed, and quoted app text word for word in the cited atlas fact |
@@ -627,7 +628,7 @@ Windows.
 ## 12. Tests and spikes
 
 ```
-npm test        # unit tests, node:test, no installs (376 tests)
+npm test        # unit tests, node:test, no installs (398 tests)
 npm run check   # structure, example config, grounding, case, bug, run and KB checks, eval gates, docs check
 ```
 

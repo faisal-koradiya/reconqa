@@ -26,6 +26,7 @@ export function checkMissed(md, { project = '.', ctx = null, testDomain } = {}) 
   const app = section('In the app now') ?? '';
   if (app && !/^(Still there|Not there any more|Not checked):/m.test(app)) p.push('"In the app now" must start a line with "Still there:", "Not there any more:" or "Not checked:" and say what was done');
   if (/^Still there:/m.test(app) && !/\.(png|jpe?g|webp)\b/i.test(app)) p.push('"Still there:" needs a screenshot');
+  for (const m of app.matchAll(/(?:^|[\s,;(`[])((?:[\w.-]+\/)*[\w.-]+\.(?:png|jpe?g|webp))(?=$|[\s,;)`\]])/gim)) if (!existsSync(resolve(project, m[1]))) p.push(`screenshot not found: ${m[1]}`);
   const ch = section('What changes') ?? '';
   const c = ch.match(/^- Case: (\S+) in (\S+\.md)\b/m), r = ch.match(/^- Risk: (\S+)\/(R\d+)\b/m);
   if (ch && !c && !/^- Case: none, because \S/m.test(ch)) p.push('"What changes" needs "- Case: <id> in <file>.md" (or "- Case: none, because …")');

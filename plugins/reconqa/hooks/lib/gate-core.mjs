@@ -32,7 +32,7 @@ const TEST_FILES_RE = /\.reconqa[\\/]+test-files\b/;
 export const MAX_TEST_FILE = 30 * 1024 * 1024;
 // Pages (atlas, cases, reports) never belong in .reconqa/, which holds only config and hook state.
 const PAGE_IN_CONFIG = /(^|[\\/])\.reconqa[\\/](.*[\\/])?[^\\/]*\.md$/i;
-const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\s+-i|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\btruncate\b|Set-Content|Out-File|Add-Content|\b(node|nodejs|python3?|perl|ruby|deno|bun|php)\b[^|;&]*\s(-e|-c|-p|-r|--eval|--print)\b)/i;
+const SHELL_FILE_WRITE = /(>|\btee\b|\bsed\b[^|;&]*\s(?:-[a-zA-Z]*i|--in-place)|\bperl\s+-[a-z]*i|\bmv\b|\bcp\b|\brm\b|\btruncate\b|Set-Content|Out-File|Add-Content|\b(node|nodejs|python3?|perl|ruby|deno|bun|php)\b[^|;&]*\s(-e|-c|-p|-r|--eval|--print)\b)/i;
 // ReconQA's own scripts that write the knowledge base or convert pre-UI text. They are asked like a
 // file edit (the skill shows a dry run first; the gate makes sure the user really saw it).
 const SCRIPT_WRITES = [
@@ -40,16 +40,21 @@ const SCRIPT_WRITES = [
   [/\bkit\.mjs\b[^|;&]*\sadd-rule\b/, 'rule'],
   [/\breconcile\.mjs\b[^|;&]*\sapply\b/, 'reconcile'],
 ];
+// gh with its options before or after the subject: `gh -R o/r issue create`, `gh issue -R o/r create`.
+const GH_OPTS = '(?:\\s+-{1,2}[\\w-]+(?:[\\s=]+[^\\s-]\\S*)?)*';
+const gh = (what, verbs) => new RegExp(`\\bgh${GH_OPTS}\\s+${what}${GH_OPTS}\\s+(?:${verbs})\\b`, 'i');
 // Shell routes that write to a tracker or repo host. Pattern checks stop mistakes, not attackers.
 const SHELL_WRITES = [
-  /\bgh\s+issue\s+(create|edit|close|reopen|delete|comment|transfer|lock|unlock|pin|unpin|develop)\b/i,
-  /\bgh\s+pr\s+(create|edit|close|merge|comment|review|ready|reopen)\b/i,
-  /\bgh\s+(repo|release|label|gist|secret|variable|ssh-key|gpg-key|cache|ruleset|project)\s+(create|edit|delete|remove|set|upload|rename|archive|clone-to|sync|transfer|add)\b/i,
-  /\bgh\s+(workflow\s+(run|enable|disable)|run\s+(rerun|cancel|delete))\b/i,
-  /\bgh\s+api\b[^|;&]*(-X\s*|--method[\s=]+)(POST|PUT|PATCH|DELETE)\b/i,
-  /\bgh\s+api\b[^|;&]*\s(-f|-F|--field|--raw-field|--input)(\s|=)/i,
-  /\bcurl\b[^|;&]*(-X\s*|--request[\s=]+)(POST|PUT|PATCH|DELETE)\b/i,
-  /\bcurl\b[^|;&]*\s(-d|--data[a-z-]*|-F|--form|--json|-T|--upload-file)(\s|=)/i,
+  gh('issue', 'create|edit|close|reopen|delete|comment|transfer|lock|unlock|pin|unpin|develop'),
+  gh('pr', 'create|edit|close|merge|comment|review|ready|reopen'),
+  gh('(?:repo|release|label|gist|secret|variable|ssh-key|gpg-key|cache|ruleset|project)', 'create|edit|delete|remove|set|upload|rename|archive|clone-to|sync|transfer|add'),
+  gh('workflow', 'run|enable|disable'), gh('run', 'rerun|cancel|delete'),
+  /\bgh\b[^|;&]*\sapi\b[^|;&]*(-X[\s=]*|--method[\s=]+)(POST|PUT|PATCH|DELETE)\b/i,
+  /\bgh\b[^|;&]*\sapi\b[^|;&]*\s(-[fF]|--field\b|--raw-field\b|--input\b)/,
+  /\bcurl\b[^|;&]*(\s-[a-zA-Z]*X[\s=]*|--request[\s=]+)(POST|PUT|PATCH|DELETE)\b/i,
+  /\bcurl\b[^|;&]*\s(--data[a-z-]*|--form(-string)?|--json|--upload-file)(\s|=)/i,
+  // -d, -F, -T, also with their value attached (-d@bug.json) or after flags without a value (-sSd).
+  /\bcurl\b[^|;&]*\s-[fsSkLgiIvGNaOJRjlnpq0-9#]*[dFT]/,
   /\bwget\b[^|;&]*--(post-data|post-file|method|body-data|body-file)\b/i,
   /\b(http|https|xh|xhs)\s+(POST|PUT|PATCH|DELETE)\s/i,
   /\b(Invoke-RestMethod|Invoke-WebRequest|irm|iwr)\b[^|;&]*-Method\s+(Post|Put|Patch|Delete)\b/i,
@@ -73,7 +78,7 @@ const DEVICE_WRITES = [
 ];
 // Shell commands that print environment variables. The API driver's test-account values may be in
 // the environment; Claude must never read them (they are for the driver only).
-const ENV_DUMP = /\bprintenv\b|(^|[;&|(]\s*)((\/usr)?(\/bin\/)?env|set|export|typeset|declare|compgen)(\s+-[a-z]+)*\s*($|[;&|)>])|\bdeclare\s+-[a-z]*[px]|\btypeset\s+-[a-z]*x|\bcompgen\s+-[a-z]*[ev]|\bps\b[^|;&]*\s-?[a-z]*e[a-z]*w|\bps\s+[a-z]*e[a-z]*\b|environ|process\s*(\.|\[)\s*['"`]?env|os\.environ|getenv|%ENV|\bENV\s*[\[.]|\bp\s+ENV\b|\$env:|\benv:[\\/]|Get-ChildItem\s+env:|\bdir\s+env:|\[Environment\]::/i;
+const ENV_DUMP = /\bprintenv\b|(^|[;&|(]\s*)((\/usr)?(\/bin\/)?env|set|export|typeset|declare|compgen)(\s+-[a-z]+)*\s*($|[;&|)>])|\bdeclare\s+-[a-z]*[px]|\btypeset\s+-[a-z]*x|\bcompgen\s+-[a-z]*[ev]|\bps\b[^|;&]*\s-?[a-z]*e[a-z]*w|\bps\s+[a-z]*e[a-z]*\b|\benviron\b|process\s*(\.|\[)\s*['"`]?env|os\.environ|getenv|%ENV|\bENV\s*[\[.]|\bp\s+ENV\b|\$env:|\benv:[\\/]|Get-ChildItem\s+env:|\bdir\s+env:|\[Environment\]::/i;
 const ENV_DENY = 'ReconQA blocks shell commands that print environment variables: they can hold the API test account\'s login. The API driver reads them itself; nothing else needs them.';
 function credentialNames(project) {
   const c = readCompiled(project);
@@ -82,6 +87,17 @@ function credentialNames(project) {
   // Names were validated by the schema; re-check so a bad value cannot become a broken regex.
   const conn = loadConnectors(project).flatMap((x) => [x.spec?.api?.auth?.key_env, x.spec?.api?.auth?.user_env]);
   return [a.token_env, ...Object.values(a.login?.body_env ?? {}), ...conn].filter((n) => typeof n === 'string' && /^[A-Z_][A-Z0-9_]*$/.test(n));
+}
+
+// Quoted text can hold ; & and | ("application/json; charset=utf-8"), which would end a command too early.
+const QUOTED = /"(?:\\[\s\S]|[^"\\])*"|'[^']*'/g;
+const unquote = (cmd) => cmd.replace(/\\\r?\n/g, ' ').replace(QUOTED, (q) => q.slice(1, -1).replace(/[|;&\n]/g, ' '));
+// The single commands of a line, each with its quoted text blanked out in .bare (same length).
+function commands(cmd) {
+  const s = cmd.replace(/\\\r?\n/g, '  '), bare = s.replace(QUOTED, (q) => q[0] + 'x'.repeat(q.length - 2) + q[0]), out = [];
+  let at = 0;
+  for (const m of [...bare.matchAll(/[|;&\n]+/g), { index: s.length, 0: '' }]) { out.push({ text: s.slice(at, m.index), bare: bare.slice(at, m.index) }); at = m.index + m[0].length; }
+  return out;
 }
 
 const EMAIL = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g;
@@ -136,8 +152,8 @@ const KB_ASK = 'ReconQA: this changes the knowledge base (decisions, known issue
 function kbPattern(project) {
   let dir = 'qa/kb';
   try { const c = readCompiled(project); if (c.ok && c.config.output?.kb) dir = c.config.output.kb; } catch { /* default */ }
-  const parts = dir.split(/[\\/]+/).filter(Boolean).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  return new RegExp(`(^|[\\\\/\\s'"=])${parts.join('[\\\\/]+')}([\\\\/]|$|[\\s'"])`);
+  const parts = dir.split(/[\\/]+/).filter((x) => x && x !== '.').map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return new RegExp(`(^|[\\\\/\\s'"=])${parts.join('[\\\\/]+(?:\\.[\\\\/]+)*')}([\\\\/]|$|[\\s'"])`);
 }
 
 // Cases written before the screen existed (header "Atlas: none yet") carry ‹expected: …› text from
@@ -283,7 +299,8 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
     const cmd = String(args.command ?? '');
     if (PENDING.test(cmd)) return deny('shell access to .reconqa/pending/ is blocked.');
     if (CREATED_LIST.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return deny('.reconqa/created.json decides what clean-up may delete; only `test-data.mjs created` writes it.');
-    if (SHELL_WRITES.some((re) => re.test(cmd))) return deny('writes to an external tool through the shell are blocked. Use the tracker tool so the write can be checked and approved.');
+    const plain = unquote(cmd);
+    if (SHELL_WRITES.some((re) => re.test(cmd) || re.test(plain))) return deny('writes to an external tool through the shell are blocked. Use the tracker tool so the write can be checked and approved.');
     if (DEVICE_WRITES.some((re) => re.test(cmd))) return deny('writes to a device through the shell (adb, MQTT publish, serial port) are blocked. ReconQA drives devices only through a driver tool that the gate checks.');
     if (ENV_DUMP.test(cmd)) return deny(ENV_DENY);
     if (/[A-Z_]{3,}/.test(cmd)) {
@@ -291,7 +308,7 @@ export function decide(input, { projectDir, appAdapterDir } = {}) {
       if (hit) return deny(`${hit} holds the API test account's login (app.api in kit.yml); only the API driver may read it.`);
     }
     for (const [re, what] of SCRIPT_WRITES) {
-      if (re.test(cmd) && !/\s--dry-run\b/.test(cmd)) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : what === 'rule' ? 'ReconQA: this adds a team rule to .reconqa/kit.yml that every later case must follow. Approve only if you agreed with the rule.' : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
+      if ((re.test(cmd) || re.test(plain)) && (commands(cmd).some((c) => re.test(unquote(c.text)) && !/\s--dry-run\b/.test(c.bare)) || !/\s--dry-run\b/.test(cmd))) return { decision: 'ask', reason: what === 'kb' ? KB_ASK : what === 'rule' ? 'ReconQA: this adds a team rule to .reconqa/kit.yml that every later case must follow. Approve only if you agreed with the rule.' : 'ReconQA: this converts expected texts in a cases file to confirmed screen text. Approve only after you saw the dry run and agreed with it.' };
     }
     if (kbPattern(project).test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: KB_ASK };
     if (/[«‹›]/.test(cmd) && SHELL_FILE_WRITE.test(cmd)) return { decision: 'ask', reason: PRE_UI_ASK };

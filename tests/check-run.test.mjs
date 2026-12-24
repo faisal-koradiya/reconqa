@@ -41,6 +41,9 @@ const good = `# Test run: Demo
 ## Test data used
 - None
 
+## Also seen
+- none
+
 ## TC-A-001 First
 **Result:** passed
 

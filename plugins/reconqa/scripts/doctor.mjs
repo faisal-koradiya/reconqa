@@ -89,6 +89,7 @@ export async function doctor(projectDir, { home = homedir(), fetchImpl = fetch }
     const exp = s.earliestExpiry ? ` Earliest expiry: ${s.earliestExpiry.toISOString().slice(0, 16).replace('T', ' ')} UTC.` : '';
     if (s.ok) add('ok', 'Saved login found', `${s.cookies} cookie(s) and ${s.storage} storage item(s) for the app.${exp}`);
     else add('fail', 'Saved login is not usable', s.problems.join('; ') + '.', 'Run /reconqa:login to save a fresh one.');
+    if (s.ok && s.partly) add('warn', 'Part of the saved login has expired', 'It may still work.', 'If a page asks you to sign in, run /reconqa:login.');
     if (s.worldReadable) add('warn', 'Saved login can be read by other users of this computer', statePath, `chmod 600 ${statePath}`);
     const ig = spawnSync('git', ['check-ignore', '-q', statePath], { cwd: project });
     if (ig.status === 1) add('fail', 'Saved login is not ignored by git', 'It could be committed and shared.', 'Add the line  .reconqa/auth/  to .gitignore');
