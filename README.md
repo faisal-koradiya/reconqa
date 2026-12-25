@@ -7,7 +7,7 @@
 Test cases, test runs and bug reports for **websites, Android apps and REST APIs**.<br>
 Built for manual testers. It works inside [Claude Code](https://claude.com/claude-code), Anthropic's AI tool (paid Claude plan needed). No coding: you type short commands there, and the guide gives you every line.
 
-<sub>In our tests on two real apps it found the same known bugs as Claude without ReconQA, and more other problems. It also costs more. [Results](#proof-real-apps-real-bugs)</sub>
+<sub>In our tests on two real apps it found the same known bugs as Claude without ReconQA, and more other problems. On a large app with 4,000 old test cases, it reused 85% of the matching ones instead of rewriting them (version 0.99). [Results](#proof-real-apps-real-bugs)</sub>
 
 [![CI](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml/badge.svg)](https://github.com/faisal-koradiya/reconqa/actions/workflows/ci.yml)
 ![version](https://img.shields.io/badge/version-1.0.1-blue)
@@ -57,7 +57,7 @@ The browser part is real speed. <a href="docs/media/first-try/">Full video and e
 We took old versions of well-known open-source apps with bugs that **real users reported**. Tickets, answer key and goals were written down before the first run. A separate AI compared the
 reports with the key, without knowing who wrote which one. "Claude alone" is the same AI without ReconQA.
 
-**In short:** all three found the same known bugs. ReconQA found more of the *other* problems, but it costs more and takes longer.
+**In short:** all three found the same known bugs. ReconQA found more of the *other* problems. Cost and time are in the table.
 
 These two apps were new to ReconQA, and we didn't change it during a test. The runs used versions from shortly before 1.0; rules added since then have not been tested on a new app yet.
 
